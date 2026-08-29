@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hydrosphere.Utility;
 using UnityEngine;
 
@@ -8,25 +9,28 @@ namespace Hydrosphere.Labor
     [RequireComponent(typeof(BoxCollider2D))]
     public class Labor : MonoBehaviour
     {
-        // Limit to meter remove future when implemet labor meter
+        // Limit to bre remoce future when implemet labor meter
         public const float METER_MIN = 0f;
         public const float METER_MAX = 1f;
+
+        // Returned when this labor has no value for that job
+        private const int MISSING_STAT = 0;
 
         // Remove in future
         private const int SQUARE_TEXTURE_SIZE = 32;
         private const float ARRIVAL_DISTANCE = 0.05f;
         private const float HOVER_BRIGHTNESS = 1.35f;
-       
+
         // Remove when have sprite
         private static Sprite sharedSquareSprite;
 
-        // Declare selected and hoverd animal 
+        // Declare selected and hoverd labor
         private static Labor selectedLabor;
         private static Labor hoveredLabor;
 
         // Inspector bar and declare init value
         [Header("Identity")]
-        [SerializeField] private AnimalSpecies species = AnimalSpecies.None;
+        [SerializeField] private LaborSpecies species = LaborSpecies.None;
         [SerializeField] private string laborName = "Dewnoi";
         [SerializeField] private Color bodyColor = Color.white;
 
@@ -35,21 +39,15 @@ namespace Hydrosphere.Labor
         [SerializeField] [Range(METER_MIN, METER_MAX)] private float food = 1f;
         [SerializeField] [Range(METER_MIN, METER_MAX)] private float environment = 1f;
 
-        [Header("Stats")]
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int survey = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int farm = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int gather = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int chopWood = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int dig = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int construct = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int craft = 1;
-        [SerializeField] [Range(AnimalStats.MIN_PROFICIENCY, AnimalStats.MAX_PROFICIENCY)] private int maintain = 1;
-
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 1.5f;
         [SerializeField] private float wanderRadius = 3f;
         [SerializeField] private float minPauseTime = 0.5f;
         [SerializeField] private float maxPauseTime = 2f;
+
+        // Stat of this labor, copied from LaborCatalog on Initialize
+        // Not serialized, so it does not show in Inspector
+        private readonly Dictionary<JobType, int> stats = new Dictionary<JobType, int>();
 
         // Keep labor component after GetComponent
         private SpriteRenderer spriteRenderer;
@@ -66,7 +64,7 @@ namespace Hydrosphere.Labor
 
         public static Labor Hovered => hoveredLabor;
 
-        public AnimalSpecies Species => species;
+        public LaborSpecies Species => species;
 
         public string LaborName => laborName;
 
@@ -86,52 +84,66 @@ namespace Hydrosphere.Labor
             selectedLabor = null;
         }
 
-        // To get stat of this labor
-        public int[] GetStats()
+        // Ask by job name, never by position
+        public int GetStat(JobType job)
         {
-            return new[] { survey, farm, gather, chopWood, dig, construct, craft, maintain };
+            if (stats.TryGetValue(job, out int value))
+            {
+                return value;
+            }
+
+            Debug.LogWarning($"[Labor] {name} has no stat for job {job}", this);
+            return MISSING_STAT;
         }
 
-        // Take species data from AnimalCatalog and setup visual
-        public void Initialize(AnimalStats stats)
+        // Take species data from LaborCatalog
+        public void Initialize(LaborStats source)
         {
-            if (stats == null)
+            if (source == null)
             {
                 Debug.LogWarning($"[Labor] {name} received null stats", this);
                 ensureVisualsReady();
                 return;
             }
 
-            species = stats.Species;
-            laborName = stats.DisplayName;
-            bodyColor = stats.BodyColor;
+            species = source.Species;
+            laborName = source.DisplayName;
+            bodyColor = source.BodyColor;
 
             ensureVisualsReady();
-            applyStats(stats.ToArray());
+            applyStats(source);
         }
 
-        // Clamp here so bad value from outside cannot get in
-        public void SetMeters(float newHappiness, float newFood, float newEnvironment)
+        // When to set meter 
+        public void SetHappiness(float value)
         {
-            happiness = Mathf.Clamp(newHappiness, METER_MIN, METER_MAX);
-            food = Mathf.Clamp(newFood, METER_MIN, METER_MAX);
-            environment = Mathf.Clamp(newEnvironment, METER_MIN, METER_MAX);
+            happiness = Mathf.Clamp(value, METER_MIN, METER_MAX);
         }
 
-        // Setup look first, before anything else run
+        public void SetFood(float value)
+        {
+            food = Mathf.Clamp(value, METER_MIN, METER_MAX);
+        }
+
+        public void SetEnvironment(float value)
+        {
+            environment = Mathf.Clamp(value, METER_MIN, METER_MAX);
+        }
+
+        // Setup
         private void Awake()
         {
             ensureVisualsReady();
         }
 
-        // Read position in Start not Awake, spawner need to move us first
+        // Read position in s tart and move
         private void Start()
         {
             homePosition = transform.position;
             pickNewTarget();
         }
 
-        // Two state only
+        // For move and stop
         private void Update()
         {
             if (pauseTimer > 0f)
@@ -143,7 +155,7 @@ namespace Hydrosphere.Labor
             moveTowardTarget();
         }
 
-        // Clear labor when labor disable
+        // Clear selected labor
         private void OnDisable()
         {
             if (selectedLabor == this)
@@ -157,14 +169,13 @@ namespace Hydrosphere.Labor
             }
         }
 
-        // On hover labor
+        // Hover bar
         private void OnMouseEnter()
         {
             hoveredLabor = this;
             applyBodyColor();
         }
 
-        // When not hover
         private void OnMouseExit()
         {
             if (hoveredLabor == this)
@@ -175,13 +186,13 @@ namespace Hydrosphere.Labor
             applyBodyColor();
         }
 
-        // Click to select/unselect
+        // Click to select labor 
         private void OnMouseDown()
         {
             selectedLabor = IsSelected ? null : this;
         }
 
-        // Check sprite renderer and sprite pic (now a square)
+        // Check visual 
         private void ensureVisualsReady()
         {
             if (spriteRenderer == null)
@@ -203,7 +214,7 @@ namespace Hydrosphere.Labor
             fitColliderToSprite();
         }
 
-        // Brighter when mouse point at it
+        // Brighter when mouse point 
         private void applyBodyColor()
         {
             if (spriteRenderer == null)
@@ -214,8 +225,7 @@ namespace Hydrosphere.Labor
             spriteRenderer.color = IsHovered ? bodyColor * HOVER_BRIGHTNESS : bodyColor;
         }
 
-        // Remove when have sprite
-        // Make white square once and share it
+        // Make white square, remove when have sprite
         private static Sprite getSharedSquareSprite()
         {
             if (sharedSquareSprite != null)
@@ -246,7 +256,7 @@ namespace Hydrosphere.Labor
             return sharedSquareSprite;
         }
 
-        // Auto added collider 
+        // Auto added collider
         private void fitColliderToSprite()
         {
             if (spriteRenderer.sprite == null)
@@ -262,22 +272,15 @@ namespace Hydrosphere.Labor
             }
         }
 
-        // Function to apply stat
-        private void applyStats(int[] values)
+        // Apply stat
+        private void applyStats(LaborStats source)
         {
-            if (values == null || values.Length != AnimalStats.JOB_COUNT)
-            {
-                return;
-            }
+            stats.Clear();
 
-            survey = values[0];
-            farm = values[1];
-            gather = values[2];
-            chopWood = values[3];
-            dig = values[4];
-            construct = values[5];
-            craft = values[6];
-            maintain = values[7];
+            foreach (KeyValuePair<JobType, int> entry in source.Stats)
+            {
+                stats[entry.Key] = entry.Value;
+            }
         }
 
         // Random point around home
@@ -287,7 +290,7 @@ namespace Hydrosphere.Labor
             targetPosition = homePosition + offset;
         }
 
-        // MoveTowards 
+        // MoveTowards random point
         private void moveTowardTarget()
         {
             Vector2 currentPosition = transform.position;

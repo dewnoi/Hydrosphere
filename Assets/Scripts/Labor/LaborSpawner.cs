@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Hydrosphere.Labor
 {
-    // Spawn many Labor at once for testing
+    // Spawn Labor for testing
     public class LaborSpawner : MonoBehaviour
     {
         private const string SPAWNED_OBJECT_PREFIX = "Labor_";
@@ -14,7 +14,6 @@ namespace Hydrosphere.Labor
 
         // Inspector bar and declare init value
         [Header("Spawn Settings")]
-        // Leave empty and spawner will build the GameObject itself
         [SerializeField] private Labor laborPrefab;
         [SerializeField] private int spawnCount = 12;
         [SerializeField] private Vector2 spawnAreaSize = new Vector2(10f, 6f);
@@ -37,7 +36,7 @@ namespace Hydrosphere.Labor
             }
         }
 
-        // Clear old one first, or press twice will pile them up
+        // Button to spawn all
         [ContextMenu("Spawn All")]
         public void SpawnAll()
         {
@@ -54,7 +53,7 @@ namespace Hydrosphere.Labor
             }
         }
 
-        // Null check because someone may delete the child in Hierarchy by hand
+        // Button to clear all
         [ContextMenu("Clear All")]
         public void ClearAll()
         {
@@ -74,8 +73,8 @@ namespace Hydrosphere.Labor
         // Make one labor and feed it the species data
         private Labor createLabor(int index)
         {
-            AnimalSpecies species = AnimalCatalog.GetRandomSpecies();
-            AnimalStats stats = AnimalCatalog.Get(species);
+            LaborSpecies species = LaborCatalog.GetRandomSpecies();
+            LaborStats stats = LaborCatalog.Get(species);
 
             if (stats == null)
             {
@@ -84,7 +83,7 @@ namespace Hydrosphere.Labor
 
             Vector2 position = getRandomPositionInArea();
 
-            // Use prefab when there is one, otherwise build the object here
+            // Use prefab when there is one, else build the object here
             Labor labor;
 
             if (laborPrefab != null)
@@ -96,19 +95,19 @@ namespace Hydrosphere.Labor
                 labor = createLaborFromScratch(position);
             }
 
-            // Name like Labor_3_Monkey so Hierarchy is readable
             labor.gameObject.name = SPAWNED_OBJECT_PREFIX + index + "_" + stats.DisplayName;
             labor.Initialize(stats);
 
             if (randomizeMeters)
             {
-                labor.SetMeters(getRandomMeter(), getRandomMeter(), getRandomMeter());
+                labor.SetHappiness(getRandomMeter());
+                labor.SetFood(getRandomMeter());
+                labor.SetEnvironment(getRandomMeter());
             }
 
             return labor;
         }
 
-        // Work because Labor make its own sprite and collider
         private Labor createLaborFromScratch(Vector2 position)
         {
             GameObject laborObject = new GameObject(SPAWNED_OBJECT_PREFIX);
@@ -118,7 +117,7 @@ namespace Hydrosphere.Labor
             return laborObject.AddComponent<Labor>();
         }
 
-        // Random point inside the box around this spawner
+        // Random point iaround the spawner
         private Vector2 getRandomPositionInArea()
         {
             float halfWidth = spawnAreaSize.x * 0.5f;
@@ -145,13 +144,6 @@ namespace Hydrosphere.Labor
             }
 
             DestroyImmediate(target);
-        }
-
-        // Show spawn area box in Scene view
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireCube(transform.position, spawnAreaSize);
         }
     }
 }

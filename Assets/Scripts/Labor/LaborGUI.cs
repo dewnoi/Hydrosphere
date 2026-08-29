@@ -4,6 +4,8 @@ using UnityEngine;
 namespace Hydrosphere.Labor
 {
     // Draw hover panel and detail panel
+    // Only one in the whole game, it ask Labor who is hovered or selected
+    // Remove all of this when move to Canvas
     public class LaborGUI : MonoBehaviour
     {
         private const string GUI_OBJECT_NAME = "LaborGUI";
@@ -79,7 +81,7 @@ namespace Hydrosphere.Labor
             }
         }
 
-        // Clamp so panel never go off screen
+        // Follow cursor, clamp so panel never go off screen
         private void drawHoverPanel(Labor labor)
         {
             Vector2 cursor = Event.current.mousePosition;
@@ -94,8 +96,7 @@ namespace Hydrosphere.Labor
             Rect panelRect = new Rect(x, y, HOVER_PANEL_WIDTH, HOVER_PANEL_HEIGHT);
             GUILayout.BeginArea(panelRect, GUI.skin.box);
 
-            GUILayout.Label($"<b>{labor.LaborName}</b>", getTitleStyle());
-            drawMeterRows(labor);
+            drawLaborHeader(labor);
 
             GUILayout.EndArea();
         }
@@ -109,22 +110,12 @@ namespace Hydrosphere.Labor
             Rect panelRect = new Rect(x, y, DETAIL_PANEL_WIDTH, DETAIL_PANEL_HEIGHT);
             GUILayout.BeginArea(panelRect, GUI.skin.box);
 
-            GUILayout.Label($"<b>{labor.LaborName}</b>", getTitleStyle());
-            drawMeterRows(labor);
+            drawLaborHeader(labor);
 
             GUILayout.Space(SECTION_SPACING);
             GUILayout.Label("Stats");
 
-            // Label come from JOB_NAMES so order always match the table
-            int[] statValues = labor.GetStats();
-
-            for (int i = 0; i < statValues.Length; i++)
-            {
-                string jobName = AnimalStats.JOB_NAMES[i];
-                string statText = statValues[i].ToString();
-
-                drawRow(jobName, statText);
-            }
+            drawStatRows(labor);
 
             if (GUILayout.Button("Close"))
             {
@@ -134,14 +125,29 @@ namespace Hydrosphere.Labor
             GUILayout.EndArea();
         }
 
-        private void drawMeterRows(Labor labor)
+        // Name and meter, both panel show this part
+        private void drawLaborHeader(Labor labor)
         {
+            GUILayout.Label($"<b>{labor.LaborName}</b>", getTitleStyle());
+
             drawRow("Happiness", formatMeter(labor.Happiness));
             drawRow("Food", formatMeter(labor.Food));
             drawRow("Environment", formatMeter(labor.Environment));
         }
 
-        // Print text stat/value in row
+        // Walk the job list and ask by job, no index anywhere
+        private void drawStatRows(Labor labor)
+        {
+            foreach (JobType job in Jobs.All)
+            {
+                string jobName = Jobs.GetName(job);
+                string statText = labor.GetStat(job).ToString();
+
+                drawRow(jobName, statText);
+            }
+        }
+
+        // Label on left, value push to the right
         private void drawRow(string label, string value)
         {
             GUILayout.BeginHorizontal();
@@ -157,7 +163,7 @@ namespace Hydrosphere.Labor
             return $"{value * METER_PERCENT_SCALE:0}%";
         }
 
-        // Build title style
+        // Build on first use, GUI.skin not ready in Awake
         private GUIStyle getTitleStyle()
         {
             if (titleStyle != null)
