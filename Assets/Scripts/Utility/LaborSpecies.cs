@@ -1,7 +1,7 @@
 namespace Hydrosphere.Utility
 {
-    // Species id, key for AnimalCatalog
-    public enum AnimalSpecies
+    // Species id, key for LaborCatalog
+    public enum LaborSpecies
     {
         None = 0,
         Sheep = 1,
