@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1567ac9484f5cce45ab351d8e2c12b53, type: 3}
+  m_Name: HouseData
+  m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.ProducerStructureData
+  StructureName: House
+  Size: {x: 2, y: 2}
+  Sprite: {fileID: 1758343947, guid: 416a21d2eb44f31499e55659c2d8942c, type: 3}
+  RequiredResource:
+  - type: 1
+    amount: 4
+  - type: 2
+    amount: 4
+  OutputType: 4
