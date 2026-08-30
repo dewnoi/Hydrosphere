@@ -64,17 +64,15 @@ public class WaterGenerating : MonoBehaviour {
 
         Vector3Int[] directions = Dir4; 
 
-        int spreadCount = 0;
         foreach(Vector3Int cell in currentWaterCells){ 
             foreach(Vector3Int direction in directions){
                 // prevent too much changes at a time
-                if(spreadCount >= maxSpreadPerTick) break;
+                if(newWaterCells.Count >= maxSpreadPerTick) break;
 
                 Vector3Int neighbor = cell + direction;
 
                 if(CanSpreadTo(neighbor)){
                     newWaterCells.Add(neighbor);
-                    spreadCount++;
                 }
             }
         }
@@ -113,6 +111,8 @@ public class WaterGenerating : MonoBehaviour {
         // return colliderType == Tile.ColliderType.None;
     }
 
+    // The method of getting water border tiles should be implemented 
+    // later on, after  we have conclude how our world grid system work
     private List<Vector3Int> GetAllWaterCells() {
         List<Vector3Int> cells = new List<Vector3Int>();
         BoundsInt bounds = waterTilemap.cellBounds; 
