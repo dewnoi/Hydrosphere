@@ -14,6 +14,7 @@ public class GridManager : MonoBehaviour
     private readonly Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
     private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
     private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+
     /// <summary>
     /// Initializes all cells with a temporary default terrain.
     /// Biome generation will overwrite terrain data later.
@@ -103,4 +104,6 @@ public class GridManager : MonoBehaviour
     }
 
     public IEnumerable<GridCell> GetAllCells() => cells.Values;
+
+    public Vector3 CellSize => unityGrid.cellSize;
 }
