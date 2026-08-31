@@ -4,5 +4,7 @@ public enum TerrainType
 {
     Clay,
     Loam,
-    Sandy
+    Sandy,
+    Water,
+    Concrete
 }
