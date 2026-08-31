@@ -16,8 +16,8 @@ public class GridTestController : MonoBehaviour
     {
         previewObject = new GameObject("GridPreview");
         previewRenderer = previewObject.AddComponent<SpriteRenderer>();
-        previewRenderer.sprite = CreateWhiteSquareSprite();
-        previewObject.transform.localScale = new Vector3(0.9f, 0.45f, 1f);
+        previewRenderer.sprite = CreateDiamondSprite();
+        previewObject.transform.localScale = gridManager.CellSize;
     }
 
     private void Update()
@@ -39,11 +39,11 @@ public class GridTestController : MonoBehaviour
             // Create a separate object to verify the Place and Remove functionality.
             GameObject placed = new GameObject($"Placed_{cell}");
             var renderer = placed.AddComponent<SpriteRenderer>();
-            renderer.sprite = CreateWhiteSquareSprite();
+            renderer.sprite = CreateDiamondSprite();
             renderer.color = Color.blue;
             renderer.sortingOrder = 1;
             placed.transform.position = snappedWorldPos;
-            placed.transform.localScale = new Vector3(0.9f, 0.45f, 1f);
+            placed.transform.localScale = gridManager.CellSize;
 
             gridManager.Place(cell, testSize, placed);
             Debug.Log($"[TEST] Placed at cell {cell}");
@@ -57,16 +57,26 @@ public class GridTestController : MonoBehaviour
         }
     }
 
-    private Sprite CreateWhiteSquareSprite()
+    private Sprite CreateDiamondSprite()
     {
-        Texture2D tex = new Texture2D(1, 1);
-        tex.SetPixel(0, 0, Color.white);
+        int width = 32;
+        int height = 32;
+        Texture2D tex = new Texture2D(width, height);
+        tex.filterMode = FilterMode.Point;
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (x + 0.5f) / width * 2f - 1f;   // -1 ถึง 1
+                float ny = (y + 0.5f) / height * 2f - 1f;  // -1 ถึง 1
+                bool insideDiamond = Mathf.Abs(nx) + Mathf.Abs(ny) <= 1f;
+                tex.SetPixel(x, y, insideDiamond ? Color.white : new Color(0, 0, 0, 0));
+            }
+        }
         tex.Apply();
-        return Sprite.Create(
-            tex,
-            new Rect(0, 0, 1, 1),
-            new Vector2(0.5f, 0.5f),
-            1
-        );
+
+        float pixelsPerUnit = width / gridManager.CellSize.x;
+        return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
     }
 }
