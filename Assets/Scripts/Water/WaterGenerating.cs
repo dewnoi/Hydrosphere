@@ -5,8 +5,8 @@ using UnityEngine.Tilemaps;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
-    const int MAX_SPREAD = 10;
-    const float SPREAD_INTERVAL = 0.5f;
+    private const int MAX_SPREAD = 100;
+    private const float SPREAD_INTERVAL = 0.5f;
     // Distant to neighbors
     private static readonly Vector3Int[] Dir4 = new Vector3Int[] {
         new Vector3Int(0, 1, 0), //up
@@ -31,9 +31,16 @@ public class WaterGenerating : MonoBehaviour {
     */
     private Coroutine spreadRoutine; 
 
+    // Tracks the current edge where water is expanding from
+    private Queue<Vector3Int> frontier = new Queue<Vector3Int>();
+    private HashSet<Vector3Int> visited = new HashSet<Vector3Int>();
+
     // **Funtions**
     // Run when object was created
     private void OnEnable() {
+        // get initialize bound tile
+        // for each new iteration/tick, we will get tiles from frontier which update constantly instead
+        InitializeWaterFrontier();
         spreadRoutine = StartCoroutine(SpreadLoop());
     }
 
@@ -41,6 +48,23 @@ public class WaterGenerating : MonoBehaviour {
         if (spreadRoutine != null)
             StopCoroutine(spreadRoutine);
     }
+
+    private void InitializeWaterFrontier() {
+        frontier.Clear();
+        visited.Clear();
+
+        // Refresh bounds so existing tiles placed in the editor are found
+        waterTilemap.CompressBounds();
+        BoundsInt bounds = waterTilemap.cellBounds;
+
+        foreach (Vector3Int pos in bounds.allPositionsWithin) {
+            if (waterTilemap.HasTile(pos)) {
+                frontier.Enqueue(pos);
+                visited.Add(pos);
+            }
+        }
+    }
+
 
     // Coroutine function
     private IEnumerator SpreadLoop(){
@@ -58,28 +82,27 @@ public class WaterGenerating : MonoBehaviour {
         The function will get all water tile exist and run a loop to check
         if any tile can be spread.
         */
-        List<Vector3Int> currentWaterCells = GetAllWaterCells(); 
-        // Using set to avoid duplicate cells
-        HashSet<Vector3Int> newWaterCells = new HashSet<Vector3Int>(); 
-
+        int spreadThisTick = 0; 
+        int countToProcess = frontier.Count; 
         Vector3Int[] directions = Dir4; 
 
-        foreach(Vector3Int cell in currentWaterCells){ 
+        // Process only the current batch of frontier cells
+        for (int i = 0; i < countToProcess; i++){ 
+            // prevent too much changes at a time
+            if(spreadThisTick >= maxSpreadPerTick) break;
+
+            Vector3Int current = frontier.Dequeue();
+
             foreach(Vector3Int direction in directions){
-                // prevent too much changes at a time
-                if(newWaterCells.Count >= maxSpreadPerTick) break;
+                Vector3Int neighbor = current + direction;
 
-                Vector3Int neighbor = cell + direction;
-
-                if(CanSpreadTo(neighbor)){
-                    newWaterCells.Add(neighbor);
+                if(!visited.Contains(neighbor) && CanSpreadTo(neighbor)){
+                    visited.Add(neighbor);
+                    waterTilemap.SetTile(neighbor, waterTile);
+                    frontier.Enqueue(neighbor);
+                    spreadThisTick++;
                 }
             }
-        }
-
-        // Add new water cells
-        foreach(Vector3Int cell in newWaterCells){
-            waterTilemap.SetTile(cell, waterTile);
         }
     }
 
@@ -109,21 +132,6 @@ public class WaterGenerating : MonoBehaviour {
         */ 
         // Tile.ColliderType colliderType = tilemap.GetColliderType(cell);
         // return colliderType == Tile.ColliderType.None;
-    }
-
-    // The method of getting water border tiles should be implemented 
-    // later on, after  we have conclude how our world grid system work
-    private List<Vector3Int> GetAllWaterCells() {
-        List<Vector3Int> cells = new List<Vector3Int>();
-        BoundsInt bounds = waterTilemap.cellBounds; 
-
-        // Check all the values inside the cells iteratively
-        foreach (Vector3Int position in bounds.allPositionsWithin){
-            if(waterTilemap.GetTile(position) != null)
-                cells.Add(position);
-        }
-
-        return cells; 
     }
 
 }
