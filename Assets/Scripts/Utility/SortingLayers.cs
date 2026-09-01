@@ -1,0 +1,24 @@
+using UnityEngine;
+
+/// <summary>
+/// Centralized reference for project Sorting Layers to prevent magic strings and typos.
+/// </summary>
+public static class SortingLayers
+{
+    public const string Default = "Default";
+    public const string WaterLayer = "Water Layer";
+    public const string GridLayer = "Grid Layer";
+    public const string StructureLayer = "Structure Layer";
+    public const string PreviewObjectLayer = "Preview Object Layer";
+    public const string LaborLayer = "Labor Layer";
+    public const string UILayer = "UI Layer";
+
+    // Pre-cached IDs for efficient renderer assignment without string lookups
+    public static readonly int DefaultId = SortingLayer.NameToID(Default);
+    public static readonly int WaterLayerId = SortingLayer.NameToID(WaterLayer);
+    public static readonly int GridLayerId = SortingLayer.NameToID(GridLayer);
+    public static readonly int StructureLayerId = SortingLayer.NameToID(StructureLayer);
+    public static readonly int PreviewObjectLayerId = SortingLayer.NameToID(PreviewObjectLayer);
+    public static readonly int LaborLayerId = SortingLayer.NameToID(LaborLayer);
+    public static readonly int UILayerId = SortingLayer.NameToID(UILayer);
+}

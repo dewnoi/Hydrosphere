@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: tile_000_0
+  m_Name: Water
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: -6334769580891051176, guid: 60531f04227f0c7a587b09d4eb42077f, type: 3}
+  m_Sprite: {fileID: 2488074373991328723, guid: fd6edce810f6bb877b7d391995f4fd5c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
