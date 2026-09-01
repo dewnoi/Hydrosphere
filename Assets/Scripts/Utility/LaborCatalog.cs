@@ -76,6 +76,13 @@ namespace Hydrosphere.Utility
         public static LaborSpecies GetRandomSpecies()
         {
             BuildKeysIfNeeded();
+
+            if (_speciesKeys.Length == 0)
+            {
+                Debug.LogWarning("[LaborCatalog] No species to pick from");
+                return LaborSpecies.None;
+            }
+            
             return _speciesKeys[Random.Range(0, _speciesKeys.Length)];
         }
 
