@@ -6,6 +6,8 @@ using Hydrosphere.Water;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 
+using Hydrosphere.Water; 
+
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
