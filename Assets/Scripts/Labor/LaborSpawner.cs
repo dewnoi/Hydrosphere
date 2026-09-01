@@ -9,7 +9,7 @@ namespace Hydrosphere.Labor
     {
         private const string k_SpawnedObjectPrefix = "Labor_";
 
-        // Remove when meter have real source
+        // Remove when meter has a real source
         private const float k_MinRandomMeter = 0.35f;
 
         // Inspector bar and declare init value
@@ -116,7 +116,7 @@ namespace Hydrosphere.Labor
             return laborObject.AddComponent<LaborUnit>();
         }
 
-        // Random point iaround the spawner
+        // Random point around the spawner
         private Vector2 GetRandomPositionInArea()
         {
             float halfWidth = _spawnAreaSize.x * 0.5f;

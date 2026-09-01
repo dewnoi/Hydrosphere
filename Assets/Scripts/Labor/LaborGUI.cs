@@ -4,12 +4,12 @@ using UnityEngine;
 namespace Hydrosphere.Labor
 {
     // Draw hover panel and detail panel
-    // Move to cnavas in the future
+    // Move to canvas in the future
     public class LaborGUI : MonoBehaviour
     {
         private const string k_GuiObjectName = "LaborGUI";
 
-        // Small panel that follow cursor
+        // Small panel that follows the cursor
         private const float k_HoverPanelWidth = 190f;
         private const float k_HoverPanelHeight = 108f;
         private const float k_CursorOffset = 16f;

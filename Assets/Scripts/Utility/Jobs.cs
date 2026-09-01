@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hydrosphere.Utility
 {
-    // Job list and display name (beautiful)
+    // Job list and display name for UI
     public static class Jobs
     {
         private static readonly Dictionary<JobType, string> _names =
@@ -21,7 +21,7 @@ namespace Hydrosphere.Utility
 
         private const string k_MissingName = "Unknown Job";
 
-        // For functioon want looping around jobs
+        // For function that want to loop around jobs
         private static JobType[] _allJobs;
 
         // Every real job for other file to read
