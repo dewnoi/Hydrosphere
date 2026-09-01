@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 665a28f5f938cbf43b027c779d86d214, type: 3}
   m_Name: Gorilla
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Utility.LaborDefinition
-  species: 6
-  displayName: Gorilla
-  bodyColor: {r: 0.35, g: 0.35, b: 0.4, a: 1}
-  stats:
-  - job: 1
-    value: 2
-  - job: 2
-    value: 1
-  - job: 3
-    value: 3
-  - job: 4
-    value: 5
-  - job: 5
-    value: 3
-  - job: 6
-    value: 4
-  - job: 7
-    value: 1
-  - job: 8
-    value: 1
+  _species: 6
+  _displayName: Gorilla
+  _bodyColor: {r: 0.35, g: 0.35, b: 0.4, a: 1}
+  _stats:
+  - _job: 1
+    _value: 2
+  - _job: 2
+    _value: 1
+  - _job: 3
+    _value: 3
+  - _job: 4
+    _value: 5
+  - _job: 5
+    _value: 3
+  - _job: 6
+    _value: 4
+  - _job: 7
+    _value: 1
+  - _job: 8
+    _value: 1

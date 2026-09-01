@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &588114951
+--- !u!1 &785983269
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,50 +127,42 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 588114953}
-  - component: {fileID: 588114952}
+  - component: {fileID: 785983271}
+  - component: {fileID: 785983270}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: LaborSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &588114952
+--- !u!114 &785983270
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 588114951}
+  m_GameObject: {fileID: 785983269}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9bcf5c890678044baccbbd77d8bd004, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborSpawner
-  laborPrefab: {fileID: 0}
-  spawnCount: 10
-  spawnAreaSize: {x: 10, y: 6}
-  spawnOnStart: 1
-  randomizeProficiency: 1
-  randomizeColor: 1
-  nameOptions:
-  - Sheep
-  - Eagle
-  - Beaver
-  - Monkey
-  - Horse
-  - Gorilla
---- !u!4 &588114953
+  _prefab: {fileID: 0}
+  _spawnCount: 12
+  _spawnAreaSize: {x: 10, y: 6}
+  _spawnOnStart: 1
+  _randomizeMeters: 1
+--- !u!4 &785983271
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 588114951}
+  m_GameObject: {fileID: 785983269}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.2735, y: 0.47226, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -318,4 +310,4 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 989642906}
-  - {fileID: 588114953}
+  - {fileID: 785983271}
