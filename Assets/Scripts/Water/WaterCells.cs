@@ -6,18 +6,18 @@ namespace Hydrosphere.Water
 {
     public class WaterCell {
         const int k_WaterAmountPerBlock = 1; 
-        [SerializeField] private float waterAmount; 
+        [SerializeField] private float _waterAmount; 
 
         public WaterCell(){
-            waterAmount = k_WaterAmountPerBlock;
+            _waterAmount = k_WaterAmountPerBlock;
         }
 
         public float GetWaterAmount(){
-            return waterAmount;
+            return _waterAmount;
         }
 
         public void SetWaterAmount(float amount){
-            waterAmount = amount; 
+            _waterAmount = amount; 
         }
     }
 }

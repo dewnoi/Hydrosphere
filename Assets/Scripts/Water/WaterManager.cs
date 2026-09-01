@@ -6,20 +6,20 @@ using UnityEngine.Tilemaps;
 namespace Hydrosphere.Water
 {
     public class WaterManager: MonoBehaviour {
-        [SerializeField] private WaterGenerating waterGenerator; 
-        [SerializeField] private Dictionary<Vector3Int, WaterCell> waterDictionary;
+        [SerializeField] private WaterGenerating _waterGenerator; 
+        [SerializeField] private Dictionary<Vector3Int, WaterCell> _waterDictionary;
     
         public Tilemap WaterTilemap;
         public Tile WaterTile; 
         public WaterGenerating WaterGenerator => waterGenerator; 
 
         public WaterManager(){ 
-            waterDictionary = new Dictionary<Vector3Int, WaterCell>();
+            _waterDictionary = new Dictionary<Vector3Int, WaterCell>();
         }
 
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){ 
-            waterGenerator.Enable(); 
+            _waterGenerator.Enable(); 
             Debug.Log("Water flow success!");
         }
 
@@ -68,7 +68,7 @@ namespace Hydrosphere.Water
 
         public void SetWaterTile(Vector3Int position){
             WaterTilemap.SetTile(position, WaterTile); 
-            waterDictionary[position] = new WaterCell(); 
+            _waterDictionary[position] = new WaterCell(); 
         }
 
         public TileBase Get(Vector3Int position){
