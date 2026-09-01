@@ -3,27 +3,27 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
+using Hydrosphere.Water; 
+
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int MAX_SPREAD = 100;
     private const float SPREAD_INTERVAL = 0.5f;
     // Distant to neighbors
     private static readonly Vector3Int[] Dir4 = new Vector3Int[] {
-        new Vector3Int(0, 1, 0), //up
-        new Vector3Int(0, -1, 0), // down
-        new Vector3Int(-1, 0 , 0), // left
-        new Vector3Int(1, 0, 0), //right 
+        Vector3Int.up,
+        Vector3Int.down,
+        Vector3Int.left,
+        Vector3Int.right
     };
 
     // Tilemaps
-    public Tilemap WaterTilemap;
-    public Tilemap gridTilemap;
-
-    // Tiles
-    public Tile WaterTile; 
+    public Tilemap GridTilemap;
 
     public float SpreadInterval = SPREAD_INTERVAL; 
     public int MaxSpreadPerTick = MAX_SPREAD; 
+
+    public WaterManager WaterManager; 
 
     /*
     Coroutine is similar to Update() but with more freely time manipulation
@@ -37,14 +37,14 @@ public class WaterGenerating : MonoBehaviour {
 
     // **Funtions**
     // Run when object was created
-    public void OnEnable() {
+    public void Enable() {
         // get initialize bound tile
         // for each new iteration/tick, we will get tiles from frontier which update constantly instead
         InitializeWaterFrontier();
         spreadRoutine = StartCoroutine(spreadLoop());
     }
 
-    public void OnDisable(){ 
+    public void Disable(){ 
         if (spreadRoutine != null)
             StopCoroutine(spreadRoutine);
     }
@@ -54,15 +54,12 @@ public class WaterGenerating : MonoBehaviour {
         visited.Clear();
 
         // Refresh bounds so existing tiles placed in the editor are found
-        WaterTilemap.CompressBounds();
-        BoundsInt bounds = WaterTilemap.cellBounds;
+        visited =  WaterManager.GetWaterBoundCells();
 
-        foreach (Vector3Int pos in bounds.allPositionsWithin) {
-            if (WaterTilemap.HasTile(pos)) {
-                frontier.Enqueue(pos);
-                visited.Add(pos);
-            }
+        foreach (Vector3Int pos in visited){ 
+            frontier.Enqueue(pos);
         }
+    
     }
 
 
@@ -70,13 +67,12 @@ public class WaterGenerating : MonoBehaviour {
     private IEnumerator spreadLoop(){
         var wait = new WaitForSeconds(SpreadInterval);
         // Loop update water terrain
-        while(true){
-            SpreadWaterTick();
+        while(spreadWaterTick()){
             yield return wait; 
         }
     }
 
-    private void SpreadWaterTick(){ 
+    private bool spreadWaterTick(){ 
         /* 
         The main spreading water function.
         The function will get all water tile exist and run a loop to check
@@ -85,6 +81,10 @@ public class WaterGenerating : MonoBehaviour {
         int spreadThisTick = 0; 
         int countToProcess = frontier.Count; 
         Vector3Int[] directions = Dir4; 
+
+        // No more water to flow
+        if (countToProcess == 0)
+            return false; 
 
         // Process only the current batch of frontier cells
         for (int i = 0; i < countToProcess; i++){ 
@@ -98,21 +98,24 @@ public class WaterGenerating : MonoBehaviour {
 
                 if(!visited.Contains(neighbor) && canSpreadTo(neighbor)){
                     visited.Add(neighbor);
-                    WaterTilemap.SetTile(neighbor, WaterTile);
+
+                    WaterManager.SetWaterTile(neighbor);
                     frontier.Enqueue(neighbor);
                     spreadThisTick++;
                 }
             }
         }
+
+        return true;
     }
 
     private bool canSpreadTo(Vector3Int cell){
         // already is a water tile 
-        if (WaterTilemap.GetTile(cell) != null)
+        if (WaterManager.Get(cell))
             return false; 
 
         // else check whether the current position has no grid so it can spread
-        return notCollision(gridTilemap, cell); 
+        return notCollision(GridTilemap, cell); 
     }
 
     private bool notCollision(Tilemap tilemap, Vector3Int cell){
