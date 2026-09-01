@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8195352bfc85bef4582528f1dc225a68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.StoneStructure
-  data: {fileID: 11400000, guid: c6f547d7356e80b4b86bb89dc6fbbe16, type: 2}
+  _data: {fileID: 11400000, guid: c6f547d7356e80b4b86bb89dc6fbbe16, type: 2}
 --- !u!4 &305145408
 Transform:
   m_ObjectHideFlags: 0
@@ -253,21 +253,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b5f2ce0f36e8fd43ad7b4ffd2e81887, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.PlacementController
-  GridManager: {fileID: 1117614732}
-  Options:
-  - prefab: {fileID: 1246728492}
-    data: {fileID: 11400000, guid: 77931c6821ac98043ae35f20506bee4d, type: 2}
-  - prefab: {fileID: 305145406}
-    data: {fileID: 11400000, guid: c6f547d7356e80b4b86bb89dc6fbbe16, type: 2}
+  _gridManager: {fileID: 1117614732}
+  _options:
   - prefab: {fileID: 1875086795}
     data: {fileID: 11400000, guid: fe84aede735deac4d8c893cc4dc41866, type: 2}
+  - prefab: {fileID: 305145406}
+    data: {fileID: 11400000, guid: c6f547d7356e80b4b86bb89dc6fbbe16, type: 2}
+  - prefab: {fileID: 1246728492}
+    data: {fileID: 11400000, guid: 77931c6821ac98043ae35f20506bee4d, type: 2}
   - prefab: {fileID: 642291801}
     data: {fileID: 11400000, guid: 2b4371d8ede16fb488da92e9566feca0, type: 2}
-  ValidColor: {r: 0, g: 1, b: 0, a: 0.1}
-  InvalidColor: {r: 1, g: 0, b: 0, a: 0.1}
-  FlowTileColor: {r: 1, g: 1, b: 1, a: 0.1}
-  InflowTileSprite: {fileID: 7482667652216324306, guid: 136d3568454a4564e92ce4e756ab5f15, type: 3}
-  OutflowTileSprite: {fileID: 7482667652216324306, guid: 7fa8dbf8fa364b947bb732972915868a, type: 3}
+  _validColor: {r: 0, g: 1, b: 0, a: 0.1}
+  _invalidColor: {r: 1, g: 0, b: 0, a: 0.1}
+  _flowTileColor: {r: 1, g: 1, b: 1, a: 0.1}
+  _inflowTileSprite: {fileID: 7482667652216324306, guid: 136d3568454a4564e92ce4e756ab5f15, type: 3}
+  _outflowTileSprite: {fileID: 7482667652216324306, guid: 7fa8dbf8fa364b947bb732972915868a, type: 3}
 --- !u!4 &380525622
 Transform:
   m_ObjectHideFlags: 0
@@ -593,7 +593,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68ff6272bcd11c640bcebbac033b6437, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.WaterGateStructure
-  data: {fileID: 11400000, guid: 2b4371d8ede16fb488da92e9566feca0, type: 2}
+  _data: {fileID: 11400000, guid: 2b4371d8ede16fb488da92e9566feca0, type: 2}
 --- !u!4 &642291804
 Transform:
   m_ObjectHideFlags: 0
@@ -638,9 +638,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27a18ed2979a3f4ba3ebb817b0100a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.GridManagerStub
-  gridWidth: 21
-  gridHeight: 10
-  cellSize: 1
+  _gridWidth: 21
+  _gridHeight: 10
+  _cellSize: 1
 --- !u!4 &1117614733
 Transform:
   m_ObjectHideFlags: 0
@@ -745,7 +745,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d93a8737e1727b54e94655b74a0c8334, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.HouseStructure
-  data: {fileID: 11400000, guid: 77931c6821ac98043ae35f20506bee4d, type: 2}
+  _data: {fileID: 11400000, guid: 77931c6821ac98043ae35f20506bee4d, type: 2}
 --- !u!4 &1246728495
 Transform:
   m_ObjectHideFlags: 0
@@ -791,7 +791,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8195352bfc85bef4582528f1dc225a68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.TreeStructure
-  data: {fileID: 11400000, guid: fe84aede735deac4d8c893cc4dc41866, type: 2}
+  _data: {fileID: 11400000, guid: fe84aede735deac4d8c893cc4dc41866, type: 2}
 --- !u!4 &1875086797
 Transform:
   m_ObjectHideFlags: 0
