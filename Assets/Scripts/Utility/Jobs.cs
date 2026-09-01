@@ -24,12 +24,12 @@ namespace Hydrosphere.Utility
         // For functioon want looping around jobs
         private static JobType[] allJobs;
 
-        // Every real job
+        // Every real job for other file to read
         public static IReadOnlyList<JobType> All
         {
             get
             {
-                buildAllIfNeeded();
+                BuildAllIfNeeded();
                 return allJobs;
             }
         }
@@ -45,7 +45,7 @@ namespace Hydrosphere.Utility
             return MISSING_NAME;
         }
 
-        private static void buildAllIfNeeded()
+        private static void BuildAllIfNeeded()
         {
             if (allJobs != null)
             {
