@@ -6,10 +6,13 @@ using Hydrosphere.Water;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 
+using Hydrosphere.Water; 
+
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
     private const float k_MaxInterval = 0.5f;
+<<<<<<< HEAD
     private const int k_MinimumGroundLevel = 0; 
     [Header("Dependecies")]
     [SerializeField] private float _spreadInterval = k_MaxInterval; 
@@ -18,6 +21,32 @@ public class WaterGenerating : MonoBehaviour {
     public float SpreadInterval => _spreadInterval; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
     [SerializeField] private int _subStepsPerTick = 1;
+=======
+    // Distant to neighbors
+<<<<<<< HEAD
+    private static readonly Vector3Int[] _dir4 = new Vector3Int[] {
+=======
+    private static readonly Vector3Int[] Dir4 = new Vector3Int[] {
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+        Vector3Int.up,
+        Vector3Int.down,
+        Vector3Int.left,
+        Vector3Int.right
+    };
+
+<<<<<<< HEAD
+    public float SpreadInterval = k_MaxInterval; 
+    public int MaxSpreadPerTick = k_MaxSpread; 
+=======
+    // Tilemaps
+    public Tilemap GridTilemap;
+
+    public float SpreadInterval = SPREAD_INTERVAL; 
+    public int MaxSpreadPerTick = MAX_SPREAD; 
+
+    public WaterManager WaterManager; 
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+>>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
 
     public WaterManager WaterManager; 
     public TileManager TileManager; 
@@ -65,19 +94,40 @@ public class WaterGenerating : MonoBehaviour {
         _queued.Clear();
         
         // Refresh bounds so existing tiles placed in the editor are found
+<<<<<<< HEAD
         foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
             _frontier.Enqueue(pos);
             _queued.Add(pos); 
+=======
+<<<<<<< HEAD
+        _visited =  TileManager.GetWaterBoundCells();
+
+        foreach (Vector3Int pos in _visited){ 
+            _frontier.Enqueue(pos);
+=======
+        visited =  WaterManager.GetWaterBoundCells();
+
+        foreach (Vector3Int pos in visited){ 
+            frontier.Enqueue(pos);
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+>>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
         }
     
     }
 
 
     // Coroutine function
+<<<<<<< HEAD
     private IEnumerator SpreadLoop(){
         var wait = new WaitForSeconds(_spreadInterval);
         // Loop update water terrain
         while(_frontier.Count > 0){
+=======
+    private IEnumerator spreadLoop(){
+        var wait = new WaitForSeconds(SpreadInterval);
+        // Loop update water terrain
+        while(spreadWaterTick()){
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
             yield return wait; 
             for (int i = 0; i < _subStepsPerTick && _frontier.Count > 0; i++)
                 SpreadWaterTick();
@@ -85,7 +135,11 @@ public class WaterGenerating : MonoBehaviour {
         WaterManager.IsWaterFlow = false;
     }
 
+<<<<<<< HEAD
     private void SpreadWaterTick(){ 
+=======
+    private bool spreadWaterTick(){ 
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
         /* 
         The main spreading water function.
         The function will get all water tile exist and run a loop to check
@@ -95,12 +149,28 @@ public class WaterGenerating : MonoBehaviour {
         _visited.Clear();
         var batch = new List<Vector3Int>(); 
 
+<<<<<<< HEAD
         // Process only the current batch of _frontier cells
+<<<<<<< HEAD
         while (_frontier.Count > 0 && processedThisTick < _maxSpreadPerTick){
+=======
+=======
+        // No more water to flow
+        if (countToProcess == 0)
+            return false; 
+
+        // Process only the current batch of frontier cells
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+        for (int i = 0; i < countToProcess; i++){ 
+            // prevent too much changes at a time
+            if(spreadThisTick >= MaxSpreadPerTick) break;
+
+>>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
             Vector3Int current = _frontier.Dequeue();
 
             _queued.Remove(current); 
 
+<<<<<<< HEAD
             if (!_visited.Add(current)) continue; 
 
             batch.Add(current); 
@@ -118,6 +188,23 @@ public class WaterGenerating : MonoBehaviour {
                 batch.Add(downCell);                
                 // Not spread laterally if falling down 
                 continue;
+=======
+<<<<<<< HEAD
+                if(!_visited.Contains(neighbor) && CanSpreadTo(neighbor)){
+                    _visited.Add(neighbor);
+
+                    WaterManager.SetWaterTile(neighbor);
+                    _frontier.Enqueue(neighbor);
+=======
+                if(!visited.Contains(neighbor) && canSpreadTo(neighbor)){
+                    visited.Add(neighbor);
+
+                    WaterManager.SetWaterTile(neighbor);
+                    frontier.Enqueue(neighbor);
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+                    spreadThisTick++;
+                }
+>>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
             }
 
             foreach (Vector3Int dir in TileDirection.HorizontalDirections){
@@ -155,9 +242,15 @@ public class WaterGenerating : MonoBehaviour {
                 Requeue(below);
 
         }
+
+        return true;
     }
 
+<<<<<<< HEAD
 
+=======
+<<<<<<< HEAD
+>>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
     private bool CanSpreadTo(Vector3Int cell){
         // Limit the world depth
         if (cell.z < k_MinimumGroundLevel) return false;
@@ -167,5 +260,19 @@ public class WaterGenerating : MonoBehaviour {
 
         return true; 
 
+<<<<<<< HEAD
+=======
+        
+        // return  NotCollision(cell)
+=======
+    private bool canSpreadTo(Vector3Int cell){
+        // already is a water tile 
+        if (WaterManager.Get(cell))
+            return false; 
+
+        // else check whether the current position has no grid so it can spread
+        return notCollision(GridTilemap, cell); 
+>>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+>>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
     }
 }
