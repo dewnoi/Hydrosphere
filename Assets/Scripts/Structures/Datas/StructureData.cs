@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /* namespace is subject to change */
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
-    [CreateAssetMenu(fileName = "NewStructureData", menuName = "WaterCity/Structure Data")]
+    [CreateAssetMenu(fileName = "NewStructureData", menuName = "Hydrosphere/Structure Data")]
     public class StructureData : ScriptableObject
     {
         public string StructureName;
@@ -11,4 +11,3 @@ namespace WaterCity.Structures
         public Sprite Sprite;
     }
 }
-

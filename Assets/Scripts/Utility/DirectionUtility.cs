@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace WaterCity.Utility
+namespace Hydrosphere.Utility
 {
     public static class DirectionUtility
     {
@@ -22,7 +22,7 @@ namespace WaterCity.Utility
             }
         }
 
-        public static List<Vector2Int> GetEdgeCells(Vector2Int Size, Vector2Int Origin, CardinalDirection direction)
+        public static List<Vector2Int> GetEdgeCells(Vector2Int size, Vector2Int origin, CardinalDirection direction)
         {
             /*
                 What it do is find a border grid cood (x,y)
@@ -33,22 +33,22 @@ namespace WaterCity.Utility
             if (direction == CardinalDirection.North || direction == CardinalDirection.South)
             {
                 int edgeY = direction == CardinalDirection.North
-                    ? Origin.y + Size.y - 1 : Origin.y;
+                    ? origin.y + size.y - 1 : origin.y;
 
-                for (int x = 0; x < Size.x; x++)
+                for (int x = 0; x < size.x; x++)
                 {
-                    Vector2Int edgeCell = new Vector2Int(Origin.x + x, edgeY);
+                    Vector2Int edgeCell = new Vector2Int(origin.x + x, edgeY);
                     result.Add(edgeCell + offset);
                 }
             }
             else
             {
                 int edgeX = direction == CardinalDirection.East
-                    ? Origin.x + Size.x - 1 : Origin.x;
+                    ? origin.x + size.x - 1 : origin.x;
 
-                for (int y = 0; y < Size.y; y++)
+                for (int y = 0; y < size.y; y++)
                 {
-                    Vector2Int edgeCell = new Vector2Int(edgeX, Origin.y + y);
+                    Vector2Int edgeCell = new Vector2Int(edgeX, origin.y + y);
                     result.Add(edgeCell + offset);
                 }
             }

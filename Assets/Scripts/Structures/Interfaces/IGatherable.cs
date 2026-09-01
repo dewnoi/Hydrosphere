@@ -1,6 +1,6 @@
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     public interface IGatherable
     {

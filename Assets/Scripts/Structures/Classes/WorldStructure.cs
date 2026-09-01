@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     public abstract class WorldStructure : Structure
     {

@@ -1,29 +1,29 @@
 using UnityEngine;
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     public class GatherableStructure : WorldStructure, IGatherable
     {
         // This will allow us to create multiple variant of tree in term of resource root.
-        private GatherableStructureData GatherData => (GatherableStructureData)data;
-        private int gatherAmount = 0;
-        private int remainingGathers;
+        private GatherableStructureData GatherData => (GatherableStructureData)_data;
+        private int _gatherAmount = 0;
+        private int _remainingGathers;
 
         private void Awake()
         {
-            remainingGathers = Random.Range(GatherData.MinGathers, GatherData.MaxGathers);
-            gatherAmount = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
+            _remainingGathers = Random.Range(GatherData.MinGathers, GatherData.MaxGathers);
+            _gatherAmount = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
         }
 
         public ResourceType GatherType => GatherData.GatherType;
-        public int GatherAmount => gatherAmount;
+        public int GatherAmount => _gatherAmount;
 
         // NOTE : My plan is wait for Labor and Resource system to be stable to implement it further, the only reason I halfly implement is due to Interface.
         public void OnGathered()
         {
-            remainingGathers -= 1;
-            if (remainingGathers <= 0 )
+            _remainingGathers -= 1;
+            if (_remainingGathers <= 0)
             {
                 Destroy(gameObject);
             }

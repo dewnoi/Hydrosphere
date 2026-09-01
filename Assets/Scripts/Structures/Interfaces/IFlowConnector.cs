@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     // Interface for Structure that has inflow and outflow. (Pond, Dam, WaterGate etc.)
     public interface IFlowConnector

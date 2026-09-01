@@ -1,10 +1,10 @@
 using UnityEngine;
 using System.Collections.Generic;
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
-    [CreateAssetMenu(fileName = "NewBuildableStructureData", menuName = "WaterCity/Buildable Structure Data")]
+    [CreateAssetMenu(fileName = "NewBuildableStructureData", menuName = "Hydrosphere/Buildable Structure Data")]
     public class BuildableStructureData : StructureData
     {
         public List<ResourceAmount> RequiredResource;

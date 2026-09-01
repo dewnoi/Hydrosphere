@@ -1,4 +1,4 @@
-namespace WaterCity.Utility
+namespace Hydrosphere.Utility
 {
     public enum CardinalDirection
     {

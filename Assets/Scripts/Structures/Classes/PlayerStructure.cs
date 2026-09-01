@@ -1,27 +1,27 @@
 using UnityEngine;
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     public abstract class PlayerStructure : Structure
     {
-        protected CardinalDirection FacingDirection = CardinalDirection.North;
+        protected CardinalDirection _facingDirection = CardinalDirection.North;
 
         public void RotateClockwise()
         {
-            switch (FacingDirection)
+            switch (_facingDirection)
             {
                 case CardinalDirection.North:
-                    FacingDirection = CardinalDirection.East;
+                    _facingDirection = CardinalDirection.East;
                     break;
                 case CardinalDirection.East:
-                    FacingDirection = CardinalDirection.South;
+                    _facingDirection = CardinalDirection.South;
                     break;
                 case CardinalDirection.South:
-                    FacingDirection = CardinalDirection.West;
+                    _facingDirection = CardinalDirection.West;
                     break;
                 case CardinalDirection.West:
-                    FacingDirection = CardinalDirection.North;
+                    _facingDirection = CardinalDirection.North;
                     break;
             }
         }

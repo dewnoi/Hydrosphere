@@ -1,9 +1,9 @@
 using UnityEngine;
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
-    [CreateAssetMenu(fileName = "NewProducerStructureData", menuName = "WaterCity/Producer Structure Data")]
+    [CreateAssetMenu(fileName = "NewProducerStructureData", menuName = "Hydrosphere/Producer Structure Data")]
     public class ProducerStructureData : BuildableStructureData
     {
         public ResourceType OutputType = ResourceType.Water;

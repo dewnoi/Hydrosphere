@@ -1,8 +1,8 @@
-using UnityEngine;
+using Hydrosphere.Utility;
 using System.Collections.Generic;
-using WaterCity.Utility;
+using UnityEngine;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     [CreateAssetMenu(fileName = "NewProducerConsumerData", menuName = "WaterCity/Producer-Consumer Structure Data")]
     public class ProducerConsumerStructureData : BuildableStructureData

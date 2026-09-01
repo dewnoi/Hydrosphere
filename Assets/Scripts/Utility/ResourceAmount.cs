@@ -1,9 +1,9 @@
-namespace WaterCity.Utility
+namespace Hydrosphere.Utility
 {
     [System.Serializable]
     public struct ResourceAmount
     {
-        public ResourceType type;
-        public float amount;
+        public ResourceType Type;
+        public float Amount;
     }
 }

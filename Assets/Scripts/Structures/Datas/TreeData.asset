@@ -18,5 +18,5 @@ MonoBehaviour:
   GatherType: 1
   MinGatherAmount: 3
   MaxGatherAmount: 8
-  MinGathers: 2
+  MinGathers: 3
   MaxGathers: 5

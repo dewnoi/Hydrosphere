@@ -1,9 +1,9 @@
 using UnityEngine;
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
-    [CreateAssetMenu(fileName = "NewGatherableStructureData ", menuName = "WaterCity/Gatherable Structure Data")]
+    [CreateAssetMenu(fileName = "NewGatherableStructureData ", menuName = "Hydrosphere/Gatherable Structure Data")]
     public class GatherableStructureData : StructureData
     {
         public ResourceType GatherType = ResourceType.Wood;

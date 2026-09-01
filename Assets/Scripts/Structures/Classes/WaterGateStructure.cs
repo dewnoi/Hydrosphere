@@ -1,20 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
-using WaterCity.Utility;
+using Hydrosphere.Utility;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     public class WaterGateStructure : PlayerStructure, IProducer, IConsumer, IFlowConnector
     {
-        private ProducerConsumerStructureData WaterGateData => (ProducerConsumerStructureData)data;
+        private ProducerConsumerStructureData WaterGateData => (ProducerConsumerStructureData)_data;
 
         // NOTE : RequiredResource exist in this state for visualizing what we have to do next
         public IReadOnlyList<ResourceAmount> RequiredResource => WaterGateData.RequiredResource;
         public IReadOnlyList<ResourceAmount> Inputs => WaterGateData.Inputs;
 
-        public List<Vector2Int> OutflowCells => DirectionUtility.GetEdgeCells(Size, GridPosition, FacingDirection);
-        public List<Vector2Int> InflowCells => DirectionUtility.GetEdgeCells(Size, GridPosition, DirectionUtility.GetOppositeDirection(FacingDirection));
-        private float CurrentOutputRate = 0f;
+        public List<Vector2Int> OutflowCells => DirectionUtility.GetEdgeCells(Size, GridPosition, _facingDirection);
+        public List<Vector2Int> InflowCells => DirectionUtility.GetEdgeCells(Size, GridPosition, DirectionUtility.GetOppositeDirection(_facingDirection));
+        private float _currentOutputRate = 0f;
 
         public ResourceType OutputType => WaterGateData.OutputType;
         public float OutputRate => CurrentInputRate;
@@ -26,9 +26,9 @@ namespace WaterCity.Structures
             {
                 foreach (ResourceAmount input in Inputs)
                 {
-                    if (input.type == ResourceType.Water)
+                    if (input.Type == ResourceType.Water)
                     {
-                        return input.amount;
+                        return input.Amount;
                     }
                 }
                 return 0f;
@@ -37,7 +37,7 @@ namespace WaterCity.Structures
 
         public void SetOutputRate(float rate)
         {
-            CurrentOutputRate = Mathf.Clamp(rate, 0f, CurrentInputRate);
+            _currentOutputRate = Mathf.Clamp(rate, 0f, CurrentInputRate);
         }
     }
 }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace WaterCity.Structures
+namespace Hydrosphere.Structures
 {
     [System.Serializable]
     public struct PlaceableOption
@@ -15,25 +15,25 @@ namespace WaterCity.Structures
 
     public class PlacementController : MonoBehaviour
     {
-        [SerializeField] private GridManagerStub GridManager;
-        [SerializeField] private PlaceableOption[] Options;
+        [SerializeField] private GridManagerStub _gridManager;
+        [SerializeField] private PlaceableOption[] _options;
 
-        [SerializeField] private Color ValidColor = new Color(0f, 1f, 0f, 0.1f);
-        [SerializeField] private Color InvalidColor = new Color(1f, 0f, 0f, 0.1f);
-        [SerializeField] private Color FlowTileColor = new Color(1f, 1f, 1f, 0.1f);
+        [SerializeField] private Color _validColor = new Color(0f, 1f, 0f, 0.1f);
+        [SerializeField] private Color _invalidColor = new Color(1f, 0f, 0f, 0.1f);
+        [SerializeField] private Color _flowTileColor = new Color(1f, 1f, 1f, 0.1f);
 
-        [SerializeField] private Sprite InflowTileSprite;
-        [SerializeField] private Sprite OutflowTileSprite;
+        [SerializeField] private Sprite _inflowTileSprite;
+        [SerializeField] private Sprite _outflowTileSprite;
 
-        private List<GameObject> FlowTileInstances = new List<GameObject>();
+        private List<GameObject> _flowTileInstances = new List<GameObject>();
 
 
-        private int SelectedIndex = 0;
+        private int _selectedIndex = 0;
 
-        private GameObject PreviewInstance;
-        private SpriteRenderer PreviewRenderer;
+        private GameObject _previewInstance;
+        private SpriteRenderer _previewRenderer;
 
-        private PlaceableOption CurrentOption => Options[SelectedIndex];
+        private PlaceableOption CurrentOption => _options[_selectedIndex];
 
         private void Start()
         {
@@ -58,7 +58,7 @@ namespace WaterCity.Structures
             //// NOTE: the Sprite have not implement rotate yet since it require drawing, you may test this using WaterGate object
             if (Keyboard.current.rKey.wasPressedThisFrame)
             {
-                PlayerStructure playerStructure = PreviewInstance.GetComponent<PlayerStructure>();
+                PlayerStructure playerStructure = _previewInstance.GetComponent<PlayerStructure>();
                 if (playerStructure != null)
                 {
                     playerStructure.RotateClockwise();
@@ -77,34 +77,34 @@ namespace WaterCity.Structures
             //Cycle building options
             if (index == 1)
             {
-                SelectedIndex = (SelectedIndex - 1 + Options.Length) % Options.Length;
+                _selectedIndex = (_selectedIndex - 1 + _options.Length) % _options.Length;
             }
             else if (index == 2)
             {
-                SelectedIndex = (SelectedIndex + 1) % Options.Length;
+                _selectedIndex = (_selectedIndex + 1) % _options.Length;
             }
 
-            Destroy(PreviewInstance);
+            Destroy(_previewInstance);
             SpawnPreview();
         }
 
         private void SpawnPreview()
         {
-            PreviewInstance = Instantiate(CurrentOption.prefab);
-            PreviewRenderer = PreviewInstance.GetComponent<SpriteRenderer>();
+            _previewInstance = Instantiate(CurrentOption.prefab);
+            _previewRenderer = _previewInstance.GetComponent<SpriteRenderer>();
 
-            PreviewRenderer.sprite = CurrentOption.data.Sprite;
-            PreviewInstance.transform.localScale = new Vector3(CurrentOption.data.Size.x, CurrentOption.data.Size.y, 1f);
+            _previewRenderer.sprite = CurrentOption.data.Sprite;
+            _previewInstance.transform.localScale = new Vector3(CurrentOption.data.Size.x, CurrentOption.data.Size.y, 1f);
         }
 
         private void UpdateFlowTiles(Structure structure)
         {
             // Clear old flowtile first
-            foreach (GameObject tile in FlowTileInstances)
+            foreach (GameObject tile in _flowTileInstances)
             {
                 Destroy(tile);
             }
-            FlowTileInstances.Clear();
+            _flowTileInstances.Clear();
 
             //Check whether its IFLOW if so draw flowtile
 
@@ -112,12 +112,12 @@ namespace WaterCity.Structures
             {
                 foreach (Vector2Int cell in connector.OutflowCells)
                 {
-                    SpawnFlowTile(cell, OutflowTileSprite);
+                    SpawnFlowTile(cell, _outflowTileSprite);
                 }
 
                 foreach (Vector2Int cell in connector.InflowCells)
                 {
-                    SpawnFlowTile(cell, InflowTileSprite);
+                    SpawnFlowTile(cell, _inflowTileSprite);
                 }
             }
         }
@@ -128,10 +128,10 @@ namespace WaterCity.Structures
             SpriteRenderer renderer = tile.AddComponent<SpriteRenderer>();
 
             renderer.sprite = sprite;
-            renderer.color = FlowTileColor;
-            tile.transform.position = GridManager.CellToWorld(cell);
+            renderer.color = _flowTileColor;
+            tile.transform.position = _gridManager.CellToWorld(cell);
 
-            FlowTileInstances.Add(tile);
+            _flowTileInstances.Add(tile);
         }
 
         private void UpdatePreview()
@@ -139,15 +139,15 @@ namespace WaterCity.Structures
             // Update preview, if it placable the sprite will be mask with green. if not, red.
             // NOTE : Keep in mind tha this is STC due to i havent implemented depth and height yet.
             Vector2Int cell = GetMouseCell();
-            Vector3 worldPosition = GridManager.CellToWorld(cell);
+            Vector3 worldPosition = _gridManager.CellToWorld(cell);
 
-            PreviewInstance.transform.position = worldPosition;
+            _previewInstance.transform.position = worldPosition;
 
-            Structure structure = PreviewInstance.GetComponent<Structure>();
+            Structure structure = _previewInstance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
 
-            bool canPlace = GridManager.CanPlace(cell, CurrentOption.data.Size);
-            PreviewRenderer.color = canPlace ? ValidColor : InvalidColor;
+            bool canPlace = _gridManager.CanPlace(cell, CurrentOption.data.Size);
+            _previewRenderer.color = canPlace ? _validColor : _invalidColor;
 
             UpdateFlowTiles(structure);
         }
@@ -161,7 +161,7 @@ namespace WaterCity.Structures
             );
             worldPosition.z = 0f;
 
-            return GridManager.WorldToCell(worldPosition);
+            return _gridManager.WorldToCell(worldPosition);
         }
 
         private void TryPlaceAtMouse()
@@ -169,15 +169,15 @@ namespace WaterCity.Structures
             // Try first, if it legit then place.
             Vector2Int cell = GetMouseCell();
 
-            if (!GridManager.CanPlace(cell, CurrentOption.data.Size))
+            if (!_gridManager.CanPlace(cell, CurrentOption.data.Size))
             {
                 Debug.Log($"[DEBUG] Cannot place on {cell}");
                 return;
             }
 
-            GridManager.Place(cell, CurrentOption.data.Size);
+            _gridManager.Place(cell, CurrentOption.data.Size);
 
-            GameObject instance = Instantiate(CurrentOption.prefab, GridManager.CellToWorld(cell), Quaternion.identity);
+            GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.CellToWorld(cell), Quaternion.identity);
             Structure structure = instance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
         }
