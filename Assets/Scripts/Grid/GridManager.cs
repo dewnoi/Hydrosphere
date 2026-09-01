@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Manages grid data, occupancy, and isometric coordinate conversion.
+/// Independent of Tilemap and visual logic.
+/// </summary>
+public class GridManager : MonoBehaviour
+{
+    [SerializeField] private Grid unityGrid;
+    [SerializeField] private int mapSizeX = 20;
+    [SerializeField] private int mapSizeY = 20;
+
+    private readonly Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
+    private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
+    private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+
+    /// <summary>
+    /// Initializes all cells with a temporary default terrain.
+    /// Biome generation will overwrite terrain data later.
+    /// </summary>
+    private void InitializeGrid(){
+        for (int x = 0; x < mapSizeX; x++)
+            for (int y = 0; y < mapSizeY; y++){
+                var pos = new Vector3Int(x, y, 0);
+                cells[pos] = new GridCell(pos, TerrainType.Loam); // Temporary default terrain until biome generation from the weather system is ready
+            }
+    }
+
+    private void Awake(){
+        InitializeGrid();
+    }
+
+    public bool TryGetCell(Vector3Int pos, out GridCell cell) 
+        => cells.TryGetValue(pos, out cell);
+
+    /// <summary>
+    /// Checks whether all cells in the specified area are available for placement.
+    /// </summary>
+    public bool CanPlace(Vector2Int origin, Vector2Int size){
+        for (int x = 0; x < size.x; x++)
+            for (int y = 0; y < size.y; y++){
+                var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
+                if (!cells.ContainsKey(pos) || occupiedCells.Contains(pos))
+                    return false;
+            }
+        return true;
+    }
+
+    /// <summary>
+    /// Marks all cells in the specified area as occupied by the placed object.
+    /// </summary>
+    public void Place(Vector2Int origin, Vector2Int size, GameObject placedObject)
+    {
+        for (int x = 0; x < size.x; x++)
+            for (int y = 0; y < size.y; y++)
+            {
+                var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
+                occupiedCells.Add(pos);
+                placedObjects[pos] = placedObject;
+            }
+    }
+
+    public void Remove(Vector2Int origin, Vector2Int size)
+    {
+        for (int x = 0; x < size.x; x++)
+            for (int y = 0; y < size.y; y++)
+            {
+                var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
+                occupiedCells.Remove(pos);
+
+                if (placedObjects.TryGetValue(pos, out GameObject obj))
+                {
+                    if (obj != null) Destroy(obj);
+                    placedObjects.Remove(pos);
+                }
+            }
+    }
+
+    //Screen to Grid (isometric)
+    public Vector2Int WorldToCell(Vector3 worldPosition){
+        Vector3Int cell3D = unityGrid.WorldToCell(worldPosition);
+        return new Vector2Int(cell3D.x, cell3D.y);
+    }
+
+    //Grid to Screen (isometric)
+    public Vector3 CellToWorld(Vector2Int cell){
+        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+        return unityGrid.GetCellCenterWorld(cell3D);
+    }
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.yellow;
+
+        Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
+        Vector3 cornerX0 = CellToWorld(new Vector2Int(mapSizeX, 0));
+        Vector3 corner0Y = CellToWorld(new Vector2Int(0, mapSizeY));
+        Vector3 cornerXY = CellToWorld(new Vector2Int(mapSizeX, mapSizeY));
+
+        Gizmos.DrawLine(corner00, cornerX0);
+        Gizmos.DrawLine(cornerX0, cornerXY);
+        Gizmos.DrawLine(cornerXY, corner0Y);
+        Gizmos.DrawLine(corner0Y, corner00);
+    }
+
+    public IEnumerable<GridCell> GetAllCells() => cells.Values;
+
+    public Vector3 CellSize => unityGrid.cellSize;
+}
