@@ -7,15 +7,15 @@ namespace Hydrosphere.Utility
     public static class LaborCatalog
     {
         // Returned when the species is not in the table
-        private const int MISSING_STAT = 0;
+        private const int k_MissingStat = 0;
 
         // Folder under any Resources folder
-        private const string ASSET_FOLDER = "Labor";
+        private const string k_AssetFolder = "Labor";
 
-        private static Dictionary<LaborSpecies, LaborDefinition> table;
+        private static Dictionary<LaborSpecies, LaborDefinition> _table;
 
         // For testing random labor
-        private static LaborSpecies[] speciesKeys;
+        private static LaborSpecies[] _speciesKeys;
 
         // For other to read
         public static int Count
@@ -23,7 +23,7 @@ namespace Hydrosphere.Utility
             get
             {
                 LoadIfNeeded();
-                return table.Count;
+                return _table.Count;
             }
         }
 
@@ -32,7 +32,7 @@ namespace Hydrosphere.Utility
             get
             {
                 LoadIfNeeded();
-                return table.Keys;
+                return _table.Keys;
             }
         }
 
@@ -41,7 +41,7 @@ namespace Hydrosphere.Utility
             get
             {
                 LoadIfNeeded();
-                return table.Values;
+                return _table.Values;
             }
         }
 
@@ -50,7 +50,7 @@ namespace Hydrosphere.Utility
         {
             LoadIfNeeded();
 
-            if (table.TryGetValue(species, out LaborDefinition definition))
+            if (_table.TryGetValue(species, out LaborDefinition definition))
             {
                 return definition;
             }
@@ -66,7 +66,7 @@ namespace Hydrosphere.Utility
 
             if (definition == null)
             {
-                return MISSING_STAT;
+                return k_MissingStat;
             }
 
             return definition.GetStat(job);
@@ -76,20 +76,20 @@ namespace Hydrosphere.Utility
         public static LaborSpecies GetRandomSpecies()
         {
             BuildKeysIfNeeded();
-            return speciesKeys[Random.Range(0, speciesKeys.Length)];
+            return _speciesKeys[Random.Range(0, _speciesKeys.Length)];
         }
 
         // Read every asset in the folder, once per play
         private static void LoadIfNeeded()
         {
-            if (table != null)
+            if (_table != null)
             {
                 return;
             }
 
-            table = new Dictionary<LaborSpecies, LaborDefinition>();
+            _table = new Dictionary<LaborSpecies, LaborDefinition>();
 
-            LaborDefinition[] loaded = Resources.LoadAll<LaborDefinition>(ASSET_FOLDER);
+            LaborDefinition[] loaded = Resources.LoadAll<LaborDefinition>(k_AssetFolder);
 
             foreach (LaborDefinition definition in loaded)
             {
@@ -100,33 +100,33 @@ namespace Hydrosphere.Utility
                 }
 
                 // Two asset with the same species, the second one would win silently
-                if (table.ContainsKey(definition.Species))
+                if (_table.ContainsKey(definition.Species))
                 {
                     Debug.LogWarning($"[LaborCatalog] {definition.Species} already loaded, skip {definition.name}", definition);
                     continue;
                 }
 
-                table.Add(definition.Species, definition);
+                _table.Add(definition.Species, definition);
             }
 
-            if (table.Count == 0)
+            if (_table.Count == 0)
             {
-                Debug.LogWarning($"[LaborCatalog] No definition found in Resources/{ASSET_FOLDER}");
+                Debug.LogWarning($"[LaborCatalog] No definition found in Resources/{k_AssetFolder}");
             }
         }
 
         // For testing random labor
         private static void BuildKeysIfNeeded()
         {
-            if (speciesKeys != null)
+            if (_speciesKeys != null)
             {
                 return;
             }
 
             LoadIfNeeded();
 
-            speciesKeys = new LaborSpecies[table.Count];
-            table.Keys.CopyTo(speciesKeys, 0);
+            _speciesKeys = new LaborSpecies[_table.Count];
+            _table.Keys.CopyTo(_speciesKeys, 0);
         }
     }
 }

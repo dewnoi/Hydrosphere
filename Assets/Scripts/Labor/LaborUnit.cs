@@ -10,87 +10,87 @@ namespace Hydrosphere.Labor
     public class LaborUnit : MonoBehaviour
     {
         // Limit to bre remoce future when implemet labor meter
-        public const float METER_MIN = 0f;
-        public const float METER_MAX = 1f;
+        public const float k_MeterMin = 0f;
+        public const float k_MeterMax = 1f;
 
         // Returned when this labor has no value for that job
-        private const int MISSING_STAT = 0;
+        private const int k_MissingStat = 0;
 
         // Remove in future
-        private const int SQUARE_TEXTURE_SIZE = 32;
-        private const float ARRIVAL_DISTANCE = 0.05f;
-        private const float HOVER_BRIGHTNESS = 1.35f;
+        private const int k_SquareTextureSize = 32;
+        private const float k_ArrivalDistance = 0.05f;
+        private const float k_HoverBrightness = 1.35f;
 
         // Remove when have sprite
-        private static Sprite sharedSquareSprite;
+        private static Sprite _sharedSquareSprite;
 
         // Declare selected and hoverd labor
-        private static LaborUnit selectedLabor;
-        private static LaborUnit hoveredLabor;
+        private static LaborUnit _selected;
+        private static LaborUnit _hovered;
 
         // Inspector bar and declare init value
         [Header("Identity")]
-        [SerializeField] private LaborSpecies species = LaborSpecies.None;
-        [SerializeField] private string displayName = "Dewnoi";
-        [SerializeField] private Color bodyColor = Color.white;
+        [SerializeField] private LaborSpecies _species;
+        [SerializeField] private string _displayName = "Dewnoi";
+        [SerializeField] private Color _bodyColor = Color.white;
 
         [Header("Meters")]
-        [SerializeField] [Range(METER_MIN, METER_MAX)] private float happiness = 1f;
-        [SerializeField] [Range(METER_MIN, METER_MAX)] private float food = 1f;
-        [SerializeField] [Range(METER_MIN, METER_MAX)] private float environment = 1f;
+        [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _happiness = 1f;
+        [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _food = 1f;
+        [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _environment = 1f;
 
         [Header("Movement")]
-        [SerializeField] private float moveSpeed = 1.5f;
-        [SerializeField] private float wanderRadius = 3f;
-        [SerializeField] private float minPauseTime = 0.5f;
-        [SerializeField] private float maxPauseTime = 2f;
+        [SerializeField] private float _moveSpeed = 1.5f;
+        [SerializeField] private float _wanderRadius = 3f;
+        [SerializeField] private float _minPauseTime = 0.5f;
+        [SerializeField] private float _maxPauseTime = 2f;
 
-        private LaborDefinition definition;
+        private LaborDefinition _definition;
 
         // Keep labor component after GetComponent
-        private SpriteRenderer spriteRenderer;
+        private SpriteRenderer _spriteRenderer;
 
         // Keep Position
-        private Vector2 homePosition;
-        private Vector2 targetPosition;
+        private Vector2 _homePosition;
+        private Vector2 _targetPosition;
 
-        private bool isStarted;
+        private bool _isStarted;
 
         // For other to read
-        public static LaborUnit Selected => selectedLabor;
+        public static LaborUnit Selected => _selected;
 
-        public static LaborUnit Hovered => hoveredLabor;
+        public static LaborUnit Hovered => _hovered;
 
-        public LaborSpecies Species => species;
+        public LaborSpecies Species => _species;
 
-        public string DisplayName => displayName;
+        public string DisplayName => _displayName;
 
-        public float Happiness => happiness;
+        public float Happiness => _happiness;
 
-        public float Food => food;
+        public float Food => _food;
 
-        public float Environment => environment;
+        public float Environment => _environment;
 
-        public bool IsSelected => selectedLabor == this;
+        public bool IsSelected => _selected == this;
 
-        public bool IsHovered => hoveredLabor == this;
+        public bool IsHovered => _hovered == this;
 
         // Clear selected labor
         public static void ClearSelection()
         {
-            selectedLabor = null;
+            _selected = null;
         }
 
         // Ask by job name
         public int GetStat(JobType job)
         {
-            if (definition == null)
+            if (_definition == null)
             {
-                Debug.LogWarning($"[LaborUnit] {name} has no definition yet", this);
-                return MISSING_STAT;
+                Debug.LogWarning($"[LaborUnit] {name} has no _definition yet", this);
+                return k_MissingStat;
             }
 
-            return definition.GetStat(job);
+            return _definition.GetStat(job);
         }
 
         // Take species data from LaborCatalog
@@ -98,15 +98,15 @@ namespace Hydrosphere.Labor
         {
             if (source == null)
             {
-                Debug.LogWarning($"[LaborUnit] {name} received null definition", this);
+                Debug.LogWarning($"[LaborUnit] {name} received null _definition", this);
                 EnsureVisualsReady();
                 return;
             }
 
-            definition = source;
-            species = source.Species;
-            displayName = source.DisplayName;
-            bodyColor = source.BodyColor;
+            _definition = source;
+            _species = source.Species;
+            _displayName = source.DisplayName;
+            _bodyColor = source.BodyColor;
 
             EnsureVisualsReady();
         }
@@ -114,17 +114,17 @@ namespace Hydrosphere.Labor
         // When to set meter 
         public void SetHappiness(float value)
         {
-            happiness = Mathf.Clamp(value, METER_MIN, METER_MAX);
+            _happiness = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
         }
 
         public void SetFood(float value)
         {
-            food = Mathf.Clamp(value, METER_MIN, METER_MAX);
+            _food = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
         }
 
         public void SetEnvironment(float value)
         {
-            environment = Mathf.Clamp(value, METER_MIN, METER_MAX);
+            _environment = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
         }
 
         // Setup
@@ -136,16 +136,16 @@ namespace Hydrosphere.Labor
         // Read position in start and move
         private void Start()
         {
-            homePosition = transform.position;
+            _homePosition = transform.position;
             PickNewTarget();
 
-            isStarted = true;
+            _isStarted = true;
             StartCoroutine(WanderRoutine());
         }
 
         private void OnEnable()
         {
-            if (!isStarted)
+            if (!_isStarted)
             {
                 return;
             }
@@ -164,7 +164,7 @@ namespace Hydrosphere.Labor
                     yield return null;
                 }
 
-                yield return new WaitForSeconds(Random.Range(minPauseTime, maxPauseTime));
+                yield return new WaitForSeconds(Random.Range(_minPauseTime, _maxPauseTime));
 
                 PickNewTarget();
             }
@@ -173,29 +173,29 @@ namespace Hydrosphere.Labor
         // Clear selected labor
         private void OnDisable()
         {
-            if (selectedLabor == this)
+            if (_selected == this)
             {
-                selectedLabor = null;
+                _selected = null;
             }
 
-            if (hoveredLabor == this)
+            if (_hovered == this)
             {
-                hoveredLabor = null;
+                _hovered = null;
             }
         }
 
         // Hover bar
         private void OnMouseEnter()
         {
-            hoveredLabor = this;
+            _hovered = this;
             ApplyBodyColor();
         }
 
         private void OnMouseExit()
         {
-            if (hoveredLabor == this)
+            if (_hovered == this)
             {
-                hoveredLabor = null;
+                _hovered = null;
             }
 
             ApplyBodyColor();
@@ -204,25 +204,25 @@ namespace Hydrosphere.Labor
         // Click to select labor 
         private void OnMouseDown()
         {
-            selectedLabor = IsSelected ? null : this;
+            _selected = IsSelected ? null : this;
         }
 
         // Check visual 
         private void EnsureVisualsReady()
         {
-            if (spriteRenderer == null)
+            if (_spriteRenderer == null)
             {
-                spriteRenderer = GetComponent<SpriteRenderer>();
+                _spriteRenderer = GetComponent<SpriteRenderer>();
             }
 
-            if (spriteRenderer == null)
+            if (_spriteRenderer == null)
             {
                 return;
             }
 
-            if (spriteRenderer.sprite == null)
+            if (_spriteRenderer.sprite == null)
             {
-                spriteRenderer.sprite = GetSharedSquareSprite();
+                _spriteRenderer.sprite = GetSharedSquareSprite();
             }
 
             ApplyBodyColor();
@@ -232,27 +232,27 @@ namespace Hydrosphere.Labor
         // Brighter when mouse point 
         private void ApplyBodyColor()
         {
-            if (spriteRenderer == null)
+            if (_spriteRenderer == null)
             {
                 return;
             }
 
-            spriteRenderer.color = IsHovered ? bodyColor * HOVER_BRIGHTNESS : bodyColor;
+            _spriteRenderer.color = IsHovered ? _bodyColor * k_HoverBrightness : _bodyColor;
         }
 
         // Make white square, remove when have sprite
         private static Sprite GetSharedSquareSprite()
         {
-            if (sharedSquareSprite != null)
+            if (_sharedSquareSprite != null)
             {
-                return sharedSquareSprite;
+                return _sharedSquareSprite;
             }
 
-            Texture2D texture = new Texture2D(SQUARE_TEXTURE_SIZE, SQUARE_TEXTURE_SIZE);
+            Texture2D texture = new Texture2D(k_SquareTextureSize, k_SquareTextureSize);
             texture.filterMode = FilterMode.Point;
             texture.hideFlags = HideFlags.HideAndDontSave;
 
-            Color[] pixels = new Color[SQUARE_TEXTURE_SIZE * SQUARE_TEXTURE_SIZE];
+            Color[] pixels = new Color[k_SquareTextureSize * k_SquareTextureSize];
 
             for (int i = 0; i < pixels.Length; i++)
             {
@@ -262,19 +262,19 @@ namespace Hydrosphere.Labor
             texture.SetPixels(pixels);
             texture.Apply();
 
-            Rect fullRect = new Rect(0f, 0f, SQUARE_TEXTURE_SIZE, SQUARE_TEXTURE_SIZE);
+            Rect fullRect = new Rect(0f, 0f, k_SquareTextureSize, k_SquareTextureSize);
             Vector2 center = new Vector2(0.5f, 0.5f);
 
-            sharedSquareSprite = Sprite.Create(texture, fullRect, center, SQUARE_TEXTURE_SIZE);
-            sharedSquareSprite.hideFlags = HideFlags.HideAndDontSave;
+            _sharedSquareSprite = Sprite.Create(texture, fullRect, center, k_SquareTextureSize);
+            _sharedSquareSprite.hideFlags = HideFlags.HideAndDontSave;
 
-            return sharedSquareSprite;
+            return _sharedSquareSprite;
         }
 
         // Auto added collider
         private void FitColliderToSprite()
         {
-            if (spriteRenderer.sprite == null)
+            if (_spriteRenderer.sprite == null)
             {
                 return;
             }
@@ -283,28 +283,28 @@ namespace Hydrosphere.Labor
 
             if (boxCollider != null)
             {
-                boxCollider.size = spriteRenderer.sprite.bounds.size;
+                boxCollider.size = _spriteRenderer.sprite.bounds.size;
             }
         }
 
         // Random point around home
         private void PickNewTarget()
         {
-            Vector2 offset = Random.insideUnitCircle * wanderRadius;
-            targetPosition = homePosition + offset;
+            Vector2 offset = Random.insideUnitCircle * _wanderRadius;
+            _targetPosition = _homePosition + offset;
         }
 
         // MoveTowards random point
         private void StepTowardTarget()
         {
-            float step = moveSpeed * Time.deltaTime;
-            transform.position = Vector2.MoveTowards(transform.position, targetPosition, step);
+            float step = _moveSpeed * Time.deltaTime;
+            transform.position = Vector2.MoveTowards(transform.position, _targetPosition, step);
         }
 
         // Check distance
         private bool HasArrived()
         {
-            return Vector2.Distance(transform.position, targetPosition) <= ARRIVAL_DISTANCE;
+            return Vector2.Distance(transform.position, _targetPosition) <= k_ArrivalDistance;
         }
     }
 }

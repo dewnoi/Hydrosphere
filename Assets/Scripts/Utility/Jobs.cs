@@ -6,7 +6,7 @@ namespace Hydrosphere.Utility
     // Job list and display name (beautiful)
     public static class Jobs
     {
-        private static readonly Dictionary<JobType, string> NAMES =
+        private static readonly Dictionary<JobType, string> _names =
             new Dictionary<JobType, string>
             {
                 { JobType.Survey, "Survey" },
@@ -19,10 +19,10 @@ namespace Hydrosphere.Utility
                 { JobType.Maintain, "Maintain" }
             };
 
-        private const string MISSING_NAME = "Unknown Job";
+        private const string k_MissingName = "Unknown Job";
 
         // For functioon want looping around jobs
-        private static JobType[] allJobs;
+        private static JobType[] _allJobs;
 
         // Every real job for other file to read
         public static IReadOnlyList<JobType> All
@@ -30,24 +30,24 @@ namespace Hydrosphere.Utility
             get
             {
                 BuildAllIfNeeded();
-                return allJobs;
+                return _allJobs;
             }
         }
 
         // Pretty name for UI
         public static string GetName(JobType job)
         {
-            if (NAMES.TryGetValue(job, out string name))
+            if (_names.TryGetValue(job, out string name))
             {
                 return name;
             }
 
-            return MISSING_NAME;
+            return k_MissingName;
         }
 
         private static void BuildAllIfNeeded()
         {
-            if (allJobs != null)
+            if (_allJobs != null)
             {
                 return;
             }
@@ -65,7 +65,7 @@ namespace Hydrosphere.Utility
                 jobs.Add(job);
             }
 
-            allJobs = jobs.ToArray();
+            _allJobs = jobs.ToArray();
         }
     }
 }

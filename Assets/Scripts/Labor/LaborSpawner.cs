@@ -7,30 +7,30 @@ namespace Hydrosphere.Labor
     // Spawn LaborUnit for testing
     public class LaborSpawner : MonoBehaviour
     {
-        private const string SPAWNED_OBJECT_PREFIX = "Labor_";
+        private const string k_SpawnedObjectPrefix = "Labor_";
 
         // Remove when meter have real source
-        private const float MIN_RANDOM_METER = 0.35f;
+        private const float k_MinRandomMeter = 0.35f;
 
         // Inspector bar and declare init value
         [Header("Spawn Settings")]
-        [SerializeField] private LaborUnit laborPrefab;
-        [SerializeField] private int spawnCount = 12;
-        [SerializeField] private Vector2 spawnAreaSize = new Vector2(10f, 6f);
-        [SerializeField] private bool spawnOnStart = true;
+        [SerializeField] private LaborUnit _prefab;
+        [SerializeField] private int _spawnCount = 12;
+        [SerializeField] private Vector2 _spawnAreaSize = new Vector2(10f, 6f);
+        [SerializeField] private bool _spawnOnStart = true;
 
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
-        [SerializeField] private bool randomizeMeters = true;
+        [SerializeField] private bool _randomizeMeters = true;
 
         // Keep what we spawn so we can clear all at once
-        private readonly List<LaborUnit> spawnedLabors = new List<LaborUnit>();
+        private readonly List<LaborUnit> _spawnedUnits = new List<LaborUnit>();
 
-        public int SpawnedCount => spawnedLabors.Count;
+        public int SpawnedCount => _spawnedUnits.Count;
 
         private void Start()
         {
-            if (spawnOnStart)
+            if (_spawnOnStart)
             {
                 SpawnAll();
             }
@@ -42,13 +42,13 @@ namespace Hydrosphere.Labor
         {
             ClearAll();
 
-            for (int i = 0; i < spawnCount; i++)
+            for (int i = 0; i < _spawnCount; i++)
             {
                 LaborUnit labor = CreateLabor(i);
 
                 if (labor != null)
                 {
-                    spawnedLabors.Add(labor);
+                    _spawnedUnits.Add(labor);
                 }
             }
         }
@@ -57,17 +57,17 @@ namespace Hydrosphere.Labor
         [ContextMenu("Clear All")]
         public void ClearAll()
         {
-            for (int i = 0; i < spawnedLabors.Count; i++)
+            for (int i = 0; i < _spawnedUnits.Count; i++)
             {
-                if (spawnedLabors[i] == null)
+                if (_spawnedUnits[i] == null)
                 {
                     continue;
                 }
 
-                DestroySafely(spawnedLabors[i].gameObject);
+                DestroySafely(_spawnedUnits[i].gameObject);
             }
 
-            spawnedLabors.Clear();
+            _spawnedUnits.Clear();
         }
 
         // Make one labor and feed it the species data
@@ -85,19 +85,19 @@ namespace Hydrosphere.Labor
 
             LaborUnit labor;
 
-            if (laborPrefab != null)
+            if (_prefab != null)
             {
-                labor = Instantiate(laborPrefab, position, Quaternion.identity, transform);
+                labor = Instantiate(_prefab, position, Quaternion.identity, transform);
             }
             else
             {
                 labor = CreateLaborFromScratch(position);
             }
 
-            labor.gameObject.name = SPAWNED_OBJECT_PREFIX + index + "_" + definition.DisplayName;
+            labor.gameObject.name = k_SpawnedObjectPrefix + index + "_" + definition.DisplayName;
             labor.Initialize(definition);
 
-            if (randomizeMeters)
+            if (_randomizeMeters)
             {
                 labor.SetHappiness(GetRandomMeter());
                 labor.SetFood(GetRandomMeter());
@@ -109,7 +109,7 @@ namespace Hydrosphere.Labor
 
         private LaborUnit CreateLaborFromScratch(Vector2 position)
         {
-            GameObject laborObject = new GameObject(SPAWNED_OBJECT_PREFIX);
+            GameObject laborObject = new GameObject(k_SpawnedObjectPrefix);
             laborObject.transform.SetParent(transform);
             laborObject.transform.position = position;
 
@@ -119,8 +119,8 @@ namespace Hydrosphere.Labor
         // Random point iaround the spawner
         private Vector2 GetRandomPositionInArea()
         {
-            float halfWidth = spawnAreaSize.x * 0.5f;
-            float halfHeight = spawnAreaSize.y * 0.5f;
+            float halfWidth = _spawnAreaSize.x * 0.5f;
+            float halfHeight = _spawnAreaSize.y * 0.5f;
 
             float x = Random.Range(-halfWidth, halfWidth);
             float y = Random.Range(-halfHeight, halfHeight);
@@ -130,7 +130,7 @@ namespace Hydrosphere.Labor
 
         private float GetRandomMeter()
         {
-            return Random.Range(MIN_RANDOM_METER, LaborUnit.METER_MAX);
+            return Random.Range(k_MinRandomMeter, LaborUnit.k_MeterMax);
         }
 
         private void DestroySafely(GameObject target)
