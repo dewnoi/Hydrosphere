@@ -4,8 +4,7 @@ using UnityEngine;
 namespace Hydrosphere.Labor
 {
     // Draw hover panel and detail panel
-    // Only one in the whole game, it ask Labor who is hovered or selected
-    // Remove all of this when move to Canvas
+    // Move to cnavas in the future
     public class LaborGUI : MonoBehaviour
     {
         private const string GUI_OBJECT_NAME = "LaborGUI";
@@ -25,12 +24,11 @@ namespace Hydrosphere.Labor
 
         private static LaborGUI instance;
 
-        // Make style once, not every frame
         private GUIStyle titleStyle;
 
-        // Make itself after scene load, no need to drag anything into scene
+        // Make itself after scene load
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void createInstance()
+        private static void CreateInstance()
         {
             if (instance != null)
             {
@@ -42,7 +40,7 @@ namespace Hydrosphere.Labor
             instance = guiObject.AddComponent<LaborGUI>();
         }
 
-        // Kill the extra one if someone also drag this into scene
+        // Avoid duplicate instance
         private void Awake()
         {
             if (instance != null && instance != this)
@@ -64,29 +62,29 @@ namespace Hydrosphere.Labor
 
         private void OnGUI()
         {
-            Labor hovered = Labor.Hovered;
-            Labor selected = Labor.Selected;
+            LaborUnit hovered = LaborUnit.Hovered;
+            LaborUnit selected = LaborUnit.Selected;
 
-            // Skip hover panel on the selected one, info already in detail panel
+            // Skip hover panel if already in detail panel
             bool showHoverPanel = hovered != null && hovered != selected;
 
             if (showHoverPanel)
             {
-                drawHoverPanel(hovered);
+                DrawHoverPanel(hovered);
             }
 
             if (selected != null)
             {
-                drawDetailPanel(selected);
+                DrawDetailPanel(selected);
             }
         }
 
-        // Follow cursor, clamp so panel never go off screen
-        private void drawHoverPanel(Labor labor)
+        // Follow cursor
+        private void DrawHoverPanel(LaborUnit labor)
         {
             Vector2 cursor = Event.current.mousePosition;
 
-            // Right and bottom edge the panel is not allowed to pass
+            // Avoid screen edge
             float maxX = Screen.width - HOVER_PANEL_WIDTH - SCREEN_MARGIN;
             float maxY = Screen.height - HOVER_PANEL_HEIGHT - SCREEN_MARGIN;
 
@@ -96,13 +94,13 @@ namespace Hydrosphere.Labor
             Rect panelRect = new Rect(x, y, HOVER_PANEL_WIDTH, HOVER_PANEL_HEIGHT);
             GUILayout.BeginArea(panelRect, GUI.skin.box);
 
-            drawLaborHeader(labor);
+            DrawLaborHeader(labor);
 
             GUILayout.EndArea();
         }
 
-        // Pin at corner, do not follow the labor or it move while you read
-        private void drawDetailPanel(Labor labor)
+        // DetailPanel at corner
+        private void DrawDetailPanel(LaborUnit labor)
         {
             float x = Screen.width - DETAIL_PANEL_WIDTH - SCREEN_MARGIN;
             float y = Screen.height - DETAIL_PANEL_HEIGHT - SCREEN_MARGIN;
@@ -110,45 +108,44 @@ namespace Hydrosphere.Labor
             Rect panelRect = new Rect(x, y, DETAIL_PANEL_WIDTH, DETAIL_PANEL_HEIGHT);
             GUILayout.BeginArea(panelRect, GUI.skin.box);
 
-            drawLaborHeader(labor);
+            DrawLaborHeader(labor);
 
             GUILayout.Space(SECTION_SPACING);
             GUILayout.Label("Stats");
 
-            drawStatRows(labor);
+            DrawStatRows(labor);
 
             if (GUILayout.Button("Close"))
             {
-                Labor.ClearSelection();
+                LaborUnit.ClearSelection();
             }
 
             GUILayout.EndArea();
         }
 
-        // Name and meter, both panel show this part
-        private void drawLaborHeader(Labor labor)
+        // Name and meter
+        private void DrawLaborHeader(LaborUnit labor)
         {
-            GUILayout.Label($"<b>{labor.LaborName}</b>", getTitleStyle());
+            GUILayout.Label($"<b>{labor.DisplayName}</b>", GetTitleStyle());
 
-            drawRow("Happiness", formatMeter(labor.Happiness));
-            drawRow("Food", formatMeter(labor.Food));
-            drawRow("Environment", formatMeter(labor.Environment));
+            DrawRow("Happiness", FormatMeter(labor.Happiness));
+            DrawRow("Food", FormatMeter(labor.Food));
+            DrawRow("Environment", FormatMeter(labor.Environment));
         }
 
-        // Walk the job list and ask by job, no index anywhere
-        private void drawStatRows(Labor labor)
+        // Job and stat
+        private void DrawStatRows(LaborUnit labor)
         {
             foreach (JobType job in Jobs.All)
             {
                 string jobName = Jobs.GetName(job);
                 string statText = labor.GetStat(job).ToString();
 
-                drawRow(jobName, statText);
+                DrawRow(jobName, statText);
             }
         }
 
-        // Label on left, value push to the right
-        private void drawRow(string label, string value)
+        private void DrawRow(string label, string value)
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(label);
@@ -157,14 +154,12 @@ namespace Hydrosphere.Labor
             GUILayout.EndHorizontal();
         }
 
-        // Meter is 0 to 1, show as percent
-        private string formatMeter(float value)
+        private string FormatMeter(float value)
         {
             return $"{value * METER_PERCENT_SCALE:0}%";
         }
 
-        // Build on first use, GUI.skin not ready in Awake
-        private GUIStyle getTitleStyle()
+        private GUIStyle GetTitleStyle()
         {
             if (titleStyle != null)
             {
