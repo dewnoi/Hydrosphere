@@ -49,6 +49,12 @@ namespace Hydrosphere.Utility
         // Ask stat by job name
         public int GetStat(JobType job)
         {
+            if (job == JobType.None)
+            {
+                Debug.LogWarning($"[LaborDefinition] asked {displayName} for job None", this);
+                return MISSING_STAT;
+            }
+
             BuildLookupIfNeeded();
 
             if (statLookup.TryGetValue(job, out int value))

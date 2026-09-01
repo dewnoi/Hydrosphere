@@ -45,8 +45,6 @@ namespace Hydrosphere.Labor
         [SerializeField] private float minPauseTime = 0.5f;
         [SerializeField] private float maxPauseTime = 2f;
 
-        // Point to the shared data of this species, no copy per labor
-        // Buff the definition and every labor of that species change at once
         private LaborDefinition definition;
 
         // Keep labor component after GetComponent
@@ -56,7 +54,6 @@ namespace Hydrosphere.Labor
         private Vector2 homePosition;
         private Vector2 targetPosition;
 
-        // True after Start, so OnEnable know the position is ready
         private bool isStarted;
 
         // For other to read
@@ -84,7 +81,7 @@ namespace Hydrosphere.Labor
             selectedLabor = null;
         }
 
-        // Ask by job name, never by position
+        // Ask by job name
         public int GetStat(JobType job)
         {
             if (definition == null)
@@ -96,7 +93,7 @@ namespace Hydrosphere.Labor
             return definition.GetStat(job);
         }
 
-        // Take species data from LaborCatalog, keep the reference only
+        // Take species data from LaborCatalog
         public void Initialize(LaborDefinition source)
         {
             if (source == null)
@@ -136,7 +133,7 @@ namespace Hydrosphere.Labor
             EnsureVisualsReady();
         }
 
-        // Read position in s tart and move
+        // Read position in start and move
         private void Start()
         {
             homePosition = transform.position;
@@ -146,8 +143,6 @@ namespace Hydrosphere.Labor
             StartCoroutine(WanderRoutine());
         }
 
-        // Unity kill the coroutine when disabled, start it again here
-        // Skip before Start or homePosition is not read yet
         private void OnEnable()
         {
             if (!isStarted)
@@ -159,7 +154,6 @@ namespace Hydrosphere.Labor
         }
 
         // Walk, rest, pick a new point, forever
-        // Unity stop this when the object is disabled, OnEnable start it again
         private IEnumerator WanderRoutine()
         {
             while (true)
@@ -300,14 +294,14 @@ namespace Hydrosphere.Labor
             targetPosition = homePosition + offset;
         }
 
-        // MoveTowards random point, one frame worth of movement
+        // MoveTowards random point
         private void StepTowardTarget()
         {
             float step = moveSpeed * Time.deltaTime;
             transform.position = Vector2.MoveTowards(transform.position, targetPosition, step);
         }
 
-        // Float never match exactly, so check distance instead
+        // Check distance
         private bool HasArrived()
         {
             return Vector2.Distance(transform.position, targetPosition) <= ARRIVAL_DISTANCE;
