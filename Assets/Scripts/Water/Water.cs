@@ -15,11 +15,11 @@ namespace Hydrosphere.Water
                 waterAmount = WATER_AMOUNT_PER_BLOCK;
             }
 
-            public float getWaterAmount(){
+            public float GetWaterAmount(){
                 return waterAmount;
             }
 
-            public void setWaterAmount(float amount){
+            public void SetWaterAmount(float amount){
                 waterAmount = amount; 
             }
     }

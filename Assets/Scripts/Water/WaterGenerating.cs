@@ -16,14 +16,14 @@ public class WaterGenerating : MonoBehaviour {
     };
 
     // Tilemaps
-    public Tilemap waterTilemap;
+    public Tilemap WaterTilemap;
     public Tilemap gridTilemap;
 
     // Tiles
-    public Tile waterTile; 
+    public Tile WaterTile; 
 
-    public float spreadInterval = SPREAD_INTERVAL; 
-    public int maxSpreadPerTick = MAX_SPREAD; 
+    public float SpreadInterval = SPREAD_INTERVAL; 
+    public int MaxSpreadPerTick = MAX_SPREAD; 
 
     /*
     Coroutine is similar to Update() but with more freely time manipulation
@@ -37,14 +37,14 @@ public class WaterGenerating : MonoBehaviour {
 
     // **Funtions**
     // Run when object was created
-    private void OnEnable() {
+    public void OnEnable() {
         // get initialize bound tile
         // for each new iteration/tick, we will get tiles from frontier which update constantly instead
         InitializeWaterFrontier();
-        spreadRoutine = StartCoroutine(SpreadLoop());
+        spreadRoutine = StartCoroutine(spreadLoop());
     }
 
-    private void OnDisable(){ 
+    public void OnDisable(){ 
         if (spreadRoutine != null)
             StopCoroutine(spreadRoutine);
     }
@@ -54,11 +54,11 @@ public class WaterGenerating : MonoBehaviour {
         visited.Clear();
 
         // Refresh bounds so existing tiles placed in the editor are found
-        waterTilemap.CompressBounds();
-        BoundsInt bounds = waterTilemap.cellBounds;
+        WaterTilemap.CompressBounds();
+        BoundsInt bounds = WaterTilemap.cellBounds;
 
         foreach (Vector3Int pos in bounds.allPositionsWithin) {
-            if (waterTilemap.HasTile(pos)) {
+            if (WaterTilemap.HasTile(pos)) {
                 frontier.Enqueue(pos);
                 visited.Add(pos);
             }
@@ -67,8 +67,8 @@ public class WaterGenerating : MonoBehaviour {
 
 
     // Coroutine function
-    private IEnumerator SpreadLoop(){
-        var wait = new WaitForSeconds(spreadInterval);
+    private IEnumerator spreadLoop(){
+        var wait = new WaitForSeconds(SpreadInterval);
         // Loop update water terrain
         while(true){
             SpreadWaterTick();
@@ -89,16 +89,16 @@ public class WaterGenerating : MonoBehaviour {
         // Process only the current batch of frontier cells
         for (int i = 0; i < countToProcess; i++){ 
             // prevent too much changes at a time
-            if(spreadThisTick >= maxSpreadPerTick) break;
+            if(spreadThisTick >= MaxSpreadPerTick) break;
 
             Vector3Int current = frontier.Dequeue();
 
             foreach(Vector3Int direction in directions){
                 Vector3Int neighbor = current + direction;
 
-                if(!visited.Contains(neighbor) && CanSpreadTo(neighbor)){
+                if(!visited.Contains(neighbor) && canSpreadTo(neighbor)){
                     visited.Add(neighbor);
-                    waterTilemap.SetTile(neighbor, waterTile);
+                    WaterTilemap.SetTile(neighbor, WaterTile);
                     frontier.Enqueue(neighbor);
                     spreadThisTick++;
                 }
@@ -106,16 +106,16 @@ public class WaterGenerating : MonoBehaviour {
         }
     }
 
-    private bool CanSpreadTo(Vector3Int cell){
+    private bool canSpreadTo(Vector3Int cell){
         // already is a water tile 
-        if (waterTilemap.GetTile(cell) != null)
+        if (WaterTilemap.GetTile(cell) != null)
             return false; 
 
         // else check whether the current position has no grid so it can spread
-        return NotCollision(gridTilemap, cell); 
+        return notCollision(gridTilemap, cell); 
     }
 
-    private bool NotCollision(Tilemap tilemap, Vector3Int cell){
+    private bool notCollision(Tilemap tilemap, Vector3Int cell){
         /*
         Check if the tile reached/underneath the grids
             Note: the placement of water and grid tiles have some little overlaps
