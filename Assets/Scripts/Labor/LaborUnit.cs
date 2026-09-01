@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Collections;
 using Hydrosphere.Utility;
 using UnityEngine;
 
@@ -7,7 +7,7 @@ namespace Hydrosphere.Labor
     //Auto create component when init
     [RequireComponent(typeof(SpriteRenderer))]
     [RequireComponent(typeof(BoxCollider2D))]
-    public class Labor : MonoBehaviour
+    public class LaborUnit : MonoBehaviour
     {
         // Limit to bre remoce future when implemet labor meter
         public const float METER_MIN = 0f;
@@ -25,13 +25,13 @@ namespace Hydrosphere.Labor
         private static Sprite sharedSquareSprite;
 
         // Declare selected and hoverd labor
-        private static Labor selectedLabor;
-        private static Labor hoveredLabor;
+        private static LaborUnit selectedLabor;
+        private static LaborUnit hoveredLabor;
 
         // Inspector bar and declare init value
         [Header("Identity")]
         [SerializeField] private LaborSpecies species = LaborSpecies.None;
-        [SerializeField] private string laborName = "Dewnoi";
+        [SerializeField] private string displayName = "Dewnoi";
         [SerializeField] private Color bodyColor = Color.white;
 
         [Header("Meters")]
@@ -45,9 +45,9 @@ namespace Hydrosphere.Labor
         [SerializeField] private float minPauseTime = 0.5f;
         [SerializeField] private float maxPauseTime = 2f;
 
-        // Stat of this labor, copied from LaborCatalog on Initialize
-        // Not serialized, so it does not show in Inspector
-        private readonly Dictionary<JobType, int> stats = new Dictionary<JobType, int>();
+        // Point to the shared data of this species, no copy per labor
+        // Buff the definition and every labor of that species change at once
+        private LaborDefinition definition;
 
         // Keep labor component after GetComponent
         private SpriteRenderer spriteRenderer;
@@ -56,17 +56,17 @@ namespace Hydrosphere.Labor
         private Vector2 homePosition;
         private Vector2 targetPosition;
 
-        // Delay time before move
-        private float pauseTimer;
+        // True after Start, so OnEnable know the position is ready
+        private bool isStarted;
 
         // For other to read
-        public static Labor Selected => selectedLabor;
+        public static LaborUnit Selected => selectedLabor;
 
-        public static Labor Hovered => hoveredLabor;
+        public static LaborUnit Hovered => hoveredLabor;
 
         public LaborSpecies Species => species;
 
-        public string LaborName => laborName;
+        public string DisplayName => displayName;
 
         public float Happiness => happiness;
 
@@ -87,31 +87,31 @@ namespace Hydrosphere.Labor
         // Ask by job name, never by position
         public int GetStat(JobType job)
         {
-            if (stats.TryGetValue(job, out int value))
+            if (definition == null)
             {
-                return value;
+                Debug.LogWarning($"[LaborUnit] {name} has no definition yet", this);
+                return MISSING_STAT;
             }
 
-            Debug.LogWarning($"[Labor] {name} has no stat for job {job}", this);
-            return MISSING_STAT;
+            return definition.GetStat(job);
         }
 
-        // Take species data from LaborCatalog
-        public void Initialize(LaborStats source)
+        // Take species data from LaborCatalog, keep the reference only
+        public void Initialize(LaborDefinition source)
         {
             if (source == null)
             {
-                Debug.LogWarning($"[Labor] {name} received null stats", this);
-                ensureVisualsReady();
+                Debug.LogWarning($"[LaborUnit] {name} received null definition", this);
+                EnsureVisualsReady();
                 return;
             }
 
+            definition = source;
             species = source.Species;
-            laborName = source.DisplayName;
+            displayName = source.DisplayName;
             bodyColor = source.BodyColor;
 
-            ensureVisualsReady();
-            applyStats(source);
+            EnsureVisualsReady();
         }
 
         // When to set meter 
@@ -133,26 +133,47 @@ namespace Hydrosphere.Labor
         // Setup
         private void Awake()
         {
-            ensureVisualsReady();
+            EnsureVisualsReady();
         }
 
         // Read position in s tart and move
         private void Start()
         {
             homePosition = transform.position;
-            pickNewTarget();
+            PickNewTarget();
+
+            isStarted = true;
+            StartCoroutine(WanderRoutine());
         }
 
-        // For move and stop
-        private void Update()
+        // Unity kill the coroutine when disabled, start it again here
+        // Skip before Start or homePosition is not read yet
+        private void OnEnable()
         {
-            if (pauseTimer > 0f)
+            if (!isStarted)
             {
-                pauseTimer -= Time.deltaTime;
                 return;
             }
 
-            moveTowardTarget();
+            StartCoroutine(WanderRoutine());
+        }
+
+        // Walk, rest, pick a new point, forever
+        // Unity stop this when the object is disabled, OnEnable start it again
+        private IEnumerator WanderRoutine()
+        {
+            while (true)
+            {
+                while (!HasArrived())
+                {
+                    StepTowardTarget();
+                    yield return null;
+                }
+
+                yield return new WaitForSeconds(Random.Range(minPauseTime, maxPauseTime));
+
+                PickNewTarget();
+            }
         }
 
         // Clear selected labor
@@ -173,7 +194,7 @@ namespace Hydrosphere.Labor
         private void OnMouseEnter()
         {
             hoveredLabor = this;
-            applyBodyColor();
+            ApplyBodyColor();
         }
 
         private void OnMouseExit()
@@ -183,7 +204,7 @@ namespace Hydrosphere.Labor
                 hoveredLabor = null;
             }
 
-            applyBodyColor();
+            ApplyBodyColor();
         }
 
         // Click to select labor 
@@ -193,7 +214,7 @@ namespace Hydrosphere.Labor
         }
 
         // Check visual 
-        private void ensureVisualsReady()
+        private void EnsureVisualsReady()
         {
             if (spriteRenderer == null)
             {
@@ -207,15 +228,15 @@ namespace Hydrosphere.Labor
 
             if (spriteRenderer.sprite == null)
             {
-                spriteRenderer.sprite = getSharedSquareSprite();
+                spriteRenderer.sprite = GetSharedSquareSprite();
             }
 
-            applyBodyColor();
-            fitColliderToSprite();
+            ApplyBodyColor();
+            FitColliderToSprite();
         }
 
         // Brighter when mouse point 
-        private void applyBodyColor()
+        private void ApplyBodyColor()
         {
             if (spriteRenderer == null)
             {
@@ -226,7 +247,7 @@ namespace Hydrosphere.Labor
         }
 
         // Make white square, remove when have sprite
-        private static Sprite getSharedSquareSprite()
+        private static Sprite GetSharedSquareSprite()
         {
             if (sharedSquareSprite != null)
             {
@@ -257,7 +278,7 @@ namespace Hydrosphere.Labor
         }
 
         // Auto added collider
-        private void fitColliderToSprite()
+        private void FitColliderToSprite()
         {
             if (spriteRenderer.sprite == null)
             {
@@ -272,39 +293,24 @@ namespace Hydrosphere.Labor
             }
         }
 
-        // Apply stat
-        private void applyStats(LaborStats source)
-        {
-            stats.Clear();
-
-            foreach (KeyValuePair<JobType, int> entry in source.Stats)
-            {
-                stats[entry.Key] = entry.Value;
-            }
-        }
-
         // Random point around home
-        private void pickNewTarget()
+        private void PickNewTarget()
         {
             Vector2 offset = Random.insideUnitCircle * wanderRadius;
             targetPosition = homePosition + offset;
         }
 
-        // MoveTowards random point
-        private void moveTowardTarget()
+        // MoveTowards random point, one frame worth of movement
+        private void StepTowardTarget()
         {
-            Vector2 currentPosition = transform.position;
             float step = moveSpeed * Time.deltaTime;
+            transform.position = Vector2.MoveTowards(transform.position, targetPosition, step);
+        }
 
-            transform.position = Vector2.MoveTowards(currentPosition, targetPosition, step);
-
-            if (Vector2.Distance(currentPosition, targetPosition) > ARRIVAL_DISTANCE)
-            {
-                return;
-            }
-
-            pauseTimer = Random.Range(minPauseTime, maxPauseTime);
-            pickNewTarget();
+        // Float never match exactly, so check distance instead
+        private bool HasArrived()
+        {
+            return Vector2.Distance(transform.position, targetPosition) <= ARRIVAL_DISTANCE;
         }
     }
 }
