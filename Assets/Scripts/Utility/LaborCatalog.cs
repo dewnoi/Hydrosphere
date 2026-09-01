@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Hydrosphere.Utility
 {
-    // Load every Labor asset 
+    // Load every Labor asset
     public static class LaborCatalog
     {
         // Returned when the species is not in the table
@@ -99,7 +99,7 @@ namespace Hydrosphere.Utility
                     continue;
                 }
 
-                // Two asset with the same species, the second one would win silently
+                // Two assets with the same species, the second one would win silently
                 if (_table.ContainsKey(definition.Species))
                 {
                     Debug.LogWarning($"[LaborCatalog] {definition.Species} already loaded, skip {definition.name}", definition);

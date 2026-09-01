@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace Hydrosphere.Labor
 {
-    //Auto create component when init
+    // Auto create component when init
     [RequireComponent(typeof(SpriteRenderer))]
     [RequireComponent(typeof(BoxCollider2D))]
     public class LaborUnit : MonoBehaviour
     {
-        // Limit to bre remoce future when implemet labor meter
+        // Limit to be removed in the future when labor meter is implemented
         public const float k_MeterMin = 0f;
         public const float k_MeterMax = 1f;
 
@@ -24,7 +24,7 @@ namespace Hydrosphere.Labor
         // Remove when have sprite
         private static Sprite _sharedSquareSprite;
 
-        // Declare selected and hoverd labor
+        // Declare selected and hovered labor
         private static LaborUnit _selected;
         private static LaborUnit _hovered;
 
@@ -111,7 +111,7 @@ namespace Hydrosphere.Labor
             EnsureVisualsReady();
         }
 
-        // When to set meter 
+        // Set one meter at a time
         public void SetHappiness(float value)
         {
             _happiness = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
@@ -133,7 +133,7 @@ namespace Hydrosphere.Labor
             EnsureVisualsReady();
         }
 
-        // Read position in start and move
+        // Read position in Start and move
         private void Start()
         {
             _homePosition = transform.position;
@@ -201,13 +201,13 @@ namespace Hydrosphere.Labor
             ApplyBodyColor();
         }
 
-        // Click to select labor 
+        // Click to select labor
         private void OnMouseDown()
         {
             _selected = IsSelected ? null : this;
         }
 
-        // Check visual 
+        // Check visual
         private void EnsureVisualsReady()
         {
             if (_spriteRenderer == null)
@@ -229,7 +229,7 @@ namespace Hydrosphere.Labor
             FitColliderToSprite();
         }
 
-        // Brighter when mouse point 
+        // Brighter when mouse point
         private void ApplyBodyColor()
         {
             if (_spriteRenderer == null)
