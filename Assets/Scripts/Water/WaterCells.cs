@@ -5,11 +5,11 @@ using UnityEngine;
 namespace Hydrosphere.Water
 {
     public class WaterCell {
-        const int WATER_AMOUNT_PER_BLOCK = 1; 
+        const int k_WaterAmountPerBlock = 1; 
         [SerializeField] private float waterAmount; 
 
         public WaterCell(){
-            waterAmount = WATER_AMOUNT_PER_BLOCK;
+            waterAmount = k_WaterAmountPerBlock;
         }
 
         public float GetWaterAmount(){

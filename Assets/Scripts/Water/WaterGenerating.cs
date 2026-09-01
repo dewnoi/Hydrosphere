@@ -7,8 +7,8 @@ using Hydrosphere.Water;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
-    private const int MAX_SPREAD = 100;
-    private const float SPREAD_INTERVAL = 0.5f;
+    private const int k_MaxSpread = 100;
+    private const float k_MaxSpread = 0.5f;
     // Distant to neighbors
     private static readonly Vector3Int[] Dir4 = new Vector3Int[] {
         Vector3Int.up,
@@ -20,8 +20,8 @@ public class WaterGenerating : MonoBehaviour {
     // Tilemaps
     public Tilemap GridTilemap;
 
-    public float SpreadInterval = SPREAD_INTERVAL; 
-    public int MaxSpreadPerTick = MAX_SPREAD; 
+    public float SpreadInterval = k_MaxSpread; 
+    public int MaxSpreadPerTick = k_MaxSpread; 
 
     public WaterManager WaterManager; 
 
@@ -40,7 +40,7 @@ public class WaterGenerating : MonoBehaviour {
     public void Enable() {
         // get initialize bound tile
         // for each new iteration/tick, we will get tiles from frontier which update constantly instead
-        InitializeWaterFrontier();
+        initializeWaterFrontier();
         spreadRoutine = StartCoroutine(spreadLoop());
     }
 
@@ -49,7 +49,7 @@ public class WaterGenerating : MonoBehaviour {
             StopCoroutine(spreadRoutine);
     }
 
-    private void InitializeWaterFrontier() {
+    private void initializeWaterFrontier() {
         frontier.Clear();
         visited.Clear();
 
@@ -111,7 +111,7 @@ public class WaterGenerating : MonoBehaviour {
 
     private bool canSpreadTo(Vector3Int cell){
         // already is a water tile 
-        if (WaterManager.Get(cell))
+        if (WaterManager.Get(cell) != null)
             return false; 
 
         // else check whether the current position has no grid so it can spread

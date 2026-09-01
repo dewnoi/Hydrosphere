@@ -56,7 +56,7 @@ namespace Hydrosphere.Water
                     continue;
                 // check neighbor if any was empty -> is bound
                 foreach (Vector3Int direction in directions){
-                    if (WaterTilemap.HasTile(position + direction)) {
+                    if (!WaterTilemap.HasTile(position + direction)) {
                         boundarySets.Add(position);
                         break;
                     }
@@ -66,12 +66,12 @@ namespace Hydrosphere.Water
             return boundarySets; 
         }
 
-        protected internal void SetWaterTile(Vector3Int position){
+        public void SetWaterTile(Vector3Int position){
             WaterTilemap.SetTile(position, WaterTile); 
             waterDictionary[position] = new WaterCell(); 
         }
 
-        public bool Get(Vector3Int position){
+        public TileBase Get(Vector3Int position){
             return WaterTilemap.GetTile(position); 
         }
 
