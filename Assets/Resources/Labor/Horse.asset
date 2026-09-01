@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 665a28f5f938cbf43b027c779d86d214, type: 3}
+  m_Name: Horse
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Utility.LaborDefinition
+  species: 5
+  displayName: Horse
+  bodyColor: {r: 0.45, g: 0.55, b: 0.75, a: 1}
+  stats:
+  - job: 1
+    value: 3
+  - job: 2
+    value: 5
+  - job: 3
+    value: 5
+  - job: 4
+    value: 1
+  - job: 5
+    value: 2
+  - job: 6
+    value: 2
+  - job: 7
+    value: 1
+  - job: 8
+    value: 1
