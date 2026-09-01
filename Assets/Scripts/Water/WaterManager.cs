@@ -11,7 +11,7 @@ namespace Hydrosphere.Water
     
         public Tilemap WaterTilemap;
         public Tile WaterTile; 
-        public WaterGenerating WaterGenerator => waterGenerator; 
+        public WaterGenerating WaterGenerator => _waterGenerator; 
 
         public WaterManager(){ 
             _waterDictionary = new Dictionary<Vector3Int, WaterCell>();

@@ -8,7 +8,7 @@ using Hydrosphere.Water;
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 100;
-    private const float k_MaxSpread = 0.5f;
+    private const float k_MaxInterval = 0.5f;
     // Distant to neighbors
     private static readonly Vector3Int[] _dir4 = new Vector3Int[] {
         Vector3Int.up,
@@ -20,7 +20,7 @@ public class WaterGenerating : MonoBehaviour {
     // Tilemaps
     public Tilemap GridTilemap;
 
-    public float SpreadInterval = k_MaxSpread; 
+    public float SpreadInterval = k_MaxInterval; 
     public int MaxSpreadPerTick = k_MaxSpread; 
 
     public WaterManager WaterManager; 
@@ -50,14 +50,14 @@ public class WaterGenerating : MonoBehaviour {
     }
 
     private void InitializeWaterFrontier() {
-        frontier.Clear();
+        _frontier.Clear();
         _visited.Clear();
 
         // Refresh bounds so existing tiles placed in the editor are found
         _visited =  WaterManager.GetWaterBoundCells();
 
         foreach (Vector3Int pos in _visited){ 
-            frontier.Enqueue(pos);
+            _frontier.Enqueue(pos);
         }
     
     }
@@ -79,7 +79,7 @@ public class WaterGenerating : MonoBehaviour {
         if any tile can be spread.
         */
         int spreadThisTick = 0; 
-        int countToProcess = frontier.Count; 
+        int countToProcess = _frontier.Count; 
         Vector3Int[] directions = _dir4; 
 
         // No more water to flow
