@@ -42,7 +42,7 @@ namespace Hydrosphere.Water
         // Water flows
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){ 
-            _waterGenerator.Enable(); 
+            _waterGenerator.EnableWaterGenerating(); 
             Debug.Log("Water flow success!");
         }
         
@@ -94,10 +94,10 @@ namespace Hydrosphere.Water
                     if (_waterDictionary.TryGetValue(pos + dir, out WaterCell neighbor))
                     {
                         Vector3Int towardUs = -dir;
-                        float amt = neighbor.GetOutflowTo(towardUs);
-                        if (amt > 0f)
+                        float outflowAmount = neighbor.GetOutflowTo(towardUs);
+                        if (outflowAmount > 0f)
                         {
-                            incomingTotal += amt;
+                            incomingTotal += outflowAmount;
                             contributors.Add((neighbor, towardUs));
                         }
                     }
@@ -144,13 +144,16 @@ namespace Hydrosphere.Water
             return cell;        
         }
 
-        public float GetWaterAmount(Vector3Int position){ 
+        public bool GetWaterAmount(Vector3Int position, out float amount){ 
             _waterDictionary.TryGetValue(position, out WaterCell cell);
             
-            if(cell != null) 
-                return cell.GetWaterAmount();  
+            if(cell != null) {
+                amount = cell.GetWaterAmount(); 
+                return true;  
+            }
 
-            return -1f;    
+            amount = 0f; 
+            return false;    
         }
 
         
