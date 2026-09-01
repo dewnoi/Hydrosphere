@@ -1,12 +1,12 @@
 # Hydrosphere
 
 ## Unity version
-6000.3.22f1 ← ห้ามใช้เวอร์ชันอื่น
+6000.3.22f1 
 
 ## Setup ครั้งแรก
 ดู SETUP.md
 
 ## Branch
-- main = เล่นได้เสมอ ห้าม push ตรง
+- main = พร้อมเล่น
 - dev = รวมงาน
 - feature/[feature name] = งานแต่ละคน
