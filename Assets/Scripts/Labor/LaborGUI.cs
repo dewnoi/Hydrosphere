@@ -7,56 +7,56 @@ namespace Hydrosphere.Labor
     // Move to cnavas in the future
     public class LaborGUI : MonoBehaviour
     {
-        private const string GUI_OBJECT_NAME = "LaborGUI";
+        private const string k_GuiObjectName = "LaborGUI";
 
         // Small panel that follow cursor
-        private const float HOVER_PANEL_WIDTH = 190f;
-        private const float HOVER_PANEL_HEIGHT = 108f;
-        private const float CURSOR_OFFSET = 16f;
+        private const float k_HoverPanelWidth = 190f;
+        private const float k_HoverPanelHeight = 108f;
+        private const float k_CursorOffset = 16f;
 
         // Full panel pin at bottom right
-        private const float DETAIL_PANEL_WIDTH = 240f;
-        private const float DETAIL_PANEL_HEIGHT = 330f;
+        private const float k_DetailPanelWidth = 240f;
+        private const float k_DetailPanelHeight = 330f;
 
-        private const float SCREEN_MARGIN = 12f;
-        private const float SECTION_SPACING = 8f;
-        private const float METER_PERCENT_SCALE = 100f;
+        private const float k_ScreenMargin = 12f;
+        private const float k_SectionSpacing = 8f;
+        private const float k_MeterPercentScale = 100f;
 
-        private static LaborGUI instance;
+        private static LaborGUI _instance;
 
-        private GUIStyle titleStyle;
+        private GUIStyle _titleStyle;
 
         // Make itself after scene load
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateInstance()
         {
-            if (instance != null)
+            if (_instance != null)
             {
                 return;
             }
 
-            GameObject guiObject = new GameObject(GUI_OBJECT_NAME);
+            GameObject guiObject = new GameObject(k_GuiObjectName);
             guiObject.hideFlags = HideFlags.HideAndDontSave;
-            instance = guiObject.AddComponent<LaborGUI>();
+            _instance = guiObject.AddComponent<LaborGUI>();
         }
 
         // Avoid duplicate instance
         private void Awake()
         {
-            if (instance != null && instance != this)
+            if (_instance != null && _instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
 
-            instance = this;
+            _instance = this;
         }
 
         private void OnDestroy()
         {
-            if (instance == this)
+            if (_instance == this)
             {
-                instance = null;
+                _instance = null;
             }
         }
 
@@ -85,13 +85,13 @@ namespace Hydrosphere.Labor
             Vector2 cursor = Event.current.mousePosition;
 
             // Avoid screen edge
-            float maxX = Screen.width - HOVER_PANEL_WIDTH - SCREEN_MARGIN;
-            float maxY = Screen.height - HOVER_PANEL_HEIGHT - SCREEN_MARGIN;
+            float maxX = Screen.width - k_HoverPanelWidth - k_ScreenMargin;
+            float maxY = Screen.height - k_HoverPanelHeight - k_ScreenMargin;
 
-            float x = Mathf.Min(cursor.x + CURSOR_OFFSET, maxX);
-            float y = Mathf.Min(cursor.y + CURSOR_OFFSET, maxY);
+            float x = Mathf.Min(cursor.x + k_CursorOffset, maxX);
+            float y = Mathf.Min(cursor.y + k_CursorOffset, maxY);
 
-            Rect panelRect = new Rect(x, y, HOVER_PANEL_WIDTH, HOVER_PANEL_HEIGHT);
+            Rect panelRect = new Rect(x, y, k_HoverPanelWidth, k_HoverPanelHeight);
             GUILayout.BeginArea(panelRect, GUI.skin.box);
 
             DrawLaborHeader(labor);
@@ -102,15 +102,15 @@ namespace Hydrosphere.Labor
         // DetailPanel at corner
         private void DrawDetailPanel(LaborUnit labor)
         {
-            float x = Screen.width - DETAIL_PANEL_WIDTH - SCREEN_MARGIN;
-            float y = Screen.height - DETAIL_PANEL_HEIGHT - SCREEN_MARGIN;
+            float x = Screen.width - k_DetailPanelWidth - k_ScreenMargin;
+            float y = Screen.height - k_DetailPanelHeight - k_ScreenMargin;
 
-            Rect panelRect = new Rect(x, y, DETAIL_PANEL_WIDTH, DETAIL_PANEL_HEIGHT);
+            Rect panelRect = new Rect(x, y, k_DetailPanelWidth, k_DetailPanelHeight);
             GUILayout.BeginArea(panelRect, GUI.skin.box);
 
             DrawLaborHeader(labor);
 
-            GUILayout.Space(SECTION_SPACING);
+            GUILayout.Space(k_SectionSpacing);
             GUILayout.Label("Stats");
 
             DrawStatRows(labor);
@@ -156,20 +156,20 @@ namespace Hydrosphere.Labor
 
         private string FormatMeter(float value)
         {
-            return $"{value * METER_PERCENT_SCALE:0}%";
+            return $"{value * k_MeterPercentScale:0}%";
         }
 
         private GUIStyle GetTitleStyle()
         {
-            if (titleStyle != null)
+            if (_titleStyle != null)
             {
-                return titleStyle;
+                return _titleStyle;
             }
 
-            titleStyle = new GUIStyle(GUI.skin.label);
-            titleStyle.richText = true;
+            _titleStyle = new GUIStyle(GUI.skin.label);
+            _titleStyle.richText = true;
 
-            return titleStyle;
+            return _titleStyle;
         }
     }
 }

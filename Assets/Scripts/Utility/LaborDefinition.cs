@@ -7,83 +7,83 @@ namespace Hydrosphere.Utility
     public class LaborDefinition : ScriptableObject
     {
         // Returned when this species has no value for that job
-        private const int MISSING_STAT = 0;
+        private const int k_MissingStat = 0;
 
         [System.Serializable]
         public class StatEntry
         {
-            [SerializeField] private JobType job;
-            [SerializeField] private int value;
+            [SerializeField] private JobType _job;
+            [SerializeField] private int _value;
 
-            public JobType Job => job;
-            public int Value => value;
+            public JobType Job => _job;
+            public int Value => _value;
 
-            public StatEntry(JobType newJob, int newValue)
+            public StatEntry(JobType job, int value)
             {
-                job = newJob;
-                value = newValue;
+                _job = job;
+                _value = value;
             }
         }
 
         // Inspector bar and declare init value
         [Header("Identity")]
-        [SerializeField] private LaborSpecies species = LaborSpecies.None;
-        [SerializeField] private string displayName = "Unknown";
+        [SerializeField] private LaborSpecies _species;
+        [SerializeField] private string _displayName = "Unknown";
 
         // Remove when have sprite
-        [SerializeField] private Color bodyColor = Color.white;
+        [SerializeField] private Color _bodyColor = Color.white;
 
         [Header("Stats")]
-        [SerializeField] private List<StatEntry> stats = new List<StatEntry>();
+        [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
 
         // Built from the list on first read
-        private Dictionary<JobType, int> statLookup;
+        private Dictionary<JobType, int> _statLookup;
 
         // For other to read
-        public LaborSpecies Species => species;
+        public LaborSpecies Species => _species;
 
-        public string DisplayName => displayName;
+        public string DisplayName => _displayName;
 
-        public Color BodyColor => bodyColor;
+        public Color BodyColor => _bodyColor;
 
         // Ask stat by job name
         public int GetStat(JobType job)
         {
             if (job == JobType.None)
             {
-                Debug.LogWarning($"[LaborDefinition] asked {displayName} for job None", this);
-                return MISSING_STAT;
+                Debug.LogWarning($"[LaborDefinition] asked {_displayName} for job None", this);
+                return k_MissingStat;
             }
 
             BuildLookupIfNeeded();
 
-            if (statLookup.TryGetValue(job, out int value))
+            if (_statLookup.TryGetValue(job, out int value))
             {
                 return value;
             }
 
-            Debug.LogWarning($"[LaborDefinition] {displayName} has no stat for job {job}", this);
-            return MISSING_STAT;
+            Debug.LogWarning($"[LaborDefinition] {_displayName} has no stat for job {job}", this);
+            return k_MissingStat;
         }
 
         private void BuildLookupIfNeeded()
         {
-            if (statLookup != null)
+            if (_statLookup != null)
             {
                 return;
             }
 
-            statLookup = new Dictionary<JobType, int>();
+            _statLookup = new Dictionary<JobType, int>();
 
-            foreach (StatEntry entry in stats)
+            foreach (StatEntry entry in _stats)
             {
-                statLookup[entry.Job] = entry.Value;
+                _statLookup[entry.Job] = entry.Value;
             }
         }
 
         private void OnValidate()
         {
-            statLookup = null;
+            _statLookup = null;
         }   
     }
 }
