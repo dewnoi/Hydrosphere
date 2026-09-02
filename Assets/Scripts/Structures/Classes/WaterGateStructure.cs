@@ -17,7 +17,7 @@ namespace Hydrosphere.Structures
         private float _currentOutputRate = 0f;
 
         public ResourceType OutputType => WaterGateData.OutputType;
-        public float OutputRate => CurrentInputRate;
+        public float OutputRate => _currentOutputRate;
 
         // Get water inflow 
         private float CurrentInputRate
