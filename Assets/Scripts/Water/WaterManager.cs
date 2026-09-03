@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-<<<<<<< HEAD
 using Hydrosphere.Tilemaps;
+<<<<<<< HEAD
 <<<<<<< HEAD
 using Hydrosphere.Utility; 
 =======
@@ -10,11 +10,12 @@ using Hydrosphere.Utility;
 using UnityEngine.Tilemaps;
 >>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
+=======
+>>>>>>> d86f665 (feat: Grid trigger water flow)
 
 namespace Hydrosphere.Water
 {
     public class WaterManager: MonoBehaviour {
-<<<<<<< HEAD
         [SerializeField] private WaterGenerating _waterGenerator; 
         private Dictionary<Vector3Int, WaterCell> _waterDictionary;
         
@@ -45,26 +46,18 @@ namespace Hydrosphere.Water
             foreach (Vector3Int cell in allWaterCells) {
                 _waterDictionary[cell] = new WaterCell(cell); 
             }
-=======
-        [SerializeField] private WaterGenerating waterGenerator; 
-        [SerializeField] private Dictionary<Vector3Int, WaterCell> waterDictionary;
-    
-        public Tilemap WaterTilemap;
-        public Tile WaterTile; 
-        public WaterGenerating WaterGenerator => waterGenerator; 
-
-        public WaterManager(){ 
-            waterDictionary = new Dictionary<Vector3Int, WaterCell>();
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
         }
 
         // Water flows
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){ 
 <<<<<<< HEAD
+<<<<<<< HEAD
             _waterGenerator.EnableWaterGenerating(); 
 =======
 <<<<<<< HEAD
+=======
+>>>>>>> d86f665 (feat: Grid trigger water flow)
             _waterGenerator.Enable(); 
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
             Debug.Log("Water flow success!");
@@ -181,64 +174,5 @@ namespace Hydrosphere.Water
         }
 
         
-=======
-            waterGenerator.Enable(); 
-            Debug.Log("Water flow success!");
-        }
-
-        public HashSet<Vector3Int> GetAllWaterCells(){ 
-            HashSet<Vector3Int> cellSets = new HashSet<Vector3Int>(); 
-
-            WaterTilemap.CompressBounds();
-            BoundsInt bounds = WaterTilemap.cellBounds;
-
-            foreach (Vector3Int position in bounds.allPositionsWithin) {
-                if (WaterTilemap.HasTile(position)) {
-                    cellSets.Add(position);
-                }
-            }
-
-            return cellSets; 
-        }
-
-        public HashSet<Vector3Int> GetWaterBoundCells(){ 
-            HashSet<Vector3Int> boundarySets = new HashSet<Vector3Int>(); 
-
-            WaterTilemap.CompressBounds();
-            BoundsInt bounds = WaterTilemap.cellBounds;
-
-            Vector3Int[] directions = new Vector3Int[] {
-                Vector3Int.up,
-                Vector3Int.down,
-                Vector3Int.left,
-                Vector3Int.right
-            };
-
-            foreach (Vector3Int position in bounds.allPositionsWithin) {
-                if (!WaterTilemap.HasTile(position)) 
-                    continue;
-                // check neighbor if any was empty -> is bound
-                foreach (Vector3Int direction in directions){
-                    if (WaterTilemap.HasTile(position + direction)) {
-                        boundarySets.Add(position);
-                        break;
-                    }
-                }
-            }
-
-            return boundarySets; 
-        }
-
-        protected internal void SetWaterTile(Vector3Int position){
-            WaterTilemap.SetTile(position, WaterTile); 
-            waterDictionary[position] = new WaterCell(); 
-        }
-
-        public bool Get(Vector3Int position){
-            return WaterTilemap.GetTile(position); 
-        }
-
-
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
     }
 }

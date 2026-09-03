@@ -149,8 +149,8 @@ public class WaterGenerating : MonoBehaviour {
         _visited.Clear();
         var batch = new List<Vector3Int>(); 
 
-<<<<<<< HEAD
         // Process only the current batch of _frontier cells
+<<<<<<< HEAD
 <<<<<<< HEAD
         while (_frontier.Count > 0 && processedThisTick < _maxSpreadPerTick){
 =======
@@ -161,6 +161,8 @@ public class WaterGenerating : MonoBehaviour {
 
         // Process only the current batch of frontier cells
 >>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
+=======
+>>>>>>> d86f665 (feat: Grid trigger water flow)
         for (int i = 0; i < countToProcess; i++){ 
             // prevent too much changes at a time
             if(spreadThisTick >= MaxSpreadPerTick) break;
@@ -170,6 +172,7 @@ public class WaterGenerating : MonoBehaviour {
 
             _queued.Remove(current); 
 
+<<<<<<< HEAD
 <<<<<<< HEAD
             if (!_visited.Add(current)) continue; 
 
@@ -190,18 +193,13 @@ public class WaterGenerating : MonoBehaviour {
                 continue;
 =======
 <<<<<<< HEAD
+=======
+>>>>>>> d86f665 (feat: Grid trigger water flow)
                 if(!_visited.Contains(neighbor) && CanSpreadTo(neighbor)){
                     _visited.Add(neighbor);
 
                     WaterManager.SetWaterTile(neighbor);
                     _frontier.Enqueue(neighbor);
-=======
-                if(!visited.Contains(neighbor) && canSpreadTo(neighbor)){
-                    visited.Add(neighbor);
-
-                    WaterManager.SetWaterTile(neighbor);
-                    frontier.Enqueue(neighbor);
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
                     spreadThisTick++;
                 }
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
@@ -247,6 +245,12 @@ public class WaterGenerating : MonoBehaviour {
     }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+    private bool CanSpreadTo(Vector3Int cell){
+        // already has tile
+        return !TileManager.TileExist(cell);
+>>>>>>> d86f665 (feat: Grid trigger water flow)
 
 =======
 <<<<<<< HEAD
@@ -264,6 +268,7 @@ public class WaterGenerating : MonoBehaviour {
 =======
         
         // return  NotCollision(cell)
+<<<<<<< HEAD
 =======
     private bool canSpreadTo(Vector3Int cell){
         // already is a water tile 
@@ -274,5 +279,7 @@ public class WaterGenerating : MonoBehaviour {
         return notCollision(GridTilemap, cell); 
 >>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
+=======
+>>>>>>> d86f665 (feat: Grid trigger water flow)
     }
 }
