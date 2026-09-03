@@ -118,15 +118,7 @@ public class WaterGenerating : MonoBehaviour {
         int countToProcess = _frontier.Count; 
         Vector3Int[] directions = _dir4; 
 
-<<<<<<< HEAD
         // Process only the current batch of _frontier cells
-=======
-        // No more water to flow
-        if (countToProcess == 0)
-            return false; 
-
-        // Process only the current batch of frontier cells
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
         for (int i = 0; i < countToProcess; i++){ 
             // prevent too much changes at a time
             if(spreadThisTick >= MaxSpreadPerTick) break;
@@ -136,19 +128,11 @@ public class WaterGenerating : MonoBehaviour {
             foreach(Vector3Int direction in directions){
                 Vector3Int neighbor = current + direction;
 
-<<<<<<< HEAD
                 if(!_visited.Contains(neighbor) && CanSpreadTo(neighbor)){
                     _visited.Add(neighbor);
 
                     WaterManager.SetWaterTile(neighbor);
                     _frontier.Enqueue(neighbor);
-=======
-                if(!visited.Contains(neighbor) && canSpreadTo(neighbor)){
-                    visited.Add(neighbor);
-
-                    WaterManager.SetWaterTile(neighbor);
-                    frontier.Enqueue(neighbor);
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
                     spreadThisTick++;
                 }
             }
@@ -157,22 +141,12 @@ public class WaterGenerating : MonoBehaviour {
         return true;
     }
 
-<<<<<<< HEAD
     private bool CanSpreadTo(Vector3Int cell){
         // already has tile
         return !TileManager.TileExist(cell);
 
         
         // return  NotCollision(cell)
-=======
-    private bool canSpreadTo(Vector3Int cell){
-        // already is a water tile 
-        if (WaterManager.Get(cell))
-            return false; 
-
-        // else check whether the current position has no grid so it can spread
-        return notCollision(GridTilemap, cell); 
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
     }
 
     // private bool NotCollision(Vector3Int cell){
