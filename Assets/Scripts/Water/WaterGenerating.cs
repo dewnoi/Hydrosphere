@@ -10,7 +10,7 @@ public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
     private const float k_MaxInterval = 0.5f;
-    
+    private const int k_MinWorldLevel = 0;
     [Header("Dependecies")]
     [SerializeField] private float _spreadInterval = k_MaxInterval; 
     [SerializeField] private int _maxSpreadPerTick = k_MaxSpread; 
@@ -41,27 +41,35 @@ public class WaterGenerating : MonoBehaviour {
 
     // **Functions**
     // Run when object was created
-    public void Enable() {
-
-        // refresh to ensure a newly exposed boundary cell will always be enqueue, after effected by activation of GameModeManager
-        RefreshFrontier();
-
+    public void EnableWaterGenerate() {
+        // get initialize bound tile
+        // for each new iteration/tick, we will get tiles from frontier which update constantly instead
+        
+        // Reset tile every time this was activate 
         if(!WaterManager.IsWaterFlow){
-            WaterManager.IsWaterFlow = true;
+            InitializeWaterFrontier();
+            WaterManager.IsWaterFlow = true; 
             spreadRoutine = StartCoroutine(SpreadLoop());
         }
     }
 
-    public void Disable(){
-        if (spreadRoutine != null)
+    public void DisableWaterGenerate(){ 
+        if (spreadRoutine != null){
             StopCoroutine(spreadRoutine);
+            WaterManager.IsWaterFlow = false; 
+        }
     }
 
-    private void RefreshFrontier() {
-        // runs on every call, and only enqueues cells not already queued.
-        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){
-            Requeue(pos);
+    private void InitializeWaterFrontier() {
+        _frontier.Clear();
+        _queued.Clear();
+        
+        // Refresh bounds so existing tiles placed in the editor are found
+        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
+            _frontier.Enqueue(pos);
+            _queued.Add(pos);
         }
+    
     }
 
 
@@ -117,16 +125,7 @@ public class WaterGenerating : MonoBehaviour {
                 if (CanSpreadTo(neighbor) && _visited.Add(neighbor))
                 batch.Add(neighbor);            
             }
-        }
-
-        // Includes neighbor
-        var expanded = new HashSet<Vector3Int>(batch);
-        foreach (var pos in batch) { 
-            foreach (var dir in TileDirection.HorizontalDirections)
-                if (WaterManager.GetWaterCell(pos + dir) != null) expanded.Add(pos + dir);
-            if (WaterManager.GetWaterCell(pos + TileDirection.UpDirection) != null) expanded.Add(pos + TileDirection.UpDirection);
-            if (WaterManager.GetWaterCell(pos + TileDirection.DownDirection) != null) expanded.Add(pos + TileDirection.DownDirection);
-        }   
+        } 
 
         // Update tiles as batch
         List<Vector3Int> stillWet = WaterManager.UpdateWaterTiles(batch);
@@ -157,10 +156,9 @@ public class WaterGenerating : MonoBehaviour {
         }
     }
 
-
     private bool CanSpreadTo(Vector3Int cell){
         // Limit the world depth
-        if (cell.z < 0) return false;
+        if (cell.z < k_MinWorldLevel) return false;
 
         // Already water/grid exist
         if (TileManager.TileExist(cell)) return false; 
