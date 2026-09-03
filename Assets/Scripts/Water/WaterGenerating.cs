@@ -10,6 +10,7 @@ public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
     private const float k_MaxInterval = 0.5f;
+<<<<<<< HEAD
     
     [Header("Dependecies")]
     [SerializeField] private float _spreadInterval = k_MaxInterval; 
@@ -18,6 +19,18 @@ public class WaterGenerating : MonoBehaviour {
     public float SpreadInterval => _spreadInterval; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
     [SerializeField] private int _subStepsPerTick = 1;
+=======
+    // Distant to neighbors
+    private static readonly Vector3Int[] _dir4 = new Vector3Int[] {
+        Vector3Int.up,
+        Vector3Int.down,
+        Vector3Int.left,
+        Vector3Int.right
+    };
+
+    public float SpreadInterval = k_MaxInterval; 
+    public int MaxSpreadPerTick = k_MaxSpread; 
+>>>>>>> 0bc7bf1 (feat: Water and Grid Interaction water flow trigger)
 
     public WaterManager WaterManager; 
     public TileManager TileManager; 
@@ -63,7 +76,13 @@ public class WaterGenerating : MonoBehaviour {
         _queued.Clear();
         
         // Refresh bounds so existing tiles placed in the editor are found
+<<<<<<< HEAD
         foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
+=======
+        _visited =  TileManager.GetWaterBoundCells();
+
+        foreach (Vector3Int pos in _visited){ 
+>>>>>>> 0bc7bf1 (feat: Water and Grid Interaction water flow trigger)
             _frontier.Enqueue(pos);
         }
     
@@ -93,11 +112,19 @@ public class WaterGenerating : MonoBehaviour {
         var batch = new List<Vector3Int>(); 
 
         // Process only the current batch of _frontier cells
+<<<<<<< HEAD
         while (_frontier.Count > 0 && processedThisTick < _maxSpreadPerTick){
+=======
+        for (int i = 0; i < countToProcess; i++){ 
+            // prevent too much changes at a time
+            if(spreadThisTick >= MaxSpreadPerTick) break;
+
+>>>>>>> 0bc7bf1 (feat: Water and Grid Interaction water flow trigger)
             Vector3Int current = _frontier.Dequeue();
 
             _queued.Remove(current); 
 
+<<<<<<< HEAD
             if (!_visited.Add(current)) continue; 
 
             batch.Add(current); 
@@ -121,6 +148,15 @@ public class WaterGenerating : MonoBehaviour {
                 Vector3Int neighbor = current + dir; 
                 if (CanSpreadTo(neighbor) && _visited.Add(neighbor))
                 batch.Add(neighbor);            
+=======
+                if(!_visited.Contains(neighbor) && CanSpreadTo(neighbor)){
+                    _visited.Add(neighbor);
+
+                    WaterManager.SetWaterTile(neighbor);
+                    _frontier.Enqueue(neighbor);
+                    spreadThisTick++;
+                }
+>>>>>>> 0bc7bf1 (feat: Water and Grid Interaction water flow trigger)
             }
         }
 
@@ -162,15 +198,23 @@ public class WaterGenerating : MonoBehaviour {
         }
     }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0bc7bf1 (feat: Water and Grid Interaction water flow trigger)
     private bool CanSpreadTo(Vector3Int cell){
         // Limit the world depth
         if (cell.z < 0) return false;
 
+<<<<<<< HEAD
         // Already water/grid exist
         if (TileManager.TileExist(cell)) return false; 
 
         return true; 
 
+=======
+        
+        // return  NotCollision(cell)
+>>>>>>> 0bc7bf1 (feat: Water and Grid Interaction water flow trigger)
     }
 }
