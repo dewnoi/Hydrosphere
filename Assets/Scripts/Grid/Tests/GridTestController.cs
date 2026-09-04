@@ -18,6 +18,7 @@ public class GridTestController : MonoBehaviour
         previewRenderer = previewObject.AddComponent<SpriteRenderer>();
         previewRenderer.sprite = CreateDiamondSprite();
         previewObject.transform.localScale = gridManager.CellSize;
+        previewRenderer.sortingOrder = 1;
     }
 
     private void Update()
