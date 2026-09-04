@@ -9,17 +9,23 @@ namespace Hydrosphere.Tilemaps
     // Job list and display name for UI
     public class TileManager: MonoBehaviour{
         [SerializeField] private Tilemap _waterTilemap;
-        [SerializeField] public Tilemap _gridTilemap;
+        [SerializeField] private Tilemap _gridTilemap;
     
         // tile data
         [Header("Tile References")]
-        [SerializeField] public TileBase WaterTile; 
-        [SerializeField] private TileBase ClayTile;
-        [SerializeField] private TileBase LoamTile;
-        [SerializeField] private TileBase SandyTile;
-        [SerializeField] private TileBase ConcreteTile;
+        [SerializeField] private TileBase _waterTile; 
+        [SerializeField] private TileBase _clayTile;
+        [SerializeField] private TileBase _loamTile;
+        [SerializeField] private TileBase _sandyTile;
+        [SerializeField] private TileBase _concreteTile;
 
         public WaterManager WaterManager; 
+
+        public TileBase WaterTile => _waterTile;
+        public TileBase ClayTile => _clayTile;
+        public TileBase LoamTile => _loamTile;
+        public TileBase SandyTile => _sandyTile;
+        public TileBase ConcreteTile => _concreteTile;
 
         // Grid Functions
         private TileBase TerrainTypeToTileBase(TerrainType terrain){ 
