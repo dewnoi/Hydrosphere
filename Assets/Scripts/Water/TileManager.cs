@@ -18,7 +18,15 @@ namespace Hydrosphere.Tilemaps
 
         // tile data
         [Header("Tile References")]
+<<<<<<< HEAD
         [SerializeField] private List<TileBase> _waterTiles;
+=======
+<<<<<<< HEAD
+        [SerializeField] private List<TileBase> _waterTiles; 
+=======
+        [SerializeField] private TileBase _waterTile; 
+>>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
+>>>>>>> e150fc6 (refactor: fix merge conflict and naming)
         [SerializeField] private TileBase _clayTile;
         [SerializeField] private TileBase _loamTile;
         [SerializeField] private TileBase _sandyTile;
@@ -27,7 +35,11 @@ namespace Hydrosphere.Tilemaps
         public WaterManager WaterManager;
         public TerrainRenderer TerrainRenderer;
 
+<<<<<<< HEAD
         public List<TileBase> WaterTiles => _waterTiles;
+=======
+        public TileBase WaterTile => _waterTile;
+>>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
         public TileBase ClayTile => _clayTile;
         public TileBase LoamTile => _loamTile;
         public TileBase SandyTile => _sandyTile;
