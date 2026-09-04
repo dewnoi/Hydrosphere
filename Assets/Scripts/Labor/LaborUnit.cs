@@ -33,6 +33,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private LaborSpecies _species;
         [SerializeField] private string _displayName = "Dewnoi";
         [SerializeField] private Color _bodyColor = Color.white;
+        [SerializeField] private Sprite _sprite;
 
         [Header("Meters")]
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _happiness = 1f;
@@ -107,6 +108,7 @@ namespace Hydrosphere.Labor
             _species = source.Species;
             _displayName = source.DisplayName;
             _bodyColor = source.BodyColor;
+            _sprite = source.Sprite;
 
             EnsureVisualsReady();
         }
@@ -220,7 +222,11 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            if (_spriteRenderer.sprite == null)
+            if (_definition != null && _definition.Sprite != null)
+            {
+                _spriteRenderer.sprite = _definition.Sprite;
+            }
+            else if (_spriteRenderer.sprite == null)
             {
                 _spriteRenderer.sprite = GetSharedSquareSprite();
             }
@@ -237,6 +243,11 @@ namespace Hydrosphere.Labor
                 return;
             }
 
+            if (_spriteRenderer.sprite != null)
+            {
+                return;
+            }
+            
             _spriteRenderer.color = IsHovered ? _bodyColor * k_HoverBrightness : _bodyColor;
         }
 

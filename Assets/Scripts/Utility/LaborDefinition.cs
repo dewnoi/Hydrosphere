@@ -32,6 +32,7 @@ namespace Hydrosphere.Utility
 
         // Remove when have sprite
         [SerializeField] private Color _bodyColor = Color.white;
+        [SerializeField] private Sprite _sprite = null;
 
         [Header("Stats")]
         [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
@@ -45,6 +46,8 @@ namespace Hydrosphere.Utility
         public string DisplayName => _displayName;
 
         public Color BodyColor => _bodyColor;
+
+        public Sprite Sprite => _sprite;
 
         // Ask stat by job name
         public int GetStat(JobType job)
