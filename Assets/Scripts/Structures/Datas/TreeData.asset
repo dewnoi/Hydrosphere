@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.GatherableStructureData
   StructureName: Tree
   Size: {x: 1, y: 1}
-  Sprite: {fileID: 21300000, guid: 33de84b470bcf804d91427ab1fb769af, type: 3}
+  Sprite: {fileID: -1939442247273237440, guid: 89adf9d7ae518da41a88dfabd9c7d218, type: 3}
   GatherType: 1
+  RequiredJob: 4
   MinGatherAmount: 3
-  MaxGatherAmount: 8
-  MinGathers: 3
-  MaxGathers: 5
+  MaxGatherAmount: 4
+  MinGathers: 1
+  MaxGathers: 3

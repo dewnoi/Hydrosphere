@@ -105,5 +105,15 @@ public class GridManager : MonoBehaviour
 
     public IEnumerable<GridCell> GetAllCells() => cells.Values;
 
+    public int MapSizeX => mapSizeX;
+    public int MapSizeY => mapSizeY;
+    public Grid UnityGrid => unityGrid;
+
     public Vector3 CellSize => unityGrid.cellSize;
+
+    // returns the cell anchor (bottom vertex of the isometric diamond). you might need to adjust sprite's pivot since each came from different assets.
+    public Vector3 GetStructurePlacementPosition(Vector2Int origin)
+    {
+        return unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, 0));
+    }
 }

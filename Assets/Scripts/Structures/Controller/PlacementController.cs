@@ -1,6 +1,5 @@
-// STC
-// In this repo, pivot of sprite is bottom-left.
 using System.Collections.Generic;
+using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,7 +14,7 @@ namespace Hydrosphere.Structures
 
     public class PlacementController : MonoBehaviour
     {
-        [SerializeField] private GridManagerStub _gridManager;
+        [SerializeField] private GridManager _gridManager;
         [SerializeField] private PlaceableOption[] _options;
 
         [SerializeField] private Color _validColor = new Color(0f, 1f, 0f, 0.1f);
@@ -29,26 +28,60 @@ namespace Hydrosphere.Structures
 
 
         private int _selectedIndex = 0;
+        private bool _isActive = false;
+
+        // Lets other UI (e.g. GatherableStructure's hover/gather menu) suppress itself while building.
+        public static bool IsActive { get; private set; }
+
+        // Lets other UI (e.g. ResourceHUD) read what the currently selected build option costs.
+        public static PlacementController Instance { get; private set; }
 
         private GameObject _previewInstance;
         private SpriteRenderer _previewRenderer;
 
         private PlaceableOption CurrentOption => _options[_selectedIndex];
 
+        // The resource cost of whatever's currently selected in the build menu, or null if it has none.
+        public IReadOnlyList<ResourceAmount> CurrentRequiredResource =>
+            _options.Length == 0 ? null : (CurrentOption.data as BuildableStructureData)?.RequiredResource;
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
         private void Start()
         {
             SpawnPreview();
+            _previewInstance.SetActive(false);
         }
 
         private void Update()
         {
+            if (Keyboard.current.bKey.wasPressedThisFrame)
+                SetActive(!_isActive);
+
+            if (!_isActive) return;
+
             HandleSelectionInput();
             HandleRotationInput();
             UpdatePreview();
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
-            {
                 TryPlaceAtMouse();
+        }
+
+        private void SetActive(bool active)
+        {
+            _isActive = active;
+            IsActive = active;
+            _previewInstance.SetActive(active);
+
+            if (!active)
+            {
+                foreach (GameObject tile in _flowTileInstances)
+                    Destroy(tile);
+                _flowTileInstances.Clear();
             }
         }
 
@@ -129,9 +162,17 @@ namespace Hydrosphere.Structures
 
             renderer.sprite = sprite;
             renderer.color = _flowTileColor;
+            renderer.sortingOrder = 1000 - cell.y * 10;
             tile.transform.position = _gridManager.CellToWorld(cell);
 
             _flowTileInstances.Add(tile);
+        }
+
+        private bool CanAffordCurrent()
+        {
+            if (CurrentOption.data is BuildableStructureData buildable)
+                return ResourceInventory.Instance == null || ResourceInventory.Instance.CanAfford(buildable.RequiredResource);
+            return true;
         }
 
         private void UpdatePreview()
@@ -139,15 +180,16 @@ namespace Hydrosphere.Structures
             // Update preview, if it placable the sprite will be mask with green. if not, red.
             // NOTE : Keep in mind tha this is STC due to i havent implemented depth and height yet.
             Vector2Int cell = GetMouseCell();
-            Vector3 worldPosition = _gridManager.CellToWorld(cell);
+            Vector3 worldPosition = _gridManager.GetStructurePlacementPosition(cell);
 
             _previewInstance.transform.position = worldPosition;
 
             Structure structure = _previewInstance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
 
-            bool canPlace = _gridManager.CanPlace(cell, CurrentOption.data.Size);
-            _previewRenderer.color = canPlace ? _validColor : _invalidColor;
+            bool canPlace  = _gridManager.CanPlace(cell, CurrentOption.data.Size);
+            bool canAfford = CanAffordCurrent();
+            _previewRenderer.color = (canPlace && canAfford) ? _validColor : _invalidColor;
 
             UpdateFlowTiles(structure);
         }
@@ -166,7 +208,6 @@ namespace Hydrosphere.Structures
 
         private void TryPlaceAtMouse()
         {
-            // Try first, if it legit then place.
             Vector2Int cell = GetMouseCell();
 
             if (!_gridManager.CanPlace(cell, CurrentOption.data.Size))
@@ -175,11 +216,21 @@ namespace Hydrosphere.Structures
                 return;
             }
 
-            _gridManager.Place(cell, CurrentOption.data.Size);
+            if (CurrentOption.data is BuildableStructureData buildable)
+            {
+                if (!ResourceInventory.Instance.TrySpend(buildable.RequiredResource))
+                {
+                    Debug.Log($"[PlacementController] Not enough resources to build {CurrentOption.data.StructureName}");
+                    return;
+                }
+            }
 
-            GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.CellToWorld(cell), Quaternion.identity);
+            GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.GetStructurePlacementPosition(cell), Quaternion.identity);
+            instance.name = CurrentOption.data.StructureName;
             Structure structure = instance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
+
+            _gridManager.Place(cell, CurrentOption.data.Size, instance);
         }
     }
 }

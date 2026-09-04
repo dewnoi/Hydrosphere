@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.ProducerConsumerStructureData
   StructureName: WaterGate
   Size: {x: 1, y: 1}
-  Sprite: {fileID: 7482667652216324306, guid: c179cb1cbc33fb64dbc91c41702184aa, type: 3}
+  Sprite: {fileID: 4502117609417514759, guid: 85fa9229a7ff6484290975e068781f84, type: 3}
   RequiredResource:
-  - type: 1
-    amount: 3
-  - type: 2
-    amount: 3
+  - Type: 1
+    Amount: 2
+  - Type: 2
+    Amount: 2
   OutputType: 0
   Inputs:
-  - type: 0
-    amount: 0
+  - Type: 0
+    Amount: 0
