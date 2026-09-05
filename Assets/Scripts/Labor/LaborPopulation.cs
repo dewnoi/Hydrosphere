@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Hydrosphere.Labor
 {
     // Spawn LaborUnit for testing
-    public class LaborSpawner : MonoBehaviour
+    public class LaborPopulation : MonoBehaviour
     {
         private const string k_SpawnedObjectPrefix = "Labor_";
 
