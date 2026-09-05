@@ -34,6 +34,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private string _displayName = "Dewnoi";
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private Sprite _sprite;
+        [SerializeField] private JobType _assignedJob = JobType.None;
 
         [Header("Meters")]
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _happiness = 1f;
@@ -41,7 +42,7 @@ namespace Hydrosphere.Labor
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _environment = 1f;
 
         [Header("Movement")]
-        [SerializeField] private float _moveSpeed = 1.5f;
+        [SerializeField] private float _moveSpeed = 1f;
         [SerializeField] private float _wanderRadius = 3f;
         [SerializeField] private float _minPauseTime = 0.5f;
         [SerializeField] private float _maxPauseTime = 2f;
@@ -57,12 +58,18 @@ namespace Hydrosphere.Labor
 
         private bool _isStarted;
 
+        private float _pauseTimer;
+
         // For other to read
         public static LaborUnit Selected => _selected;
 
         public static LaborUnit Hovered => _hovered;
 
         public LaborSpecies Species => _species;
+
+        public JobType AssignedJob => _assignedJob;
+
+        public bool IsIdle => _assignedJob == JobType.None;
 
         public string DisplayName => _displayName;
 
@@ -104,6 +111,13 @@ namespace Hydrosphere.Labor
                 return;
             }
 
+            if (LaborManager.Instance == null)
+            {
+                return;
+            }
+
+            LaborManager.Instance.Register(this);
+
             _definition = source;
             _species = source.Species;
             _displayName = source.DisplayName;
@@ -129,6 +143,34 @@ namespace Hydrosphere.Labor
             _environment = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
         }
 
+        public void SetAssignedJob(JobType job)
+        {
+            if (_definition == null)
+            {
+                Debug.LogWarning($"[LaborUnit] {name} definition == null", this);
+                return; 
+            }
+
+            if ( job == JobType.None )
+            {
+                Debug.LogWarning($"[LaborUnit] {name} was assigned none job", this);
+                return;
+            }
+
+            if (GetStat(job) == 0)
+            {
+                Debug.LogWarning($"[LaborUnit] {name} don't have {job} in table or 0 in table", this);
+                return;
+            }
+
+            _assignedJob = job;
+        }
+
+        public void ClearAssignedJob()
+        {
+            _assignedJob = JobType.None;
+        }
+
         // Setup
         private void Awake()
         {
@@ -140,41 +182,36 @@ namespace Hydrosphere.Labor
         {
             _homePosition = transform.position;
             PickNewTarget();
-
-            _isStarted = true;
-            StartCoroutine(WanderRoutine());
         }
 
-        private void OnEnable()
+        // Walk, rest, pick a new point, forever
+        public void UpdatePosition (float deltaTime)
         {
-            if (!_isStarted)
+            if (_pauseTimer > 0f)
+            {
+                _pauseTimer -= deltaTime;
+                return;
+            }
+
+            StepTowardTarget();
+
+            if (!HasArrived())
             {
                 return;
             }
 
-            StartCoroutine(WanderRoutine());
-        }
-
-        // Walk, rest, pick a new point, forever
-        private IEnumerator WanderRoutine()
-        {
-            while (true)
-            {
-                while (!HasArrived())
-                {
-                    StepTowardTarget();
-                    yield return null;
-                }
-
-                yield return new WaitForSeconds(Random.Range(_minPauseTime, _maxPauseTime));
-
-                PickNewTarget();
-            }
+            _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
+            PickNewTarget();
         }
 
         // Clear selected labor
         private void OnDisable()
         {
+            if (LaborManager.Instance != null)
+            {
+                LaborManager.Instance.Unregister(this);
+            }
+
             if (_selected == this)
             {
                 _selected = null;
