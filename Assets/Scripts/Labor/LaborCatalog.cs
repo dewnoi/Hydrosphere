@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Utility;
 
-namespace Hydrosphere.Utility
+namespace Hydrosphere.Labor
 {
     // Load every Labor asset
     public static class LaborCatalog

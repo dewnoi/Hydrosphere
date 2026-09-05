@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Utility;
 
-namespace Hydrosphere.Utility
+namespace Hydrosphere.Labor
 {
     [CreateAssetMenu(fileName = "LaborDefinition", menuName = "Hydrosphere/CreateLaborSpecies")]
     public class LaborDefinition : ScriptableObject
