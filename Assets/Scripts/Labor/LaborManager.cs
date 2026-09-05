@@ -7,33 +7,41 @@ namespace Hydrosphere.Labor
 {
     public class LaborManager : MonoBehaviour
     {
-        private const string k_ManagerObjectName = "LaborManager";
-        private const int k_NoOutput = 0;
+        // Drag GridManager here
+        [SerializeField] private GridManager _grid;
+
         private static LaborManager _instance;
+
+        // Every unit alive
         private readonly List<LaborUnit> _units = new List<LaborUnit>();
+
+        // For other to read
         public static LaborManager Instance => _instance;
 
         public int Count => _units.Count;
 
         public IReadOnlyList<LaborUnit> AllUnits => _units;
-        
-        // For always start when play
-        /*
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void CreateInstance()
+
+        private void Start()
         {
-            if (_instance != null)
+            if (_grid == null)
             {
-                return;
+                _grid = FindFirstObjectByType<GridManager>();
+
+                if (_grid != null)
+                {
+                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
+                }
             }
 
-            GameObject managerObject = new GameObject(k_ManagerObjectName);
-            DontDestroyOnLoad(managerObject);
-            _instance = managerObject.AddComponent<LaborManager>();
-        }*/
+            if (_grid == null)
+            {
+                Debug.LogWarning("[LaborManager] no GridManager, labor can walk anywhere", this);
+            }
+        }
 
-        // Update is called once per frame
-        void Update()
+        // Walk every unit here instead 
+        private void Update()
         {
             float deltaTime = Time.deltaTime;
 
@@ -43,7 +51,7 @@ namespace Hydrosphere.Labor
             }
         }
 
-        public int CountOnJob (JobType job)
+        public int CountOnJob(JobType job)
         {
             int count = 0;
  
@@ -58,7 +66,7 @@ namespace Hydrosphere.Labor
             return count;
         }
 
-        public int CountBySpecies (LaborSpecies species)
+        public int CountBySpecies(LaborSpecies species)
         {
             int count = 0;
  
@@ -88,20 +96,21 @@ namespace Hydrosphere.Labor
             return count;
         }
 
+        // Null when everyone is busy
         public LaborUnit FindIdleLabor()
         {
-            for (int i = 0;i < _units.Count;i++)
+            for (int i = 0; i < _units.Count; i++)
             {
                 if (_units[i].IsIdle)
                 {
                     return _units[i];
                 }
             }
-            Debug.LogWarning($"No labor is ready");
+
             return null;
         }
 
-        public void Register (LaborUnit unit)
+        public void Register(LaborUnit unit)
         {
             if (unit == null || _units.Contains(unit))
             {
@@ -111,9 +120,9 @@ namespace Hydrosphere.Labor
             _units.Add(unit);
         }
 
-        public void Unregister (LaborUnit unit)
+        public void Unregister(LaborUnit unit)
         {
-            if (unit == null )
+            if (unit == null)
             {
                 return;
             }
@@ -121,9 +130,9 @@ namespace Hydrosphere.Labor
             _units.Remove(unit);
         }
 
-        public void AssignJob (LaborUnit unit, JobType job)
+        public void AssignJob(LaborUnit unit, JobType job)
         {
-            if( unit == null)
+            if (unit == null)
             {
                 return;
             }
@@ -131,14 +140,27 @@ namespace Hydrosphere.Labor
             unit.SetAssignedJob(job);
         }
 
-        public void ClearJob (LaborUnit unit)
+        public void ClearJob(LaborUnit unit)
         {
-            if( unit == null)
+            if (unit == null)
             {
                 return;
             } 
 
             unit.ClearAssignedJob();
+        }
+
+        // Code temporal remove in future
+        public bool IsOnMap(Vector2 position)
+        {
+            if (_grid == null)
+            {
+                return true;
+            }
+
+            Vector2Int cell = _grid.WorldToCell(position);
+
+            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _);
         }
 
         private void Awake()
@@ -159,8 +181,6 @@ namespace Hydrosphere.Labor
                 _instance = null;
             }
         }
-
     }
 
 }
-

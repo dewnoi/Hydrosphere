@@ -1,4 +1,3 @@
-using System.Collections;
 using Hydrosphere.Utility;
 using UnityEngine;
 
@@ -33,7 +32,6 @@ namespace Hydrosphere.Labor
         [SerializeField] private LaborSpecies _species;
         [SerializeField] private string _displayName = "Dewnoi";
         [SerializeField] private Color _bodyColor = Color.white;
-        [SerializeField] private Sprite _sprite;
         [SerializeField] private JobType _assignedJob = JobType.None;
 
         [Header("Meters")]
@@ -55,8 +53,6 @@ namespace Hydrosphere.Labor
         // Keep Position
         private Vector2 _homePosition;
         private Vector2 _targetPosition;
-
-        private bool _isStarted;
 
         private float _pauseTimer;
 
@@ -94,7 +90,7 @@ namespace Hydrosphere.Labor
         {
             if (_definition == null)
             {
-                Debug.LogWarning($"[LaborUnit] {name} has no _definition yet", this);
+                Debug.LogWarning($"[LaborUnit] {name} has no definition yet", this);
                 return k_MissingStat;
             }
 
@@ -106,23 +102,15 @@ namespace Hydrosphere.Labor
         {
             if (source == null)
             {
-                Debug.LogWarning($"[LaborUnit] {name} received null _definition", this);
+                Debug.LogWarning($"[LaborUnit] {name} received null definition", this);
                 EnsureVisualsReady();
                 return;
             }
-
-            if (LaborManager.Instance == null)
-            {
-                return;
-            }
-
-            LaborManager.Instance.Register(this);
 
             _definition = source;
             _species = source.Species;
             _displayName = source.DisplayName;
             _bodyColor = source.BodyColor;
-            _sprite = source.Sprite;
 
             EnsureVisualsReady();
         }
@@ -177,10 +165,20 @@ namespace Hydrosphere.Labor
             EnsureVisualsReady();
         }
 
+        // Join the registry, the manager walk us every frame
+        private void OnEnable()
+        {
+            if (LaborManager.Instance != null)
+            {
+                LaborManager.Instance.Register(this);
+            }
+        }
+
         // Read position in Start and move
         private void Start()
         {
             _homePosition = transform.position;
+
             PickNewTarget();
         }
 
@@ -193,7 +191,7 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            StepTowardTarget();
+            StepTowardTarget(deltaTime);
 
             if (!HasArrived())
             {
@@ -273,6 +271,7 @@ namespace Hydrosphere.Labor
         }
 
         // Brighter when mouse point
+        // Real sprite keep its own color, only the placeholder square is tinted
         private void ApplyBodyColor()
         {
             if (_spriteRenderer == null)
@@ -332,6 +331,7 @@ namespace Hydrosphere.Labor
             if (boxCollider != null)
             {
                 boxCollider.size = _spriteRenderer.sprite.bounds.size;
+                boxCollider.offset = _spriteRenderer.sprite.bounds.center;
             }
         }
 
@@ -342,11 +342,19 @@ namespace Hydrosphere.Labor
             _targetPosition = _homePosition + offset;
         }
 
-        // MoveTowards random point
-        private void StepTowardTarget()
+        // MoveTowards random point, stop when the next step leaves the map
+        private void StepTowardTarget(float deltaTime)
         {
-            float step = _moveSpeed * Time.deltaTime;
-            transform.position = Vector2.MoveTowards(transform.position, _targetPosition, step);
+            float step = _moveSpeed * deltaTime;
+            Vector2 next = Vector2.MoveTowards(transform.position, _targetPosition, step);
+
+            if (LaborManager.Instance != null && !LaborManager.Instance.IsOnMap(next))
+            {
+                _targetPosition = transform.position;
+                return;
+            }
+
+            transform.position = next;
         }
 
         // Check distance
@@ -354,5 +362,6 @@ namespace Hydrosphere.Labor
         {
             return Vector2.Distance(transform.position, _targetPosition) <= k_ArrivalDistance;
         }
+
     }
 }
