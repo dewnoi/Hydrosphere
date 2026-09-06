@@ -23,7 +23,7 @@ public class GridManager : MonoBehaviour
         for (int x = 0; x < mapSizeX; x++)
             for (int y = 0; y < mapSizeY; y++){
                 var pos = new Vector3Int(x, y, 0);
-                cells[pos] = new GridCell(pos, TerrainType.Loam); // Temporary default terrain until biome generation from the weather system is ready
+                cells[pos] = new GridCell(pos, TerrainType.Loam, 5); // Temporary default terrain until biome generation from the weather system is ready
             }
     }
 

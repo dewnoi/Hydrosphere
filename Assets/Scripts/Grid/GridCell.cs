@@ -7,8 +7,11 @@ using UnityEngine;
 /// </summary>
 public class GridCell
 {
+    private const int MIN_ELEVATION = 0;
+    private const int MAX_ELEVATION = 10;
     private Vector3Int position;
     private TerrainType terrain;
+    private int elevationLevel;
     private float waterAmount;
 
     /// <summary>
@@ -20,15 +23,17 @@ public class GridCell
         terrain = newTerrain;
     }
 
-    public GridCell(Vector3Int cellPosition, TerrainType cellTerrain)
+    public GridCell(Vector3Int cellPosition, TerrainType cellTerrain, int elevation)
     {
         position = cellPosition;
         terrain = cellTerrain;
+        elevationLevel = Mathf.Clamp(elevation, MIN_ELEVATION, MAX_ELEVATION);
         waterAmount = 0f;
     }
 
     public Vector3Int Position => position;
     public TerrainType Terrain => terrain;
+    public int ElevationLevel => elevationLevel;
     public float WaterAmount => waterAmount;
 
     /// <summary>
@@ -37,5 +42,13 @@ public class GridCell
     public void AddWater(float amount)
     {
         waterAmount = Mathf.Max(0f, waterAmount + amount);
+    }
+
+    /// <summary>
+    /// Sets the elevation level of the cell while keeping it within the allowed range.
+    /// </summary>
+    public void SetElevation(int newElevation)
+    {
+        elevationLevel = Mathf.Clamp(newElevation, MIN_ELEVATION, MAX_ELEVATION);
     }
 }
