@@ -59,6 +59,27 @@ namespace Hydrosphere.Utility
             return result;
         }
 
+        /* "North" here is NOT the same "North" as ToOffset() above.
+           ToOffset().North        = (1, 0)
+           ToTileDirection().North = (0, 1, 0)
+        */
+        public static Vector3Int ToTileDirection(this CardinalDirection direction)
+        {
+            switch (direction)
+            {
+                case CardinalDirection.North:
+                    return TileDirection.north;
+                case CardinalDirection.East:
+                    return TileDirection.east;
+                case CardinalDirection.South:
+                    return TileDirection.south;
+                case CardinalDirection.West:
+                    return TileDirection.west;
+                default:
+                    return TileDirection.north;
+            }
+        }
+
         public static CardinalDirection GetOppositeDirection(CardinalDirection direction)
         {
             // What it does is only flip direction value

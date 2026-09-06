@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.WaterGateStructure
   _data: {fileID: 11400000, guid: 2b4371d8ede16fb488da92e9566feca0, type: 2}
+  _flowMultiplier: 1
 --- !u!1839735485 &5502957744725890192
 Tilemap:
   m_ObjectHideFlags: 0
@@ -130,8 +131,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -677707553
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 0}

@@ -18,6 +18,6 @@ MonoBehaviour:
   GatherType: 1
   RequiredJob: 4
   MinGatherAmount: 3
-  MaxGatherAmount: 4
+  MaxGatherAmount: 6
   MinGathers: 1
   MaxGathers: 3

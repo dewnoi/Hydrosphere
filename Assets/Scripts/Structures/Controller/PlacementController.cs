@@ -21,6 +21,8 @@ namespace Hydrosphere.Structures
         [SerializeField] private Color _invalidColor = new Color(1f, 0f, 0f, 0.1f);
         [SerializeField] private Color _flowTileColor = new Color(1f, 1f, 1f, 0.1f);
 
+        [SerializeField] [Range(0f, 1f)] private float _refundRatio = 0.5f;
+
         [SerializeField] private Sprite _inflowTileSprite;
         [SerializeField] private Sprite _outflowTileSprite;
 
@@ -48,6 +50,7 @@ namespace Hydrosphere.Structures
         private void Awake()
         {
             Instance = this;
+            IsActive = _isActive;
         }
 
         private void Start()
@@ -69,6 +72,9 @@ namespace Hydrosphere.Structures
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
                 TryPlaceAtMouse();
+
+            if (Mouse.current.rightButton.wasPressedThisFrame)
+                TryDestroyAtMouse();
         }
 
         private void SetActive(bool active)
@@ -124,6 +130,7 @@ namespace Hydrosphere.Structures
         private void SpawnPreview()
         {
             _previewInstance = Instantiate(CurrentOption.prefab);
+            _previewInstance.AddComponent<PlacementPreview>();
             _previewRenderer = _previewInstance.GetComponent<SpriteRenderer>();
 
             _previewRenderer.sprite = CurrentOption.data.Sprite;
@@ -162,6 +169,7 @@ namespace Hydrosphere.Structures
 
             renderer.sprite = sprite;
             renderer.color = _flowTileColor;
+            renderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
             renderer.sortingOrder = 1000 - cell.y * 10;
             tile.transform.position = _gridManager.CellToWorld(cell);
 
@@ -187,7 +195,7 @@ namespace Hydrosphere.Structures
             Structure structure = _previewInstance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
 
-            bool canPlace  = _gridManager.CanPlace(cell, CurrentOption.data.Size);
+            bool canPlace  = _gridManager.CanPlace(cell, CurrentOption.data.Size, CurrentOption.data.CanPlaceOnWater);
             bool canAfford = CanAffordCurrent();
             _previewRenderer.color = (canPlace && canAfford) ? _validColor : _invalidColor;
 
@@ -210,7 +218,7 @@ namespace Hydrosphere.Structures
         {
             Vector2Int cell = GetMouseCell();
 
-            if (!_gridManager.CanPlace(cell, CurrentOption.data.Size))
+            if (!_gridManager.CanPlace(cell, CurrentOption.data.Size, CurrentOption.data.CanPlaceOnWater))
             {
                 Debug.Log($"[DEBUG] Cannot place on {cell}");
                 return;
@@ -231,6 +239,33 @@ namespace Hydrosphere.Structures
             structure.Initialize(CurrentOption.data, cell);
 
             _gridManager.Place(cell, CurrentOption.data.Size, instance);
+        }
+
+        // right-click a placed PlayerStructure destroy it and refunds part of its cost.
+        private void TryDestroyAtMouse()
+        {
+            Vector2Int cell = GetMouseCell();
+            Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+
+            if (!_gridManager.TryGetPlacedObject(cell3D, out GameObject placed))
+                return;
+
+            PlayerStructure structure = placed.GetComponent<PlayerStructure>();
+            if (structure == null) return;
+
+            RefundCost(structure.Data);
+            Debug.Log($"[PlacementController] Demolished {structure.Data.StructureName} at {structure.GridPosition}");
+
+            _gridManager.Remove(structure.GridPosition, structure.Size);
+        }
+
+        private void RefundCost(StructureData data)
+        {
+            if (ResourceInventory.Instance == null || !(data is BuildableStructureData buildable))
+                return;
+
+            foreach (ResourceAmount cost in buildable.RequiredResource)
+                ResourceInventory.Instance.Add(cost.Type, cost.Amount * _refundRatio);
         }
     }
 }

@@ -51,6 +51,37 @@ namespace Hydrosphere.Labor
             }
         }
 
+        // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
+        private const float k_ProficiencyBaseline = 2f;
+
+        // Searches the whole labor pool for the best fit for this job.
+        public LaborUnit FindBestWorker(JobType job)
+        {
+            LaborUnit best = null;
+            int bestStat = 0;
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                int stat = _units[i].GetStat(job);
+
+                if (stat > bestStat)
+                {
+                    best = _units[i];
+                    bestStat = stat;
+                }
+            }
+
+            return best;
+        }
+
+        // this get the multiplier, stats/baseline(2)
+  
+        public float GetProficiencyMultiplier(JobType job)
+        {
+            LaborUnit worker = FindBestWorker(job);
+            return worker == null ? 0f : worker.GetStat(job) / k_ProficiencyBaseline;
+        }
+
         public int CountOnJob(JobType job)
         {
             int count = 0;

@@ -39,8 +39,11 @@ public class GridManager : MonoBehaviour
         InitializeGrid();
     }
 
-    public bool TryGetCell(Vector3Int pos, out GridCell cell) 
+    public bool TryGetCell(Vector3Int pos, out GridCell cell)
         => cells.TryGetValue(pos, out cell);
+
+    public bool TryGetPlacedObject(Vector3Int pos, out GameObject placedObject)
+        => placedObjects.TryGetValue(pos, out placedObject);
     
     // Function for placing and remove grids 
     public bool IsAvailableCell(Vector3Int position){ 
@@ -57,15 +60,21 @@ public class GridManager : MonoBehaviour
         TileManager.RemoveGridTile(position);
     }
 
-    // Function for placing objects (Not count grid) 
+    // Function for placing objects (Not count grid)
     /// <summary>
     /// Checks whether all cells in the specified area are available for placement.
+    /// allowWater lets a cell with an existing water tile count as valid ground too,
+    /// for structures (like WaterGate) meant to span a water channel.
     /// </summary>
-    public bool CanPlace(Vector2Int origin, Vector2Int size){
+    public bool CanPlace(Vector2Int origin, Vector2Int size, bool allowWater = false){
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++){
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                if (!cells.ContainsKey(pos) || occupiedCells.Contains(pos))
+
+                bool hasGround = cells.ContainsKey(pos);
+                bool hasWater = allowWater && TileManager != null && TileManager.HasWaterTile(pos);
+
+                if ((!hasGround && !hasWater) || occupiedCells.Contains(pos))
                     return false;
             }
         return true;

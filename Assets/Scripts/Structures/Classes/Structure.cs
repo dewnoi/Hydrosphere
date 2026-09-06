@@ -1,4 +1,5 @@
 using UnityEngine;
+using Hydrosphere.Utility;
 
 /* namespace is subject to change */
 namespace Hydrosphere.Structures
@@ -26,6 +27,7 @@ namespace Hydrosphere.Structures
             if (spriteRenderer != null)
             {
                 spriteRenderer.sprite = _data.Sprite;
+                spriteRenderer.sortingLayerID = SortingLayers.StructureLayerId;
                 // Sort by the back edge of the footprint so the full sprite depth is accounted for.
                 int backEdgeY = gridPosition.y + _data.Size.y - 1;
                 spriteRenderer.sortingOrder = 1000 - backEdgeY * 10;

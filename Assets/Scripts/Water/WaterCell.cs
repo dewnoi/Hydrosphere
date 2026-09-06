@@ -87,12 +87,22 @@ namespace Hydrosphere.Water
 
         private float CalculateOutflowQuantity(){
             if (_outflowDirections.Count == 0)
-                return 0f; 
-            
+                return 0f;
+
+            if (_outflowDirections.Contains(TileDirection.DownDirection))
+                return k_WaterAmountPerBlock;
+
+            // A gated cell (e.g. WaterGate) acts as a valve on what's arriving, not a leak rate off
+            // its own stored level — it releases ratio * last tick's inflow, not ratio * _waterAmount.
+            // If nothing is arriving right now, fall back to draining any backed-up water that's
+            // already sitting here (at the same ratio) instead of leaving it stuck forever.
+            // Everything else keeps the original "leak a fraction of what I'm holding" behavior.
+            float supply = _isSetFlow
+                ? (_inflowQuantity > 0f ? _inflowQuantity : _waterAmount)
+                : _waterAmount;
+
             // Total out flow should decrease when there are more tiles to flow to
-            float raw = _outflowDirections.Contains(TileDirection.DownDirection)
-                ? k_WaterAmountPerBlock
-                : (1f / _outflowDirections.Count) * _flowRatio * _waterAmount;
+            float raw = (1f / _outflowDirections.Count) * _flowRatio * supply;
 
             raw = Mathf.Min(raw, _waterAmount);
             return raw < k_MinFlowAmount ? 0f : raw;

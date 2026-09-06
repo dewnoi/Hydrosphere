@@ -10,10 +10,22 @@ namespace Hydrosphere.Structures
 
         private readonly Dictionary<ResourceType, float> _stored = new Dictionary<ResourceType, float>();
 
+        private static readonly List<StorageStructure> _all = new List<StorageStructure>();
+
         public IReadOnlyList<ResourceAmount> RequiredResource => StorageData.RequiredResource;
         public float CapacityPerSlot => StorageData.CapacityPerSlot;
 
-        // --- Query ---
+        private void OnEnable() => _all.Add(this);
+        private void OnDisable() => _all.Remove(this);
+
+        // sum CapacityPerSlot from every placed storage structure
+        public static float GetTotalCapacity(ResourceType type)
+        {
+            float total = 0f;
+            for (int i = 0; i < _all.Count; i++)
+                total += _all[i].CapacityPerSlot;
+            return total;
+        }
 
         public float GetAmount(ResourceType type)
         {

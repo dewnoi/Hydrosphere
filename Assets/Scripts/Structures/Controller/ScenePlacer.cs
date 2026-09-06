@@ -35,7 +35,7 @@ namespace Hydrosphere.Structures
 
                 Vector2Int cell = _gridManager.WorldToCell(structure.transform.position);
 
-                if (!_gridManager.CanPlace(cell, data.Size))
+                if (!_gridManager.CanPlace(cell, data.Size, data.CanPlaceOnWater))
                 {
                     Debug.LogWarning($"[ScenePlacer] {structure.name} at {cell} is overlapped.", structure);
                     continue;
@@ -61,7 +61,7 @@ namespace Hydrosphere.Structures
             {
                 if (entry.prefab == null || entry.data == null) continue;
 
-                if (!_gridManager.CanPlace(entry.position, entry.data.Size))
+                if (!_gridManager.CanPlace(entry.position, entry.data.Size, entry.data.CanPlaceOnWater))
                 {
                     Debug.LogWarning($"[ScenePlacer] Cannot place {entry.data.StructureName} at {entry.position}.");
                     continue;
