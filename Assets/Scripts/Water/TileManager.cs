@@ -125,10 +125,10 @@ namespace Hydrosphere.Tilemaps
             TileBase waterTile;
 
             // Exceed per block waater
-            if (waterAmount > 1) waterTile = ClayTile;
+            if (waterAmount > 1) waterTile = _waterTiles[ _waterTiles.Count - 1];
             else { 
                 int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
-                index = Mathf.Clamp(index, 0, _waterTiles.Count - 1);
+                index = Mathf.Clamp(index, 0, _waterTiles.Count - 2);
                 waterTile = _waterTiles[index];
             }
 

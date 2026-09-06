@@ -43,8 +43,12 @@ public class GridManager : MonoBehaviour
         => cells.TryGetValue(pos, out cell);
     
     // Function for placing and remove grids 
+    public bool IsExistCell(Vector3Int position){ 
+        return cells.ContainsKey(position); 
+    }
+
     public bool IsAvailableCell(Vector3Int position){ 
-        return !cells.ContainsKey(position); 
+        return cells.ContainsKey(position) || occupiedCells.Contains(position);
     }
 
     public void PlaceGrid(Vector3Int position, TerrainType gridType) {

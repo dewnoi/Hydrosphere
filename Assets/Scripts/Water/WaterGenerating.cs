@@ -31,6 +31,13 @@ public class WaterGenerating : MonoBehaviour {
     // Tracks the current edge where water is expanding from
     private Queue<Vector3Int> _frontier = new Queue<Vector3Int>();
     private HashSet<Vector3Int> _visited = new HashSet<Vector3Int>();
+    private HashSet<Vector3Int> _queued = new HashSet<Vector3Int>(); 
+    
+    // Enqueue a cell if it isn't already queued in the frontier
+    private void Requeue(Vector3Int pos){ 
+        if (_queued.Add(pos))
+            _frontier.Enqueue(pos); 
+    }
 
     // **Functions**
     // Run when object was created
@@ -53,6 +60,7 @@ public class WaterGenerating : MonoBehaviour {
 
     private void InitializeWaterFrontier() {
         _frontier.Clear();
+        _queued.Clear();
         
         // Refresh bounds so existing tiles placed in the editor are found
         foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
@@ -87,10 +95,15 @@ public class WaterGenerating : MonoBehaviour {
         // Process only the current batch of _frontier cells
         while (_frontier.Count > 0 && processedThisTick < _maxSpreadPerTick){
             Vector3Int current = _frontier.Dequeue();
+
+            _queued.Remove(current); 
+
             if (!_visited.Add(current)) continue; 
+
             batch.Add(current); 
             processedThisTick++; 
 
+            // Determine spreads
             WaterCell currentCell = WaterManager.GetWaterCell(current);
             bool hasEnoughToSpread = currentCell == null || currentCell.CanSpread();
             if (!hasEnoughToSpread)
@@ -111,15 +124,41 @@ public class WaterGenerating : MonoBehaviour {
             }
         }
 
+        // Includes neighbor
+        var expanded = new HashSet<Vector3Int>(batch);
+        foreach (var pos in batch) { 
+            foreach (var dir in TileDirection.HorizontalDirections)
+                if (WaterManager.GetWaterCell(pos + dir) != null) expanded.Add(pos + dir);
+            if (WaterManager.GetWaterCell(pos + TileDirection.UpDirection) != null) expanded.Add(pos + TileDirection.UpDirection);
+            if (WaterManager.GetWaterCell(pos + TileDirection.DownDirection) != null) expanded.Add(pos + TileDirection.DownDirection);
+        }   
+
         // Update tiles as batch
         List<Vector3Int> stillWet = WaterManager.UpdateWaterTiles(batch);
         // Add back to check spread
         foreach(Vector3Int pos in stillWet){ 
-            // WaterCell cell = WaterManager.GetWaterCell(pos);
-            // if (cell != null && !cell.CanSpread())
-            //     continue;
+            WaterCell cell = WaterManager.GetWaterCell(pos);
 
-            _frontier.Enqueue(pos);         
+            if (cell == null) 
+                continue; 
+
+            Requeue(pos);    
+
+            foreach (Vector3Int dir in TileDirection.HorizontalDirections){
+                Vector3Int neighborPos = dir + pos; 
+                if (WaterManager.GetWaterCell(neighborPos) != null)    
+                    Requeue(neighborPos);    
+            }
+
+            Vector3Int above = pos + TileDirection.UpDirection; 
+            Vector3Int below = pos + TileDirection.DownDirection; 
+
+            if (WaterManager.GetWaterCell(above) != null)
+                Requeue(above);
+
+            if (WaterManager.GetWaterCell(below) != null)
+                Requeue(below);
+
         }
     }
 

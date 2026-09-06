@@ -50,14 +50,14 @@ public class GridTestController : MonoBehaviour
 
         _previewObject.transform.position = snappedWorldPos;
 
-        bool canPlace = _gridManager.IsAvailableCell(cell3D);
+        bool canPlace = !_gridManager.IsAvailableCell(cell3D);
         _previewRenderer.color = canPlace ? Color.green : Color.red;
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
             // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
             // Debug.Log($"[TEST] Placed at cell {cell}");
-            Debug.Log(WaterManager.GetWaterAmount(cell3D));
+            Debug.Log($"{cell3D} {WaterManager.GetWaterAmount(cell3D)}");
 
         }
 
