@@ -14,17 +14,28 @@ namespace Hydrosphere.Structures
 
     public class PlacementController : MonoBehaviour
     {
-        [SerializeField] private GridManager _gridManager;
-        [SerializeField] private PlaceableOption[] _options;
+        /*  Now update to self Create, no need to create game object for this controller
+         *  UNLESS you need to add other structure.
+         */
 
-        [SerializeField] private Color _validColor = new Color(0f, 1f, 0f, 0.1f);
-        [SerializeField] private Color _invalidColor = new Color(1f, 0f, 0f, 0.1f);
-        [SerializeField] private Color _flowTileColor = new Color(1f, 1f, 1f, 0.1f);
+        // UI sprite path under any Resources folder
+        private const string k_InflowSpritePath = "Structures/UI/InputFlow";
+        private const string k_OutflowSpritePath = "Structures/UI/OutputFlow";
+
+        private GridManager _gridManager;
+        private PlaceableOption[] _options;
+
+        // For structure other than PlayerStructure in add by catalog
+        [SerializeField] private PlaceableOption[] _debugOptions;
+
+        [SerializeField] private Color _validColor = new Color(0f, 0f, 1f, 0.5f);
+        [SerializeField] private Color _invalidColor = new Color(1f, 0f, 0f, 0.5f);
+        [SerializeField] private Color _flowTileColor = new Color(1f, 1f, 1f, 0.5f);
 
         [SerializeField] [Range(0f, 1f)] private float _refundRatio = 0.5f;
 
-        [SerializeField] private Sprite _inflowTileSprite;
-        [SerializeField] private Sprite _outflowTileSprite;
+        private Sprite _inflowTileSprite;
+        private Sprite _outflowTileSprite;
 
         private List<GameObject> _flowTileInstances = new List<GameObject>();
 
@@ -46,24 +57,68 @@ namespace Hydrosphere.Structures
         // The resource cost of whatever's currently selected in the build menu, or null if it has none.
         public IReadOnlyList<ResourceAmount> CurrentRequiredResource =>
             _options.Length == 0 ? null : (CurrentOption.data as BuildableStructureData)?.RequiredResource;
+        
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void CreateInstance()
+        {
+            // auto-creates itself on scene load. if it doesnt already exist
+            if (Instance == null)
+                new GameObject("PlacementController").AddComponent<PlacementController>();
+        }
 
         private void Awake()
         {
             Instance = this;
             IsActive = _isActive;
+
+            if (_gridManager == null) _gridManager = FindFirstObjectByType<GridManager>();
+            if (_inflowTileSprite == null) _inflowTileSprite = LoadSprite(k_InflowSpritePath);
+            if (_outflowTileSprite == null) _outflowTileSprite = LoadSprite(k_OutflowSpritePath);
+
+            // Call StructureCatalog
+            List<PlaceableOption> combined = new List<PlaceableOption>(StructureCatalog.AllOptions);
+            if (_debugOptions != null)
+                combined.AddRange(_debugOptions);
+            _options = combined.ToArray();
+        }
+
+        /* the flow-tile import in Multiple sprite mode, so the main asset at
+         * the path is the Texture2D, this will slice it.
+        */
+        private static Sprite LoadSprite(string path)
+        {
+            Sprite[] sprites = Resources.LoadAll<Sprite>(path);
+            return sprites.Length > 0 ? sprites[0] : null;
         }
 
         private void Start()
         {
-            SpawnPreview();
-            _previewInstance.SetActive(false);
+            if (_options.Length > 0)
+            {
+                SpawnPreview();
+                _previewInstance.SetActive(false);
+            }
+
+            // subscribe
+            if (GameModeManager.Instance != null)
+                GameModeManager.Instance.ModeChanged += OnGameModeChanged;
+        }
+
+        private void OnDestroy()
+        {
+            // unsubscribe
+            if (GameModeManager.Instance != null)
+                GameModeManager.Instance.ModeChanged -= OnGameModeChanged;
+        }
+
+        private void OnGameModeChanged(GameMode mode)
+        {
+            if (_options.Length == 0) return;
+            SetActive(mode == GameMode.Build);
         }
 
         private void Update()
         {
-            if (Keyboard.current.bKey.wasPressedThisFrame)
-                SetActive(!_isActive);
-
             if (!_isActive) return;
 
             HandleSelectionInput();
@@ -235,6 +290,17 @@ namespace Hydrosphere.Structures
 
             GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.GetStructurePlacementPosition(cell), Quaternion.identity);
             instance.name = CurrentOption.data.StructureName;
+
+            // this section will change facing direction of structure according to preview before placed.
+            PlayerStructure placedPlayerStructure = instance.GetComponent<PlayerStructure>();
+            PlayerStructure previewPlayerStructure = _previewInstance.GetComponent<PlayerStructure>();
+            if (placedPlayerStructure != null && previewPlayerStructure != null)
+            {
+                // set placement direction
+                placedPlayerStructure.SetFacingDirection(previewPlayerStructure.FacingDirection);
+            }
+
+
             Structure structure = instance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
 

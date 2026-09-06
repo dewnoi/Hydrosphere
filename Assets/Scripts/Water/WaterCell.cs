@@ -131,6 +131,10 @@ namespace Hydrosphere.Water
 
                 // Neighbor has more water -> possible inflow.
                 if (difference < -k_WaterLevelEpsilon){
+                    // A gated cell is one-way
+                    if (_isSetFlow && _outflowDirections.Contains(dir))
+                        continue;
+
                     _inflowDirections.Add(dir);
                     continue;
                 }

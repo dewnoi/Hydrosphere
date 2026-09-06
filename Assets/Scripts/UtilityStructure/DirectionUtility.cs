@@ -5,24 +5,13 @@ namespace Hydrosphere.Utility
 {
     public static class DirectionUtility
     {
-        /* rotated 90 deg from plain grid-axis directions.
-          eg placed at (6,5), North (7,5), South (5,5), West (6,6), East (6,4).
+        /* get tile direction from TileDorection instead (One source of truth)
+         * NOTE : Might reduce to one file that do all Direction stuff
         */
         public static Vector2Int ToOffset(this CardinalDirection direction)
         {
-            switch (direction)
-            {
-                case CardinalDirection.North:
-                    return new Vector2Int(1, 0);
-                case CardinalDirection.East:
-                    return new Vector2Int(0, -1);
-                case CardinalDirection.South:
-                    return new Vector2Int(-1, 0);
-                case CardinalDirection.West:
-                    return new Vector2Int(0, 1);
-                default:
-                    return Vector2Int.zero;
-            }
+            Vector3Int dir = direction.ToTileDirection();
+            return new Vector2Int(dir.x, dir.y);
         }
 
         public static List<Vector2Int> GetEdgeCells(Vector2Int size, Vector2Int origin, CardinalDirection direction)
@@ -59,10 +48,6 @@ namespace Hydrosphere.Utility
             return result;
         }
 
-        /* "North" here is NOT the same "North" as ToOffset() above.
-           ToOffset().North        = (1, 0)
-           ToTileDirection().North = (0, 1, 0)
-        */
         public static Vector3Int ToTileDirection(this CardinalDirection direction)
         {
             switch (direction)
@@ -91,6 +76,8 @@ namespace Hydrosphere.Utility
                     return CardinalDirection.West;
                 case CardinalDirection.South:
                     return CardinalDirection.North;
+                case CardinalDirection.West:
+                    return CardinalDirection.East;
                 default:
                     return CardinalDirection.East;
             }

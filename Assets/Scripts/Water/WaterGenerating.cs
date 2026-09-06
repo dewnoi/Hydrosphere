@@ -42,31 +42,26 @@ public class WaterGenerating : MonoBehaviour {
     // **Functions**
     // Run when object was created
     public void Enable() {
-        // get initialize bound tile
-        // for each new iteration/tick, we will get tiles from frontier which update constantly instead
-        
-        // Reset tile every time this was activate 
+
+        // refresh to ensure a newly exposed boundary cell will always be enqueue, after effected by activation of GameModeManager
+        RefreshFrontier();
+
         if(!WaterManager.IsWaterFlow){
-            InitializeWaterFrontier();
-            WaterManager.IsWaterFlow = true; 
+            WaterManager.IsWaterFlow = true;
             spreadRoutine = StartCoroutine(SpreadLoop());
         }
     }
 
-    public void Disable(){ 
+    public void Disable(){
         if (spreadRoutine != null)
             StopCoroutine(spreadRoutine);
     }
 
-    private void InitializeWaterFrontier() {
-        _frontier.Clear();
-        _queued.Clear();
-        
-        // Refresh bounds so existing tiles placed in the editor are found
-        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
-            _frontier.Enqueue(pos);
+    private void RefreshFrontier() {
+        // runs on every call, and only enqueues cells not already queued.
+        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){
+            Requeue(pos);
         }
-    
     }
 
 

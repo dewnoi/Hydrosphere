@@ -59,9 +59,13 @@ public class GridManager : MonoBehaviour
         TileManager.AddGridTile(position, gridType);
     }
 
-    public void RemoveGrid(Vector3Int position){ 
+    // simplified it by return if the grid is occupied, since the Structure has a refund when being destroyed.
+    public bool RemoveGrid(Vector3Int position){
+        if (occupiedCells.Contains(position)) return false;
+
         cells.Remove(position);
         TileManager.RemoveGridTile(position);
+        return true;
     }
 
     // Function for placing objects (Not count grid)
@@ -127,17 +131,19 @@ public class GridManager : MonoBehaviour
     }
     private void OnDrawGizmos()
     {
-        Gizmos.color = Color.yellow;
+        // i return since we do not need it for now.
+        return;
+        //Gizmos.color = Color.yellow;
 
-        Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
-        Vector3 cornerX0 = CellToWorld(new Vector2Int(mapSizeX, 0));
-        Vector3 corner0Y = CellToWorld(new Vector2Int(0, mapSizeY));
-        Vector3 cornerXY = CellToWorld(new Vector2Int(mapSizeX, mapSizeY));
+        //Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
+        //Vector3 cornerX0 = CellToWorld(new Vector2Int(mapSizeX, 0));
+        //Vector3 corner0Y = CellToWorld(new Vector2Int(0, mapSizeY));
+        //Vector3 cornerXY = CellToWorld(new Vector2Int(mapSizeX, mapSizeY));
 
-        Gizmos.DrawLine(corner00, cornerX0);
-        Gizmos.DrawLine(cornerX0, cornerXY);
-        Gizmos.DrawLine(cornerXY, corner0Y);
-        Gizmos.DrawLine(corner0Y, corner00);
+        //Gizmos.DrawLine(corner00, cornerX0);
+        //Gizmos.DrawLine(cornerX0, cornerXY);
+        //Gizmos.DrawLine(cornerXY, corner0Y);
+        //Gizmos.DrawLine(corner0Y, corner00);
     }
 
     public IEnumerable<GridCell> GetAllCells() => cells.Values;
