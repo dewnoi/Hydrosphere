@@ -171,10 +171,13 @@ namespace Hydrosphere.Tilemaps
 
             // Exceed per block waater
 <<<<<<< HEAD
+<<<<<<< HEAD
             if (waterAmount > 1) waterTile = _waterTiles[_waterTiles.Count - 1];
             else
             {
 =======
+=======
+>>>>>>> fd6015e (fix bug: Correct waterflow logic)
 <<<<<<< HEAD
             if (waterAmount > 1) waterTile = _waterTiles[ _waterTiles.Count - 1];
             else { 
@@ -187,6 +190,12 @@ namespace Hydrosphere.Tilemaps
                 int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
                 index = Mathf.Clamp(index, 0, _waterTiles.Count - 1);
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+            if (waterAmount > 1) waterTile = _waterTiles[ _waterTiles.Count - 1];
+            else { 
+                int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
+                index = Mathf.Clamp(index, 0, _waterTiles.Count - 2);
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
                 waterTile = _waterTiles[index];
             }
 
