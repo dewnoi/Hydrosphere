@@ -216,7 +216,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7085808416661678201, guid: 4bf957ebc171c174fb01d045e231d08e, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -3585,6 +3586,7 @@ MonoBehaviour:
   unityGrid: {fileID: 65880281}
   mapSizeX: 20
   mapSizeY: 20
+  TileManager: {fileID: 0}
 --- !u!4 &739656193
 Transform:
   m_ObjectHideFlags: 0
@@ -3612,8 +3614,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac83813e4ff5c9b46b574a215873ad03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
-  gridManager: {fileID: 739656192}
-  testSize: {x: 1, y: 1}
+  _gridManager: {fileID: 0}
+  _testSize: {x: 1, y: 1}
+  _demoSprite: {fileID: 0}
 --- !u!114 &739656195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3689,6 +3692,58 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1425465304}
   m_SourcePrefab: {fileID: 100100000, guid: 8ff668400634c494c808ab9d635f5895, type: 3}
+--- !u!1 &970793011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 970793013}
+  - component: {fileID: 970793012}
+  m_Layer: 0
+  m_Name: TileManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &970793012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 970793011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 330617809df84cc8fb0c11b197fd502d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
+  _waterTilemap: {fileID: 0}
+  _gridTilemap: {fileID: 94111939}
+  _waterTile: {fileID: 11400000, guid: 5c7edb569040af94e99c4c3e119f1367, type: 2}
+  _clayTile: {fileID: 11400000, guid: a553ebaada31f6048a480e71537d6ea8, type: 2}
+  _loamTile: {fileID: 11400000, guid: 5c7edb569040af94e99c4c3e119f1367, type: 2}
+  _sandyTile: {fileID: 11400000, guid: ced922a83fdf5f660aac1b5c4d72ac00, type: 2}
+  _concreteTile: {fileID: 11400000, guid: 6633ce438b4d2dbc8adb4f8095bfdcf3, type: 2}
+  WaterManager: {fileID: 0}
+--- !u!4 &970793013
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 970793011}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.66629, y: 6.74405, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1102010842 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6132614091100087746, guid: 4bf957ebc171c174fb01d045e231d08e, type: 3}
@@ -3735,3 +3790,4 @@ SceneRoots:
   - {fileID: 885282545}
   - {fileID: 84521192}
   - {fileID: 709888503}
+  - {fileID: 970793013}

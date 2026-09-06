@@ -119,7 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
-<<<<<<< HEAD
 --- !u!1 &764526047
 GameObject:
   m_ObjectHideFlags: 0
@@ -184,13 +183,6 @@ MonoBehaviour:
   _gridManager: {fileID: 764526048}
   _testSize: {x: 1, y: 1}
   _demoSprite: {fileID: 9119526668327078243, guid: add2c2639e6587e458b74335bbac82ac, type: 3}
-=======
---- !u!1839735485 &49781498 stripped
-Tilemap:
-  m_CorrespondingSourceObject: {fileID: 511415194388571807, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
-  m_PrefabInstance: {fileID: 6250249325707770702}
-  m_PrefabAsset: {fileID: 0}
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 --- !u!1 &809671084
 GameObject:
   m_ObjectHideFlags: 0
@@ -328,7 +320,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< HEAD
 --- !u!156049354 &1283287669 stripped
 Grid:
   m_CorrespondingSourceObject: {fileID: 1336263944860540938, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
@@ -340,14 +331,6 @@ Tilemap:
   m_PrefabInstance: {fileID: 1757504624}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1690538506
-=======
---- !u!1839735485 &1335186495 stripped
-Tilemap:
-  m_CorrespondingSourceObject: {fileID: 9084669919646186824, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
-  m_PrefabInstance: {fileID: 6250249325707770702}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &2017961572
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -355,34 +338,21 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-<<<<<<< HEAD
   - component: {fileID: 1690538508}
   - component: {fileID: 1690538507}
   m_Layer: 0
   m_Name: Tilemanager
-=======
-  - component: {fileID: 2017961575}
-  - component: {fileID: 2017961574}
-  - component: {fileID: 2017961573}
-  m_Layer: 0
-  m_Name: WaterManager
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-<<<<<<< HEAD
 --- !u!114 &1690538507
-=======
---- !u!114 &2017961573
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
   m_GameObject: {fileID: 1690538506}
   m_Enabled: 1
   m_EditorHideFlags: 0
@@ -391,67 +361,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
   _waterTilemap: {fileID: 1908230502}
   _gridTilemap: {fileID: 1613651283}
-  WaterTile: {fileID: 11400000, guid: f13cfc712d2228dd1b05f7144f7d61cb, type: 2}
-  ClayTile: {fileID: 11400000, guid: ced922a83fdf5f660aac1b5c4d72ac00, type: 2}
-  LoamTile: {fileID: 11400000, guid: 13f02b085bcf87ddeab7a369a3da65d8, type: 2}
-  SandyTile: {fileID: 11400000, guid: 0aa9a48ca406843609d96487b10e75d2, type: 2}
-  ConcreteTile: {fileID: 11400000, guid: 6633ce438b4d2dbc8adb4f8095bfdcf3, type: 2}
+  _waterTile: {fileID: 0}
+  _clayTile: {fileID: 0}
+  _loamTile: {fileID: 0}
+  _sandyTile: {fileID: 0}
+  _concreteTile: {fileID: 0}
   WaterManager: {fileID: 2001187980}
 --- !u!4 &1690538508
-=======
-  m_GameObject: {fileID: 2017961572}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30f00368f388abe1bb0dc052b6aed9f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Water.WaterManager
-  waterGenerator: {fileID: 2017961574}
-  WaterTilemap: {fileID: 49781498}
-  WaterTile: {fileID: 11400000, guid: f13cfc712d2228dd1b05f7144f7d61cb, type: 2}
---- !u!114 &2017961574
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2017961572}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed174b1c29b160ebb6f9c355879168e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Water
-  GridTilemap: {fileID: 1335186495}
-  SpreadInterval: 0.5
-  MaxSpreadPerTick: 100
-  WaterManager: {fileID: 2017961573}
---- !u!4 &2017961575
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
   m_GameObject: {fileID: 1690538506}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 2.0912, y: -1.91118, z: 0}
-=======
-  m_GameObject: {fileID: 2017961572}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.27026, y: -2.50336, z: 0}
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< HEAD
 --- !u!1001 &1757504624
-=======
---- !u!1001 &6250249325707770702
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -459,11 +390,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-<<<<<<< HEAD
-    - target: {fileID: 2958805291364925415, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-=======
     - target: {fileID: 1277489680989892303, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
       propertyPath: m_SortingLayer
       value: 2
@@ -472,6 +398,10 @@ PrefabInstance:
       propertyPath: m_SortingLayerID
       value: 2124662533
       objectReference: {fileID: 0}
+    - target: {fileID: 2958805291364925415, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3702142165350846467, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
       propertyPath: m_SortingLayer
       value: 1
@@ -479,7 +409,6 @@ PrefabInstance:
     - target: {fileID: 3702142165350846467, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
       propertyPath: m_SortingLayerID
       value: -826877339
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)
       objectReference: {fileID: 0}
     - target: {fileID: 4201141082320607810, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3168,12 +3097,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 809671088}
-<<<<<<< HEAD
   - {fileID: 764526049}
   - {fileID: 1757504624}
   - {fileID: 2001187981}
   - {fileID: 1690538508}
-=======
-  - {fileID: 6250249325707770702}
-  - {fileID: 2017961575}
->>>>>>> 417220d (Refactor: Fix water class name and correcting Structure)

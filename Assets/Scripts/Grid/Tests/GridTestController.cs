@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
+/// Toggle with T — independent of PlacementController's build mode.
 /// </summary>
 public class GridTestController : MonoBehaviour
 {
@@ -13,11 +14,12 @@ public class GridTestController : MonoBehaviour
     private GameObject _previewObject;
     private SpriteRenderer _previewRenderer;
     private Camera _mainCamera;
+    private bool _isActive = false;
 
-    public Sprite DemoSprite 
-    { 
-        get => _demoSprite; 
-        set => _demoSprite = value; 
+    public Sprite DemoSprite
+    {
+        get => _demoSprite;
+        set => _demoSprite = value;
     }
 
     private void Awake()
@@ -31,10 +33,15 @@ public class GridTestController : MonoBehaviour
         _previewRenderer = _previewObject.AddComponent<SpriteRenderer>();
         _previewRenderer.sprite = _demoSprite;
         _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
+        _previewRenderer.enabled = _isActive;
     }
 
     private void Update()
     {
+        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
+            SetActive(!_isActive);
+
+        if (!_isActive) return;
         if (Mouse.current == null) return;
 
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
@@ -61,5 +68,11 @@ public class GridTestController : MonoBehaviour
             _gridManager.RemoveGrid(cell3D);
             Debug.Log($"[TEST] Removed at cell {cell}");
         }
+    }
+
+    private void SetActive(bool active)
+    {
+        _isActive = active;
+        _previewRenderer.enabled = active;
     }
 }

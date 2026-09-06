@@ -5,8 +5,6 @@ using UnityEngine;
 using Hydrosphere.Water; 
 using Hydrosphere.Tilemaps;
 
-using Hydrosphere.Water; 
-
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 100;
@@ -106,7 +104,7 @@ public class WaterGenerating : MonoBehaviour {
             }
         }
 
-        return true;
+        return ;
     }
 
     private bool CanSpreadTo(Vector3Int cell){

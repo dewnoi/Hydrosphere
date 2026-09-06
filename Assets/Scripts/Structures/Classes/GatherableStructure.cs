@@ -138,7 +138,10 @@ namespace Hydrosphere.Structures
             BoxCollider2D col = GetComponent<BoxCollider2D>();
             if (col == null) col = gameObject.AddComponent<BoxCollider2D>();
             if (sr != null && sr.sprite != null)
+            {
                 col.size = sr.sprite.bounds.size;
+                col.offset = sr.sprite.bounds.center;
+            }
         }
     }
 }
