@@ -57,7 +57,7 @@ public class GridTestController : MonoBehaviour
 
         _previewObject.transform.position = snappedWorldPos;
 
-        bool canPlace = _gridManager.IsAvailableCell(cell3D);
+        bool canPlace = !_gridManager.IsAvailableCell(cell3D);
         _previewRenderer.color = canPlace ? Color.green : Color.red;
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)

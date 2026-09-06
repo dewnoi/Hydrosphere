@@ -2,13 +2,16 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
+using Hydrosphere.Utility; 
 
 namespace Hydrosphere.Water
 {
     public class WaterManager: MonoBehaviour {
         [SerializeField] private WaterGenerating _waterGenerator; 
         private Dictionary<Vector3Int, WaterCell> _waterDictionary;
-    
+        
+        private const float k_MaxInflowPerTick = 1f; 
+        
         public WaterGenerating WaterGenerator => _waterGenerator; 
         public TileManager TileManager; 
         public bool IsWaterFlow = false;
@@ -36,6 +39,7 @@ namespace Hydrosphere.Water
             }
         }
 
+        // Water flows
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){ 
             _waterGenerator.Enable(); 
@@ -56,17 +60,19 @@ namespace Hydrosphere.Water
             foreach (var cell in touched)
                 cell.CalculateFlow(_waterDictionary);
 
+            ReconcileInflows(touched); 
             foreach (var cell in touched)
                 cell.ApplyFlow(_waterDictionary);
 
             var stillWet = new List<Vector3Int>();
             foreach (var cell in touched){
-                cell.CommitFlow();
+                bool isChanges = cell.CommitFlow();
 
                 if (cell.IsEmpty()){
                     _waterDictionary.Remove(cell.GetPosition());
                     TileManager.RemoveWaterTile(cell.GetPosition());
-                } else {
+                } 
+                else if (isChanges) {
                     TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
                     stillWet.Add(cell.GetPosition());
                 }
@@ -75,6 +81,50 @@ namespace Hydrosphere.Water
             return stillWet;
         }
 
+        private void ReconcileInflows(List<WaterCell> touched)
+        {
+            foreach (var cell in touched)
+            {
+                Vector3Int pos = cell.GetPosition();
+                float incomingTotal = 0f;
+                var contributors = new List<(WaterCell neighbor, Vector3Int towardUs)>();
+
+                foreach (Vector3Int dir in TileDirection.HorizontalDirections)
+                {
+                    if (_waterDictionary.TryGetValue(pos + dir, out WaterCell neighbor))
+                    {
+                        Vector3Int towardUs = -dir;
+                        float amt = neighbor.GetOutflowTo(towardUs);
+                        if (amt > 0f)
+                        {
+                            incomingTotal += amt;
+                            contributors.Add((neighbor, towardUs));
+                        }
+                    }
+                }
+
+                Vector3Int upDir = TileDirection.UpDirection;
+                if (_waterDictionary.TryGetValue(pos + upDir, out WaterCell above))
+                {
+                    Vector3Int towardUs = -upDir;
+                    float amt = above.GetOutflowTo(towardUs);
+                    if (amt > 0f)
+                    {
+                        incomingTotal += amt;
+                        contributors.Add((above, towardUs));
+                    }
+                }
+
+                if (incomingTotal > k_MaxInflowPerTick && incomingTotal > 0f)
+                {
+                    float scale = k_MaxInflowPerTick / incomingTotal;
+                    foreach (var (neighbor, towardUs) in contributors)
+                        neighbor.ScaleOutflowTo(towardUs, scale);
+                }
+            }
+        }
+
+        // Outside usage
         public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
             if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
                 return ;
