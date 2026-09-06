@@ -54,6 +54,16 @@ namespace Hydrosphere.Labor
         // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
         private const float k_ProficiencyBaseline = 2f;
 
+        public int GetCellY(Vector2 position)
+        {
+            if (_grid == null)
+            {
+                return 0;
+            }
+
+            return _grid.WorldToCell(position).y;
+        }
+
         // Searches the whole labor pool for the best fit for this job.
         public LaborUnit FindBestWorker(JobType job)
         {
@@ -191,7 +201,7 @@ namespace Hydrosphere.Labor
 
             Vector2Int cell = _grid.WorldToCell(position);
 
-            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _);
+            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && _grid.CanPlace(new Vector2Int(cell.x, cell.y),new Vector2Int(1, 1), false);
         }
 
         private void Awake()

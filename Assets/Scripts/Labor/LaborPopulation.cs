@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Hydrosphere.Utility;
+using Unity.Collections;
 using UnityEngine;
 
 namespace Hydrosphere.Labor
@@ -9,19 +10,21 @@ namespace Hydrosphere.Labor
     {
         private const string k_SpawnedObjectPrefix = "Labor_";
 
-        // Remove when meter has a real source
-        private const float k_MinRandomMeter = 0.35f;
-
         // Inspector bar and declare init value
         [Header("Spawn Settings")]
         [SerializeField] private LaborUnit _prefab;
         [SerializeField] private int _spawnCount = 12;
-        [SerializeField] private Vector2 _spawnAreaSize = new Vector2(10f, 6f);
+        [SerializeField] private Vector2 _spawnAreaSize ;
         [SerializeField] private bool _spawnOnStart = true;
 
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
         [SerializeField] private bool _randomizeMeters = true;
+        [SerializeField] private int _MaxSpawnTry = 20;
+        [SerializeField] private float _MinRandomMeter = 0.35f;
+
+        [Header("Manager")]
+        [SerializeField] private GridManager _grid;
 
         // Keep what we spawn so we can clear all at once
         private readonly List<LaborUnit> _spawnedUnits = new List<LaborUnit>();
@@ -30,6 +33,23 @@ namespace Hydrosphere.Labor
 
         private void Start()
         {
+            if (_grid == null)
+            {
+                _grid = FindFirstObjectByType<GridManager>();
+
+                if (_grid != null)
+                {
+                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
+                    _spawnAreaSize = new Vector2(_grid.MapSizeX, _grid.MapSizeY);
+                }
+            }
+
+            if (_grid == null)
+            {
+                Debug.LogWarning("[LaborManager] no GridManager, labor can walk anywhere", this);
+                _spawnAreaSize = new Vector2(0, 0);
+            }
+
             if (_spawnOnStart)
             {
                 SpawnAll();
@@ -116,21 +136,40 @@ namespace Hydrosphere.Labor
             return laborObject.AddComponent<LaborUnit>();
         }
 
-        // Random point around the spawner
+        // Random point in the area, must land on cell
         private Vector2 GetRandomPositionInArea()
         {
             float halfWidth = _spawnAreaSize.x * 0.5f;
             float halfHeight = _spawnAreaSize.y * 0.5f;
+            Vector2 origin = transform.position;
 
-            float x = Random.Range(-halfWidth, halfWidth);
-            float y = Random.Range(-halfHeight, halfHeight);
+            for (int i = 0; i < _MaxSpawnTry; i++)
+            {
+                float x = Random.Range(-halfWidth, halfWidth);
+                float y = Random.Range(-halfHeight, halfHeight);
+                Vector2 candidate = origin + new Vector2(x, y);
 
-            return (Vector2)transform.position + new Vector2(x, y);
+                if (_grid == null)
+                {
+                    return candidate;
+                }
+
+                Vector2Int cell = _grid.WorldToCell(candidate);
+
+                if (_grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && 
+                    _grid.CanPlace(new Vector2Int(cell.x, cell.y),new Vector2Int(1, 1), false))
+                {
+                    return candidate;
+                }
+            }
+
+            Debug.LogWarning($"[LaborPopulation] no valid cell after {_MaxSpawnTry} try", this);
+            return origin;
         }
 
         private float GetRandomMeter()
         {
-            return Random.Range(k_MinRandomMeter, LaborUnit.k_MeterMax);
+            return Random.Range(_MinRandomMeter, LaborUnit.k_MeterMax);
         }
 
         private void DestroySafely(GameObject target)

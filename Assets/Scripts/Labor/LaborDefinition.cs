@@ -49,6 +49,7 @@ namespace Hydrosphere.Labor
         public Color BodyColor => _bodyColor;
 
         public Sprite Sprite => _sprite;
+        public int SortingLayerID => SortingLayer.NameToID(SortingLayers.LaborLayer);
 
         // Ask stat by job name
         public int GetStat(JobType job)
