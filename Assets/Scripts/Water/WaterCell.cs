@@ -10,6 +10,7 @@ namespace Hydrosphere.Water
         //and more than 1 means overflow
         private const float k_WaterAmountPerBlock = 1;
 <<<<<<< HEAD
+<<<<<<< HEAD
         private const float k_MinimumWater = 0.0001f; 
         // Assume that each spread only take half of the current water amount at most
         private const float k_MinFlowAmount = 0.0f;
@@ -23,6 +24,12 @@ namespace Hydrosphere.Water
         private const float k_MaxFlowRatio = 0.9f;
         private const float k_MinFlowAmount = 0.05f;
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+        private const float k_MinimumWater = 0.0005f; 
+        // Assume that each spread only take half of the current water amount at most
+        private const float k_MaxFlowRatio = 0.9f;
+        private const float k_MinFlowAmount = 0.01f;
+>>>>>>> 819b484 (config:  More stable water flow?)
 
         private Vector3Int _position;
         [SerializeField] private float _waterAmount;

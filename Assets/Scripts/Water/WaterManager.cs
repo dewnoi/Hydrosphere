@@ -194,6 +194,15 @@ namespace Hydrosphere.Water
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
         }
 
+        public float GetWaterAmount(Vector3Int position){ 
+            _waterDictionary.TryGetValue(position, out WaterCell cell);
+            
+            if(cell != null) 
+                return cell.GetWaterAmount();  
+
+            return -1f;    
+        }
+
         
     }
 }

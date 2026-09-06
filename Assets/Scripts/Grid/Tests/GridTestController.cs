@@ -1,6 +1,7 @@
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
 <<<<<<< HEAD
+<<<<<<< HEAD
 using Hydrosphere.Water;
 <<<<<<< HEAD
 using UnityEngine;
@@ -8,7 +9,13 @@ using UnityEngine.InputSystem;
 =======
 =======
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+<<<<<<< HEAD
 >>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
+=======
+=======
+using Hydrosphere.Water;
+>>>>>>> 819b484 (config:  More stable water flow?)
+>>>>>>> ba53351 (config:  More stable water flow?)
 
 /// <summary>
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
@@ -72,8 +79,20 @@ public class GridTestController : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
+<<<<<<< HEAD
             _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
             Debug.Log($"[TEST] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D)}");
+=======
+            // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
+            // Debug.Log($"[TEST] Placed at cell {cell}");
+<<<<<<< HEAD
+            WaterManager.GetWaterAmount(cell3D, out float waterAmount);
+            Debug.Log($"{cell3D} {waterAmount}");
+=======
+            Debug.Log(WaterManager.GetWaterAmount(cell3D));
+>>>>>>> 819b484 (config:  More stable water flow?)
+
+>>>>>>> ba53351 (config:  More stable water flow?)
         }
 
         if (Mouse.current.rightButton.wasPressedThisFrame)
