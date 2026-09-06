@@ -115,9 +115,9 @@ public class WaterGenerating : MonoBehaviour {
         List<Vector3Int> stillWet = WaterManager.UpdateWaterTiles(batch);
         // Add back to check spread
         foreach(Vector3Int pos in stillWet){ 
-            WaterCell cell = WaterManager.GetWaterCell(pos);
-            if (cell != null && !cell.CanSpread())
-                continue;
+            // WaterCell cell = WaterManager.GetWaterCell(pos);
+            // if (cell != null && !cell.CanSpread())
+            //     continue;
 
             _frontier.Enqueue(pos);         
         }

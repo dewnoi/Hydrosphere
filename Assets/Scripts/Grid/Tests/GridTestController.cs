@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Hydrosphere.Utility;
+using Hydrosphere.Water;
 
 /// <summary>
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
@@ -11,6 +12,7 @@ public class GridTestController : MonoBehaviour
     [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
     [SerializeField] private Sprite _demoSprite;
 
+    public WaterManager WaterManager;
     private GameObject _previewObject;
     private SpriteRenderer _previewRenderer;
     private Camera _mainCamera;
@@ -53,8 +55,10 @@ public class GridTestController : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
-            _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
-            Debug.Log($"[TEST] Placed at cell {cell}");
+            // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
+            // Debug.Log($"[TEST] Placed at cell {cell}");
+            Debug.Log(WaterManager.GetWaterAmount(cell3D));
+
         }
 
         if (Mouse.current.rightButton.wasPressedThisFrame)

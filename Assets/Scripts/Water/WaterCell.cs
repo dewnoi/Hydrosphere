@@ -9,10 +9,10 @@ namespace Hydrosphere.Water
         // Assuming 1 is *full* for one exact tile
         //and more than 1 means overflow
         private const float k_WaterAmountPerBlock = 1;
-        private const float k_MinimumWater = 0.01f; 
+        private const float k_MinimumWater = 0.0005f; 
         // Assume that each spread only take half of the current water amount at most
         private const float k_MaxFlowRatio = 0.9f;
-        private const float k_MinFlowAmount = 0.05f;
+        private const float k_MinFlowAmount = 0.01f;
 
         private Vector3Int _position;
         [SerializeField] private float _waterAmount;
