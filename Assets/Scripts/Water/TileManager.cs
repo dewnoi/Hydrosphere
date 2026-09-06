@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Hydrosphere.Water;
+using Hydrosphere.Utility;
 
 namespace Hydrosphere.Tilemaps
 {
@@ -13,7 +14,7 @@ namespace Hydrosphere.Tilemaps
     
         // tile data
         [Header("Tile References")]
-        [SerializeField] private TileBase _waterTile; 
+        [SerializeField] private List<TileBase> _waterTiles; 
         [SerializeField] private TileBase _clayTile;
         [SerializeField] private TileBase _loamTile;
         [SerializeField] private TileBase _sandyTile;
@@ -21,7 +22,7 @@ namespace Hydrosphere.Tilemaps
 
         public WaterManager WaterManager; 
 
-        public TileBase WaterTile => _waterTile;
+        public List<TileBase> WaterTiles => _waterTiles;
         public TileBase ClayTile => _clayTile;
         public TileBase LoamTile => _loamTile;
         public TileBase SandyTile => _sandyTile;
@@ -34,7 +35,6 @@ namespace Hydrosphere.Tilemaps
                 TerrainType.Clay => ClayTile,
                 TerrainType.Loam => LoamTile,
                 TerrainType.Sandy => SandyTile,
-                TerrainType.Water => WaterTile,
                 TerrainType.Concrete => ConcreteTile,
                 _ => null
             };
@@ -106,18 +106,11 @@ namespace Hydrosphere.Tilemaps
             _waterTilemap.CompressBounds();
             BoundsInt bounds = _waterTilemap.cellBounds;
 
-            Vector3Int[] directions = new Vector3Int[] {
-                Vector3Int.up,
-                Vector3Int.down,
-                Vector3Int.left,
-                Vector3Int.right
-            };
-
             foreach (Vector3Int position in bounds.allPositionsWithin) {
                 if (!_waterTilemap.HasTile(position)) 
                     continue;
                 // check neighbor if any was empty -> is bound
-                foreach (Vector3Int direction in directions){
+                foreach (Vector3Int direction in TileDirection.HorizontalDirections){
                     if (!_waterTilemap.HasTile(position + direction)) {
                         boundarySets.Add(position);
                         break;
@@ -128,10 +121,25 @@ namespace Hydrosphere.Tilemaps
             return boundarySets; 
         }
 
-        public void AddWaterTile(Vector3Int position){
-            _waterTilemap.SetTile(position, WaterTile); 
+        public void UpdateWaterTile(Vector3Int position, float waterAmount){
+            TileBase waterTile;
+
+            // Exceed per block waater
+            if (waterAmount > 1) waterTile = ClayTile;
+            else { 
+                int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
+                index = Mathf.Clamp(index, 0, _waterTiles.Count - 1);
+                waterTile = _waterTiles[index];
+            }
+
+            // get water sprite reference from amount
+            _waterTilemap.SetTile(position, waterTile); 
         }
 
+        public void RemoveWaterTile(Vector3Int position){
+            _waterTilemap.SetTile(position, null);
+        }
+        
         public bool TileExist(Vector3Int position){ 
             return _waterTilemap.GetTile(position) || _gridTilemap.GetTile(position);
         }
