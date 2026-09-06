@@ -34,6 +34,7 @@ public class GridManager : MonoBehaviour
     private void InitializeGrid(){
         cells = TileManager.GetAllGridCells();
     }
+    
     private void Awake(){
         InitializeGrid();
     }
@@ -55,6 +56,7 @@ public class GridManager : MonoBehaviour
         cells.Remove(position);
         TileManager.RemoveGridTile(position);
     }
+
     // Function for placing objects (Not count grid) 
     /// <summary>
     /// Checks whether all cells in the specified area are available for placement.
