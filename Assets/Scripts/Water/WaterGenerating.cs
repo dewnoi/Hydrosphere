@@ -5,13 +5,17 @@ using UnityEngine;
 using Hydrosphere.Water; 
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
+<<<<<<< HEAD
 
 using Hydrosphere.Water; 
+=======
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
     private const float k_MaxInterval = 0.5f;
+<<<<<<< HEAD
 <<<<<<< HEAD
     private const int k_MinimumGroundLevel = 0; 
     [Header("Dependecies")]
@@ -45,6 +49,16 @@ public class WaterGenerating : MonoBehaviour {
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
 =======
 >>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
+=======
+    
+    [Header("Dependecies")]
+    [SerializeField] private float _spreadInterval = k_MaxInterval; 
+    [SerializeField] private int _maxSpreadPerTick = k_MaxSpread; 
+
+    public float SpreadInterval => _spreadInterval; 
+    public int MaxSpreadPerTick => _maxSpreadPerTick;
+    [SerializeField] private int _subStepsPerTick = 1;
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
 
     public WaterManager WaterManager; 
     public TileManager TileManager; 
@@ -89,6 +103,7 @@ public class WaterGenerating : MonoBehaviour {
 
     private void InitializeWaterFrontier() {
         _frontier.Clear();
+<<<<<<< HEAD
         _queued.Clear();
         
         // Refresh bounds so existing tiles placed in the editor are found
@@ -104,6 +119,11 @@ public class WaterGenerating : MonoBehaviour {
         _visited =  TileManager.GetWaterBoundCells();
 
         foreach (Vector3Int pos in _visited){ 
+=======
+        
+        // Refresh bounds so existing tiles placed in the editor are found
+        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
             _frontier.Enqueue(pos);
 <<<<<<< HEAD
 =======
@@ -145,6 +165,7 @@ public class WaterGenerating : MonoBehaviour {
         // Process only the current batch of _frontier cells
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         while (_frontier.Count > 0 && processedThisTick < _maxSpreadPerTick){
 =======
 =======
@@ -161,8 +182,15 @@ public class WaterGenerating : MonoBehaviour {
             if(spreadThisTick >= MaxSpreadPerTick) break;
 
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
+=======
+        while (_frontier.Count > 0 && processedThisTick < _maxSpreadPerTick){
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
             Vector3Int current = _frontier.Dequeue();
+            if (!_visited.Add(current)) continue; 
+            batch.Add(current); 
+            processedThisTick++; 
 
+<<<<<<< HEAD
             _queued.Remove(current); 
 
 <<<<<<< HEAD
@@ -178,12 +206,20 @@ public class WaterGenerating : MonoBehaviour {
             if (!hasEnoughToSpread)
                 continue; 
 
+=======
+            WaterCell currentCell = WaterManager.GetWaterCell(current);
+            bool hasEnoughToSpread = currentCell == null || currentCell.CanSpread();
+            if (!hasEnoughToSpread)
+                continue; 
+
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
             Vector3Int downCell = current + TileDirection.DownDirection; 
             if (CanSpreadTo(downCell)){ 
                 _visited.Add(downCell); 
                 batch.Add(downCell);                
                 // Not spread laterally if falling down 
                 continue;
+<<<<<<< HEAD
 =======
 <<<<<<< HEAD
 =======
@@ -196,6 +232,14 @@ public class WaterGenerating : MonoBehaviour {
                     spreadThisTick++;
                 }
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
+=======
+            }
+
+            foreach (Vector3Int dir in TileDirection.HorizontalDirections){
+                Vector3Int neighbor = current + dir; 
+                if (CanSpreadTo(neighbor) && _visited.Add(neighbor))
+                batch.Add(neighbor);            
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
             }
 
             foreach (Vector3Int dir in TileDirection.HorizontalDirections){
@@ -234,9 +278,19 @@ public class WaterGenerating : MonoBehaviour {
 
         }
 
-        return true;
+        // Update tiles as batch
+        List<Vector3Int> stillWet = WaterManager.UpdateWaterTiles(batch);
+        // Add back to check spread
+        foreach(Vector3Int pos in stillWet){ 
+            WaterCell cell = WaterManager.GetWaterCell(pos);
+            if (cell != null && !cell.CanSpread())
+                continue;
+
+            _frontier.Enqueue(pos);         
+        }
     }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 =======
@@ -274,5 +328,17 @@ public class WaterGenerating : MonoBehaviour {
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
 =======
 >>>>>>> d86f665 (feat: Grid trigger water flow)
+=======
+
+    private bool CanSpreadTo(Vector3Int cell){
+        // Limit the world depth
+        if (cell.z < 0) return false;
+
+        // Already water/grid exist
+        if (TileManager.TileExist(cell)) return false; 
+
+        return true; 
+
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
     }
 }

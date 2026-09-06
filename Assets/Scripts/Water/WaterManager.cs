@@ -18,9 +18,13 @@ namespace Hydrosphere.Water
     public class WaterManager: MonoBehaviour {
         [SerializeField] private WaterGenerating _waterGenerator; 
         private Dictionary<Vector3Int, WaterCell> _waterDictionary;
+<<<<<<< HEAD
         
         private const float k_MaxInflowPerTick = 1f; 
         
+=======
+    
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
         public WaterGenerating WaterGenerator => _waterGenerator; 
         public TileManager TileManager; 
         public bool IsWaterFlow = false;
@@ -77,19 +81,30 @@ namespace Hydrosphere.Water
             foreach (var cell in touched)
                 cell.CalculateFlow(_waterDictionary);
 
+<<<<<<< HEAD
             ReconcileInflows(touched); 
+=======
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
             foreach (var cell in touched)
                 cell.ApplyFlow(_waterDictionary);
 
             var stillWet = new List<Vector3Int>();
             foreach (var cell in touched){
+<<<<<<< HEAD
                 bool isChanges = cell.CommitFlow();
+=======
+                cell.CommitFlow();
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
 
                 if (cell.IsEmpty()){
                     _waterDictionary.Remove(cell.GetPosition());
                     TileManager.RemoveWaterTile(cell.GetPosition());
+<<<<<<< HEAD
                 } 
                 else if (isChanges) {
+=======
+                } else {
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
                     TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
                     stillWet.Add(cell.GetPosition());
                 }
@@ -98,6 +113,7 @@ namespace Hydrosphere.Water
             return stillWet;
         }
 
+<<<<<<< HEAD
         private void ReconcileInflows(List<WaterCell> touched)
         {
             foreach (var cell in touched)
@@ -142,6 +158,8 @@ namespace Hydrosphere.Water
         }
 
         // Outside usage
+=======
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
         public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
             if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
                 return ;
@@ -159,6 +177,7 @@ namespace Hydrosphere.Water
         public WaterCell GetWaterCell(Vector3Int position){ 
             _waterDictionary.TryGetValue(position, out WaterCell cell);
             return cell;        
+<<<<<<< HEAD
         }
 
         public bool GetWaterAmount(Vector3Int position, out float amount){ 
@@ -171,6 +190,8 @@ namespace Hydrosphere.Water
 
             amount = 0f; 
             return false;    
+=======
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
         }
 
         
