@@ -120,6 +120,22 @@ public class GridManager : MonoBehaviour
         Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 1);
         return unityGrid.GetCellCenterWorld(cell3D);
     }
+    private void OnDrawGizmos()
+    {
+        // i return since we do not need it for now.
+        return;
+        //Gizmos.color = Color.yellow;
+
+        //Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
+        //Vector3 cornerX0 = CellToWorld(new Vector2Int(mapSizeX, 0));
+        //Vector3 corner0Y = CellToWorld(new Vector2Int(0, mapSizeY));
+        //Vector3 cornerXY = CellToWorld(new Vector2Int(mapSizeX, mapSizeY));
+
+        //Gizmos.DrawLine(corner00, cornerX0);
+        //Gizmos.DrawLine(cornerX0, cornerXY);
+        //Gizmos.DrawLine(cornerXY, corner0Y);
+        //Gizmos.DrawLine(corner0Y, corner00);
+    }
 
     public IEnumerable<GridCell> GetAllCells() => cells.Values;
 

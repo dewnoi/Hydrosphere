@@ -47,8 +47,7 @@ public class WaterGenerating : MonoBehaviour {
         
         // Reset tile every time this was activate 
         if(!WaterManager.IsWaterFlow){
-            InitializeWaterFrontier();
-            WaterManager.IsWaterFlow = true; 
+            WaterManager.IsWaterFlow = true;
             spreadRoutine = StartCoroutine(SpreadLoop());
         }
     }
@@ -69,7 +68,6 @@ public class WaterGenerating : MonoBehaviour {
             _frontier.Enqueue(pos);
             _queued.Add(pos);
         }
-    
     }
 
 
