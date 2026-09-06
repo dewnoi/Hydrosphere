@@ -86,11 +86,15 @@ public class GridTestController : MonoBehaviour
             // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
             // Debug.Log($"[TEST] Placed at cell {cell}");
 <<<<<<< HEAD
+<<<<<<< HEAD
             WaterManager.GetWaterAmount(cell3D, out float waterAmount);
             Debug.Log($"{cell3D} {waterAmount}");
 =======
             Debug.Log(WaterManager.GetWaterAmount(cell3D));
 >>>>>>> 819b484 (config:  More stable water flow?)
+=======
+            Debug.Log($"{cell3D} {WaterManager.GetWaterAmount(cell3D)}");
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
 
 >>>>>>> ba53351 (config:  More stable water flow?)
         }

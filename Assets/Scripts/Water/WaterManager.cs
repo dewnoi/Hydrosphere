@@ -4,6 +4,7 @@ using UnityEngine;
 using Hydrosphere.Tilemaps;
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 using Hydrosphere.Utility; 
 =======
 =======
@@ -12,6 +13,9 @@ using UnityEngine.Tilemaps;
 >>>>>>> 05c7ca9 (Refactor: Fix water class name and correcting Structure)
 =======
 >>>>>>> d86f665 (feat: Grid trigger water flow)
+=======
+using Hydrosphere.Utility; 
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
 
 namespace Hydrosphere.Water
 {
@@ -19,12 +23,18 @@ namespace Hydrosphere.Water
         [SerializeField] private WaterGenerating _waterGenerator; 
         private Dictionary<Vector3Int, WaterCell> _waterDictionary;
 <<<<<<< HEAD
+<<<<<<< HEAD
         
         private const float k_MaxInflowPerTick = 1f; 
         
 =======
     
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+        
+        private const float k_MaxInflowPerTick = 1f; 
+        
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
         public WaterGenerating WaterGenerator => _waterGenerator; 
         public TileManager TileManager; 
         public bool IsWaterFlow = false;
@@ -82,29 +92,42 @@ namespace Hydrosphere.Water
                 cell.CalculateFlow(_waterDictionary);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
             ReconcileInflows(touched); 
 =======
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+            ReconcileInflows(touched); 
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
             foreach (var cell in touched)
                 cell.ApplyFlow(_waterDictionary);
 
             var stillWet = new List<Vector3Int>();
             foreach (var cell in touched){
 <<<<<<< HEAD
+<<<<<<< HEAD
                 bool isChanges = cell.CommitFlow();
 =======
                 cell.CommitFlow();
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+                bool isChanges = cell.CommitFlow();
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
 
                 if (cell.IsEmpty()){
                     _waterDictionary.Remove(cell.GetPosition());
                     TileManager.RemoveWaterTile(cell.GetPosition());
+<<<<<<< HEAD
 <<<<<<< HEAD
                 } 
                 else if (isChanges) {
 =======
                 } else {
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+                } 
+                else if (isChanges) {
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
                     TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
                     stillWet.Add(cell.GetPosition());
                 }
@@ -114,6 +137,9 @@ namespace Hydrosphere.Water
         }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
         private void ReconcileInflows(List<WaterCell> touched)
         {
             foreach (var cell in touched)
@@ -127,10 +153,17 @@ namespace Hydrosphere.Water
                     if (_waterDictionary.TryGetValue(pos + dir, out WaterCell neighbor))
                     {
                         Vector3Int towardUs = -dir;
+<<<<<<< HEAD
                         float outflowAmount = neighbor.GetOutflowTo(towardUs);
                         if (outflowAmount > 0f)
                         {
                             incomingTotal += outflowAmount;
+=======
+                        float amt = neighbor.GetOutflowTo(towardUs);
+                        if (amt > 0f)
+                        {
+                            incomingTotal += amt;
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
                             contributors.Add((neighbor, towardUs));
                         }
                     }
@@ -158,8 +191,11 @@ namespace Hydrosphere.Water
         }
 
         // Outside usage
+<<<<<<< HEAD
 =======
 >>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+=======
+>>>>>>> bc03aca (fix bug: Correct waterflow logic)
         public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
             if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
                 return ;
