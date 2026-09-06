@@ -19,14 +19,23 @@ namespace Hydrosphere.Tilemaps
         // tile data
         [Header("Tile References")]
 <<<<<<< HEAD
+<<<<<<< HEAD
         [SerializeField] private List<TileBase> _waterTiles;
 =======
+=======
+>>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
 <<<<<<< HEAD
         [SerializeField] private List<TileBase> _waterTiles; 
 =======
         [SerializeField] private TileBase _waterTile; 
 >>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
+<<<<<<< HEAD
 >>>>>>> e150fc6 (refactor: fix merge conflict and naming)
+=======
+=======
+        [SerializeField] private List<TileBase> _waterTiles; 
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
+>>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
         [SerializeField] private TileBase _clayTile;
         [SerializeField] private TileBase _loamTile;
         [SerializeField] private TileBase _sandyTile;
@@ -36,10 +45,14 @@ namespace Hydrosphere.Tilemaps
         public TerrainRenderer TerrainRenderer;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
         public List<TileBase> WaterTiles => _waterTiles;
 =======
         public TileBase WaterTile => _waterTile;
 >>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
+=======
+        public List<TileBase> WaterTiles => _waterTiles;
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
         public TileBase ClayTile => _clayTile;
         public TileBase LoamTile => _loamTile;
         public TileBase SandyTile => _sandyTile;
@@ -157,11 +170,23 @@ namespace Hydrosphere.Tilemaps
             TileBase waterTile;
 
             // Exceed per block waater
+<<<<<<< HEAD
             if (waterAmount > 1) waterTile = _waterTiles[_waterTiles.Count - 1];
             else
             {
+=======
+<<<<<<< HEAD
+            if (waterAmount > 1) waterTile = _waterTiles[ _waterTiles.Count - 1];
+            else { 
+>>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
                 int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
                 index = Mathf.Clamp(index, 0, _waterTiles.Count - 2);
+=======
+            if (waterAmount > 1) waterTile = ClayTile;
+            else { 
+                int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
+                index = Mathf.Clamp(index, 0, _waterTiles.Count - 1);
+>>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
                 waterTile = _waterTiles[index];
             }
 
