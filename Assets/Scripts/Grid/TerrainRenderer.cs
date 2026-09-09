@@ -3,49 +3,56 @@ using UnityEngine.Tilemaps;
 
 /// <summary>
 /// Renders terrain data from GridManager onto the Tilemap.
-/// Keeps terrain data and visual representation separated.
+/// Keeps terrain data and visuals separated.
 /// </summary>
 public class TerrainRenderer : MonoBehaviour
 {
-    [SerializeField] private GridManager gridManager;
-    [SerializeField] private Tilemap tilemap;
-    [SerializeField] private TileBase clayTile;
-    [SerializeField] private TileBase loamTile;
-    [SerializeField] private TileBase sandyTile;
-    [SerializeField] private TileBase waterTile;
-    [SerializeField] private TileBase concreteTile;
+    /// <summary>World-unit Y offset applied per elevation level away from surface.</summary>
+    private const float HEIGHT_OFFSET_PER_LEVEL = 0.1f;
 
-    /// <summary>
-    /// Renders a single cell based on its terrain type.
-    /// Can be called when terrain changes at runtime.
-    /// </summary>
-    public void RenderCell(Vector3Int position, TerrainType terrain)
+    [SerializeField] private GridManager _gridManager;
+    [SerializeField] private Tilemap _tilemap;
+    [SerializeField] private TileBase _clayTile;
+    [SerializeField] private TileBase _loamTile;
+    [SerializeField] private TileBase _sandyTile;
+    [SerializeField] private TileBase _waterTile;
+    [SerializeField] private TileBase _concreteTile;
+    [SerializeField] private TileBase _excavatedTile;
+    [SerializeField] private Tilemap _undergroundTilemap;
+    [SerializeField] private TileBase _undergroundTile;
+
+    /// <summary>Renders one cell: excavated tile if dug below surface, else normal terrain tile.</summary>
+    public void RenderCell(Vector3Int position, TerrainType terrain, int elevationLevel)
     {
-        TileBase tile = terrain switch
-        {
-            TerrainType.Clay => clayTile,
-            TerrainType.Loam => loamTile,
-            TerrainType.Sandy => sandyTile,
-            TerrainType.Water => waterTile,
-            TerrainType.Concrete => concreteTile,
-            _ => null
-        };
-        tilemap.SetTile(position, tile);
+        bool isExcavated = elevationLevel < GridCell.SURFACE_ELEVATION;
+        TileBase tile = isExcavated ? _excavatedTile : GetSurfaceTile(terrain);
+        _tilemap.SetTile(position, tile);
+
+        _undergroundTilemap.SetTile(position, isExcavated ? _undergroundTile : null);
+
+        float heightOffset = (elevationLevel - GridCell.SURFACE_ELEVATION) * HEIGHT_OFFSET_PER_LEVEL;
+        _tilemap.SetTransformMatrix(position, Matrix4x4.Translate(new Vector3(0f, heightOffset, 0f)));
     }
 
-    /// <summary>
-    /// Renders all cells using their current terrain data.
-    /// </summary>
+    /// <summary>Maps terrain type to its normal (unexcavated) tile asset.</summary>
+    private TileBase GetSurfaceTile(TerrainType terrain) => terrain switch
+    {
+        TerrainType.Clay => _clayTile,
+        TerrainType.Loam => _loamTile,
+        TerrainType.Sandy => _sandyTile,
+        TerrainType.Water => _waterTile,
+        TerrainType.Concrete => _concreteTile,
+        _ => null
+    };
+
+    /// <summary>Renders all cells from current terrain data.</summary>
     public void RenderAll()
     {
-        foreach (GridCell cell in gridManager.GetAllCells())
+        foreach (GridCell cell in _gridManager.GetAllCells())
         {
-            RenderCell(cell.Position, cell.Terrain);
+            RenderCell(cell.Position, cell.Terrain, cell.ElevationLevel);
         }
     }
 
-    private void Start()
-    {
-        RenderAll();
-    }
+    private void Start() => RenderAll();
 }

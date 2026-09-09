@@ -1,54 +1,47 @@
 using UnityEngine;
 
 /// <summary>
-/// Stores data for a single grid cell, including its position,
-/// terrain type, and water amount.
-/// Independent of Tilemap and visual rendering.
+/// Data for one grid cell: position, terrain, elevation, water.
+/// No Tilemap/visual logic here.
 /// </summary>
 public class GridCell
 {
-    private const int MIN_ELEVATION = 0;
-    private const int MAX_ELEVATION = 10;
-    private Vector3Int position;
-    private TerrainType terrain;
-    private int elevationLevel;
-    private float waterAmount;
+    public const int SURFACE_ELEVATION = 5;
+    public const int MIN_ELEVATION = 0;
+    public const int MAX_ELEVATION = 10;
 
-    /// <summary>
-    /// Changes the terrain type of this cell.
-    /// Used during testing and runtime biome generation.
-    /// </summary>
-    public void SetTerrain(TerrainType newTerrain)
-    {
-        terrain = newTerrain;
-    }
+    private Vector3Int _position;
+    private TerrainType _terrain;
+    private int _elevationLevel;
+    private float _waterAmount;
 
     public GridCell(Vector3Int cellPosition, TerrainType cellTerrain, int elevation)
     {
-        position = cellPosition;
-        terrain = cellTerrain;
-        elevationLevel = Mathf.Clamp(elevation, MIN_ELEVATION, MAX_ELEVATION);
-        waterAmount = 0f;
+        _position = cellPosition;
+        _terrain = cellTerrain;
+        _elevationLevel = Mathf.Clamp(elevation, MIN_ELEVATION, MAX_ELEVATION);
+        _waterAmount = 0f;
     }
 
-    public Vector3Int Position => position;
-    public TerrainType Terrain => terrain;
-    public int ElevationLevel => elevationLevel;
-    public float WaterAmount => waterAmount;
+    public Vector3Int Position => _position;
+    public TerrainType Terrain => _terrain;
+    public int ElevationLevel => _elevationLevel;
+    public float WaterAmount => _waterAmount;
 
-    /// <summary>
-    /// Adds or removes water while preventing the amount from going below zero.
-    /// </summary>
-    public void AddWater(float amount)
-    {
-        waterAmount = Mathf.Max(0f, waterAmount + amount);
-    }
+    /// <summary>Used during testing/biome generation.</summary>
+    public void SetTerrain(TerrainType newTerrain) => _terrain = newTerrain;
 
-    /// <summary>
-    /// Sets the elevation level of the cell while keeping it within the allowed range.
-    /// </summary>
-    public void SetElevation(int newElevation)
+    /// <summary>Adds/removes water, never goes below zero.</summary>
+    public void AddWater(float amount) => _waterAmount = Mathf.Max(0f, _waterAmount + amount);
+
+    /// <summary>Sets elevation, clamped to allowed range.</summary>
+    public void SetElevation(int level) => _elevationLevel = Mathf.Clamp(level, MIN_ELEVATION, MAX_ELEVATION);
+
+    /// <summary>Lowers elevation by 1. Returns false if already at minimum.</summary>
+    public bool Excavate()
     {
-        elevationLevel = Mathf.Clamp(newElevation, MIN_ELEVATION, MAX_ELEVATION);
+        if (_elevationLevel <= MIN_ELEVATION) return false;
+        SetElevation(_elevationLevel - 1);
+        return true;
     }
 }

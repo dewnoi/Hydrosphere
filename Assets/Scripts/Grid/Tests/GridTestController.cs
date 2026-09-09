@@ -1,23 +1,24 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 /// <summary>
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
 /// </summary>
 public class GridTestController : MonoBehaviour
 {
-    [SerializeField] private GridManager gridManager;
-    [SerializeField] private Vector2Int testSize = new Vector2Int(1, 1);
+    [SerializeField] private GridManager _gridManager;
+    [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
 
-    private GameObject previewObject;
-    private SpriteRenderer previewRenderer;
+    private GameObject _previewObject;
+    private SpriteRenderer _previewRenderer;
 
     private void Start()
     {
-        previewObject = new GameObject("GridPreview");
-        previewRenderer = previewObject.AddComponent<SpriteRenderer>();
-        previewRenderer.sprite = CreateDiamondSprite();
-        previewObject.transform.localScale = gridManager.CellSize;
+        _previewObject = new GameObject("GridPreview");
+        _previewRenderer = _previewObject.AddComponent<SpriteRenderer>();
+        _previewRenderer.sprite = CreateDiamondSprite();
+        _previewObject.transform.localScale = _gridManager.CellSize;
     }
 
     private void Update()
@@ -26,13 +27,13 @@ public class GridTestController : MonoBehaviour
         Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mouseScreenPos);
         mouseWorldPos.z = 0f;
 
-        Vector2Int cell = gridManager.WorldToCell(mouseWorldPos);
-        Vector3 snappedWorldPos = gridManager.CellToWorld(cell);
+        Vector2Int cell = _gridManager.WorldToCell(mouseWorldPos);
+        Vector3 snappedWorldPos = _gridManager.CellToWorld(cell);
 
-        previewObject.transform.position = snappedWorldPos;
+        _previewObject.transform.position = snappedWorldPos;
 
-        bool canPlace = gridManager.CanPlace(cell, testSize);
-        previewRenderer.color = canPlace ? Color.green : Color.red;
+        bool canPlace = _gridManager.CanPlace(cell, _testSize);
+        _previewRenderer.color = canPlace ? Color.green : Color.red;
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
@@ -43,17 +44,21 @@ public class GridTestController : MonoBehaviour
             renderer.color = Color.blue;
             renderer.sortingOrder = 1;
             placed.transform.position = snappedWorldPos;
-            placed.transform.localScale = gridManager.CellSize;
+            placed.transform.localScale = _gridManager.CellSize;
 
-            gridManager.Place(cell, testSize, placed);
-            Debug.Log($"[TEST] Placed at cell {cell}");
+            _gridManager.Place(cell, _testSize, placed);
         }
 
         // Right click to test Remove.
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
-            gridManager.Remove(cell, testSize);
-            Debug.Log($"[TEST] Removed at cell {cell}");
+            _gridManager.Remove(cell, _testSize);
+        }
+
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            Vector3Int cellPos = new Vector3Int(cell.x, cell.y, 0);
+            _gridManager.ExcavateCell(cellPos);
         }
     }
 
@@ -76,7 +81,7 @@ public class GridTestController : MonoBehaviour
         }
         tex.Apply();
 
-        float pixelsPerUnit = width / gridManager.CellSize.x;
+        float pixelsPerUnit = width / _gridManager.CellSize.x;
         return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
     }
 }

@@ -7,57 +7,52 @@ using UnityEngine;
 /// </summary>
 public class GridManager : MonoBehaviour
 {
-    [SerializeField] private Grid unityGrid;
-    [SerializeField] private int mapSizeX = 20;
-    [SerializeField] private int mapSizeY = 20;
+    [SerializeField] private Grid _unityGrid;
+    [SerializeField] private int _mapSizeX = 20;
+    [SerializeField] private int _mapSizeY = 20;
+    [SerializeField] private TerrainRenderer _terrainRenderer;
 
-    private readonly Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
-    private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
-    private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+    private readonly Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();
+    private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>();
+    private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>();
 
-    /// <summary>
-    /// Initializes all cells with a temporary default terrain.
-    /// Biome generation will overwrite terrain data later.
-    /// </summary>
-    private void InitializeGrid(){
-        for (int x = 0; x < mapSizeX; x++)
-            for (int y = 0; y < mapSizeY; y++){
+    private void Awake() => InitializeGrid();
+
+    /// <summary>Fills the grid with default terrain until biome gen is ready.</summary>
+    private void InitializeGrid()
+    {
+        for (int x = 0; x < _mapSizeX; x++)
+            for (int y = 0; y < _mapSizeY; y++)
+            {
                 var pos = new Vector3Int(x, y, 0);
-                cells[pos] = new GridCell(pos, TerrainType.Loam, 5); // Temporary default terrain until biome generation from the weather system is ready
+                _cells[pos] = new GridCell(pos, TerrainType.Loam, GridCell.SURFACE_ELEVATION);
             }
     }
 
-    private void Awake(){
-        InitializeGrid();
-    }
+    public bool TryGetCell(Vector3Int pos, out GridCell cell) => _cells.TryGetValue(pos, out cell);
 
-    public bool TryGetCell(Vector3Int pos, out GridCell cell) 
-        => cells.TryGetValue(pos, out cell);
-
-    /// <summary>
-    /// Checks whether all cells in the specified area are available for placement.
-    /// </summary>
-    public bool CanPlace(Vector2Int origin, Vector2Int size){
+    /// <summary>True if every cell in the area exists and is unoccupied.</summary>
+    public bool CanPlace(Vector2Int origin, Vector2Int size)
+    {
         for (int x = 0; x < size.x; x++)
-            for (int y = 0; y < size.y; y++){
+            for (int y = 0; y < size.y; y++)
+            {
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                if (!cells.ContainsKey(pos) || occupiedCells.Contains(pos))
+                if (!_cells.ContainsKey(pos) || _occupiedCells.Contains(pos))
                     return false;
             }
         return true;
     }
 
-    /// <summary>
-    /// Marks all cells in the specified area as occupied by the placed object.
-    /// </summary>
+    /// <summary>Marks the area as occupied by the placed object.</summary>
     public void Place(Vector2Int origin, Vector2Int size, GameObject placedObject)
     {
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                occupiedCells.Add(pos);
-                placedObjects[pos] = placedObject;
+                _occupiedCells.Add(pos);
+                _placedObjects[pos] = placedObject;
             }
     }
 
@@ -67,35 +62,35 @@ public class GridManager : MonoBehaviour
             for (int y = 0; y < size.y; y++)
             {
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                occupiedCells.Remove(pos);
+                _occupiedCells.Remove(pos);
 
-                if (placedObjects.TryGetValue(pos, out GameObject obj))
+                if (_placedObjects.TryGetValue(pos, out GameObject obj))
                 {
                     if (obj != null) Destroy(obj);
-                    placedObjects.Remove(pos);
+                    _placedObjects.Remove(pos);
                 }
             }
     }
 
-    //Screen to Grid (isometric)
-    public Vector2Int WorldToCell(Vector3 worldPosition){
-        Vector3Int cell3D = unityGrid.WorldToCell(worldPosition);
+    public Vector2Int WorldToCell(Vector3 worldPosition)
+    {
+        Vector3Int cell3D = _unityGrid.WorldToCell(worldPosition);
         return new Vector2Int(cell3D.x, cell3D.y);
     }
 
-    //Grid to Screen (isometric)
-    public Vector3 CellToWorld(Vector2Int cell){
+    public Vector3 CellToWorld(Vector2Int cell)
+    {
         Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
-        return unityGrid.GetCellCenterWorld(cell3D);
+        return _unityGrid.GetCellCenterWorld(cell3D);
     }
+
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.yellow;
-
         Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
-        Vector3 cornerX0 = CellToWorld(new Vector2Int(mapSizeX, 0));
-        Vector3 corner0Y = CellToWorld(new Vector2Int(0, mapSizeY));
-        Vector3 cornerXY = CellToWorld(new Vector2Int(mapSizeX, mapSizeY));
+        Vector3 cornerX0 = CellToWorld(new Vector2Int(_mapSizeX, 0));
+        Vector3 corner0Y = CellToWorld(new Vector2Int(0, _mapSizeY));
+        Vector3 cornerXY = CellToWorld(new Vector2Int(_mapSizeX, _mapSizeY));
 
         Gizmos.DrawLine(corner00, cornerX0);
         Gizmos.DrawLine(cornerX0, cornerXY);
@@ -103,7 +98,22 @@ public class GridManager : MonoBehaviour
         Gizmos.DrawLine(corner0Y, corner00);
     }
 
-    public IEnumerable<GridCell> GetAllCells() => cells.Values;
+    public IEnumerable<GridCell> GetAllCells() => _cells.Values;
 
-    public Vector3 CellSize => unityGrid.cellSize;
+    public Vector3 CellSize => _unityGrid.cellSize;
+
+    /// <summary>Lowers elevation at the given position by 1.</summary>
+    public bool ExcavateCell(Vector3Int position)
+    {
+        if (!_cells.TryGetValue(position, out GridCell cell))
+            return false;
+
+        bool success = cell.Excavate();
+        if (success)
+            _terrainRenderer.RenderAll();
+
+        return success;
+    }
+
+    public int GetElevationAt(Vector3Int position) => _cells.TryGetValue(position, out GridCell cell) ? cell.ElevationLevel : -1;
 }
