@@ -151,8 +151,21 @@ namespace Hydrosphere.Structures
             GUI.enabled = worker != null && hasRoom;
             if (GUILayout.Button("Gather", GUILayout.Height(k_ButtonHeight)))
             {
-                int finalAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
-                ResourceInventory.Instance.Add(GatherType, finalAmount);
+                int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
+
+                // make it gather at maximum of capped storage.
+
+                float capacity = StorageStructure.GetTotalCapacity(GatherType);
+                float stored = ResourceInventory.Instance.Get(GatherType);
+                float space = Mathf.Max(capacity - stored, 0f);
+
+                float finalAmount = Mathf.Min(rawAmount, space);
+
+                if( finalAmount > 0f )
+                {
+                    ResourceInventory.Instance.Add(GatherType, finalAmount);
+                }
+
                 OnGathered();
                 _isMenuOpen = false;
             }
