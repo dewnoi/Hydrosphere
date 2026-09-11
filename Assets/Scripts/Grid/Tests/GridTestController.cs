@@ -62,8 +62,16 @@ public class GridTestController : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
+<<<<<<< HEAD
             _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
             Debug.Log($"[TEST] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D)}");
+=======
+            // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
+            // Debug.Log($"[TEST] Placed at cell {cell}");
+            WaterManager.GetWaterAmount(cell3D, out float waterAmount);
+            Debug.Log($"{cell3D} {waterAmount}");
+
+>>>>>>> a74a724 (kickback: correct water flow logic error)
         }
 
         if (Mouse.current.rightButton.wasPressedThisFrame)

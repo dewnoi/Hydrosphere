@@ -140,8 +140,13 @@ namespace Hydrosphere.Tilemaps
             _waterTilemap.SetTile(position, null);
         }
         
+<<<<<<< HEAD
         public bool TileExist(Vector3Int position){
             return _waterTilemap.GetTile(position) || _gridTilemap.GetTile(position);
+=======
+        public bool TileExist(Vector3Int position){ 
+            return _waterTilemap.HasTile(position) || _gridTilemap.HasTile(position);
+>>>>>>> a74a724 (kickback: correct water flow logic error)
         }
 
         public bool HasWaterTile(Vector3Int position){
