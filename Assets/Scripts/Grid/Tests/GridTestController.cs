@@ -57,7 +57,8 @@ public class GridTestController : MonoBehaviour
         {
             // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
             // Debug.Log($"[TEST] Placed at cell {cell}");
-            Debug.Log($"{cell3D} {WaterManager.GetWaterAmount(cell3D)}");
+            WaterManager.GetWaterAmount(cell3D, out float waterAmount);
+            Debug.Log($"{cell3D} {waterAmount}");
 
         }
 
