@@ -12,7 +12,6 @@ namespace Hydrosphere.Water
         private const float k_MinimumWater = 0.0001f; 
         // Assume that each spread only take half of the current water amount at most
         private const float k_MinFlowAmount = 0.0f;
-        private const float k_maxFlowPerBlockMultiplier = 1.05f; 
         private const float k_HorizontalFlowRatio = 0.25f;
         private const float k_VerticalFlowRatio = 0.9f;
         private const float k_WaterLevelEpsilon = 0.01f; 
@@ -77,7 +76,7 @@ namespace Hydrosphere.Water
         }
 
         public bool IsEmpty() => _waterAmount <= k_MinimumWater;
-        public bool CanSpread() => _waterAmount >= k_MinFlowAmount;
+        public bool CanSpread() => _waterAmount > k_MinFlowAmount;
 
         public void SetLimitWaterFlow(float waterFlowRatio, Vector3Int outflowDirection){ 
             _flowRatio = waterFlowRatio; 

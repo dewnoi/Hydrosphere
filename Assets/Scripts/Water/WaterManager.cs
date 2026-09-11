@@ -42,7 +42,7 @@ namespace Hydrosphere.Water
         // Water flows
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){ 
-            _waterGenerator.Enable(); 
+            _waterGenerator.EnableWaterGenerate(); 
             Debug.Log("Water flow success!");
         }
         
@@ -94,10 +94,10 @@ namespace Hydrosphere.Water
                     if (_waterDictionary.TryGetValue(pos + dir, out WaterCell neighbor))
                     {
                         Vector3Int towardUs = -dir;
-                        float amt = neighbor.GetOutflowTo(towardUs);
-                        if (amt > 0f)
+                        float waterAmount = neighbor.GetOutflowTo(towardUs);
+                        if (waterAmount > 0f)
                         {
-                            incomingTotal += amt;
+                            incomingTotal += waterAmount;
                             contributors.Add((neighbor, towardUs));
                         }
                     }
@@ -107,10 +107,10 @@ namespace Hydrosphere.Water
                 if (_waterDictionary.TryGetValue(pos + upDir, out WaterCell above))
                 {
                     Vector3Int towardUs = -upDir;
-                    float amt = above.GetOutflowTo(towardUs);
-                    if (amt > 0f)
+                    float waterAmount = above.GetOutflowTo(towardUs);
+                    if (waterAmount > 0f)
                     {
-                        incomingTotal += amt;
+                        incomingTotal += waterAmount;
                         contributors.Add((above, towardUs));
                     }
                 }
@@ -144,15 +144,17 @@ namespace Hydrosphere.Water
             return cell;        
         }
 
-        public float GetWaterAmount(Vector3Int position){ 
-            _waterDictionary.TryGetValue(position, out WaterCell cell);
-            
-            if(cell != null) 
-                return cell.GetWaterAmount();  
+        public bool GetWaterAmount(Vector3Int position, out float amount)
+        { 
+            if (_waterDictionary.TryGetValue(position, out WaterCell cell) && cell != null)
+            {
+                amount = cell.GetWaterAmount();
+                return true;
+            }
 
-            return -1f;    
+            amount = 0f; // Default value when not found
+            return false;
         }
-
         
     }
 }
