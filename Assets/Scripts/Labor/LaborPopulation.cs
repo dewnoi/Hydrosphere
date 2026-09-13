@@ -13,9 +13,9 @@ namespace Hydrosphere.Labor
         [Header("Spawn Settings")]
         [SerializeField] private LaborUnit _prefab;
         [SerializeField] private int _spawnCount = 12;
-        [SerializeField] private Vector2 _spawnAreaSize ;
+        [SerializeField] private Vector2 _spawnAreaSize = new Vector2(0, 0);
         [SerializeField] private bool _spawnOnStart = true;
-
+        
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
         [SerializeField] private bool _randomizeMeters = true;
@@ -41,12 +41,12 @@ namespace Hydrosphere.Labor
                     Debug.LogWarning("[LaborPopulation] grid not linked, found one in the scene", this);
                     _spawnAreaSize = new Vector2(_grid.MapSizeX, _grid.MapSizeY);
                 }
-            }
 
-            if (_grid == null)
-            {
-                Debug.LogWarning("[LaborPopulation] no GridManager, labor can walk anywhere", this);
-                _spawnAreaSize = new Vector2(0, 0);
+                if (_grid == null)
+                {
+                    Debug.LogWarning("[LaborPopulation] no GridManager, labor can walk anywhere", this);
+                }
+
             }
 
             if (_spawnOnStart)
@@ -148,15 +148,12 @@ namespace Hydrosphere.Labor
                 float y = Random.Range(-halfHeight, halfHeight);
                 Vector2 candidate = origin + new Vector2(x, y);
 
-                if (_grid == null)
+                if (_grid == null || LaborManager.Instance == null)
                 {
                     return candidate;
                 }
 
-                Vector2Int cell = _grid.WorldToCell(candidate);
-
-                if (_grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && 
-                    _grid.CanPlace(new Vector2Int(cell.x, cell.y), new Vector2Int(1, 1), false))
+                if (LaborManager.Instance.IsOnMap(candidate))
                 {
                     return candidate;
                 }
