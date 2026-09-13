@@ -32,18 +32,25 @@ namespace Hydrosphere.Labor
 
         private void Start()
         {
-            _grid = FindFirstObjectByType<GridManager>();
-
             if (_grid == null)
             {
-                Debug.LogWarning("[LaborPopulation] no GridManager, labor can walk anywhere", this);
+                _grid = FindFirstObjectByType<GridManager>();
+
+                if (_grid == null)
+                {
+                    Debug.LogWarning("[LaborPopulation] no GridManager, labor can walk anywhere", this);
+                }
+                else
+                {
+                    Debug.LogWarning("[LaborPopulation] grid not linked, found one in the scene", this);
+                }
             }
-            else
+
+            if (_grid != null)
             {
                 _spawnAreaSize = new Vector2(_grid.MapSizeX, _grid.MapSizeY);
-                Debug.LogWarning("[LaborPopulation] grid not linked, found one in the scene", this);
             }
-          
+
             if (_spawnOnStart)
             {
                 SpawnAll();
