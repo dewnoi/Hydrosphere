@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
+using System;
 
 namespace Hydrosphere.Labor
 {
@@ -34,7 +35,7 @@ namespace Hydrosphere.Labor
         // Remove when have sprite
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private Sprite _sprite = null;
-        [SerializeField] private int _sortingLayerID = SortingLayer.NameToID(SortingLayers.LaborLayer);
+        [SerializeField] private String _sortingLayer = SortingLayers.LaborLayer;
 
         [Header("Stats")]
         [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
@@ -51,7 +52,7 @@ namespace Hydrosphere.Labor
 
         public Sprite Sprite => _sprite;
 
-        public int SortingLayerID => _sortingLayerID;
+        public String SortingLayer => _sortingLayer;
         // Ask stat by job name
         public int GetStat(JobType job)
         {
