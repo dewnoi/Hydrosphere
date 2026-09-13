@@ -164,6 +164,7 @@ namespace Hydrosphere.Labor
         private void Awake()
         {
             EnsureVisualsReady();
+            UpdateSortingOrder();
         }
 
         // Join the registry, the manager walk us every frame
