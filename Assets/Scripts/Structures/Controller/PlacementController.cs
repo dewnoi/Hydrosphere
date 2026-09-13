@@ -331,7 +331,7 @@ namespace Hydrosphere.Structures
                 return;
 
             foreach (ResourceAmount cost in buildable.RequiredResource)
-                ResourceInventory.Instance.Add(cost.Type, cost.Amount * _refundRatio);
+                ResourceInventory.Instance.AddCapped(cost.Type, Mathf.RoundToInt(cost.Amount * _refundRatio));
         }
     }
 }

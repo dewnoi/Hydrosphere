@@ -152,19 +152,7 @@ namespace Hydrosphere.Structures
             if (GUILayout.Button("Gather", GUILayout.Height(k_ButtonHeight)))
             {
                 int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
-
-                // make it gather at maximum of capped storage.
-
-                float capacity = StorageStructure.GetTotalCapacity(GatherType);
-                float stored = ResourceInventory.Instance.Get(GatherType);
-                float space = Mathf.Max(capacity - stored, 0f);
-
-                float finalAmount = Mathf.Min(rawAmount, space);
-
-                if( finalAmount > 0f )
-                {
-                    ResourceInventory.Instance.Add(GatherType, finalAmount);
-                }
+                ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
 
                 OnGathered();
                 _isMenuOpen = false;
@@ -187,21 +175,21 @@ namespace Hydrosphere.Structures
         // Gathering is gated by storage.
         private bool HasStorageRoom()
         {
-            float capacity = StorageStructure.GetTotalCapacity(GatherType);
-            float stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0f;
-            return capacity > 0f && stored < capacity;
+            int capacity = StorageStructure.GetTotalCapacity(GatherType);
+            int stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0;
+            return capacity > 0 && stored < capacity;
         }
 
         private string GetGatherInfoText()
         {
-            float capacity = StorageStructure.GetTotalCapacity(GatherType);
-            float stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0f;
+            int capacity = StorageStructure.GetTotalCapacity(GatherType);
+            int stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0;
 
-            if (capacity <= 0f)
+            if (capacity <= 0)
                 return "No storage built";
 
             if (stored >= capacity)
-                return $"{GatherType} storage full ({stored:0}/{capacity:0})";
+                return $"{GatherType} storage full ({stored}/{capacity})";
 
             LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
             if (worker != null)
