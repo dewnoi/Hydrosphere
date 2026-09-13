@@ -201,7 +201,7 @@ namespace Hydrosphere.Labor
 
             Vector2Int cell = _grid.WorldToCell(position);
 
-            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && _grid.CanPlace(new Vector2Int(cell.x, cell.y),new Vector2Int(1, 1), false);
+            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && _grid.CanPlace(new Vector2Int(cell.x, cell.y), new Vector2Int(1, 1), false);
         }
 
         private void Awake()

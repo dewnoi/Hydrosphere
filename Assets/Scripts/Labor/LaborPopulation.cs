@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Hydrosphere.Utility;
-using Unity.Collections;
 using UnityEngine;
 
 namespace Hydrosphere.Labor
@@ -20,8 +19,8 @@ namespace Hydrosphere.Labor
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
         [SerializeField] private bool _randomizeMeters = true;
-        [SerializeField] private int _MaxSpawnTry = 20;
-        [SerializeField] private float _MinRandomMeter = 0.35f;
+        [SerializeField] private int _maxSpawnTry = 20;
+        [SerializeField] private float _minRandomMeter = 0.35f;
 
         [Header("Manager")]
         [SerializeField] private GridManager _grid;
@@ -39,14 +38,14 @@ namespace Hydrosphere.Labor
 
                 if (_grid != null)
                 {
-                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
+                    Debug.LogWarning("[LaborPopulation] grid not linked, found one in the scene", this);
                     _spawnAreaSize = new Vector2(_grid.MapSizeX, _grid.MapSizeY);
                 }
             }
 
             if (_grid == null)
             {
-                Debug.LogWarning("[LaborManager] no GridManager, labor can walk anywhere", this);
+                Debug.LogWarning("[LaborPopulation] no GridManager, labor can walk anywhere", this);
                 _spawnAreaSize = new Vector2(0, 0);
             }
 
@@ -143,7 +142,7 @@ namespace Hydrosphere.Labor
             float halfHeight = _spawnAreaSize.y * 0.5f;
             Vector2 origin = transform.position;
 
-            for (int i = 0; i < _MaxSpawnTry; i++)
+            for (int i = 0; i < _maxSpawnTry; i++)
             {
                 float x = Random.Range(-halfWidth, halfWidth);
                 float y = Random.Range(-halfHeight, halfHeight);
@@ -157,19 +156,19 @@ namespace Hydrosphere.Labor
                 Vector2Int cell = _grid.WorldToCell(candidate);
 
                 if (_grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && 
-                    _grid.CanPlace(new Vector2Int(cell.x, cell.y),new Vector2Int(1, 1), false))
+                    _grid.CanPlace(new Vector2Int(cell.x, cell.y), new Vector2Int(1, 1), false))
                 {
                     return candidate;
                 }
             }
 
-            Debug.LogWarning($"[LaborPopulation] no valid cell after {_MaxSpawnTry} try", this);
+            Debug.LogWarning($"[LaborPopulation] no valid cell after {_maxSpawnTry} try", this);
             return origin;
         }
 
         private float GetRandomMeter()
         {
-            return Random.Range(_MinRandomMeter, LaborUnit.k_MeterMax);
+            return Random.Range(_minRandomMeter, LaborUnit.k_MeterMax);
         }
 
         private void DestroySafely(GameObject target)
