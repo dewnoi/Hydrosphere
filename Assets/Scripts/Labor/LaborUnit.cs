@@ -262,7 +262,7 @@ namespace Hydrosphere.Labor
             if (_definition != null && _definition.Sprite != null)
             {
                 _spriteRenderer.sprite = _definition.Sprite;
-                _spriteRenderer.sortingLayerID = _definition.SortingLayerID;
+                _spriteRenderer.sortingLayerName = _definition.SortingLayer;
             }
             else if (_spriteRenderer.sprite == null)
             {
