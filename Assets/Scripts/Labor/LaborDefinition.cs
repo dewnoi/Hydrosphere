@@ -34,6 +34,7 @@ namespace Hydrosphere.Labor
         // Remove when have sprite
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private Sprite _sprite = null;
+        [SerializeField] private int _sortingLayerID = SortingLayer.NameToID(SortingLayers.LaborLayer);
 
         [Header("Stats")]
         [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
@@ -49,8 +50,8 @@ namespace Hydrosphere.Labor
         public Color BodyColor => _bodyColor;
 
         public Sprite Sprite => _sprite;
-        public int SortingLayerID => SortingLayer.NameToID(SortingLayers.LaborLayer);
 
+        public int SortingLayerID => _sortingLayerID;
         // Ask stat by job name
         public int GetStat(JobType job)
         {
