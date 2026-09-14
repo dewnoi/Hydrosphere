@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.GatherableStructureData
   StructureName: Stone
   Size: {x: 1, y: 1}
-  Sprite: {fileID: 7482667652216324306, guid: 0058b775e15481a4ea504afa83a3fa14, type: 3}
+  Sprite: {fileID: 7128023946664962774, guid: 0627bc4fd540d8d46a72679620cc586f, type: 3}
   GatherType: 2
-  MinGatherAmount: 3
-  MaxGatherAmount: 8
-  MinGathers: 2
-  MaxGathers: 5
+  RequiredJob: 5
+  MinGatherAmount: 2
+  MaxGatherAmount: 4
+  MinGathers: 1
+  MaxGathers: 3

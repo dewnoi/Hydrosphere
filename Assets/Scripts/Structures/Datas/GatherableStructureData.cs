@@ -7,7 +7,7 @@ namespace Hydrosphere.Structures
     public class GatherableStructureData : StructureData
     {
         public ResourceType GatherType = ResourceType.Wood;
-        //public TraitType requiredTrait = TraitType.Logger;
+        public JobType RequiredJob = JobType.ChopWood;
 
         public int MinGatherAmount = 3;
         public int MaxGatherAmount = 8;

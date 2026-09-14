@@ -156,7 +156,7 @@ namespace Hydrosphere.Water
             if (totalOutflow > _waterAmount) {
                 float scale = _waterAmount / totalOutflow; 
 
-                List<Vector3Int> directions = new List<Vector3Int>(_outflowByDirection.Keys); 
+                List<Vector3Int> directions = new List<Vector3Int>(_outflowByDirection.Keys);
 
                 foreach (Vector3Int dir in directions) { 
                     _outflowByDirection[dir] *= scale; 

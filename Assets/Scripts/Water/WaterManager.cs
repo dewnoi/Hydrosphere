@@ -16,9 +16,17 @@ namespace Hydrosphere.Water
         public TileManager TileManager; 
         public bool IsWaterFlow = false;
 
-        private void Awake(){ 
+        // Allow other object access the water simulation.
+        public static WaterManager Instance { get; private set; }
+
+        private void Awake(){
+            Instance = this;
             InitiateWaterManager();
             TriggerWaterFlow();
+        }
+
+        private void OnDestroy(){
+            if (Instance == this) Instance = null;
         }
 
         public void InitiateWaterManager(){ 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Hydrosphere.Utility;
 
 /* namespace is subject to change */
 namespace Hydrosphere.Structures
@@ -9,11 +10,13 @@ namespace Hydrosphere.Structures
         // SerializeField allows dev to edit value via inspector
         [SerializeField] protected StructureData _data;
 
-        // public getter/ protected setter 
+        // public getter/ protected setter
         public Vector2Int GridPosition { get; protected set; }
 
         // => is somewhat like a @property in python
         public Vector2Int Size => _data.Size;
+
+        public StructureData Data => _data;
 
         public virtual void Initialize(StructureData structureData, Vector2Int gridPosition)
         {
@@ -24,6 +27,10 @@ namespace Hydrosphere.Structures
             if (spriteRenderer != null)
             {
                 spriteRenderer.sprite = _data.Sprite;
+                spriteRenderer.sortingLayerID = SortingLayers.StructureLayerId;
+                // Sort by the back edge of the footprint so the full sprite depth is accounted for.
+                int backEdgeY = gridPosition.y + _data.Size.y - 1;
+                spriteRenderer.sortingOrder = 1000 - backEdgeY * 10;
             }
 
             /*  Structure with 2x2, 3x3 etc grid, its be simplier if we just increase it resolution and use transform
