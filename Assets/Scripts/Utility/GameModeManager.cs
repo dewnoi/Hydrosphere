@@ -39,7 +39,6 @@ namespace Hydrosphere.Utility
             /* Assign hot-key here
              * B : Building mode (PlacementController)
              * T : Tile mode (GridTestController)
-             * Need to subscribe ModeChanged inside said controller
              */
             if (Keyboard.current == null) return;
 

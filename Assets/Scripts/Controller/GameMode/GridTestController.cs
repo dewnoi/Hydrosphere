@@ -7,17 +7,14 @@ using Hydrosphere.Water;
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
 /// Activated via GameModeManager (T key)
 /// </summary>
-public class GridTestController : MonoBehaviour
+public class GridTestController : ModeController
 {
-    [SerializeField] private GridManager _gridManager;
     [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
     [SerializeField] private Sprite _demoSprite;
 
     public WaterManager WaterManager;
     private GameObject _previewObject;
     private SpriteRenderer _previewRenderer;
-    private Camera _mainCamera;
-    private bool _isActive = false;
 
     public Sprite DemoSprite
     {
@@ -25,43 +22,25 @@ public class GridTestController : MonoBehaviour
         set => _demoSprite = value;
     }
 
-    private void Awake()
-    {
-        _mainCamera = Camera.main;
-    }
+    protected override GameMode ActiveMode => GameMode.GridTest;
 
-    private void Start()
+    protected override void Start()
     {
+        base.Start();
+
         _previewObject = new GameObject("GridPreview");
         _previewRenderer = _previewObject.AddComponent<SpriteRenderer>();
         _previewRenderer.sprite = _demoSprite;
         _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
         _previewRenderer.enabled = _isActive;
-
-        // subscribe
-        if (GameModeManager.Instance != null)
-            GameModeManager.Instance.ModeChanged += OnGameModeChanged;
     }
-
-    private void OnDestroy()
-    {
-        // unsubscribe
-        if (GameModeManager.Instance != null)
-            GameModeManager.Instance.ModeChanged -= OnGameModeChanged;
-    }
-
-    private void OnGameModeChanged(GameMode mode) => SetActive(mode == GameMode.GridTest);
 
     private void Update()
     {
         if (!_isActive) return;
         if (Mouse.current == null) return;
 
-        Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
-        Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(mouseScreenPos);
-        mouseWorldPos.z = 0f;
-
-        Vector2Int cell = _gridManager.WorldToCell(mouseWorldPos);
+        Vector2Int cell = GetMouseCell();
         Vector3 snappedWorldPos = _gridManager.CellToWorld(cell);
         Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
 
@@ -85,9 +64,9 @@ public class GridTestController : MonoBehaviour
         }
     }
 
-    private void SetActive(bool active)
+    protected override void SetActive(bool active)
     {
-        _isActive = active;
+        base.SetActive(active);
         _previewRenderer.enabled = active;
     }
 }

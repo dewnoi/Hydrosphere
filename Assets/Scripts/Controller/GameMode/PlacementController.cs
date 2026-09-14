@@ -12,7 +12,7 @@ namespace Hydrosphere.Structures
         public StructureData data;
     }
 
-    public class PlacementController : MonoBehaviour
+    public class PlacementController : ModeController
     {
         /*  Now update to self Create, no need to create game object for this controller
          *  UNLESS you need to add other structure.
@@ -22,7 +22,6 @@ namespace Hydrosphere.Structures
         private const string k_InflowSpritePath = "Structures/UI/InputFlow";
         private const string k_OutflowSpritePath = "Structures/UI/OutputFlow";
 
-        private GridManager _gridManager;
         private PlaceableOption[] _options;
 
         // For structure other than PlayerStructure in add by catalog
@@ -41,7 +40,6 @@ namespace Hydrosphere.Structures
 
 
         private int _selectedIndex = 0;
-        private bool _isActive = false;
 
         // Lets other UI (e.g. GatherableStructure's hover/gather menu) suppress itself while building.
         public static bool IsActive { get; private set; }
@@ -57,7 +55,9 @@ namespace Hydrosphere.Structures
         // The resource cost of whatever's currently selected in the build menu, or null if it has none.
         public IReadOnlyList<ResourceAmount> CurrentRequiredResource =>
             _options.Length == 0 ? null : (CurrentOption.data as BuildableStructureData)?.RequiredResource;
-        
+
+        protected override GameMode ActiveMode => GameMode.Build;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateInstance()
         {
@@ -66,12 +66,13 @@ namespace Hydrosphere.Structures
                 new GameObject("PlacementController").AddComponent<PlacementController>();
         }
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
+
             Instance = this;
             IsActive = _isActive;
 
-            if (_gridManager == null) _gridManager = FindFirstObjectByType<GridManager>();
             if (_inflowTileSprite == null) _inflowTileSprite = LoadSprite(k_InflowSpritePath);
             if (_outflowTileSprite == null) _outflowTileSprite = LoadSprite(k_OutflowSpritePath);
 
@@ -91,30 +92,15 @@ namespace Hydrosphere.Structures
             return sprites.Length > 0 ? sprites[0] : null;
         }
 
-        private void Start()
+        protected override void Start()
         {
+            base.Start();
+
             if (_options.Length > 0)
             {
                 SpawnPreview();
                 _previewInstance.SetActive(false);
             }
-
-            // subscribe
-            if (GameModeManager.Instance != null)
-                GameModeManager.Instance.ModeChanged += OnGameModeChanged;
-        }
-
-        private void OnDestroy()
-        {
-            // unsubscribe
-            if (GameModeManager.Instance != null)
-                GameModeManager.Instance.ModeChanged -= OnGameModeChanged;
-        }
-
-        private void OnGameModeChanged(GameMode mode)
-        {
-            if (_options.Length == 0) return;
-            SetActive(mode == GameMode.Build);
         }
 
         private void Update()
@@ -132,9 +118,11 @@ namespace Hydrosphere.Structures
                 TryDestroyAtMouse();
         }
 
-        private void SetActive(bool active)
+        protected override void SetActive(bool active)
         {
-            _isActive = active;
+            if (_options.Length == 0) return;
+
+            base.SetActive(active);
             IsActive = active;
             _previewInstance.SetActive(active);
 
@@ -255,18 +243,6 @@ namespace Hydrosphere.Structures
             _previewRenderer.color = (canPlace && canAfford) ? _validColor : _invalidColor;
 
             UpdateFlowTiles(structure);
-        }
-
-        private Vector2Int GetMouseCell()
-        {
-            Vector2 screenPosition = Mouse.current.position.ReadValue();
-
-            Vector3 worldPosition = Camera.main.ScreenToWorldPoint(
-                new Vector3(screenPosition.x, screenPosition.y, -Camera.main.transform.position.z)
-            );
-            worldPosition.z = 0f;
-
-            return _gridManager.WorldToCell(worldPosition);
         }
 
         private void TryPlaceAtMouse()

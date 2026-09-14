@@ -139,10 +139,13 @@ namespace Hydrosphere.Water
             currentCell.RemoveLimitWaterFlow();    
         }
 
-        public WaterCell GetWaterCell(Vector3Int position){ 
+        public WaterCell GetWaterCell(Vector3Int position){
             _waterDictionary.TryGetValue(position, out WaterCell cell);
-            return cell;        
+            return cell;
         }
+
+        // For inspection/debug overlays that need every existing water cell, not just one.
+        public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
         { 
