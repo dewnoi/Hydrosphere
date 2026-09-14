@@ -1,3 +1,4 @@
+using Hydrosphere.Tilemaps;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
@@ -9,6 +10,7 @@ public class GridTestController : MonoBehaviour
 {
     [SerializeField] private GridManager _gridManager;
     [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
+    [SerializeField] private TileManager _tileManager;
 
     private GameObject _previewObject;
     private SpriteRenderer _previewRenderer;
@@ -59,6 +61,16 @@ public class GridTestController : MonoBehaviour
         {
             Vector3Int cellPos = new Vector3Int(cell.x, cell.y, 0);
             _gridManager.ExcavateCell(cellPos);
+        }
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            Vector3Int cellPos = new Vector3Int(cell.x, cell.y, 0);
+            _gridManager.ExcavateCell(cellPos);
+        }
+
+        if (Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            _tileManager.ElevateColumn(cell, TerrainType.Loam);
         }
     }
 

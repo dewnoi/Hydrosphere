@@ -7,6 +7,8 @@ using UnityEngine;
 /// </summary>
 public class GridManager : MonoBehaviour
 {
+    private const int k_MinElevation = 0;
+    private const int k_MaxElevation = 10;
     [SerializeField] private Grid _unityGrid;
     [SerializeField] private int _mapSizeX = 20;
     [SerializeField] private int _mapSizeY = 20;
@@ -25,7 +27,7 @@ public class GridManager : MonoBehaviour
             for (int y = 0; y < _mapSizeY; y++)
             {
                 var pos = new Vector3Int(x, y, 0);
-                _cells[pos] = new GridCell(pos, TerrainType.Loam, GridCell.SURFACE_ELEVATION);
+                _cells[pos] = new GridCell(pos, TerrainType.Loam);
             }
     }
 
@@ -102,18 +104,38 @@ public class GridManager : MonoBehaviour
 
     public Vector3 CellSize => _unityGrid.cellSize;
 
-    /// <summary>Lowers elevation at the given position by 1.</summary>
-    public bool ExcavateCell(Vector3Int position)
+    /// <summary>ลบ block บนสุดของ column นี้ออก ลดระดับลง 1.</summary>
+    public bool ExcavateColumn(Vector2Int column)
     {
-        if (!_cells.TryGetValue(position, out GridCell cell))
-            return false;
+        int height = GetSurfaceHeight(column);
+        if (height <= k_MinElevation) return false;
 
-        bool success = cell.Excavate();
-        if (success)
-            _terrainRenderer.RenderAll();
-
-        return success;
+        _cells.Remove(new Vector3Int(column.x, column.y, height));
+        _terrainRenderer.RenderAll();
+        return true;
     }
 
-    public int GetElevationAt(Vector3Int position) => _cells.TryGetValue(position, out GridCell cell) ? cell.ElevationLevel : -1;
+    /// <summary>เพิ่ม block ใหม่ทับด้านบน ยกระดับขึ้น 1.</summary>
+    public bool ElevateColumn(Vector2Int column, TerrainType terrain)
+    {
+        int height = GetSurfaceHeight(column);
+        if (height >= k_MaxElevation) return false;
+
+        Vector3Int newPos = new Vector3Int(column.x, column.y, height + 1);
+        _cells[newPos] = new GridCell(newPos, terrain);
+        _terrainRenderer.RenderAll();
+        return true;
+    }
+
+    /// <summary>Z สูงสุดที่มี block ตันอยู่ใน column นี้ คืน -1 ถ้าไม่มี block เลย.</summary>
+    public int GetSurfaceHeight(Vector2Int column)
+    {
+        int highest = -1;
+        for (int z = k_MinElevation; z <= k_MaxElevation; z++)
+        {
+            if (_cells.ContainsKey(new Vector3Int(column.x, column.y, z)))
+                highest = z;
+        }
+        return highest;
+    }
 }
