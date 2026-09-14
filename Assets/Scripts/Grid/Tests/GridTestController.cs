@@ -1,99 +1,102 @@
 using Hydrosphere.Tilemaps;
+using Hydrosphere.Utility;
+using Hydrosphere.Water;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Tilemaps;
 
 /// <summary>
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
+/// Toggle with T — independent of PlacementController's build mode.
 /// </summary>
 public class GridTestController : MonoBehaviour
 {
     [SerializeField] private GridManager _gridManager;
-    [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
     [SerializeField] private TileManager _tileManager;
+    [SerializeField] private Sprite _demoSprite;
+    [SerializeField] private WorldTestGenerator _worldTestGenerator;
+    [SerializeField] private Vector2Int _generateAreaSize = new Vector2Int(10, 10);
+
+    public WaterManager WaterManager;
 
     private GameObject _previewObject;
     private SpriteRenderer _previewRenderer;
+    private Camera _mainCamera;
+    private bool _isActive = false;
+
+    public Sprite DemoSprite
+    {
+        get => _demoSprite;
+        set => _demoSprite = value;
+    }
+
+    private void Awake()
+    {
+        _mainCamera = Camera.main;
+    }
 
     private void Start()
     {
         _previewObject = new GameObject("GridPreview");
         _previewRenderer = _previewObject.AddComponent<SpriteRenderer>();
-        _previewRenderer.sprite = CreateDiamondSprite();
-        _previewObject.transform.localScale = _gridManager.CellSize;
+        _previewRenderer.sprite = _demoSprite;
+        _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
+        _previewRenderer.enabled = _isActive;
     }
 
     private void Update()
     {
+        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
+            SetActive(!_isActive);
+
+        if (!_isActive) return;
+        if (Mouse.current == null) return;
+
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(mouseScreenPos);
+        Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(mouseScreenPos);
         mouseWorldPos.z = 0f;
 
         Vector2Int cell = _gridManager.WorldToCell(mouseWorldPos);
         Vector3 snappedWorldPos = _gridManager.CellToWorld(cell);
+        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
 
         _previewObject.transform.position = snappedWorldPos;
 
-        bool canPlace = _gridManager.CanPlace(cell, _testSize);
+        bool canPlace = !_gridManager.IsAvailableCell(cell3D);
         _previewRenderer.color = canPlace ? Color.green : Color.red;
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
-            // Create a separate object to verify the Place and Remove functionality.
-            GameObject placed = new GameObject($"Placed_{cell}");
-            var renderer = placed.AddComponent<SpriteRenderer>();
-            renderer.sprite = CreateDiamondSprite();
-            renderer.color = Color.blue;
-            renderer.sortingOrder = 1;
-            placed.transform.position = snappedWorldPos;
-            placed.transform.localScale = _gridManager.CellSize;
-
-            _gridManager.Place(cell, _testSize, placed);
+            _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
+            Debug.Log($"[TEST] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D)}");
         }
 
-        // Right click to test Remove.
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
-            _gridManager.Remove(cell, _testSize);
+            _gridManager.RemoveGrid(cell3D);
+            Debug.Log($"[TEST] Removed at cell {cell}");
         }
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            Vector3Int cellPos = new Vector3Int(cell.x, cell.y, 0);
-            _gridManager.ExcavateCell(cellPos);
-        }
-        if (Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            Vector3Int cellPos = new Vector3Int(cell.x, cell.y, 0);
-            _gridManager.ExcavateCell(cellPos);
+            bool excavated = _tileManager.ExcavateColumn(cell);
+            Debug.Log($"[TEST] Excavate at column {cell}: {(excavated ? "success" : "failed (already at min)")}");
         }
 
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
-            _tileManager.ElevateColumn(cell, TerrainType.Loam);
+            bool elevated = _tileManager.ElevateColumn(cell, TerrainType.Loam);
+            Debug.Log($"[TEST] Elevate at column {cell}: {(elevated ? "success" : "failed (already at max)")}");
+        }
+        if (Keyboard.current.gKey.wasPressedThisFrame)
+        {
+            _worldTestGenerator.GenerateStaircaseArea(cell, _generateAreaSize);
+            Debug.Log($"[TEST] Generated staircase area at {cell}, size {_generateAreaSize}");
         }
     }
 
-    private Sprite CreateDiamondSprite()
+    private void SetActive(bool active)
     {
-        int width = 32;
-        int height = 32;
-        Texture2D tex = new Texture2D(width, height);
-        tex.filterMode = FilterMode.Point;
-
-        for (int y = 0; y < height; y++)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                float nx = (x + 0.5f) / width * 2f - 1f;   // -1 ถึง 1
-                float ny = (y + 0.5f) / height * 2f - 1f;  // -1 ถึง 1
-                bool insideDiamond = Mathf.Abs(nx) + Mathf.Abs(ny) <= 1f;
-                tex.SetPixel(x, y, insideDiamond ? Color.white : new Color(0, 0, 0, 0));
-            }
-        }
-        tex.Apply();
-
-        float pixelsPerUnit = width / _gridManager.CellSize.x;
-        return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
+        _isActive = active;
+        _previewRenderer.enabled = active;
     }
 }

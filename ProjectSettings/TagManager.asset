@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -41,3 +41,23 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Water Layer
+    uniqueID: 393507959
+    locked: 0
+  - name: Grid Layer
+    uniqueID: 2747226267
+    locked: 0
+  - name: Structure Layer
+    uniqueID: 3617259743
+    locked: 0
+  - name: Preview Object Layer
+    uniqueID: 3132101913
+    locked: 0
+  - name: Labor Layer
+    uniqueID: 695532937
+    locked: 0
+  - name: UI Layer
+    uniqueID: 1701483363
+    locked: 0
+  m_RenderingLayers:
+  - Default

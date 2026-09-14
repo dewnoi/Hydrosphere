@@ -1,0 +1,217 @@
+using UnityEngine;
+using Hydrosphere.Utility;
+using System.Collections.Generic;
+
+
+namespace Hydrosphere.Labor
+{
+    public class LaborManager : MonoBehaviour
+    {
+        // Drag GridManager here
+        [SerializeField] private GridManager _grid;
+
+        private static LaborManager _instance;
+
+        // Every unit alive
+        private readonly List<LaborUnit> _units = new List<LaborUnit>();
+
+        // For other to read
+        public static LaborManager Instance => _instance;
+
+        public int Count => _units.Count;
+
+        public IReadOnlyList<LaborUnit> AllUnits => _units;
+
+        private void Start()
+        {
+            if (_grid == null)
+            {
+                _grid = FindFirstObjectByType<GridManager>();
+
+                if (_grid != null)
+                {
+                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
+                }
+            }
+
+            if (_grid == null)
+            {
+                Debug.LogWarning("[LaborManager] no GridManager, labor can walk anywhere", this);
+            }
+        }
+
+        // Walk every unit here instead 
+        private void Update()
+        {
+            float deltaTime = Time.deltaTime;
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                _units[i].UpdatePosition(deltaTime);
+            }
+        }
+
+        // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
+        private const float k_ProficiencyBaseline = 2f;
+
+        // Searches the whole labor pool for the best fit for this job.
+        public LaborUnit FindBestWorker(JobType job)
+        {
+            LaborUnit best = null;
+            int bestStat = 0;
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                int stat = _units[i].GetStat(job);
+
+                if (stat > bestStat)
+                {
+                    best = _units[i];
+                    bestStat = stat;
+                }
+            }
+
+            return best;
+        }
+
+        // this get the multiplier, stats/baseline(2)
+  
+        public float GetProficiencyMultiplier(JobType job)
+        {
+            LaborUnit worker = FindBestWorker(job);
+            return worker == null ? 0f : worker.GetStat(job) / k_ProficiencyBaseline;
+        }
+
+        public int CountOnJob(JobType job)
+        {
+            int count = 0;
+ 
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].AssignedJob == job)
+                {
+                    count++;
+                }
+            }
+ 
+            return count;
+        }
+
+        public int CountBySpecies(LaborSpecies species)
+        {
+            int count = 0;
+ 
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].Species == species)
+                {
+                    count++;
+                }
+            }
+ 
+            return count;
+        }
+
+        public int CountIdle()
+        {
+            int count = 0;
+ 
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].IsIdle)
+                {
+                    count++;
+                }
+            }
+ 
+            return count;
+        }
+
+        // Null when everyone is busy
+        public LaborUnit FindIdleLabor()
+        {
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].IsIdle)
+                {
+                    return _units[i];
+                }
+            }
+
+            return null;
+        }
+
+        public void Register(LaborUnit unit)
+        {
+            if (unit == null || _units.Contains(unit))
+            {
+                return;
+            }
+
+            _units.Add(unit);
+        }
+
+        public void Unregister(LaborUnit unit)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            _units.Remove(unit);
+        }
+
+        public void AssignJob(LaborUnit unit, JobType job)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            unit.SetAssignedJob(job);
+        }
+
+        public void ClearJob(LaborUnit unit)
+        {
+            if (unit == null)
+            {
+                return;
+            } 
+
+            unit.ClearAssignedJob();
+        }
+
+        // Code temporal remove in future
+        public bool IsOnMap(Vector2 position)
+        {
+            if (_grid == null)
+            {
+                return true;
+            }
+
+            Vector2Int cell = _grid.WorldToCell(position);
+
+            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _);
+        }
+
+        private void Awake()
+        {
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+ 
+            _instance = this;
+        }
+ 
+        private void OnDestroy()
+        {
+            if (_instance == this)
+            {
+                _instance = null;
+            }
+        }
+    }
+
+}

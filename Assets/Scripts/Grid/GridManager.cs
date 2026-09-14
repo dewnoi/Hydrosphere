@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Tilemaps;
 
 /// <summary>
 /// Manages grid data, occupancy, and isometric coordinate conversion.
@@ -7,54 +8,84 @@ using UnityEngine;
 /// </summary>
 public class GridManager : MonoBehaviour
 {
-    private const int k_MinElevation = 0;
-    private const int k_MaxElevation = 10;
     [SerializeField] private Grid _unityGrid;
     [SerializeField] private int _mapSizeX = 20;
     [SerializeField] private int _mapSizeY = 20;
     [SerializeField] private TerrainRenderer _terrainRenderer;
 
-    private readonly Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();
-    private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>();
-    private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>();
+    private Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();
+    private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>();
+    private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>();
 
-    private void Awake() => InitializeGrid();
+    public TileManager TileManager;
 
-    /// <summary>Fills the grid with default terrain until biome gen is ready.</summary>
     private void InitializeGrid()
     {
-        for (int x = 0; x < _mapSizeX; x++)
-            for (int y = 0; y < _mapSizeY; y++)
-            {
-                var pos = new Vector3Int(x, y, 0);
-                _cells[pos] = new GridCell(pos, TerrainType.Loam);
-            }
+        cells = TileManager.GetAllGridCells();
     }
 
-    public bool TryGetCell(Vector3Int pos, out GridCell cell) => _cells.TryGetValue(pos, out cell);
+    private void Awake()
+    {
+        InitializeGrid();
+    }
 
-    /// <summary>True if every cell in the area exists and is unoccupied.</summary>
-    public bool CanPlace(Vector2Int origin, Vector2Int size)
+    public bool TryGetCell(Vector3Int pos, out GridCell cell)
+        => cells.TryGetValue(pos, out cell);
+
+    public bool TryGetPlacedObject(Vector3Int pos, out GameObject placedObject)
+        => placedObjects.TryGetValue(pos, out placedObject);
+
+    public bool IsExistCell(Vector3Int position)
+    {
+        return cells.ContainsKey(position);
+    }
+
+    public bool IsAvailableCell(Vector3Int position)
+    {
+        return cells.ContainsKey(position) || occupiedCells.Contains(position);
+    }
+
+    public void PlaceGrid(Vector3Int position, TerrainType gridType)
+    {
+        cells[position] = new GridCell(position, gridType);
+        TileManager.AddGridTile(position, gridType);
+    }
+
+    public void RemoveGrid(Vector3Int position)
+    {
+        cells.Remove(position);
+        TileManager.RemoveGridTile(position);
+    }
+
+    /// <summary>
+    /// Checks whether all cells in the specified area are available for placement.
+    /// allowWater lets a cell with an existing water tile count as valid ground too,
+    /// for structures (like WaterGate) meant to span a water channel.
+    /// </summary>
+    public bool CanPlace(Vector2Int origin, Vector2Int size, bool allowWater = false)
     {
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                if (!_cells.ContainsKey(pos) || _occupiedCells.Contains(pos))
+
+                bool hasGround = cells.ContainsKey(pos);
+                bool hasWater = allowWater && TileManager != null && TileManager.HasWaterTile(pos);
+
+                if ((!hasGround && !hasWater) || occupiedCells.Contains(pos))
                     return false;
             }
         return true;
     }
 
-    /// <summary>Marks the area as occupied by the placed object.</summary>
     public void Place(Vector2Int origin, Vector2Int size, GameObject placedObject)
     {
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                _occupiedCells.Add(pos);
-                _placedObjects[pos] = placedObject;
+                occupiedCells.Add(pos);
+                placedObjects[pos] = placedObject;
             }
     }
 
@@ -64,12 +95,12 @@ public class GridManager : MonoBehaviour
             for (int y = 0; y < size.y; y++)
             {
                 var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
-                _occupiedCells.Remove(pos);
+                occupiedCells.Remove(pos);
 
-                if (_placedObjects.TryGetValue(pos, out GameObject obj))
+                if (placedObjects.TryGetValue(pos, out GameObject obj))
                 {
                     if (obj != null) Destroy(obj);
-                    _placedObjects.Remove(pos);
+                    placedObjects.Remove(pos);
                 }
             }
     }
@@ -80,9 +111,10 @@ public class GridManager : MonoBehaviour
         return new Vector2Int(cell3D.x, cell3D.y);
     }
 
+    // Grid to Screen (isometric)
     public Vector3 CellToWorld(Vector2Int cell)
     {
-        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 1);
         return _unityGrid.GetCellCenterWorld(cell3D);
     }
 
@@ -100,42 +132,14 @@ public class GridManager : MonoBehaviour
         Gizmos.DrawLine(corner0Y, corner00);
     }
 
-    public IEnumerable<GridCell> GetAllCells() => _cells.Values;
+    public int MapSizeX => _mapSizeX;
+    public int MapSizeY => _mapSizeY;
+    public Grid UnityGrid => _unityGrid;
 
     public Vector3 CellSize => _unityGrid.cellSize;
 
-    /// <summary>ลบ block บนสุดของ column นี้ออก ลดระดับลง 1.</summary>
-    public bool ExcavateColumn(Vector2Int column)
+    public Vector3 GetStructurePlacementPosition(Vector2Int origin)
     {
-        int height = GetSurfaceHeight(column);
-        if (height <= k_MinElevation) return false;
-
-        _cells.Remove(new Vector3Int(column.x, column.y, height));
-        _terrainRenderer.RenderAll();
-        return true;
-    }
-
-    /// <summary>เพิ่ม block ใหม่ทับด้านบน ยกระดับขึ้น 1.</summary>
-    public bool ElevateColumn(Vector2Int column, TerrainType terrain)
-    {
-        int height = GetSurfaceHeight(column);
-        if (height >= k_MaxElevation) return false;
-
-        Vector3Int newPos = new Vector3Int(column.x, column.y, height + 1);
-        _cells[newPos] = new GridCell(newPos, terrain);
-        _terrainRenderer.RenderAll();
-        return true;
-    }
-
-    /// <summary>Z สูงสุดที่มี block ตันอยู่ใน column นี้ คืน -1 ถ้าไม่มี block เลย.</summary>
-    public int GetSurfaceHeight(Vector2Int column)
-    {
-        int highest = -1;
-        for (int z = k_MinElevation; z <= k_MaxElevation; z++)
-        {
-            if (_cells.ContainsKey(new Vector3Int(column.x, column.y, z)))
-                highest = z;
-        }
-        return highest;
+        return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, 0));
     }
 }

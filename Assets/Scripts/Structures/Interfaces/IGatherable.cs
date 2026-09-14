@@ -6,10 +6,7 @@ namespace Hydrosphere.Structures
     {
         ResourceType GatherType { get; }
         int GatherAmount { get; }
-
-        //TraitType RequiredTrait { get; }
-
-        //void OnGathered(int gatherPower);
+        JobType RequiredJob { get; }
 
         void OnGathered();
     }

@@ -9,5 +9,8 @@ namespace Hydrosphere.Structures
         public string StructureName;
         public Vector2Int Size = Vector2Int.one;
         public Sprite Sprite;
+
+        // for structures meant to span a water tile ( WaterGate )
+        public bool CanPlaceOnWater = false;
     }
 }
