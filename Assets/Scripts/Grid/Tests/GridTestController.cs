@@ -5,7 +5,7 @@ using Hydrosphere.Water;
 
 /// <summary>
 /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
-/// Toggle with T — independent of PlacementController's build mode.
+/// Activated via GameModeManager (T key)
 /// </summary>
 public class GridTestController : MonoBehaviour
 {
@@ -37,13 +37,23 @@ public class GridTestController : MonoBehaviour
         _previewRenderer.sprite = _demoSprite;
         _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
         _previewRenderer.enabled = _isActive;
+
+        // subscribe
+        if (GameModeManager.Instance != null)
+            GameModeManager.Instance.ModeChanged += OnGameModeChanged;
     }
+
+    private void OnDestroy()
+    {
+        // unsubscribe
+        if (GameModeManager.Instance != null)
+            GameModeManager.Instance.ModeChanged -= OnGameModeChanged;
+    }
+
+    private void OnGameModeChanged(GameMode mode) => SetActive(mode == GameMode.GridTest);
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
-            SetActive(!_isActive);
-
         if (!_isActive) return;
         if (Mouse.current == null) return;
 
@@ -57,22 +67,21 @@ public class GridTestController : MonoBehaviour
 
         _previewObject.transform.position = snappedWorldPos;
 
-        bool canPlace = !_gridManager.IsAvailableCell(cell3D);
+        bool canPlace = !_gridManager.IsCellBlocked(cell3D);
         _previewRenderer.color = canPlace ? Color.green : Color.red;
 
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
-            // _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
-            // Debug.Log($"[TEST] Placed at cell {cell}");
-            WaterManager.GetWaterAmount(cell3D, out float waterAmount);
-            Debug.Log($"{cell3D} {waterAmount}");
-
+            _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
+            Debug.Log($"[TEST] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D, out float amount)}");
         }
 
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
-            _gridManager.RemoveGrid(cell3D);
-            Debug.Log($"[TEST] Removed at cell {cell}");
+            if (_gridManager.RemoveGrid(cell3D))
+                Debug.Log($"[TEST] Removed at cell {cell}");
+            else
+                Debug.Log($"[TEST] Cannot remove at cell {cell}, structure present");
         }
     }
 

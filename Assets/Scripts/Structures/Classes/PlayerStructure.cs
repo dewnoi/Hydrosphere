@@ -7,6 +7,14 @@ namespace Hydrosphere.Structures
     {
         protected CardinalDirection _facingDirection = CardinalDirection.North;
 
+        public CardinalDirection FacingDirection => _facingDirection;
+
+        // keep rotation data from preview by placementcontroller
+        public void SetFacingDirection(CardinalDirection direction)
+        {
+            _facingDirection = direction;
+        }
+
         public void RotateClockwise()
         {
             switch (_facingDirection)
