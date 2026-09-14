@@ -73,7 +73,7 @@ public class GridTestController : MonoBehaviour
         if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
         {
             _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
-            Debug.Log($"[TEST] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D)}");
+            Debug.Log($"[TEST] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D, out float amount)}");
         }
 
         if (Mouse.current.rightButton.wasPressedThisFrame)
@@ -90,3 +90,4 @@ public class GridTestController : MonoBehaviour
         _isActive = active;
         _previewRenderer.enabled = active;
     }
+}
