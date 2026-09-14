@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Tilemaps;
 
 /// <summary>
 /// Manages grid data, occupancy, and isometric coordinate conversion.
@@ -11,29 +12,56 @@ public class GridManager : MonoBehaviour
     [SerializeField] private int mapSizeX = 20;
     [SerializeField] private int mapSizeY = 20;
 
-    private readonly Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
+    // private readonly Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
+    private Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
     private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
     private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+
+    public TileManager TileManager; 
 
     /// <summary>
     /// Initializes all cells with a temporary default terrain.
     /// Biome generation will overwrite terrain data later.
     /// </summary>
-    private void InitializeGrid(){
-        for (int x = 0; x < mapSizeX; x++)
-            for (int y = 0; y < mapSizeY; y++){
-                var pos = new Vector3Int(x, y, 0);
-                cells[pos] = new GridCell(pos, TerrainType.Loam); // Temporary default terrain until biome generation from the weather system is ready
-            }
-    }
+    // private void InitializeGrid(){
+    //     for (int x = 0; x < mapSizeX; x++)
+    //         for (int y = 0; y < mapSizeY; y++){
+    //             var pos = new Vector3Int(x, y, 0);
+    //             cells[pos] = new GridCell(pos, TerrainType.Loam); // Temporary default terrain until biome generation from the weather system is ready
+    //         }
+    // }
 
+    private void InitializeGrid(){
+        cells = TileManager.GetAllGridCells();
+    }
+    
     private void Awake(){
         InitializeGrid();
     }
 
     public bool TryGetCell(Vector3Int pos, out GridCell cell) 
         => cells.TryGetValue(pos, out cell);
+    
+    // Function for placing and remove grids 
+    public bool IsExistCell(Vector3Int position){ 
+        return cells.ContainsKey(position); 
+    }
 
+    public bool IsAvailableCell(Vector3Int position){ 
+        return cells.ContainsKey(position) || occupiedCells.Contains(position);
+    }
+
+    public void PlaceGrid(Vector3Int position, TerrainType gridType) {
+        cells[position] = new GridCell(position, gridType);
+        TileManager.AddGridTile(position, gridType);
+    }
+
+    public void RemoveGrid(Vector3Int position){ 
+        cells.Remove(position);
+        TileManager.RemoveGridTile(position);
+    }
+
+    // Function for placing objects (Not count grid) 
     /// <summary>
     /// Checks whether all cells in the specified area are available for placement.
     /// </summary>
@@ -85,7 +113,7 @@ public class GridManager : MonoBehaviour
 
     //Grid to Screen (isometric)
     public Vector3 CellToWorld(Vector2Int cell){
-        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 1);
         return unityGrid.GetCellCenterWorld(cell3D);
     }
     private void OnDrawGizmos()

@@ -1,80 +1,152 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
+using Hydrosphere.Tilemaps;
+using Hydrosphere.Utility; 
 
 namespace Hydrosphere.Water
 {
     public class WaterManager: MonoBehaviour {
         [SerializeField] private WaterGenerating _waterGenerator; 
-        [SerializeField] private Dictionary<Vector3Int, WaterCell> _waterDictionary;
-    
-        public Tilemap WaterTilemap;
-        public Tile WaterTile; 
+        private Dictionary<Vector3Int, WaterCell> _waterDictionary;
+        
+        private const float k_MaxInflowPerTick = 1f; 
+        
         public WaterGenerating WaterGenerator => _waterGenerator; 
+        public TileManager TileManager; 
+        public bool IsWaterFlow = false;
 
-        public WaterManager(){ 
-            _waterDictionary = new Dictionary<Vector3Int, WaterCell>();
+        private void Awake(){ 
+            InitiateWaterManager();
+            TriggerWaterFlow();
         }
 
+        public void InitiateWaterManager(){ 
+            _waterDictionary = new Dictionary<Vector3Int, WaterCell>();
+
+            // Create and store all existed water tile
+            HashSet<Vector3Int> allWaterCells = TileManager.GetAllWaterCells(); 
+            foreach (Vector3Int cell in allWaterCells) {
+                _waterDictionary[cell] = new WaterCell(cell); 
+            }
+        }
+
+        // Water flows
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){ 
-            _waterGenerator.Enable(); 
+            _waterGenerator.EnableWaterGenerate(); 
             Debug.Log("Water flow success!");
         }
+        
+        public List<Vector3Int> UpdateWaterTiles(IEnumerable<Vector3Int> positions){
+            var touched = new List<WaterCell>();
 
-        public HashSet<Vector3Int> GetAllWaterCells(){ 
-            HashSet<Vector3Int> cellSets = new HashSet<Vector3Int>(); 
+            foreach (var pos in positions){
+                if (!_waterDictionary.TryGetValue(pos, out WaterCell cell)){
+                    cell = new WaterCell(pos, 0f);
+                    _waterDictionary[pos] = cell;
+                }
+                touched.Add(cell);
+            }
 
-            WaterTilemap.CompressBounds();
-            BoundsInt bounds = WaterTilemap.cellBounds;
+            foreach (var cell in touched)
+                cell.CalculateFlow(_waterDictionary);
 
-            foreach (Vector3Int position in bounds.allPositionsWithin) {
-                if (WaterTilemap.HasTile(position)) {
-                    cellSets.Add(position);
+            ReconcileInflows(touched); 
+            foreach (var cell in touched)
+                cell.ApplyFlow(_waterDictionary);
+
+            var stillWet = new List<Vector3Int>();
+            foreach (var cell in touched){
+                bool isChanges = cell.CommitFlow();
+
+                if (cell.IsEmpty()){
+                    _waterDictionary.Remove(cell.GetPosition());
+                    TileManager.RemoveWaterTile(cell.GetPosition());
+                } 
+                else if (isChanges) {
+                    TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
+                    stillWet.Add(cell.GetPosition());
                 }
             }
 
-            return cellSets; 
+            return stillWet;
         }
 
-        public HashSet<Vector3Int> GetWaterBoundCells(){ 
-            HashSet<Vector3Int> boundarySets = new HashSet<Vector3Int>(); 
+        private void ReconcileInflows(List<WaterCell> touched)
+        {
+            foreach (var cell in touched)
+            {
+                Vector3Int pos = cell.GetPosition();
+                float incomingTotal = 0f;
+                var contributors = new List<(WaterCell neighbor, Vector3Int towardUs)>();
 
-            WaterTilemap.CompressBounds();
-            BoundsInt bounds = WaterTilemap.cellBounds;
-
-            Vector3Int[] directions = new Vector3Int[] {
-                Vector3Int.up,
-                Vector3Int.down,
-                Vector3Int.left,
-                Vector3Int.right
-            };
-
-            foreach (Vector3Int position in bounds.allPositionsWithin) {
-                if (!WaterTilemap.HasTile(position)) 
-                    continue;
-                // check neighbor if any was empty -> is bound
-                foreach (Vector3Int direction in directions){
-                    if (!WaterTilemap.HasTile(position + direction)) {
-                        boundarySets.Add(position);
-                        break;
+                foreach (Vector3Int dir in TileDirection.HorizontalDirections)
+                {
+                    if (_waterDictionary.TryGetValue(pos + dir, out WaterCell neighbor))
+                    {
+                        Vector3Int towardUs = -dir;
+                        float waterAmount = neighbor.GetOutflowTo(towardUs);
+                        if (waterAmount > 0f)
+                        {
+                            incomingTotal += waterAmount;
+                            contributors.Add((neighbor, towardUs));
+                        }
                     }
                 }
+
+                Vector3Int upDir = TileDirection.UpDirection;
+                if (_waterDictionary.TryGetValue(pos + upDir, out WaterCell above))
+                {
+                    Vector3Int towardUs = -upDir;
+                    float waterAmount = above.GetOutflowTo(towardUs);
+                    if (waterAmount > 0f)
+                    {
+                        incomingTotal += waterAmount;
+                        contributors.Add((above, towardUs));
+                    }
+                }
+
+                if (incomingTotal > k_MaxInflowPerTick && incomingTotal > 0f)
+                {
+                    float scale = k_MaxInflowPerTick / incomingTotal;
+                    foreach (var (neighbor, towardUs) in contributors)
+                        neighbor.ScaleOutflowTo(towardUs, scale);
+                }
+            }
+        }
+
+        // Outside usage
+        public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
+            if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
+                return ;
+
+            currentCell.SetLimitWaterFlow(waterFlowRatio, outflowDirection);    
+        }
+
+        public void SetWaterLimiter(Vector3Int position){
+            if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
+                return ;
+
+            currentCell.RemoveLimitWaterFlow();    
+        }
+
+        public WaterCell GetWaterCell(Vector3Int position){ 
+            _waterDictionary.TryGetValue(position, out WaterCell cell);
+            return cell;        
+        }
+
+        public bool GetWaterAmount(Vector3Int position, out float amount)
+        { 
+            if (_waterDictionary.TryGetValue(position, out WaterCell cell) && cell != null)
+            {
+                amount = cell.GetWaterAmount();
+                return true;
             }
 
-            return boundarySets; 
+            amount = 0f; // Default value when not found
+            return false;
         }
-
-        public void SetWaterTile(Vector3Int position){
-            WaterTilemap.SetTile(position, WaterTile); 
-            _waterDictionary[position] = new WaterCell(); 
-        }
-
-        public TileBase Get(Vector3Int position){
-            return WaterTilemap.GetTile(position); 
-        }
-
-
+        
     }
 }
