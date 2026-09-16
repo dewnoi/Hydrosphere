@@ -371,8 +371,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 191819408}
-  _testSize: {x: 1, y: 1}
+  _tileManager: {fileID: 2066746518}
   _demoSprite: {fileID: 9119526668327078243, guid: add2c2639e6587e458b74335bbac82ac, type: 3}
+  _worldTestGenerator: {fileID: 0}
+  _generateAreaSize: {x: 10, y: 10}
   WaterManager: {fileID: 1883314367}
 --- !u!114 &191819408
 MonoBehaviour:
@@ -386,9 +388,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
-  unityGrid: {fileID: 1173576492}
-  mapSizeX: 64
-  mapSizeY: 64
+  _unityGrid: {fileID: 1173576492}
+  _mapSizeX: 20
+  _mapSizeY: 20
+  _terrainRenderer: {fileID: 0}
   TileManager: {fileID: 2066746518}
 --- !u!114 &191819409
 MonoBehaviour:
@@ -868,6 +871,9 @@ MonoBehaviour:
   _spawnAreaSize: {x: 8, y: 5}
   _spawnOnStart: 1
   _randomizeMeters: 1
+  _maxSpawnTry: 20
+  _minRandomMeter: 0.35
+  _grid: {fileID: 0}
 --- !u!1 &924644543 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5199901556277882111, guid: bf4d569a570160c43b10f0e3c4378e49, type: 3}
@@ -1365,6 +1371,7 @@ MonoBehaviour:
   _sandyTile: {fileID: 11400000, guid: 0aa9a48ca406843609d96487b10e75d2, type: 2}
   _concreteTile: {fileID: 11400000, guid: 6633ce438b4d2dbc8adb4f8095bfdcf3, type: 2}
   WaterManager: {fileID: 1883314367}
+  TerrainRenderer: {fileID: 0}
 --- !u!1001 &2133082944
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -311,7 +311,8 @@ namespace Hydrosphere.Structures
         private void TryDestroyAtMouse()
         {
             Vector2Int cell = GetMouseCell();
-            Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+            int surfaceHeight = _gridManager.TileManager.GetSurfaceHeight(cell);
+            Vector3Int cell3D = new Vector3Int(cell.x, cell.y, surfaceHeight);
 
             if (!_gridManager.TryGetPlacedObject(cell3D, out GameObject placed))
                 return;

@@ -9,8 +9,8 @@ using Hydrosphere.Tilemaps;
 public class GridManager : MonoBehaviour
 {
     [SerializeField] private Grid _unityGrid;
-    [SerializeField] private int _mapSizeX = 20;
-    [SerializeField] private int _mapSizeY = 20;
+    [SerializeField] private int _mapSizeX = 64;
+    [SerializeField] private int _mapSizeY = 64;
     [SerializeField] private TerrainRenderer _terrainRenderer;
 
     private Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
@@ -70,15 +70,26 @@ public class GridManager : MonoBehaviour
     /// </summary>
     public bool CanPlace(Vector2Int origin, Vector2Int size, bool allowWater = false)
     {
+        int? requiredHeight = null;
+
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
-                var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
+                var column = new Vector2Int(origin.x + x, origin.y + y);
+                int surfaceHeight = TileManager.GetSurfaceHeight(column);
+                var pos = new Vector3Int(column.x, column.y, surfaceHeight);
 
-                bool hasGround = cells.ContainsKey(pos);
+                bool hasGround = surfaceHeight >= 0;
                 bool hasWater = allowWater && TileManager != null && TileManager.HasWaterTile(pos);
 
                 if ((!hasGround && !hasWater) || occupiedCells.Contains(pos))
+                    return false;
+
+                if (!hasGround) continue;
+
+                if (requiredHeight == null)
+                    requiredHeight = surfaceHeight;
+                else if (surfaceHeight != requiredHeight)
                     return false;
             }
         return true;
@@ -89,7 +100,9 @@ public class GridManager : MonoBehaviour
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
-                var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
+                var column = new Vector2Int(origin.x + x, origin.y + y);
+                int surfaceHeight = TileManager.GetSurfaceHeight(column);
+                var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                 occupiedCells.Add(pos);
                 placedObjects[pos] = placedObject;
             }
@@ -100,7 +113,9 @@ public class GridManager : MonoBehaviour
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
-                var pos = new Vector3Int(origin.x + x, origin.y + y, 0);
+                var column = new Vector2Int(origin.x + x, origin.y + y);
+                int surfaceHeight = TileManager.GetSurfaceHeight(column);
+                var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                 occupiedCells.Remove(pos);
 
                 if (placedObjects.TryGetValue(pos, out GameObject obj))
@@ -126,8 +141,6 @@ public class GridManager : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        // i return since we do not need it for now.
-        return;
         Gizmos.color = Color.yellow;
 
         Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
