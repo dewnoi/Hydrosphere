@@ -161,14 +161,12 @@ namespace Hydrosphere.Tilemaps
         {
             _waterTilemap.SetTile(position, null);
         }
-
-        public bool TileExist(Vector3Int position)
-        {
-            return _waterTilemap.GetTile(position) || _gridTilemap.GetTile(position);
+        
+        public bool TileExist(Vector3Int position){ 
+            return _waterTilemap.HasTile(position) || _gridTilemap.HasTile(position);
         }
-
-        public bool HasWaterTile(Vector3Int position)
-        {
+    
+        public bool HasWaterTile(Vector3Int position){
             return _waterTilemap.HasTile(position);
         }
 

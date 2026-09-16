@@ -151,8 +151,9 @@ namespace Hydrosphere.Structures
             GUI.enabled = worker != null && hasRoom;
             if (GUILayout.Button("Gather", GUILayout.Height(k_ButtonHeight)))
             {
-                int finalAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
-                ResourceInventory.Instance.Add(GatherType, finalAmount);
+                int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
+                ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
+
                 OnGathered();
                 _isMenuOpen = false;
             }
@@ -174,21 +175,21 @@ namespace Hydrosphere.Structures
         // Gathering is gated by storage.
         private bool HasStorageRoom()
         {
-            float capacity = StorageStructure.GetTotalCapacity(GatherType);
-            float stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0f;
-            return capacity > 0f && stored < capacity;
+            int capacity = StorageStructure.GetTotalCapacity(GatherType);
+            int stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0;
+            return capacity > 0 && stored < capacity;
         }
 
         private string GetGatherInfoText()
         {
-            float capacity = StorageStructure.GetTotalCapacity(GatherType);
-            float stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0f;
+            int capacity = StorageStructure.GetTotalCapacity(GatherType);
+            int stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0;
 
-            if (capacity <= 0f)
+            if (capacity <= 0)
                 return "No storage built";
 
             if (stored >= capacity)
-                return $"{GatherType} storage full ({stored:0}/{capacity:0})";
+                return $"{GatherType} storage full ({stored}/{capacity})";
 
             LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
             if (worker != null)

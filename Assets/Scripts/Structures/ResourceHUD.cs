@@ -45,25 +45,25 @@ namespace Hydrosphere.Structures
 
             foreach (ResourceType type in _displayedTypes)
             {
-                float amount = inventory.Get(type);
-                float need   = GetRequiredAmount(required, type);
+                int amount = inventory.Get(type);
+                int need   = GetRequiredAmount(required, type);
 
-                GUILayout.Label(need > 0f
-                    ? $"{type}:  {amount:F0}  (-{need:F0})"
-                    : $"{type}:  {amount:F0}");
+                GUILayout.Label(need > 0
+                    ? $"{type}:  {amount}  (-{need})"
+                    : $"{type}:  {amount}");
             }
 
             GUILayout.EndArea();
         }
 
-        private static float GetRequiredAmount(IReadOnlyList<ResourceAmount> required, ResourceType type)
+        private static int GetRequiredAmount(IReadOnlyList<ResourceAmount> required, ResourceType type)
         {
-            if (required == null) return 0f;
+            if (required == null) return 0;
 
             foreach (ResourceAmount entry in required)
                 if (entry.Type == type) return entry.Amount;
 
-            return 0f;
+            return 0;
         }
     }
 }

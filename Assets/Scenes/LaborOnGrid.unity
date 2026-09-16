@@ -3436,6 +3436,7 @@ MonoBehaviour:
   _validColor: {r: 0.06978583, g: 1, b: 0, a: 0.5882353}
   _invalidColor: {r: 1, g: 0, b: 0, a: 0.5882353}
   _flowTileColor: {r: 1, g: 0.9764151, b: 0.9764151, a: 0.5882353}
+  _refundRatio: 0.5
   _inflowTileSprite: {fileID: 3625043607559282579, guid: fe381a93bd53d8441a80734b12966786, type: 3}
   _outflowTileSprite: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
 --- !u!4 &474005165
@@ -3585,6 +3586,7 @@ MonoBehaviour:
   unityGrid: {fileID: 65880281}
   mapSizeX: 20
   mapSizeY: 20
+  TileManager: {fileID: 0}
 --- !u!4 &739656193
 Transform:
   m_ObjectHideFlags: 0
@@ -3612,8 +3614,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac83813e4ff5c9b46b574a215873ad03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
-  gridManager: {fileID: 739656192}
-  testSize: {x: 1, y: 1}
+  _gridManager: {fileID: 0}
+  _testSize: {x: 1, y: 1}
+  _demoSprite: {fileID: 0}
+  WaterManager: {fileID: 0}
 --- !u!114 &739656195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3629,6 +3633,8 @@ MonoBehaviour:
   _gridManager: {fileID: 739656192}
   _gridColor: {r: 1, g: 1, b: 0, a: 0.35}
   _showGrid: 0
+  _cellPadding: 2
+  _lineWidth: 2
 --- !u!1001 &885282545
 PrefabInstance:
   m_ObjectHideFlags: 0

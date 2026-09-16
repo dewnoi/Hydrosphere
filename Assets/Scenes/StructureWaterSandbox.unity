@@ -165,6 +165,7 @@ GameObject:
   - component: {fileID: 173752435}
   - component: {fileID: 173752434}
   - component: {fileID: 173752433}
+  - component: {fileID: 173752437}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -290,6 +291,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &173752437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173752432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41d0a73780c258e418de0f4053549c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraController
+  _camera: {fileID: 0}
+  _scrollSensitivity: 20
+  _minZoom: 2
+  _maxZoom: 15
 --- !u!1 &190608549 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8795498651009287848, guid: 8ff668400634c494c808ab9d635f5895, type: 3}
@@ -711,66 +728,6 @@ Tilemap:
   m_CorrespondingSourceObject: {fileID: 3883329023946335922, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
   m_PrefabInstance: {fileID: 1834991347}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &900000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 900000002}
-  - component: {fileID: 900000003}
-  m_Layer: 0
-  m_Name: PlacementController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &900000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &900000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b5f2ce0f36e8fd43ad7b4ffd2e81887, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.PlacementController
-  _gridManager: {fileID: 191819408}
-  _options:
-  - prefab: {fileID: 7169624552009266933, guid: d413200a10dc4a9469f96801c9109417, type: 3}
-    data: {fileID: 11400000, guid: 77931c6821ac98043ae35f20506bee4d, type: 2}
-  - prefab: {fileID: 6132614091100087746, guid: 4bf957ebc171c174fb01d045e231d08e, type: 3}
-    data: {fileID: 11400000, guid: 1fd5292b185b0fe478277fd313c92a8f, type: 2}
-  - prefab: {fileID: 6626033274931570910, guid: b4f95deb2ac076d4a8e4bdb31a4b4a7a, type: 3}
-    data: {fileID: 11400000, guid: 2b4371d8ede16fb488da92e9566feca0, type: 2}
-  - prefab: {fileID: 8795498651009287848, guid: 8ff668400634c494c808ab9d635f5895, type: 3}
-    data: {fileID: 11400000, guid: fe84aede735deac4d8c893cc4dc41866, type: 2}
-  _validColor: {r: 0, g: 1, b: 0, a: 0.5882353}
-  _invalidColor: {r: 1, g: 0, b: 0, a: 0.5882353}
-  _flowTileColor: {r: 1, g: 1, b: 1, a: 0.5882353}
-  _refundRatio: 0.5
-  _inflowTileSprite: {fileID: 3625043607559282579, guid: fe381a93bd53d8441a80734b12966786, type: 3}
-  _outflowTileSprite: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
 --- !u!1 &900000004
 GameObject:
   m_ObjectHideFlags: 0
@@ -1475,7 +1432,6 @@ SceneRoots:
   - {fileID: 173752436}
   - {fileID: 1834991347}
   - {fileID: 35357249}
-  - {fileID: 900000002}
   - {fileID: 900000005}
   - {fileID: 900000011}
   - {fileID: 900000014}

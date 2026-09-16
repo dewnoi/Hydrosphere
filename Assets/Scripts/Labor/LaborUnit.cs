@@ -44,6 +44,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private float _wanderRadius = 3f;
         [SerializeField] private float _minPauseTime = 0.5f;
         [SerializeField] private float _maxPauseTime = 2f;
+        private int _lastCellY = int.MinValue;
 
         private LaborDefinition _definition;
 
@@ -163,6 +164,7 @@ namespace Hydrosphere.Labor
         private void Awake()
         {
             EnsureVisualsReady();
+            UpdateSortingOrder();
         }
 
         // Join the registry, the manager walk us every frame
@@ -260,6 +262,7 @@ namespace Hydrosphere.Labor
             if (_definition != null && _definition.Sprite != null)
             {
                 _spriteRenderer.sprite = _definition.Sprite;
+                _spriteRenderer.sortingLayerName = _definition.SortingLayer;
             }
             else if (_spriteRenderer.sprite == null)
             {
@@ -355,6 +358,26 @@ namespace Hydrosphere.Labor
             }
 
             transform.position = next;
+
+            UpdateSortingOrder();
+        }
+
+        private void UpdateSortingOrder()
+        {
+            if (LaborManager.Instance == null)
+            {
+                return;
+            }
+
+            int cellY = LaborManager.Instance.GetCellY(transform.position);
+
+            if (cellY == _lastCellY)
+            {
+                return;
+            }
+
+            _lastCellY = cellY;
+            _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
         }
 
         // Check distance
