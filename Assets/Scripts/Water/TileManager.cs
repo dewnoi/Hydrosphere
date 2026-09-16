@@ -10,32 +10,15 @@ namespace Hydrosphere.Tilemaps
     // Job list and display name for UI
     public class TileManager : MonoBehaviour
     {
-        private const int k_MinElevation = 0;
-        private const int k_MaxElevation = 10;
+        public const int k_MinElevation = 0;
+        public const int k_MaxElevation = 10;
 
         [SerializeField] private Tilemap _waterTilemap;
         [SerializeField] private Tilemap _gridTilemap;
 
         // tile data
         [Header("Tile References")]
-<<<<<<< HEAD
-<<<<<<< HEAD
         [SerializeField] private List<TileBase> _waterTiles;
-=======
-=======
->>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
-<<<<<<< HEAD
-        [SerializeField] private List<TileBase> _waterTiles; 
-=======
-        [SerializeField] private TileBase _waterTile; 
->>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
-<<<<<<< HEAD
->>>>>>> e150fc6 (refactor: fix merge conflict and naming)
-=======
-=======
-        [SerializeField] private List<TileBase> _waterTiles; 
->>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
->>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
         [SerializeField] private TileBase _clayTile;
         [SerializeField] private TileBase _loamTile;
         [SerializeField] private TileBase _sandyTile;
@@ -44,15 +27,7 @@ namespace Hydrosphere.Tilemaps
         public WaterManager WaterManager;
         public TerrainRenderer TerrainRenderer;
 
-<<<<<<< HEAD
-<<<<<<< HEAD
         public List<TileBase> WaterTiles => _waterTiles;
-=======
-        public TileBase WaterTile => _waterTile;
->>>>>>> f2f7ef2 (refactor: fix merge conflict and naming)
-=======
-        public List<TileBase> WaterTiles => _waterTiles;
->>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
         public TileBase ClayTile => _clayTile;
         public TileBase LoamTile => _loamTile;
         public TileBase SandyTile => _sandyTile;
@@ -170,32 +145,11 @@ namespace Hydrosphere.Tilemaps
             TileBase waterTile;
 
             // Exceed per block waater
-<<<<<<< HEAD
-<<<<<<< HEAD
             if (waterAmount > 1) waterTile = _waterTiles[_waterTiles.Count - 1];
             else
             {
-=======
-=======
->>>>>>> fd6015e (fix bug: Correct waterflow logic)
-<<<<<<< HEAD
-            if (waterAmount > 1) waterTile = _waterTiles[ _waterTiles.Count - 1];
-            else { 
->>>>>>> 26f9491 (feat: Inflow and outflow water spread system)
                 int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
                 index = Mathf.Clamp(index, 0, _waterTiles.Count - 2);
-=======
-            if (waterAmount > 1) waterTile = ClayTile;
-            else { 
-                int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
-                index = Mathf.Clamp(index, 0, _waterTiles.Count - 1);
->>>>>>> c2fe81e (feat: Inflow and outflow water spread system)
-=======
-            if (waterAmount > 1) waterTile = _waterTiles[ _waterTiles.Count - 1];
-            else { 
-                int index = Mathf.FloorToInt(waterAmount * (_waterTiles.Count - 1));
-                index = Mathf.Clamp(index, 0, _waterTiles.Count - 2);
->>>>>>> bc03aca (fix bug: Correct waterflow logic)
                 waterTile = _waterTiles[index];
             }
 
@@ -207,8 +161,9 @@ namespace Hydrosphere.Tilemaps
         {
             _waterTilemap.SetTile(position, null);
         }
-        
-        public bool TileExist(Vector3Int position){ 
+
+        public bool TileExist(Vector3Int position)
+        {
             return _waterTilemap.HasTile(position) || _gridTilemap.HasTile(position);
         }
 
