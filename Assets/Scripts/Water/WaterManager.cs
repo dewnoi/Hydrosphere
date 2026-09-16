@@ -61,12 +61,16 @@ namespace Hydrosphere.Water
                 cell.CalculateFlow(_waterDictionary);
 
             ReconcileInflows(touched); 
-            foreach (var cell in touched)
+            foreach (var cell in touched){
                 cell.ApplyFlow(_waterDictionary);
+            }
 
             var stillWet = new List<Vector3Int>();
             foreach (var cell in touched){
                 bool isChanges = cell.CommitFlow();
+
+                // Water can't flow anywhere else, make it overflow
+                bool isOverflow = !cell.HasOutflow() && (cell.GetWaterAmount() > WaterCellConfig.WaterAmountPerBlock);
 
                 if (cell.IsEmpty()){
                     _waterDictionary.Remove(cell.GetPosition());
@@ -75,6 +79,22 @@ namespace Hydrosphere.Water
                 else if (isChanges) {
                     TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
                     stillWet.Add(cell.GetPosition());
+                }
+                else if (!isChanges && isOverflow){ 
+                    Vector3Int currentPosition = cell.GetPosition(); 
+
+                    // Can't elevate any further. Might need to increase this.
+                    if (currentPosition.z > TileManager.k_MaxElevation) 
+                        continue;
+
+                    Vector3Int abovePosition = currentPosition + new Vector3Int(0,0,1); 
+                    float waterAmount = cell.GetWaterAmount(); 
+
+                    cell.SetWaterAmount(WaterCellConfig.WaterAmountPerBlock);
+
+                    _waterDictionary[abovePosition] = new WaterCell(abovePosition, waterAmount - WaterCellConfig.WaterAmountPerBlock);
+                    stillWet.Add(abovePosition); 
+                    
                 }
             }
 
@@ -162,7 +182,7 @@ namespace Hydrosphere.Water
 
             cell.AddWaterAmount(amount);
             TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
-            
+
             return true;
         }
         
