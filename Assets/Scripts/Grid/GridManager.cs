@@ -131,9 +131,9 @@ public class GridManager : MonoBehaviour
         Gizmos.color = Color.yellow;
 
         Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
-        Vector3 cornerX0 = CellToWorld(new Vector2Int(mapSizeX, 0));
-        Vector3 corner0Y = CellToWorld(new Vector2Int(0, mapSizeY));
-        Vector3 cornerXY = CellToWorld(new Vector2Int(mapSizeX, mapSizeY));
+        Vector3 cornerX0 = CellToWorld(new Vector2Int(_mapSizeX, 0));
+        Vector3 corner0Y = CellToWorld(new Vector2Int(0, _mapSizeY));
+        Vector3 cornerXY = CellToWorld(new Vector2Int(_mapSizeX, _mapSizeY));
 
         Gizmos.DrawLine(corner00, cornerX0);
         Gizmos.DrawLine(cornerX0, cornerXY);
