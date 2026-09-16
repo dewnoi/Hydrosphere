@@ -9,13 +9,13 @@ using Hydrosphere.Tilemaps;
 public class GridManager : MonoBehaviour
 {
     [SerializeField] private Grid _unityGrid;
-    [SerializeField] private int _mapSizeX = 64;
-    [SerializeField] private int _mapSizeY = 64;
+    [SerializeField] private int _mapSizeX = 20;
+    [SerializeField] private int _mapSizeY = 20;
     [SerializeField] private TerrainRenderer _terrainRenderer;
 
-    private Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
-    private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
-    private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+    private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
+    private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
+    private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
 
     public TileManager TileManager;
 
@@ -24,7 +24,7 @@ public class GridManager : MonoBehaviour
     /// Biome generation will overwrite terrain data later.
     /// </summary>
     private void InitializeGrid(){
-        cells = TileManager.GetAllGridCells();
+        _cells = TileManager.GetAllGridCells();
     }
 
     private void Awake()
@@ -33,32 +33,32 @@ public class GridManager : MonoBehaviour
     }
 
     public bool TryGetCell(Vector3Int pos, out GridCell cell)
-        => cells.TryGetValue(pos, out cell);
+        => _cells.TryGetValue(pos, out cell);
 
     public bool TryGetPlacedObject(Vector3Int pos, out GameObject placedObject)
-        => placedObjects.TryGetValue(pos, out placedObject);
+        => _placedObjects.TryGetValue(pos, out placedObject);
 
     public bool IsExistCell(Vector3Int position)
     {
-        return cells.ContainsKey(position);
+        return _cells.ContainsKey(position);
     }
 
     public bool IsCellBlocked(Vector3Int position)
     {
-    return cells.ContainsKey(position) || occupiedCells.Contains(position);
+    return _cells.ContainsKey(position) || _occupiedCells.Contains(position);
     }
 
     public void PlaceGrid(Vector3Int position, TerrainType gridType)
     {
-        cells[position] = new GridCell(position, gridType);
+        _cells[position] = new GridCell(position, gridType);
         TileManager.AddGridTile(position, gridType);
     }
 
     // simplified it by return if the grid is occupied, since the Structure has a refund when being destroyed.
     public bool RemoveGrid(Vector3Int position){
-        if (occupiedCells.Contains(position)) return false;
+        if (_occupiedCells.Contains(position)) return false;
 
-        cells.Remove(position);
+        _cells.Remove(position);
         TileManager.RemoveGridTile(position);
         return true;
     }
@@ -82,7 +82,7 @@ public class GridManager : MonoBehaviour
                 bool hasGround = surfaceHeight >= 0;
                 bool hasWater = allowWater && TileManager != null && TileManager.HasWaterTile(pos);
 
-                if ((!hasGround && !hasWater) || occupiedCells.Contains(pos))
+                if ((!hasGround && !hasWater) || _occupiedCells.Contains(pos))
                     return false;
 
                 if (!hasGround) continue;
@@ -103,8 +103,8 @@ public class GridManager : MonoBehaviour
                 var column = new Vector2Int(origin.x + x, origin.y + y);
                 int surfaceHeight = TileManager.GetSurfaceHeight(column);
                 var pos = new Vector3Int(column.x, column.y, surfaceHeight);
-                occupiedCells.Add(pos);
-                placedObjects[pos] = placedObject;
+                _occupiedCells.Add(pos);
+                _placedObjects[pos] = placedObject;
             }
     }
 
@@ -116,12 +116,12 @@ public class GridManager : MonoBehaviour
                 var column = new Vector2Int(origin.x + x, origin.y + y);
                 int surfaceHeight = TileManager.GetSurfaceHeight(column);
                 var pos = new Vector3Int(column.x, column.y, surfaceHeight);
-                occupiedCells.Remove(pos);
+                _occupiedCells.Remove(pos);
 
-                if (placedObjects.TryGetValue(pos, out GameObject obj))
+                if (_placedObjects.TryGetValue(pos, out GameObject obj))
                 {
                     if (obj != null) Destroy(obj);
-                    placedObjects.Remove(pos);
+                    _placedObjects.Remove(pos);
                 }
             }
     }
