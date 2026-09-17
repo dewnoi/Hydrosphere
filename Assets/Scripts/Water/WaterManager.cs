@@ -139,9 +139,31 @@ namespace Hydrosphere.Water
             currentCell.RemoveLimitWaterFlow();    
         }
 
-        public WaterCell GetWaterCell(Vector3Int position){ 
+        public WaterCell GetWaterCell(Vector3Int position){
             _waterDictionary.TryGetValue(position, out WaterCell cell);
-            return cell;        
+            return cell;
+        }
+
+        // For all systems that require data of every existing water cell such as WeatherManager,
+        public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
+
+        // Remove wateramount from watercell directly.
+        public void ApplyEvaporation(Vector3Int position, float amountLost)
+        {
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
+                return;
+
+            cell.SetWaterAmount(cell.GetWaterAmount() - amountLost);
+
+            if (cell.IsEmpty())
+            {
+                _waterDictionary.Remove(position);
+                TileManager.RemoveWaterTile(position);
+            }
+            else
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
         }
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
