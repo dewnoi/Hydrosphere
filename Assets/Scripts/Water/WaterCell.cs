@@ -1,3 +1,4 @@
+ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
@@ -5,6 +6,16 @@ using Hydrosphere.Utility;
 namespace Hydrosphere.Water
 {
     public class WaterCell {
+        // Assuming 1 is *full* for one exact tile
+        //and more than 1 means overflow
+        private const float k_WaterAmountPerBlock = 1;
+        private const float k_MinimumWater = 0.0001f; 
+        // Assume that each spread only take half of the current water amount at most
+        private const float k_MinFlowAmount = 0.0f;
+        private const float k_HorizontalFlowRatio = 0.25f;
+        private const float k_VerticalFlowRatio = 0.9f;
+        private const float k_WaterLevelEpsilon = 0.01f; 
+
         private Vector3Int _position;
         [SerializeField] private float _waterAmount;
         [SerializeField] private HashSet<Vector3Int> _inflowDirections = new HashSet<Vector3Int>();
@@ -14,29 +25,20 @@ namespace Hydrosphere.Water
         [SerializeField] private float _inflowQuantity;
         private Dictionary<Vector3Int, float> _outflowByDirection = new Dictionary<Vector3Int, float>();
 
+        
         [SerializeField] private bool _isSetFlow = false; 
         private float _pendingDelta = 0f;
 
-        public WaterCell(Vector3Int position, float? waterAmount = null){
+        public WaterCell(Vector3Int position, float waterAmount = k_WaterAmountPerBlock){
             _position = position; 
-            _waterAmount = waterAmount ?? WaterCellConfig.WaterAmountPerBlock;   
+            _waterAmount = waterAmount;   
+            
         }
 
         // Get and set values
         public Vector3Int GetPosition() => _position;
         public float GetWaterAmount() => _waterAmount;
         
-        public void AddWaterAmount(float amount){ 
-            if (amount < 0) return; 
-            _waterAmount += amount; 
-        }
-
-        // Might merge this guy with just add water later on
-        public void ReduceWaterAmount(float amount){ 
-            if (amount > 0) return; 
-            _waterAmount -= amount; 
-        }
-
         public void SetWaterAmount(float amount){
             _waterAmount = Mathf.Max(0f, amount);
         }
@@ -51,17 +53,21 @@ namespace Hydrosphere.Water
 
         public float GetOutflowQuantity(){
             float total = 0f;
+
             foreach (float amount in _outflowByDirection.Values)
                 total += amount;
+
             return total;
         }  
 
         public float GetOutflowTo(Vector3Int direction)
         {
-            return _outflowByDirection.TryGetValue(direction, out float amount) ? amount : 0f;
+            return _outflowByDirection.TryGetValue(
+                direction,
+                out float amount)
+                ? amount
+                : 0f;
         }
-
-        public bool HasOutflow() => (_outflowDirections.Count > 0);
 
         public void ScaleOutflowTo(Vector3Int direction, float scale)
         {
@@ -69,13 +75,15 @@ namespace Hydrosphere.Water
                 _outflowByDirection[direction] = amount * scale;
         }
 
-        public bool IsEmpty() => _waterAmount <= WaterCellConfig.MinimumWater;
-        public bool CanSpread() => _waterAmount > WaterCellConfig.MinFlowAmount;
+        public bool IsEmpty() => _waterAmount <= k_MinimumWater;
+        public bool CanSpread() => _waterAmount > k_MinFlowAmount;
 
         public void SetLimitWaterFlow(float waterFlowRatio, Vector3Int outflowDirection){ 
             _flowRatio = waterFlowRatio; 
             _isSetFlow = true; 
+
             _outflowDirections.Clear();
+
             _outflowDirections.Add(outflowDirection); 
         }
 
@@ -85,6 +93,7 @@ namespace Hydrosphere.Water
         }
 
         public void CalculateFlow(Dictionary<Vector3Int, WaterCell> waterData){
+
             if (!_isSetFlow)                
                 _outflowDirections.Clear();
         
@@ -95,13 +104,16 @@ namespace Hydrosphere.Water
             Vector3Int downDir = TileDirection.DownDirection;
             Vector3Int downPos = _position + downDir;
 
-            if (!_isSetFlow && waterData.TryGetValue(downPos, out WaterCell below))
+            if (!_isSetFlow &&
+                waterData.TryGetValue(downPos, out WaterCell below))
             {
-                if (below.GetWaterAmount() < WaterCellConfig.WaterAmountPerBlock && CanSpread()) {
-                    float availableRoom = WaterCellConfig.WaterAmountPerBlock - below.GetWaterAmount();
-                    float amount = Mathf.Min(_waterAmount, availableRoom) * WaterCellConfig.VerticalFlowRatio;
+                // Prefer gravity if there is room below.
+                if (below.GetWaterAmount() < k_WaterAmountPerBlock && CanSpread()) {
+                    float availableRoom = k_WaterAmountPerBlock - below.GetWaterAmount();
 
-                    if (amount >= WaterCellConfig.MinFlowAmount)
+                    float amount = Mathf.Min(_waterAmount, availableRoom) * k_VerticalFlowRatio;
+
+                    if (amount >= k_MinFlowAmount)
                     {
                         _outflowDirections.Add(downDir);
                         _outflowByDirection[downDir] = amount;
@@ -116,7 +128,9 @@ namespace Hydrosphere.Water
 
                 float difference = _waterAmount - neighbor.GetWaterAmount();
 
-                if (difference < -WaterCellConfig.WaterLevelEpsilon){
+                // Neighbor has more water -> possible inflow.
+                if (difference < -k_WaterLevelEpsilon){
+                    // A gated cell is one-way
                     if (_isSetFlow && _outflowDirections.Contains(dir))
                         continue;
 
@@ -124,16 +138,18 @@ namespace Hydrosphere.Water
                     continue;
                 }
 
+                // Current cell has more water -> possible outflow.
                 if (_isSetFlow && !_outflowDirections.Contains(dir))
                     continue;
                 
-                if (difference <= WaterCellConfig.WaterLevelEpsilon)
+                if (difference <= k_WaterLevelEpsilon)
                     continue;
 
-                float amount = difference * WaterCellConfig.HorizontalFlowRatio * _flowRatio;
+                float amount = difference * k_HorizontalFlowRatio * _flowRatio;
+
                 amount = Mathf.Min(amount, _waterAmount);
 
-                if (amount >= WaterCellConfig.MinFlowAmount){
+                if (amount >= k_MinFlowAmount){
                     _outflowDirections.Add(dir);
                     _outflowByDirection[dir] = amount;
                 }   
@@ -143,6 +159,7 @@ namespace Hydrosphere.Water
 
             if (totalOutflow > _waterAmount) {
                 float scale = _waterAmount / totalOutflow; 
+
                 List<Vector3Int> directions = new List<Vector3Int>(_outflowByDirection.Keys);
 
                 foreach (Vector3Int dir in directions) { 
@@ -159,14 +176,22 @@ namespace Hydrosphere.Water
                 if (!waterData.TryGetValue(neighborPos, out WaterCell neighbor))
                     continue;
 
-                float incoming = neighbor.GetOutflowTo(-dir); 
+                Vector3Int neighborToUs = -dir; 
+                
+                float incoming = neighbor.GetOutflowTo(neighborToUs); 
+
                 if (incoming > 0f) 
                     inflowSum += incoming; 
             }
 
             Vector3Int upDir = TileDirection.UpDirection;
-            if (waterData.TryGetValue(_position + upDir, out WaterCell above)) {
-                float incoming = above.GetOutflowTo(-upDir);
+            Vector3Int abovePos = _position + upDir;
+
+            if (waterData.TryGetValue(abovePos, out WaterCell above)) {
+                Vector3Int aboveToUs = -upDir; 
+
+                float incoming = above.GetOutflowTo(aboveToUs);
+
                 if (incoming > 0f) 
                     inflowSum += incoming;    
             }
@@ -180,11 +205,11 @@ namespace Hydrosphere.Water
             float previousAmount = _waterAmount; 
 
             _waterAmount = Mathf.Max(_waterAmount + _pendingDelta, 0f);
-            if (_waterAmount <= WaterCellConfig.MinimumWater)
-                _waterAmount = 0f; 
+            if (_waterAmount <= k_MinimumWater)
+                _waterAmount = 0f; // snap dust to exactly zero
             _pendingDelta = 0f;
 
             return !Mathf.Approximately(previousAmount, _waterAmount);
         }
     }
-}
+} 
