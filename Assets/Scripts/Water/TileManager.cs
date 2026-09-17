@@ -155,6 +155,12 @@ namespace Hydrosphere.Tilemaps
 
             // get water sprite reference from amount
             _waterTilemap.SetTile(position, waterTile);
+
+            // Excavate  by layers
+            // Temporary, will use the function instead after the terrainRenderer implementation completely
+            float heightOffset = height * 0.1;
+            _waterTilemap.SetTransformMatrix(displayPos, Matrix4x4.Translate(new Vector3(0f, heightOffset, 0f)));
+
         }
 
         public void RemoveWaterTile(Vector3Int position)

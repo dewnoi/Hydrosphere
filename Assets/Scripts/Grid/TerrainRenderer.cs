@@ -12,6 +12,7 @@ public class TerrainRenderer : MonoBehaviour
     private const float k_HeightOffsetPerLevel = 0.1f;
 
     [SerializeField] private TileManager _tileManager;
+    
     [SerializeField] private Tilemap _tilemap;
     [SerializeField] private TileBase _clayTile;
     [SerializeField] private TileBase _loamTile;

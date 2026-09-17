@@ -69,7 +69,7 @@ namespace Hydrosphere.Water
             foreach (var cell in touched){
                 bool isChanges = cell.CommitFlow();
 
-                // Water can't flow anywhere else, make it overflow
+                // Water can't flow anywhere else, make it overflow (generate new cells above the current tile)
                 bool isOverflow = !cell.HasOutflow() && (cell.GetWaterAmount() > WaterCellConfig.WaterAmountPerBlock);
 
                 if (cell.IsEmpty()){
@@ -94,6 +94,9 @@ namespace Hydrosphere.Water
 
                     _waterDictionary[abovePosition] = new WaterCell(abovePosition, waterAmount - WaterCellConfig.WaterAmountPerBlock);
                     stillWet.Add(abovePosition); 
+
+                    TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
+                    TileManager.UpdateWaterTile(abovePosition, waterAmount - WaterCellConfig.WaterAmountPerBlock);
                     
                 }
             }
