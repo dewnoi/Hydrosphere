@@ -166,6 +166,26 @@ namespace Hydrosphere.Water
             }
         }
 
+        // Add wateramount from watercell directly.
+        public float ApplyRainfall(Vector3Int position, float amountGained)
+        {
+            if (amountGained <= 0f) return 0f;
+
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
+                return 0f;
+
+            // A full cell cannot take any more.
+            float room = 1 - cell.GetWaterAmount();
+            if (room <= 0f) return 0f;
+
+            float accepted = Mathf.Min(amountGained, room);
+            cell.AddWaterAmount(accepted);
+
+            TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+
+            return accepted;
+        }
+
         public bool GetWaterAmount(Vector3Int position, out float amount)
         { 
             if (_waterDictionary.TryGetValue(position, out WaterCell cell) && cell != null)

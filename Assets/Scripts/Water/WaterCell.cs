@@ -45,10 +45,9 @@ namespace Hydrosphere.Water
         }
 
         public void ReduceWaterAmount(float amount){ 
-            if (amount > 0) return; 
-            _waterAmount -= amount; 
+            if (amount < 0) return; 
+            _waterAmount = Mathf.Max(0f, _waterAmount - amount); 
         }
-
         public void SetWaterAmount(float amount){
             _waterAmount = Mathf.Max(0f, amount);
         }
