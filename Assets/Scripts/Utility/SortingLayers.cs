@@ -14,6 +14,7 @@ namespace Hydrosphere.Utility
         public const string StructureLayer = "Structure Layer";
         public const string PreviewObjectLayer = "Preview Object Layer";
         public const string LaborLayer = "Labor Layer";
+        public const string WeatherLayer = "Weather Layer";
         public const string UILayer = "UI Layer";
 
         // Pre-cached IDs for efficient renderer assignment without string lookups
@@ -23,6 +24,7 @@ namespace Hydrosphere.Utility
         public static readonly int StructureLayerId = SortingLayer.NameToID(StructureLayer);
         public static readonly int PreviewObjectLayerId = SortingLayer.NameToID(PreviewObjectLayer);
         public static readonly int LaborLayerId = SortingLayer.NameToID(LaborLayer);
+        public static readonly int WeatherLayerId = SortingLayer.NameToID(WeatherLayer);
         public static readonly int UILayerId = SortingLayer.NameToID(UILayer);
     }
 }
