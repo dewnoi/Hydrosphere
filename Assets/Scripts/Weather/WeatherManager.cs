@@ -7,20 +7,20 @@ namespace Hydrosphere.Weather
 {
     /* Track a MAP-WIDE of how much water is in the air (AirMoisture), and move water out of every WaterCell over time to store it.
      * But Event such as Rain will be seperate feature which consume AirMoisture to trigger.
-     * 
-     * 
+     *
+     *
      * Reference
-     * 
+     *
      * - Dalton's Law of evaporation, E = k(e_s - e_a) from Lecture CVE386, Week 4, Slide 14
-     * 
+     *
      * - E is Evaporation rate.
-     * 
+     *
      * - k is Mass-transfer coefficient, which normally should be calculated using windspeed, but since we havent create dynamic one yet
      *   so i keep it simple by _massTransferCoefficient = 0.02f
-     * 
+     *
      * - e_s is Saturation vapor pressure, we use Magnus/Tetens reference method via CalculateSaturationVaporPressure,
      *   to turn a temperature into e_s.
-     *   
+     *
      * - e_a is actual vapor pressure, we treat AirMoisture/MaxAirCapacity as a relative humidity.
      *   then feedback update via e_a = relativeHumidity * e_s via CalculateActualVaporPressure.
      *   NOTE : Real e_a should come from the actual partial pressure of water vapor in the air
@@ -33,14 +33,22 @@ namespace Hydrosphere.Weather
      *   comparing a liquid volume ratio to a pressure ratio which reproduces the one behavior : as AirMoisture
      *   climbs toward MaxAirCapacity, e_a climbs toward e_s, (e_s - e_a) shrinks, and
      *   evaporation slows down in real Hydrology think it like simpliflying thing.
-     *   
+     *
      *   I guess Dalton does not care how e_a was produced.
+     *
+     * - RainManager is that separate feature. It calls ConsumeAirMoisture to take water back
+     *   out of the air, which closes the cycle: evaporation fills AirMoisture, rain empties it.
      */
     public class WeatherManager : MonoBehaviour
     {
         // I decide to add Tooltip to Inspector since this might cause confusion.
         public static WeatherManager Instance { get; private set; }
 
+        [Header("Season")]
+        [Tooltip("Sets the average temperature for the time of year. None keeps >> 25 Celsius")]
+        [SerializeField] private Season _season = Season.None;
+
+        [Tooltip("Used when Season is None.")]
         [SerializeField] private float _temperatureCelsius = 25f;
 
         [Header("Evaporation : Dalton's Law: E = k * (e_s - e_a)")]
@@ -48,12 +56,6 @@ namespace Hydrosphere.Weather
                  "speed, which we does not implement it yet, so we use _massTransferCoefficient, " +
                  "tune it during until evaporation feels right.")]
         [SerializeField] private float _massTransferCoefficient = 0.02f;
-
-        [Tooltip("In current state we assumed volume (m^3) of air cover the whole map, used to " +
-                 "turn AirMoisture into a relative humidity for the e_a calculation. There is " +
-                 "no 'atmosphere size' for a small map, this is " +
-                 "stand in for that.")]
-        [SerializeField] private float _maxAirCapacity = 1000f;
 
         [Header("Timing")]
         [Tooltip("How many simulated hours pass per evaporation tick. Dalton's Law gives a " +
@@ -69,7 +71,13 @@ namespace Hydrosphere.Weather
         private const float k_TileFootprintAreaSquareMeters = 3f * 3f;
         private const float k_TileMaxDepthMeters = 3f;
 
+        // Used when the map area cannot be read
+        private const float k_FallbackMapAreaSquareMeters = 8100f;
+
         private const float k_HoursPerDay = 24f;
+        private const float k_MillimetersPerMeter = 1000f;
+        private const float k_ReferencePrecipitableWaterMeters = 0.02f;
+        private const float k_ReferenceTemperatureCelsius = 25f;
 
         // How much water (m^3) is currently suspended in the air, map-wide. initialy 0.
         private float _airMoisture = 0f;
@@ -77,14 +85,56 @@ namespace Hydrosphere.Weather
         private Coroutine _evaporationRoutine;
 
         public float AirMoisture => _airMoisture;
-        public float Temperature => _temperatureCelsius;
-        public float MaxAirCapacity => _maxAirCapacity;
+
+        public float MapArea
+        {
+            get
+            {
+                return GridManager.Instance ? ReadMapAreaFromGrid()
+                    : k_FallbackMapAreaSquareMeters;
+            }
+        }
+
+        // Settable for season
+        public Season Season
+        {
+            get => _season;
+            set => _season = value;
+        }
+
+        public float Temperature => Seasons.TryGetAverageTemperature(_season, out float seasonTemperature)
+            ? seasonTemperature
+            : _temperatureCelsius;
+
+        public float MaxAirCapacity
+        {
+            get
+            {
+                float referencePressure = CalculateSaturationVaporPressure(k_ReferenceTemperatureCelsius);
+                if (referencePressure <= 0f) return 0f;
+
+                float pressureRatio = CalculateSaturationVaporPressure(Temperature) / referencePressure;
+                return k_ReferencePrecipitableWaterMeters * pressureRatio * MapArea;
+            }
+        }
+
+        // Same ratio the e_a calculation uses, exposed so rain can check for saturated air.
+        public float RelativeHumidity => MaxAirCapacity > 0f
+            ? Mathf.Clamp01(_airMoisture / MaxAirCapacity)
+            : 0f;
 
         // depth (m) evaporated on the most recent tick. for observation.
         public float LastEvaporationDepthMeters { get; private set; }
 
         private void Awake()
         {
+            // Removes the duplicate component
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
             Instance = this;
         }
 
@@ -97,6 +147,41 @@ namespace Hydrosphere.Weather
         {
             _evaporationRoutine = StartCoroutine(EvaporationLoop());
         }
+
+        // Reduce AirMoisture to be rain
+        public float ConsumeAirMoisture(float requestedVolume)
+        {
+            if (requestedVolume <= 0f) return 0f;
+
+            float consumed = Mathf.Min(requestedVolume, _airMoisture);
+            _airMoisture -= consumed;
+
+            return consumed;
+        }
+
+        // Read map area for calculate air capacity
+        private float ReadMapAreaFromGrid()
+        {
+            if (GridManager.Instance == null) return 0f;
+
+            int tileCount = GridManager.Instance.MapSizeX * GridManager.Instance.MapSizeY;
+            if (tileCount <= 0) return 0f;
+
+            return tileCount * k_TileFootprintAreaSquareMeters;
+        }
+
+        // Shared with rain so both sides convert between mm and m^3 the same way.
+        public float DepthToVolume(float depthMillimeters)
+        {
+            return depthMillimeters / k_MillimetersPerMeter * MapArea;
+        }
+
+        public float VolumeToDepth(float volumeCubicMeters)
+        {
+            return volumeCubicMeters / MapArea * k_MillimetersPerMeter;
+        }
+
+
 
         private IEnumerator EvaporationLoop()
         {
@@ -125,7 +210,7 @@ namespace Hydrosphere.Weather
         private float CalculateEvaporationDepthThisTick()
         {
             // e_s
-            float saturationVaporPressure = CalculateSaturationVaporPressure(_temperatureCelsius);
+            float saturationVaporPressure = CalculateSaturationVaporPressure(Temperature);
             // e_a
             float actualVaporPressure = CalculateActualVaporPressure(saturationVaporPressure);
             // E
@@ -148,8 +233,7 @@ namespace Hydrosphere.Weather
          */
         private float CalculateActualVaporPressure(float saturationVaporPressure)
         {
-            float relativeHumidity = Mathf.Clamp01(_airMoisture / _maxAirCapacity);
-            return relativeHumidity * saturationVaporPressure;
+            return RelativeHumidity * saturationVaporPressure;
         }
 
         private void EvaporateFromAllWaterCells(float evaporationDepthMeters)
@@ -158,7 +242,7 @@ namespace Hydrosphere.Weather
              * since if not we end up need to convert the excessive moisture into water and put in back anyway.
              * which might cause trouble
              */
-            float airMoistureHeadroom = _maxAirCapacity - _airMoisture;
+            float airMoistureHeadroom = MaxAirCapacity - _airMoisture;
             if (airMoistureHeadroom <= 0f) return;
 
             // Copy data from dictionary first, since C# doesnot allow to edit dic while enumeration.
@@ -199,6 +283,27 @@ namespace Hydrosphere.Weather
             }
 
             _airMoisture += totalVolumeEvaporated;
+        }
+
+        public float RainOntoAllWaterCells(float depthMillimeters)
+        {
+            if (WaterManager.Instance == null || depthMillimeters <= 0f) return 0f;
+
+            float amountGained = depthMillimeters / k_MillimetersPerMeter / k_TileMaxDepthMeters;
+
+            List<Vector3Int> positions = new List<Vector3Int>();
+            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
+                positions.Add(cell.GetPosition());
+
+            float acceptedVolume = 0f;
+
+            foreach (Vector3Int position in positions)
+            {
+                float accepted = WaterManager.Instance.ApplyRainfall(position, amountGained);
+                acceptedVolume += accepted * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
+            }
+
+            return acceptedVolume;
         }
 
         /* Sums every WaterCell's amount, converted to real volume (m^3), using the same

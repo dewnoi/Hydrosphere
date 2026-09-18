@@ -1,8 +1,8 @@
 using UnityEngine;
 
-namespace Hydrosphere.Weather
+namespace Hydrosphere.Weather.Rain
 {
-    // Holds one rain event. Created when rain starts, discarded when it stops.
+    // Created when rain starts, discarded when it stops.
     public class Rainfall
     {
         private const float k_MinutesPerHour = 60f;
@@ -11,8 +11,9 @@ namespace Hydrosphere.Weather
         public float DurationMinutes { get; }
         public float ElapsedMinutes { get; private set; }
         public float Depth { get; private set; }
-
         public bool IsFinished => ElapsedMinutes >= DurationMinutes;
+
+        public float TotalDepth => Intensity * (DurationMinutes / k_MinutesPerHour);
 
         public Rainfall(float intensity, float durationMinutes)
         {
@@ -20,7 +21,7 @@ namespace Hydrosphere.Weather
             DurationMinutes = durationMinutes;
         }
 
-        // Return the added depth so the manager can keep a running total.
+        // Return the dept as the time passed
         public float Advance(float minutes)
         {
             // Clamp so the last step never runs past the event duration.
@@ -34,6 +35,12 @@ namespace Hydrosphere.Weather
             float addedDepth = Intensity * (step / k_MinutesPerHour);
             Depth += addedDepth;
             return addedDepth;
+        }
+
+        // Ends the raining early
+        public void CutShort()
+        {
+            ElapsedMinutes = DurationMinutes;
         }
     }
 }
