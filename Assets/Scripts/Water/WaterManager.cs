@@ -144,8 +144,27 @@ namespace Hydrosphere.Water
             return cell;
         }
 
-        // For inspection/debug overlays that need every existing water cell, not just one.
+        // For all systems that require data of every existing water cell such as WeatherManager,
         public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
+
+        // Remove wateramount from watercell directly.
+        public void ApplyEvaporation(Vector3Int position, float amountLost)
+        {
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
+                return;
+
+            cell.SetWaterAmount(cell.GetWaterAmount() - amountLost);
+
+            if (cell.IsEmpty())
+            {
+                _waterDictionary.Remove(position);
+                TileManager.RemoveWaterTile(position);
+            }
+            else
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
+        }
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
         { 

@@ -38,7 +38,17 @@ namespace Hydrosphere.Water
         // Get and set values
         public Vector3Int GetPosition() => _position;
         public float GetWaterAmount() => _waterAmount;
-        
+    
+        public void AddWaterAmount(float amount){ 
+            if (amount < 0) return; 
+            _waterAmount += amount; 
+        }
+
+        public void ReduceWaterAmount(float amount){ 
+            if (amount > 0) return; 
+            _waterAmount -= amount; 
+        }
+
         public void SetWaterAmount(float amount){
             _waterAmount = Mathf.Max(0f, amount);
         }
