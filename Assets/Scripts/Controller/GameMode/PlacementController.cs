@@ -1,17 +1,11 @@
 using System.Collections.Generic;
+using Hydrosphere.Structures;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Hydrosphere.Structures
+namespace Hydrosphere.Controller
 {
-    [System.Serializable]
-    public struct PlaceableOption
-    {
-        public GameObject prefab;
-        public StructureData data;
-    }
-
     public class PlacementController : ModeController
     {
         /*  Now update to self Create, no need to create game object for this controller

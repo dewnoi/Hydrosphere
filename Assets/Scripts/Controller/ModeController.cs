@@ -1,4 +1,6 @@
-namespace Hydrosphere.Utility
+using Hydrosphere.Utility;
+
+namespace Hydrosphere.Controller
 {
     /*  Parent class for Controller that participate in GameModeManager
      *  modes (PlacementController, GridTestController) which handles sub/unsub to

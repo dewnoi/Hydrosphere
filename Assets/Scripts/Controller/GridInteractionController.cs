@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Hydrosphere.Utility
+namespace Hydrosphere.Controller
 {
     /* Base class for controller that needs GridManager and mouse to cell but DO NOT be inside GameModeManager.
      * e.g. InspectController

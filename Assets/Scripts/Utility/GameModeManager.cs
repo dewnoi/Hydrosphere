@@ -67,5 +67,8 @@ namespace Hydrosphere.Utility
         }
 
         public bool IsMode(GameMode mode) => CurrentMode == mode;
+
+        // true/false base on whether there's any mode active.
+        public bool IsAnyModeActive => CurrentMode != GameMode.None;
     }
 }
