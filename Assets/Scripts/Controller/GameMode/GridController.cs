@@ -24,7 +24,7 @@ namespace Hydrosphere.Controller
             set => _demoSprite = value;
         }
 
-        protected override GameMode ActiveMode => GameMode.GridTest;
+        protected override GameMode ActiveMode => GameMode.Grid;
 
         protected override void Start()
         {
@@ -54,7 +54,7 @@ namespace Hydrosphere.Controller
             if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
             {
                 _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
-                Debug.Log($"[GridController] Placed at cell {cell}, water={WaterManager.GetWaterAmount(cell3D, out float amount)}");
+                Debug.Log($"[GridController] Placed at cell {cell}");
             }
 
             if (Mouse.current.rightButton.wasPressedThisFrame)

@@ -164,19 +164,6 @@ namespace Hydrosphere.Water
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
             }
-        }
-
-        public bool GetWaterAmount(Vector3Int position, out float amount)
-        { 
-            if (_waterDictionary.TryGetValue(position, out WaterCell cell) && cell != null)
-            {
-                amount = cell.GetWaterAmount();
-                return true;
-            }
-
-            amount = 0f; // Default value when not found
-            return false;
-        }
-        
+        } 
     }
 }

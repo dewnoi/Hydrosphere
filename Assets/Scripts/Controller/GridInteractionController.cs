@@ -9,10 +9,12 @@ namespace Hydrosphere.Controller
     public abstract class GridInteractionController : MonoBehaviour
     {
         [SerializeField] protected GridManager _gridManager;
+        [SerializeField] protected Camera _camera;
 
         protected virtual void Awake()
         {
             if (_gridManager == null) _gridManager = FindFirstObjectByType<GridManager>();
+            if (_camera == null) _camera = Camera.main;
         }
 
         // Mouse position on grid.
@@ -20,8 +22,8 @@ namespace Hydrosphere.Controller
         {
             Vector2 screenPosition = Mouse.current.position.ReadValue();
 
-            Vector3 worldPosition = Camera.main.ScreenToWorldPoint(
-                new Vector3(screenPosition.x, screenPosition.y, -Camera.main.transform.position.z)
+            Vector3 worldPosition = _camera.ScreenToWorldPoint(
+                new Vector3(screenPosition.x, screenPosition.y, -_camera.transform.position.z)
             );
             worldPosition.z = 0f;
 

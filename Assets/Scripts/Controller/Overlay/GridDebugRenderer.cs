@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Hydrosphere.Utility;
 
 namespace Hydrosphere.Controller
 {
@@ -33,7 +34,7 @@ namespace Hydrosphere.Controller
 
         private void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current[Keybinds.ToggleGridOverlay].wasPressedThisFrame)
                 _showGrid = !_showGrid;
         }
 

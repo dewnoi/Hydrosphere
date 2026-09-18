@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hydrosphere.Utility;
 using Hydrosphere.Water;
 using Hydrosphere.Weather;
 using UnityEngine;
@@ -50,7 +51,7 @@ namespace Hydrosphere.Controller
             if (Keyboard.current == null) return;
 
             // I toggles the overlay.
-            if (Keyboard.current.iKey.wasPressedThisFrame)
+            if (Keyboard.current[Keybinds.ToggleInspectMode].wasPressedThisFrame)
             {
                 SetActive(!_isActive);
             }
@@ -58,13 +59,13 @@ namespace Hydrosphere.Controller
             if (!_isActive) return;
 
             // A toggle between show every cell and single cell.
-            if (Keyboard.current.aKey.wasPressedThisFrame)
+            if (Keyboard.current[Keybinds.ToggleShowAllCells].wasPressedThisFrame)
             {
                 _showAll = !_showAll;
             }
 
             // Space toggle timescale 1 and 0
-            if (Keyboard.current.spaceKey.wasPressedThisFrame)
+            if (Keyboard.current[Keybinds.ToggleTimeScale].wasPressedThisFrame)
             {
                 Time.timeScale = Mathf.Approximately(Time.timeScale, 0f) ? 1f : 0f;
             }
@@ -99,7 +100,7 @@ namespace Hydrosphere.Controller
 
         private void OnGUI()
         {
-            if (!_isActive || _gridManager == null || Camera.main == null || WaterManager.Instance == null) return;
+            if (!_isActive || _gridManager == null || _camera == null || WaterManager.Instance == null) return;
 
             if (_showAll)
             {
@@ -169,7 +170,7 @@ namespace Hydrosphere.Controller
             const float height = 20f;
 
             Vector3 worldPosition = _gridManager.CellToWorld(cell);
-            Vector3 screenPosition = Camera.main.WorldToScreenPoint(worldPosition);
+            Vector3 screenPosition = _camera.WorldToScreenPoint(worldPosition);
 
             Rect rect = new Rect(
                 screenPosition.x - width / 2f,

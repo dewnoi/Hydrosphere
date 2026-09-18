@@ -8,7 +8,7 @@ namespace Hydrosphere.Utility
     {
         None,
         Build,
-        GridTest
+        Grid
     }
 
     /*  hotkey-to-mode mapping
@@ -36,14 +36,11 @@ namespace Hydrosphere.Utility
 
         private void Update()
         {
-            /* Assign hot-key here
-             * B : Building mode (PlacementController)
-             * T : Tile mode (GridTestController)
-             */
+            // Keys mapped in Keybinds.cs
             if (Keyboard.current == null) return;
 
-            if (Keyboard.current.bKey.wasPressedThisFrame) ToggleMode(GameMode.Build);
-            if (Keyboard.current.tKey.wasPressedThisFrame) ToggleMode(GameMode.GridTest);
+            if (Keyboard.current[Keybinds.ToggleBuildMode].wasPressedThisFrame) ToggleMode(GameMode.Build);
+            if (Keyboard.current[Keybinds.ToggleGridMode].wasPressedThisFrame) ToggleMode(GameMode.Grid);
         }
 
         public void ToggleMode(GameMode mode)

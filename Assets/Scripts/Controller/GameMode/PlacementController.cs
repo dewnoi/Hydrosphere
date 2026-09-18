@@ -132,7 +132,7 @@ namespace Hydrosphere.Controller
         {
             //Press R to rotate
             //// NOTE: the Sprite have not implement rotate yet since it require drawing, you may test this using WaterGate object
-            if (Keyboard.current.rKey.wasPressedThisFrame)
+            if (Keyboard.current[Keybinds.RotateStructure].wasPressedThisFrame)
             {
                 PlayerStructure playerStructure = _previewInstance.GetComponent<PlayerStructure>();
                 if (playerStructure != null)
@@ -144,8 +144,8 @@ namespace Hydrosphere.Controller
 
         private void HandleSelectionInput()
         {
-            if (Keyboard.current.digit1Key.wasPressedThisFrame) SelectOption(1);
-            if (Keyboard.current.digit2Key.wasPressedThisFrame) SelectOption(2);
+            if (Keyboard.current[Keybinds.PreviousBuildOption].wasPressedThisFrame) SelectOption(1);
+            if (Keyboard.current[Keybinds.NextBuildOption].wasPressedThisFrame) SelectOption(2);
         }
 
         private void SelectOption(int index)
