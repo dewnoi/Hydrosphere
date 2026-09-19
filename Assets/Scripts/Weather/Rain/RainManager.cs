@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections;
 
 namespace Hydrosphere.Weather.Rain
 {
@@ -28,6 +29,11 @@ namespace Hydrosphere.Weather.Rain
 
         [Header("Time")]
         [SerializeField] private float _gameMinutesPerRealSecond = 12f;
+        [Tooltip("How often rain steps, in real seconds. Keep it small so a storm is many steps " +
+         "rather than two, otherwise its start and end snap to a visible grid.")]
+        [SerializeField] private float _realSecondsPerStep = 0.1f;
+
+        private Coroutine _rainRoutine;
 
         private Rainfall _currentRainfall;
 
@@ -64,14 +70,45 @@ namespace Hydrosphere.Weather.Rain
             }
         }
 
-        private void Update()
+        private void OnEnable()
         {
-            if (IsRaining)
+            _rainRoutine = StartCoroutine(RainLoop());
+        }
+
+        private void OnDisable()
+        {
+            if (_rainRoutine == null)
             {
-                UpdateRain(Time.deltaTime * _gameMinutesPerRealSecond);
                 return;
             }
 
+            StopCoroutine(_rainRoutine);
+            _rainRoutine = null;
+        }
+
+        private IEnumerator RainLoop()
+        {
+            WaitForSeconds wait = new WaitForSeconds(_realSecondsPerStep);
+
+            float minutesPerStep = _realSecondsPerStep * _gameMinutesPerRealSecond;
+
+            while (true)
+            {
+                yield return wait;
+
+                if (IsRaining)
+                {
+                    UpdateRain(minutesPerStep);
+                }
+                else
+                {
+                    TryStartRain();
+                }
+            }
+        }
+
+        private void TryStartRain()
+        {
             if (WeatherManager.Instance == null)
             {
                 return;

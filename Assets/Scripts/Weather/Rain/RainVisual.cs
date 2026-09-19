@@ -3,8 +3,6 @@ using Hydrosphere.Utility;
 
 namespace Hydrosphere.Weather.Rain
 {
-    // Builds rain particles at runtime and keeps them fitted to the camera view.
-    [RequireComponent(typeof(Camera))]
     public class RainVisual : MonoBehaviour
     {
         private const string k_ParticlesObjectName = "RainParticles";
@@ -48,10 +46,13 @@ namespace Hydrosphere.Weather.Rain
 
         private void Awake()
         {
-            _camera = GetComponent<Camera>();
-            if (!_camera.orthographic)
+            _camera = Camera.main;
+
+            if (_camera == null)
             {
-                Debug.LogWarning(k_PerspectiveWarning);
+                Debug.LogWarning("Main camera is missing.");
+                enabled = false;
+                return;
             }
 
             Sprite dropSprite = _dropSprite;
