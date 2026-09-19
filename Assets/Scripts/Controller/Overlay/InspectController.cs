@@ -58,7 +58,7 @@ namespace Hydrosphere.Controller
                 if (!_isActive)
                 {
                     if (GameModeManager.Instance)
-                        Time.timeScale = GameModeManager.Instance.IsAnyModeActive ? 1f : 0f;
+                        Time.timeScale = GameModeManager.Instance.IsAnyModeActive ? 0f : 1f;
                 }
 
             }
