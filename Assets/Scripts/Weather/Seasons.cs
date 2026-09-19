@@ -5,8 +5,8 @@ namespace Hydrosphere.Weather
     public enum Season
     {
         None = 0,
-        Cool = 1,
-        Hot = 2,
+        Winter = 1,
+        Summer = 2,
         Rainy = 3
     }
 
@@ -14,8 +14,8 @@ namespace Hydrosphere.Weather
     {
         private static readonly Dictionary<Season, float> k_AverageTemperature = new Dictionary<Season, float>
         {
-            { Season.Cool, 27f },   
-            { Season.Hot, 30f },    
+            { Season.Winter, 27f },   
+            { Season.Summer, 30f },    
             { Season.Rainy, 29f }   
         };
 
