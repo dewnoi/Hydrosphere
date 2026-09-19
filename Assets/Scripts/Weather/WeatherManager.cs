@@ -178,10 +178,10 @@ namespace Hydrosphere.Weather
 
         public float VolumeToDepth(float volumeCubicMeters)
         {
+            if (MapArea <= 0f) return 0f;
+
             return volumeCubicMeters / MapArea * k_MillimetersPerMeter;
         }
-
-
 
         private IEnumerator EvaporationLoop()
         {
@@ -278,8 +278,8 @@ namespace Hydrosphere.Weather
             foreach (KeyValuePair<Vector3Int, float> entry in amountLostByCell)
             {
                 float scaledAmountLost = entry.Value * scale;
-                WaterManager.Instance.ApplyEvaporation(entry.Key, scaledAmountLost);
-                totalVolumeEvaporated += scaledAmountLost * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
+                float removedAmount = WaterManager.Instance.ApplyEvaporation(entry.Key, scaledAmountLost);
+                totalVolumeEvaporated += removedAmount * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
             }
 
             _airMoisture += totalVolumeEvaporated;
