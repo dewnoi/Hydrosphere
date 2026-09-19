@@ -54,6 +54,13 @@ namespace Hydrosphere.Controller
             if (Keyboard.current[Keybinds.ToggleInspectMode].wasPressedThisFrame)
             {
                 SetActive(!_isActive);
+
+                if (!_isActive)
+                {
+                    if (GameModeManager.Instance)
+                        Time.timeScale = GameModeManager.Instance.IsAnyModeActive ? 1f : 0f;
+                }
+
             }
 
             if (!_isActive) return;
