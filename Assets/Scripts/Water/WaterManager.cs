@@ -148,40 +148,26 @@ namespace Hydrosphere.Water
         public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
 
         // Remove wateramount from watercell directly.
-        public void ApplyEvaporation(Vector3Int position, float amountLost)
+        public float ApplyEvaporation(Vector3Int position, float amountLost)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
-                return;
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
 
-            cell.SetWaterAmount(cell.GetWaterAmount() - amountLost);
+            float removed = cell.ReduceWaterAmount(amountLost);
+            if (removed <= 0f) return 0f;
 
-            if (cell.IsEmpty())
-            {
-                _waterDictionary.Remove(position);
-                TileManager.RemoveWaterTile(position);
-            }
-            else
-            {
-                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
-            }
+            if (cell.IsEmpty()) TileManager.RemoveWaterTile(position);
+            else TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+
+            return removed;
         }
 
         // Add wateramount from watercell directly.
         public float ApplyRainfall(Vector3Int position, float amountGained)
         {
-            if (amountGained <= 0f) return 0f;
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
 
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
-                return 0f;
-
-            // A full cell cannot take any more.
-            float room = 1 - cell.GetWaterAmount();
-            if (room <= 0f) return 0f;
-
-            float accepted = Mathf.Min(amountGained, room);
-            cell.AddWaterAmount(accepted);
-
-            TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            float accepted = cell.AddWaterAmount(amountGained);
+            if (accepted > 0f) TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
 
             return accepted;
         }
