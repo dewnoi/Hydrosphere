@@ -433,6 +433,7 @@ Transform:
   - {fileID: 160312121}
   - {fileID: 1287211009}
   - {fileID: 1119397951}
+  - {fileID: 1357819969}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &288879643
@@ -1046,6 +1047,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1357819969}
   - component: {fileID: 1357819968}
+  - component: {fileID: 1357819970}
   m_Layer: 0
   m_Name: RainManager
   m_TagString: Untagged
@@ -1065,12 +1067,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c52e44134b314d3408ef5c16beb48817, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainManager
-  _rainStartHumidity: 0.9
-  _rainStopHumidity: 0.25
+  _rainStartHumidity: 0.8
+  _rainStopHumidity: 0.3
   _minIntensity: 10
   _maxIntensity: 50
   _minimumRainDepthMillimeters: 0.5
   _gameMinutesPerRealSecond: 12
+  _realSecondsPerStep: 0.1
 --- !u!4 &1357819969
 Transform:
   m_ObjectHideFlags: 0
@@ -1079,13 +1082,35 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1357819967}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.97079, y: -2.59858, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 1.06962, y: -2.10281, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 232311121}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1357819970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1357819967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b404f950cae9714093fef4909a5993d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainVisual
+  _dropSprite: {fileID: 0}
+  _dropColor: {r: 0.8, g: 0.87, b: 1, a: 0.6}
+  _dropSize: 0.01
+  _fallSpeed: 20
+  _windSpeed: -3
+  _stretchLength: 0.03
+  _dropsPerSecondPerIntensity: 20
+  _maxDrops: 6000
+  _viewMarginFraction: 0.5
+  _dropSortingOrder: 100
 --- !u!1 &1555806455
 GameObject:
   m_ObjectHideFlags: 0
@@ -1611,7 +1636,6 @@ GameObject:
   - component: {fileID: 2104811642}
   - component: {fileID: 2104811641}
   - component: {fileID: 2104811640}
-  - component: {fileID: 2104811645}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1753,28 +1777,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2104811645
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2104811639}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b404f950cae9714093fef4909a5993d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainVisual
-  _dropSprite: {fileID: 0}
-  _dropColor: {r: 0.8, g: 0.87, b: 1, a: 0.6}
-  _dropSize: 0.08
-  _fallSpeed: 20
-  _windSpeed: -3
-  _stretchLength: 0.03
-  _dropsPerSecondPerIntensity: 20
-  _maxDrops: 3000
-  _viewMarginFraction: 0.5
-  _dropSortingOrder: 2000
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1801,4 +1803,3 @@ SceneRoots:
   - {fileID: 2016844088}
   - {fileID: 136026683}
   - {fileID: 2072273094}
-  - {fileID: 1357819969}
