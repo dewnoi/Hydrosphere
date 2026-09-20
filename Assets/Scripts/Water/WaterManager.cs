@@ -153,10 +153,18 @@ namespace Hydrosphere.Water
             if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
 
             float removed = cell.ReduceWaterAmount(amountLost);
-            if (removed <= 0f) return 0f;
+            if (removed <= 0f) 
+                return 0f;
 
-            if (cell.IsEmpty()) TileManager.RemoveWaterTile(position);
-            else TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            if (cell.IsEmpty())
+            {
+                _waterDictionary.Remove(position);
+                TileManager.RemoveWaterTile(position);
+            }
+            else
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
 
             return removed;
         }
@@ -164,10 +172,15 @@ namespace Hydrosphere.Water
         // Add wateramount from watercell directly.
         public float ApplyRainfall(Vector3Int position, float amountGained)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) 
+                return 0f;
 
             float accepted = cell.AddWaterAmount(amountGained);
-            if (accepted > 0f) TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+
+            if (accepted > 0f)
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
 
             return accepted;
         }
