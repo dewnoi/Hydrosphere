@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Water;
-using System.Linq;
 
 namespace Hydrosphere.Weather
 {
@@ -85,7 +84,8 @@ namespace Hydrosphere.Weather
 
         private Coroutine _evaporationRoutine;
 
-        private readonly Dictionary<Vector2Int, GridCell> _surfaceCells = new Dictionary<Vector2Int, GridCell>();
+        private readonly Dictionary<Vector2Int, GridCell> _gridSurfaceCells = new Dictionary<Vector2Int, GridCell>();
+        private readonly Dictionary<Vector2Int, WaterCell> _waterSurfaceCells = new Dictionary<Vector2Int, WaterCell>();
 
         public float AirMoisture => _airMoisture;
 
@@ -93,7 +93,7 @@ namespace Hydrosphere.Weather
         {
             get
             {
-                return GridManager.Instance ? _surfaceCells.Count * k_TileFootprintAreaSquareMeters
+                return GridManager.Instance ? (_gridSurfaceCells.Count + _waterSurfaceCells.Count) * k_TileFootprintAreaSquareMeters
                     : k_FallbackMapAreaSquareMeters;
             }
         }
@@ -148,7 +148,12 @@ namespace Hydrosphere.Weather
 
         private void Start()
         {
-            ReadMapAreaFromGrid();
+            if(GridManager.Instance == null)
+            {
+                Debug.Log("[WeatherManager]: No GridManager in scene.");
+            }
+
+            BuildSurfaceCells();
             _evaporationRoutine = StartCoroutine(EvaporationLoop());
         }
 
@@ -165,33 +170,40 @@ namespace Hydrosphere.Weather
 
         private void BuildSurfaceCells()
         {
-            _surfaceCells.Clear();
+
+            if(GridManager.Instance == null)
+                return;
+            
+            _gridSurfaceCells.Clear();
+            _waterSurfaceCells.Clear();
 
             foreach (GridCell cell in GridManager.Instance.GetAllCells())
             {
                 Vector3Int position = cell.Position;
                 Vector2Int column = new Vector2Int(position.x, position.y);
 
-                if (_surfaceCells.TryGetValue(column, out GridCell highest) && highest.Position.z >= position.z)
+                if (_gridSurfaceCells.TryGetValue(column, out GridCell highest) && highest.Position.z >= position.z)
                 {
                     continue;
                 }
 
-                _surfaceCells[column] = cell;
+                _gridSurfaceCells[column] = cell;
             }
-        }
 
-        // Read map area for calculate air capacity
-        private float ReadMapAreaFromGrid()
-        {
-            BuildSurfaceCells();
-
-            if (_surfaceCells.Count <= 0)
+            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
             {
-                return 0f;
+                Vector3Int position = cell.GetPosition();
+                Vector2Int column = new Vector2Int(position.x, position.y);
+
+                if (_waterSurfaceCells.TryGetValue(column, out WaterCell highest) && highest.GetPosition().z >= position.z)
+                {
+                    continue;
+                }
+
+                _waterSurfaceCells[column] = cell;
             }
 
-            return _surfaceCells.Count * k_TileFootprintAreaSquareMeters;
+            Debug.Log($"[Surface] grid columns: {_gridSurfaceCells.Count}, water columns: {_waterSurfaceCells.Count}");
         }
 
         // Shared with rain so both sides convert between mm and m^3 the same way.
