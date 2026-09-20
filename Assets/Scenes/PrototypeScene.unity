@@ -920,7 +920,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.WeatherManager
   _season: 0
   _temperatureCelsius: 25
-  _massTransferCoefficient: 0.02
+  _massTransferCoefficient: 0.002
   _simulatedHoursPerTick: 24
   _realSecondsPerTick: 5
 --- !u!1 &1287211008
@@ -1101,6 +1101,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b404f950cae9714093fef4909a5993d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainVisual
+  _targetCamera: {fileID: 0}
   _dropSprite: {fileID: 0}
   _dropColor: {r: 0.8, g: 0.87, b: 1, a: 0.6}
   _dropSize: 0.01
