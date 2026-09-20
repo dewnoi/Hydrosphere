@@ -57,6 +57,10 @@ namespace Hydrosphere.Water
 
             float removed = Mathf.Min(amount, _waterAmount);
             _waterAmount -= removed;
+
+            if (_waterAmount <= k_MinimumWater)
+                _waterAmount = 0f;
+
             return removed;
         }
 
