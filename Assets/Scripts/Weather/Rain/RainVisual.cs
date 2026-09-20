@@ -8,11 +8,15 @@ namespace Hydrosphere.Weather.Rain
         private const string k_ParticlesObjectName = "RainParticles";
         private const string k_MaterialProbeObjectName = "RainMaterialProbe";
         private const string k_MissingManagerWarning = "RainVisual: no RainManager found in the scene.";
-        private const string k_PerspectiveWarning = "RainVisual: expects an orthographic camera.";
+        private const string k_MissingCameraWarning = "RainVisual: no camera assigned and no camera tagged MainCamera in the scene.";
         private const int k_GeneratedSpriteSize = 4;
         private const float k_MinEmitterWidth = 0.01f;
         private const float k_EmitterThickness = 0.1f;
         private const float k_NearClipOffset = 0.5f;
+
+        [Header("Camera")]
+        [Tooltip("The camera the rain covers. Leave it empty to use the main camera.")]
+        [SerializeField] private Camera _targetCamera;
 
         [Header("Drops")]
         // Optional. When empty, a plain white sprite is generated and stretched into streaks.
@@ -26,9 +30,10 @@ namespace Hydrosphere.Weather.Rain
         [SerializeField] private int _maxDrops = 6000;
 
         [Tooltip("How far past the screen edge rain is emitted, as a fraction of the view. " +
-                 "0.5 covers half a screen extra on every side, so panning does not outrun " +
-                 "the drops that are already falling. Raise it if the edges still look bare.")]
-        [SerializeField] private float _viewMarginFraction = 0.5f;
+                 "The emitter follows the camera, so this only has to hide the line where " +
+                 "drops appear and cover the sideways drift from wind. Raise it if the top " +
+                 "or the edges still look bare.")]
+        [SerializeField] private float _viewMarginFraction = 0.15f;
 
         [Header("Sorting")]
         [Tooltip("Order within the Weather sorting layer. The layer itself is fixed, so this " +
@@ -46,11 +51,11 @@ namespace Hydrosphere.Weather.Rain
 
         private void Awake()
         {
-            _camera = Camera.main;
+            _camera = _targetCamera != null ? _targetCamera : Camera.main;
 
             if (_camera == null)
             {
-                Debug.LogWarning("Main camera is missing.");
+                Debug.LogWarning(k_MissingCameraWarning, this);
                 enabled = false;
                 return;
             }
@@ -71,7 +76,7 @@ namespace Hydrosphere.Weather.Rain
             _rainManager = RainManager.Instance;
             if (_rainManager == null)
             {
-                Debug.LogWarning(k_MissingManagerWarning);
+                Debug.LogWarning(k_MissingManagerWarning, this);
                 return;
             }
 
@@ -91,6 +96,12 @@ namespace Hydrosphere.Weather.Rain
             {
                 _rainManager.RainStarted -= RainManager_RainStarted;
                 _rainManager.RainStopped -= RainManager_RainStopped;
+            }
+
+            // The emitter is not parented to anything, so it does not die with this object.
+            if (_particles != null)
+            {
+                Destroy(_particles.gameObject);
             }
 
             // Generated assets are not cleaned up automatically.
@@ -115,6 +126,14 @@ namespace Hydrosphere.Weather.Rain
             _particles.Play();
         }
 
+        private void RainManager_RainStopped(Rainfall rainfall)
+        {
+            _currentIntensity = 0f;
+
+            // Stop emitting only, so drops already falling finish naturally.
+            _particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
         /* Emission is spread over the whole emitter, so a wider emitter with the same rate
          * would thin the rain out. Scaling by the width keeps the drops on screen as dense
          * however far past the edge the emitter reaches.
@@ -125,40 +144,30 @@ namespace Hydrosphere.Weather.Rain
             emission.rateOverTime = _currentIntensity * _dropsPerSecondPerIntensity * _emitterWidthRatio;
         }
 
-        private void RainManager_RainStopped(Rainfall rainfall)
-        {
-            _currentIntensity = 0f;
-
-            // Stop emitting only, so drops already falling finish naturally.
-            _particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
-
         private void FitToCamera()
         {
             float viewHeight = _camera.orthographicSize * 2f;
             float viewWidth = viewHeight * _camera.aspect;
-            float localZ = _camera.nearClipPlane + k_NearClipOffset;
+            float forwardOffset = _camera.nearClipPlane + k_NearClipOffset;
 
-            /* Drops simulate in world space, so the ones already falling stay put when the
-             * camera pans. Emitting well past the screen edge is what stops a pan from
-             * arriving somewhere no rain was ever emitted.
-             */
             float marginX = viewWidth * _viewMarginFraction;
             float marginY = viewHeight * _viewMarginFraction;
 
             // Long enough to fall across the covered band, not just the visible one.
             float lifetime = (viewHeight + marginY * 2f) / _fallSpeed;
             float drift = _windSpeed * lifetime;
+            float emitterWidth = viewWidth + marginX * 2f + Mathf.Abs(drift);
 
             ParticleSystem.MainModule main = _particles.main;
             main.startLifetime = lifetime;
 
-            float emitterWidth = viewWidth + marginX * 2f + Mathf.Abs(drift);
-
             ParticleSystem.ShapeModule shape = _particles.shape;
             shape.scale = new Vector3(emitterWidth, k_EmitterThickness, k_EmitterThickness);
 
-            _particles.transform.localPosition = new Vector3(-drift * 0.5f, viewHeight * 0.5f + marginY, localZ);
+            Vector3 cameraSpaceOffset = new Vector3(-drift * 0.5f, viewHeight * 0.5f + marginY, forwardOffset);
+            _particles.transform.SetPositionAndRotation(
+                _camera.transform.TransformPoint(cameraSpaceOffset),
+                _camera.transform.rotation);
 
             _emitterWidthRatio = viewWidth > k_MinEmitterWidth ? emitterWidth / viewWidth : 1f;
             ApplyEmissionRate();
@@ -177,7 +186,6 @@ namespace Hydrosphere.Weather.Rain
         private ParticleSystem CreateParticles(Material material, Sprite dropSprite)
         {
             GameObject particlesObject = new GameObject(k_ParticlesObjectName);
-            particlesObject.transform.SetParent(transform, false);
 
             ParticleSystem particles = particlesObject.AddComponent<ParticleSystem>();
             // A new ParticleSystem starts playing; stop it so modules can be configured.
@@ -191,8 +199,7 @@ namespace Hydrosphere.Weather.Rain
             main.startColor = _dropColor;
             main.maxParticles = _maxDrops;
             main.gravityModifier = 0f;
-            // World space keeps falling drops in place when the camera pans.
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
 
             ParticleSystem.EmissionModule emission = particles.emission;
             emission.rateOverTime = 0f;
