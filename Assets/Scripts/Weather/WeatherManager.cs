@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Water;
+using System.Linq;
 
 namespace Hydrosphere.Weather
 {
@@ -55,7 +56,7 @@ namespace Hydrosphere.Weather
         [Tooltip("Mass-transfer coefficient 'k'. Real Dalton's Law calculate this from wind " +
                  "speed, which we does not implement it yet, so we use _massTransferCoefficient, " +
                  "tune it during until evaporation feels right.")]
-        [SerializeField] private float _massTransferCoefficient = 0.02f;
+        [SerializeField] private float _massTransferCoefficient = 0.002f;
 
         [Header("Timing")]
         [Tooltip("How many simulated hours pass per evaporation tick. Dalton's Law gives a " +
@@ -76,7 +77,7 @@ namespace Hydrosphere.Weather
 
         private const float k_HoursPerDay = 24f;
         private const float k_MillimetersPerMeter = 1000f;
-        private const float k_ReferencePrecipitableWaterMeters = 0.02f;
+        private const float k_ReferencePrecipitableWaterMeters = 0.05f;
         private const float k_ReferenceTemperatureCelsius = 25f;
 
         // How much water (m^3) is currently suspended in the air, map-wide. initialy 0.
@@ -84,13 +85,15 @@ namespace Hydrosphere.Weather
 
         private Coroutine _evaporationRoutine;
 
+        private readonly Dictionary<Vector2Int, GridCell> _surfaceCells = new Dictionary<Vector2Int, GridCell>();
+
         public float AirMoisture => _airMoisture;
 
         public float MapArea
         {
             get
             {
-                return GridManager.Instance ? ReadMapAreaFromGrid()
+                return GridManager.Instance ? _surfaceCells.Count * k_TileFootprintAreaSquareMeters
                     : k_FallbackMapAreaSquareMeters;
             }
         }
@@ -145,6 +148,7 @@ namespace Hydrosphere.Weather
 
         private void Start()
         {
+            ReadMapAreaFromGrid();
             _evaporationRoutine = StartCoroutine(EvaporationLoop());
         }
 
@@ -159,15 +163,35 @@ namespace Hydrosphere.Weather
             return consumed;
         }
 
+        private void BuildSurfaceCells()
+        {
+            _surfaceCells.Clear();
+
+            foreach (GridCell cell in GridManager.Instance.GetAllCells())
+            {
+                Vector3Int position = cell.Position;
+                Vector2Int column = new Vector2Int(position.x, position.y);
+
+                if (_surfaceCells.TryGetValue(column, out GridCell highest) && highest.Position.z >= position.z)
+                {
+                    continue;
+                }
+
+                _surfaceCells[column] = cell;
+            }
+        }
+
         // Read map area for calculate air capacity
         private float ReadMapAreaFromGrid()
         {
-            if (GridManager.Instance == null) return 0f;
+            BuildSurfaceCells();
 
-            int tileCount = GridManager.Instance.MapSizeX * GridManager.Instance.MapSizeY;
-            if (tileCount <= 0) return 0f;
+            if (_surfaceCells.Count <= 0)
+            {
+                return 0f;
+            }
 
-            return tileCount * k_TileFootprintAreaSquareMeters;
+            return _surfaceCells.Count * k_TileFootprintAreaSquareMeters;
         }
 
         // Shared with rain so both sides convert between mm and m^3 the same way.
@@ -285,21 +309,25 @@ namespace Hydrosphere.Weather
             _airMoisture += totalVolumeEvaporated;
         }
 
+        /* Noted:
+        *
+        * - No new water cells are created. Rain never turns a dry tile into water
+        *
+        * - Rain landing on land is not routed. It is held in RainManager. Splitting it
+        *   into initial abstraction, infiltration and runoff is the next piece of work.
+        *
+        */
         public float RainOntoAllWaterCells(float depthMillimeters)
         {
             if (WaterManager.Instance == null || depthMillimeters <= 0f) return 0f;
 
             float amountGained = depthMillimeters / k_MillimetersPerMeter / k_TileMaxDepthMeters;
 
-            List<Vector3Int> positions = new List<Vector3Int>();
-            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
-                positions.Add(cell.GetPosition());
-
             float acceptedVolume = 0f;
 
-            foreach (Vector3Int position in positions)
+            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
             {
-                float accepted = WaterManager.Instance.ApplyRainfall(position, amountGained);
+                float accepted = WaterManager.Instance.ApplyRainfall(cell.GetPosition(), amountGained);
                 acceptedVolume += accepted * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
             }
 
