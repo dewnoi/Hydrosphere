@@ -1,4 +1,3 @@
- using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
@@ -31,22 +30,37 @@ namespace Hydrosphere.Water
 
         public WaterCell(Vector3Int position, float waterAmount = k_WaterAmountPerBlock){
             _position = position; 
-            _waterAmount = waterAmount;   
-            
+            _waterAmount = waterAmount;  
         }
 
         // Get and set values
         public Vector3Int GetPosition() => _position;
         public float GetWaterAmount() => _waterAmount;
     
-        public void AddWaterAmount(float amount){ 
-            if (amount < 0) return; 
-            _waterAmount += amount; 
+        // Returns how much was actually added
+        public float AddWaterAmount(float amount)
+        {
+            if (amount <= 0f) return 0f;
+
+            float accepted = Mathf.Min(amount, 1 - _waterAmount);
+            if (accepted <= 0f) return 0f;
+
+            _waterAmount += accepted;
+            return accepted;
         }
 
-        public void ReduceWaterAmount(float amount){ 
-            if (amount > 0) return; 
-            _waterAmount -= amount; 
+        // Returns how much was actually removed.
+        public float ReduceWaterAmount(float amount)
+        {
+            if (amount <= 0f) return 0f;
+
+            float removed = Mathf.Min(amount, _waterAmount);
+            _waterAmount -= removed;
+
+            if (_waterAmount <= k_MinimumWater)
+                _waterAmount = 0f;
+
+            return removed;
         }
 
         public void SetWaterAmount(float amount){
