@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
@@ -148,12 +147,13 @@ namespace Hydrosphere.Water
         public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
 
         // Remove wateramount from watercell directly.
-        public void ApplyEvaporation(Vector3Int position, float amountLost)
+        public float ApplyEvaporation(Vector3Int position, float amountLost)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
-                return;
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
 
-            cell.SetWaterAmount(cell.GetWaterAmount() - amountLost);
+            float removed = cell.ReduceWaterAmount(amountLost);
+            if (removed <= 0f) 
+                return 0f;
 
             if (cell.IsEmpty())
             {
@@ -164,6 +164,41 @@ namespace Hydrosphere.Water
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
             }
+<<<<<<< HEAD
         } 
+=======
+
+            return removed;
+        }
+
+        // Add wateramount from watercell directly.
+        public float ApplyRainfall(Vector3Int position, float amountGained)
+        {
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) 
+                return 0f;
+
+            float accepted = cell.AddWaterAmount(amountGained);
+
+            if (accepted > 0f)
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
+
+            return accepted;
+        }
+
+        public bool GetWaterAmount(Vector3Int position, out float amount)
+        { 
+            if (_waterDictionary.TryGetValue(position, out WaterCell cell) && cell != null)
+            {
+                amount = cell.GetWaterAmount();
+                return true;
+            }
+
+            amount = 0f; // Default value when not found
+            return false;
+        }
+        
+>>>>>>> origin/dev
     }
 }
