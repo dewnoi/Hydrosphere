@@ -65,7 +65,7 @@ namespace Hydrosphere.Structures
         // right-clicked toggles the gather menu
         private void OnMouseOver()
         {
-            if (PlacementController.IsActive) return;
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
             {
@@ -105,8 +105,7 @@ namespace Hydrosphere.Structures
         {
             if (_data == null || Camera.main == null) return;
 
-            // Disable show gather UI in build mode
-            if (PlacementController.IsActive)
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
             {
                 _isMenuOpen = false;
                 return;
