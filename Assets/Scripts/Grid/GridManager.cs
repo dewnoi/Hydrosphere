@@ -17,6 +17,7 @@ public class GridManager : MonoBehaviour
     private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
 
     public TileManager TileManager;
+    public static GridManager Instance { get; private set; }
 
     /// <summary>
     /// Initializes all cells with a temporary default terrain.
@@ -27,7 +28,17 @@ public class GridManager : MonoBehaviour
     }
     
     private void Awake(){
+        if (Instance != null && Instance != this){
+            Destroy(this);
+            return;
+        }
+
+        Instance = this;
         InitializeGrid();
+    }
+
+    private void OnDestroy(){
+        if (Instance == this) Instance = null;
     }
 
     public bool TryGetCell(Vector3Int pos, out GridCell cell)

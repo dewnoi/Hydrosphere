@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -67,8 +66,8 @@ namespace Hydrosphere.Tilemaps
                     if (currentTile != null) {
                         TerrainType? tileType = TileBaseToTerrainType(currentTile);
 
-                    if (tileType.HasValue)
-                        cellDicts[position] = new GridCell(position, tileType.Value);
+                        if (tileType.HasValue)
+                            cellDicts[position] = new GridCell(position, tileType.Value);
                     }
                 }
 
