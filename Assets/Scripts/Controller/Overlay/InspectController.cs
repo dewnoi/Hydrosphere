@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 using Hydrosphere.Weather;
+using Hydrosphere.Weather.Rain;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,6 +23,9 @@ namespace Hydrosphere.Controller
         // Reusable hashset, used in showall mode.
         private readonly HashSet<Vector3Int> _showAllPositionsBuffer = new HashSet<Vector3Int>();
 
+        // Status panels shown in the top-left. add a new system in Awake by adding one line.
+        private readonly List<IInspectPanel> _panels = new List<IInspectPanel>();
+
         public static InspectController Instance { get; private set; }
         public static bool IsActive { get; private set; }
 
@@ -38,6 +42,11 @@ namespace Hydrosphere.Controller
             base.Awake();
             Instance = this;
             IsActive = _isActive;
+
+            // Order matter.
+            _panels.Add(new WeatherInspectPanel());
+            _panels.Add(new RainInspectPanel());
+            _panels.Add(new WaterBalanceInspectPanel());
         }
 
         private void SetActive(bool active)
@@ -137,36 +146,23 @@ namespace Hydrosphere.Controller
             }
 
             // Render this last.
-            DrawWeatherPanel();
+            DrawInfoPanels();
         }
 
-        // Weather data.
-        private void DrawWeatherPanel()
+        private void DrawInfoPanels()
         {
-            if (WeatherManager.Instance == null) return;
+            const float offsetX = 10f;
+            const float panelWidth = 260f;
+            const float panelPadding = 6f;
+            float lastY = 10f;
 
-            WeatherManager weather = WeatherManager.Instance;
+            foreach (IInspectPanel panel in _panels)
+            {
+                if (!panel.IsAvailable) continue;
 
-            float relativeHumidityPercent = weather.MaxAirCapacity > 0f
-                ? Mathf.Clamp01(weather.AirMoisture / weather.MaxAirCapacity) * 100f
-                : 0f;
-
-            float waterInCells = weather.CalculateTotalCellWaterVolume();
-            float totalWaterInSystem = waterInCells + weather.AirMoisture;
-
-            const float width = 260f;
-            const float height = 160f;
-            Rect panelRect = new Rect(10f, 10f, width, height);
-
-            GUI.Box(panelRect, "");
-            GUILayout.BeginArea(panelRect);
-            GUILayout.Label("  <b>Weather</b>");
-            GUILayout.Label($"  Temperature: {weather.Temperature:0.0} C");
-            GUILayout.Label($"  Air Moisture: {weather.AirMoisture:0.00} m3 ({relativeHumidityPercent:0.0}% RH)");
-            GUILayout.Label($"  Last tick evaporated: {weather.LastEvaporationDepthMeters * 1000f:0.00} mm depth");
-            GUILayout.Label($"  Water still in cells: {waterInCells:0.00} m3");
-            GUILayout.Label($"  Total water (should stay constant): {totalWaterInSystem:0.00} m3");
-            GUILayout.EndArea();
+                panel.Draw(new Rect(offsetX, lastY, panelWidth, panel.Height));
+                lastY += panel.Height + panelPadding;
+            }
         }
 
         private static GUIStyle _centeredLabelStyle;

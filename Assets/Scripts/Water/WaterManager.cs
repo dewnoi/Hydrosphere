@@ -164,9 +164,6 @@ namespace Hydrosphere.Water
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
             }
-<<<<<<< HEAD
-        } 
-=======
 
             return removed;
         }
@@ -198,7 +195,5 @@ namespace Hydrosphere.Water
             amount = 0f; // Default value when not found
             return false;
         }
-        
->>>>>>> origin/dev
     }
 }
