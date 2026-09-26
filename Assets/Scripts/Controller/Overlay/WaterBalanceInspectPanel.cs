@@ -10,10 +10,10 @@ namespace Hydrosphere.Controller
      */
     public class WaterBalanceInspectPanel : IInspectPanel
     {
-        private const float k_Height = 100f;
+        private const int k_LineCount = 5;
 
         public bool IsAvailable => WeatherManager.Instance != null;
-        public float Height => k_Height;
+        public int LineCount => k_LineCount;
 
         public void Draw(Rect area)
         {

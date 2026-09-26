@@ -12,8 +12,8 @@ namespace Hydrosphere.Utility
         // If the manager does not exist, UnAvailable, InspectMode does not show this.
         bool IsAvailable { get; }
 
-        // Panel box height
-        float Height { get; }
+        // Number of label line of GUI
+        int LineCount { get; }
 
         // Contract Method, draw here.
         void Draw(Rect area);

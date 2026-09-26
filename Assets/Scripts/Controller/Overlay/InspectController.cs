@@ -1,8 +1,8 @@
-using System.Collections.Generic;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 using Hydrosphere.Weather;
 using Hydrosphere.Weather.Rain;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -154,14 +154,23 @@ namespace Hydrosphere.Controller
             const float offsetX = 10f;
             const float panelWidth = 260f;
             const float panelPadding = 6f;
+            const float panelBorderGap = 10f;
             float lastY = 10f;
+
+            // Read device actually renders a instead of using constants.
+            float lineHeight = GUI.skin.label.lineHeight;
+            // some skin top != bottom
+            float lineGap = Mathf.Max(GUI.skin.label.margin.top, GUI.skin.label.margin.bottom);
 
             foreach (IInspectPanel panel in _panels)
             {
                 if (!panel.IsAvailable) continue;
 
-                panel.Draw(new Rect(offsetX, lastY, panelWidth, panel.Height));
-                lastY += panel.Height + panelPadding;
+                // (Line x lineHeight) + ( Line x (2 x lineGap) ) + panelBorderGap.
+                // lineGap is x2 since it have to add to top and bottom.
+                float height = panel.LineCount * GUI.skin.label.lineHeight + panel.LineCount * 2 * lineGap + panelBorderGap;
+                panel.Draw(new Rect(offsetX, lastY, panelWidth, height));
+                lastY += height + panelPadding;
             }
         }
 

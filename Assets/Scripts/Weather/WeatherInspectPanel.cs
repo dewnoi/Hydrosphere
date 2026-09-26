@@ -6,10 +6,10 @@ namespace Hydrosphere.Weather
     // Weather Status panel for InspectMode.
     public class WeatherInspectPanel : IInspectPanel
     {
-        private const float k_Height = 150f;
+        private const int k_LineCount = 6;
 
         public bool IsAvailable => WeatherManager.Instance != null;
-        public float Height => k_Height;
+        public int LineCount => k_LineCount;
 
         public void Draw(Rect area)
         {
