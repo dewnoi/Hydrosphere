@@ -55,11 +55,11 @@ public class TimeManager : MonoBehaviour {
             OnMinuteChanged?.Invoke();
 
             if (Minute >= k_MinuteInHour){
-                Hour += (int) (k_MinuteInHour / 60) ;
+                Hour += (int) (Minute / k_MinuteInHour) ;
                 Minute %= 60;
 
                 if (Hour >= k_HourInDay){
-                    Day += (int) (Hour / 24) ;
+                    Day += (int) (Hour / k_HourInDay) ;
                     Hour %= k_HourInDay;
                     OnDayChanged?.Invoke();
                 }
