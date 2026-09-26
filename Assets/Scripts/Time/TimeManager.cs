@@ -9,7 +9,6 @@ public class TimeManager : MonoBehaviour {
     public const int k_DayInMonth = 30;
 
     public static TimeManager Instance { get; private set; }
-    
     // Events. Might also add some other date signal if needed; day/night for example
     public event Action OnDayChanged; 
     public event Action OnMinuteChanged;
@@ -21,7 +20,6 @@ public class TimeManager : MonoBehaviour {
     public static int Hour { get; private set;}= 12; 
 
     [Header("Time multipliers")]
-
     [SerializeField] private int _fastForwardMultiplier = 4; 
     [SerializeField] private int _superFastForwardMultiplier = 20;
     [SerializeField] private float _gameMinuteInWorldSecond = 1f; 
@@ -79,7 +77,6 @@ public class TimeManager : MonoBehaviour {
 
 
     [ContextMenu("Trigger Fast Forward")]
-
     public void TriggerFastForward(){ 
         _isFastForward = !_isFastForward; 
         if (_isFastForward) _isSuperFastForward = false;
