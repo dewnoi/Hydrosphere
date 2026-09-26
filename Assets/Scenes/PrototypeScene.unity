@@ -842,6 +842,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 908934575}
+  _camera: {fileID: 0}
   _testSize: {x: 1, y: 1}
   _demoSprite: {fileID: 9119526668327078243, guid: add2c2639e6587e458b74335bbac82ac, type: 3}
   WaterManager: {fileID: 160312119}
@@ -871,7 +872,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1119397951}
   - component: {fileID: 1119397953}
-  - component: {fileID: 1119397952}
   m_Layer: 0
   m_Name: Weather Manager
   m_TagString: Untagged
@@ -894,18 +894,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 232311121}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1119397952
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1119397950}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f6dbc0482120604d9697e80c3a5fa52, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.WeatherDebugHUD
 --- !u!114 &1119397953
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -970,15 +958,16 @@ MonoBehaviour:
   _waterTilemap: {fileID: 1601392699}
   _gridTilemap: {fileID: 1601392700}
   _waterTiles:
-  - {fileID: 11400000, guid: cdf6d69cc19b5f1a6ad4d7414f4f0687, type: 2}
-  - {fileID: 11400000, guid: 1fd3fa2666e6f68d99eecc03ba65d08f, type: 2}
-  - {fileID: 11400000, guid: 2e09e2378a3444f0d840eec59b8f2114, type: 2}
-  - {fileID: 11400000, guid: 6992712c0350b1a4f931001d2b4805a4, type: 2}
-  - {fileID: 11400000, guid: 71d1d6380f3625c04ae13913dbd47dba, type: 2}
-  _clayTile: {fileID: 11400000, guid: 13f02b085bcf87ddeab7a369a3da65d8, type: 2}
-  _loamTile: {fileID: 11400000, guid: 13f02b085bcf87ddeab7a369a3da65d8, type: 2}
-  _sandyTile: {fileID: 11400000, guid: 0aa9a48ca406843609d96487b10e75d2, type: 2}
-  _concreteTile: {fileID: 11400000, guid: 6633ce438b4d2dbc8adb4f8095bfdcf3, type: 2}
+  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
+  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
+  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
+  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
+  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
+  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
+  _clayTile: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
+  _loamTile: {fileID: 11400000, guid: bd0980b64909d404baaa89a1b526297a, type: 2}
+  _sandyTile: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
+  _concreteTile: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
   WaterManager: {fileID: 160312119}
 --- !u!1001 &1317820671
 PrefabInstance:
@@ -1657,9 +1646,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
   _camera: {fileID: 0}
+  _gridManager: {fileID: 0}
   _scrollSensitivity: 20
   _minZoom: 2
   _maxZoom: 15
+  _panPadding: 5
 --- !u!114 &2104811641
 MonoBehaviour:
   m_ObjectHideFlags: 0

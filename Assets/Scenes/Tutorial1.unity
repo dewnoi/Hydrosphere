@@ -275,9 +275,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
   _camera: {fileID: 0}
+  _gridManager: {fileID: 0}
   _scrollSensitivity: 1
   _minZoom: 2
   _maxZoom: 15
+  _panPadding: 5
 --- !u!1 &1137452450
 GameObject:
   m_ObjectHideFlags: 0
@@ -287,7 +289,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1137452452}
-  - component: {fileID: 1137452451}
   m_Layer: 0
   m_Name: WorldTestGenerator
   m_TagString: Untagged
@@ -295,18 +296,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1137452451
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1137452450}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 81659f91bb3904f4cacff4971cca162d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldTestGenerator
 --- !u!4 &1137452452
 Transform:
   m_ObjectHideFlags: 0
@@ -327,6 +316,39 @@ Grid:
   m_CorrespondingSourceObject: {fileID: 454855274766927109, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
   m_PrefabInstance: {fileID: 2381829773882846693}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1302159093 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7461683402826638014, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+  m_PrefabInstance: {fileID: 1688106415}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1302159096 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3558698436825116895, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+  m_PrefabInstance: {fileID: 1688106415}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302159093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GridManager
+--- !u!114 &1302159097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302159093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15fcdb9cc560ad343a1a0db70fa3ff50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Controller.GridDebugRenderer
+  _gridManager: {fileID: 1302159096}
+  _gridColor: {r: 1, g: 1, b: 0, a: 0.35}
+  _showGrid: 1
+  _cellPadding: 2
+  _lineWidth: 2
 --- !u!1001 &1688106415
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -462,7 +484,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7461683402826638014, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1302159097}
   m_SourcePrefab: {fileID: 100100000, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
 --- !u!1839735485 &1710503386 stripped
 Tilemap:
@@ -477,14 +502,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 333041056997667190, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
-      propertyPath: m_TileAnchor.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 333041056997667190, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
-      propertyPath: m_TileAnchor.y
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 1212412659710156746, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -508,14 +525,6 @@ PrefabInstance:
     - target: {fileID: 2977630419715465944, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Name
       value: World tiles
-      objectReference: {fileID: 0}
-    - target: {fileID: 4636186254823753990, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
-      propertyPath: m_TileAnchor.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4636186254823753990, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
-      propertyPath: m_TileAnchor.y
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6231996044226195928, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Mode
