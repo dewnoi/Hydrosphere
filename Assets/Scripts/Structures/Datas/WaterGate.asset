@@ -22,6 +22,4 @@ MonoBehaviour:
   - Type: 2
     Amount: 2
   OutputType: 0
-  Inputs:
-  - Type: 0
-    Amount: 0
+  Inputs: []
