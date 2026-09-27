@@ -50,17 +50,19 @@ namespace Hydrosphere.Calendar
         }
 
         public void ResetTime(){ 
-            Day = _startDate; 
-            Hour = _startHour; 
-            Minute = _startMinute; 
+            Day = Mathf.Max(0, _startDate); 
+            Hour = Mathf.Max(0, _startHour); 
+            Minute = Mathf.Max(0, _startMinute); 
 
             OnMinuteChanged?.Invoke();
             OnHourChanged?.Invoke();
-            OnDayChanged?.Invoke()
+            OnDayChanged?.Invoke();
         }
 
         public void SetTimeTo(int day, int hour, int minute){
-            
+            if (day < 0 || hour < 0 || minute < 0) 
+                return;
+
             _startDate = day; 
             _startHour = hour; 
             _startMinute = minute; 
@@ -87,13 +89,14 @@ namespace Hydrosphere.Calendar
                     isUpdateHour = true; 
                     Hour += (int) (Minute / k_MinuteInHour) ;
                     Minute %= k_MinuteInHour;
+                }
 
-                    if (Hour >= k_HourInDay){
+                if (Hour >= k_HourInDay){
                         isUpdateDay = true; 
                         Day += (int) (Hour / k_HourInDay) ;
                         Hour %= k_HourInDay;
-                    }
                 }
+
 
                 // Notice the subscriber.
                 OnMinuteChanged?.Invoke();
