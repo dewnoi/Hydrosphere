@@ -22,6 +22,7 @@ namespace Hydrosphere.Calendar
         [SerializeField] private int _startMinute = 0; 
 
         public static TimeManager Instance { get; private set; }
+        
         // Events. Might also add some other date signal if needed; day/night for example
         public event Action OnDayChanged; 
         public event Action OnMinuteChanged;
@@ -48,11 +49,14 @@ namespace Hydrosphere.Calendar
             ResetTime(); 
         }
 
-        private void ResetTime(){ 
+        public void ResetTime(){ 
             Day = _startDate; 
-            Minute = _startMinute; 
             Hour = _startHour; 
+            Minute = _startMinute; 
 
+            OnMinuteChanged?.Invoke();
+            OnHourChanged?.Invoke();
+            OnDayChanged?.Invoke()
         }
 
         public void SetTimeTo(int day, int hour, int minute){
