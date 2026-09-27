@@ -1868,6 +1868,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 348122458816230987, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: StartDate
       value: 2
