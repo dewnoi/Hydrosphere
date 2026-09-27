@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,6 +8,16 @@ using Hydrosphere.Utility;
 
 namespace Hydrosphere.Tilemaps
 {
+    // Both tile variants of one soil type. Grass is a surface cover, not a soil type:
+    // Surface = original generated ground (grass), Exposed = bare soil (dug, filled, or buried).
+    [System.Serializable]
+    public struct TerrainTiles
+    {
+        public TerrainType Type;
+        public TileBase Surface;
+        public TileBase Exposed;
+    }
+
     // Job list and display name for UI
     public class TileManager : MonoBehaviour
     {
@@ -19,47 +30,66 @@ namespace Hydrosphere.Tilemaps
         // tile data
         [Header("Tile References")]
         [SerializeField] private List<TileBase> _waterTiles;
-        [SerializeField] private TileBase _clayTile;
-        [SerializeField] private TileBase _loamTile;
-        [SerializeField] private TileBase _sandyTile;
-        [SerializeField] private TileBase _concreteTile;
+        [SerializeField] private TerrainTiles[] _terrainTiles;
 
         public WaterManager WaterManager;
         public TerrainRenderer TerrainRenderer;
 
+        // Raised whenever blocks are added to or removed from a column.
+        public event Action<Vector2Int> ColumnChanged;
+
+        // Single source of truth for elevation bounds — other scripts read these instead of keeping their own constants
+        public int MinElevation => k_MinElevation;
+        public int MaxElevation => k_MaxElevation;
+
         public List<TileBase> WaterTiles => _waterTiles;
-        public TileBase ClayTile => _clayTile;
-        public TileBase LoamTile => _loamTile;
-        public TileBase SandyTile => _sandyTile;
-        public TileBase ConcreteTile => _concreteTile;
+
+        // Kept for existing callers — return the Surface variant
+        public TileBase ClayTile => GetTerrainTile(TerrainType.Clay, true);
+        public TileBase LoamTile => GetTerrainTile(TerrainType.Loam, true);
+        public TileBase SandyTile => GetTerrainTile(TerrainType.Sandy, true);
+        public TileBase ConcreteTile => GetTerrainTile(TerrainType.Concrete, true);
 
         // Grid Functions
-        private TileBase TerrainTypeToTileBase(TerrainType terrain)
-        {
-            TileBase tile = terrain switch
-            {
-                TerrainType.Clay => ClayTile,
-                TerrainType.Loam => LoamTile,
-                TerrainType.Sandy => SandyTile,
-                TerrainType.Concrete => ConcreteTile,
-                _ => null
-            };
 
-            return tile;
+        // Returns the tile for a soil type. Falls back to the other variant if one is unassigned.
+        public TileBase GetTerrainTile(TerrainType terrain, bool surface)
+        {
+            foreach (TerrainTiles set in _terrainTiles)
+            {
+                if (set.Type != terrain) continue;
+                if (surface) return set.Surface != null ? set.Surface : set.Exposed;
+                return set.Exposed != null ? set.Exposed : set.Surface;
+            }
+            return null;
         }
 
         private TerrainType? TileBaseToTerrainType(TileBase tile)
         {
-            TerrainType? terrain = tile switch
-            {
-                var t when t == ClayTile => TerrainType.Clay,
-                var t when t == LoamTile => TerrainType.Loam,
-                var t when t == SandyTile => TerrainType.Sandy,
-                var t when t == ConcreteTile => TerrainType.Concrete,
-                _ => null
-            };
-            return terrain;
+            if (tile == null) return null;
+
+            foreach (TerrainTiles set in _terrainTiles)
+                if (tile == set.Surface || tile == set.Exposed)
+                    return set.Type;
+
+            return null;
         }
+
+        // True if the tile at this position is a Surface (grass) variant.
+        public bool IsSurfaceTile(Vector3Int position)
+        {
+            TileBase tile = _gridTilemap.GetTile(position);
+            if (tile == null) return false;
+
+            foreach (TerrainTiles set in _terrainTiles)
+                if (tile == set.Surface && set.Surface != set.Exposed)
+                    return true;
+
+            return false;
+        }
+
+        private void RaiseColumnChanged(Vector3Int position)
+            => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));
 
         public Dictionary<Vector3Int, GridCell> GetAllGridCells()
         {
@@ -84,16 +114,19 @@ namespace Hydrosphere.Tilemaps
             return cellDicts;
         }
 
-        public void AddGridTile(Vector3Int position, TerrainType gridType)
+        // Runtime placement. Defaults to bare soil — placed/filled ground has no grass.
+        public void AddGridTile(Vector3Int position, TerrainType gridType, bool surface = false)
         {
-            _gridTilemap.SetTile(position, TerrainTypeToTileBase(gridType));
-            WaterManager.TriggerWaterFlow();
+            _gridTilemap.SetTile(position, GetTerrainTile(gridType, surface));
+            RaiseColumnChanged(position);
+            WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
         public void RemoveGridTile(Vector3Int position)
         {
             _gridTilemap.SetTile(position, null);
-            WaterManager.TriggerWaterFlow();
+            RaiseColumnChanged(position);
+            WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
         // Water Functions
@@ -161,16 +194,18 @@ namespace Hydrosphere.Tilemaps
         {
             _waterTilemap.SetTile(position, null);
         }
-        
-        public bool TileExist(Vector3Int position){ 
+
+        public bool TileExist(Vector3Int position)
+        {
             return _waterTilemap.HasTile(position) || _gridTilemap.HasTile(position);
         }
-    
-        public bool HasWaterTile(Vector3Int position){
+
+        public bool HasWaterTile(Vector3Int position)
+        {
             return _waterTilemap.HasTile(position);
         }
 
-        // elevation 
+        // elevation
 
         public bool HasGridTile(Vector3Int position) => _gridTilemap.HasTile(position);
 
@@ -183,20 +218,30 @@ namespace Hydrosphere.Tilemaps
             return highest;
         }
 
+        // Removes the top block. z=0 is the floor and cannot be dug.
+        // The newly exposed block becomes bare soil, even if it was never re-rendered after generation.
         public bool ExcavateColumn(Vector2Int column)
         {
             int height = GetSurfaceHeight(column);
             if (height <= k_MinElevation) return false;
+
             RemoveGridTile(new Vector3Int(column.x, column.y, height));
+
+            Vector3Int newTop = new Vector3Int(column.x, column.y, height - 1);
+            TerrainType? terrain = GetTerrainAt(newTop);
+            if (terrain.HasValue)
+                _gridTilemap.SetTile(newTop, GetTerrainTile(terrain.Value, false)); // Variant only; terrain type unchanged, no event needed
+
             TerrainRenderer?.RenderColumn(column);
             return true;
         }
 
+        // Adds a bare-soil block on top. The old top gets buried and re-rendered as bare soil.
         public bool ElevateColumn(Vector2Int column, TerrainType terrain)
         {
             int height = GetSurfaceHeight(column);
             if (height >= k_MaxElevation) return false;
-            AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain);
+            AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain, surface: false);
             TerrainRenderer?.RenderColumn(column);
             return true;
         }
@@ -220,26 +265,27 @@ namespace Hydrosphere.Tilemaps
             return tile != null ? TileBaseToTerrainType(tile) : null;
         }
 
-        /// <summary>
-        /// Sets a grid tile without triggering water flow — safe to call outside
-        /// Play mode (WaterManager relies on coroutines, which only run while playing).
-        /// </summary>
-        public void SetGridTileEditModeSafe(Vector3Int position, TerrainType terrain)
+        // Sets a grid tile without triggering water flow — safe to call outside Play mode.
+        // Defaults to Surface because generators use this; the renderer turns blocks below the top into bare soil.
+        public void SetGridTileEditModeSafe(Vector3Int position, TerrainType terrain, bool surface = true)
         {
-            _gridTilemap.SetTile(position, TerrainTypeToTileBase(terrain));
+            _gridTilemap.SetTile(position, GetTerrainTile(terrain, surface));
+            RaiseColumnChanged(position);
         }
 
-        /// <summary>Removes a grid tile without triggering water flow — edit-mode safe.</summary>
+        // Removes a grid tile without triggering water flow — edit-mode safe.
         public void RemoveGridTileEditModeSafe(Vector3Int position)
         {
             _gridTilemap.SetTile(position, null);
+            RaiseColumnChanged(position);
         }
 
-        /// <summary>Removes a water tile directly — edit-mode safe (no coroutine involved).</summary>
+        // Removes a water tile directly — edit-mode safe (no coroutine involved).
         public void ClearWaterTileEditModeSafe(Vector3Int position)
         {
             _waterTilemap.SetTile(position, null);
         }
+
         public BoundsInt GridTilemapBounds()
         {
             _gridTilemap.CompressBounds();
@@ -251,7 +297,8 @@ namespace Hydrosphere.Tilemaps
             _waterTilemap.CompressBounds();
             return _waterTilemap.cellBounds;
         }
-        /// <summary>Sets a water tile directly by amount — edit-mode safe (no coroutine).</summary>
+
+        // Sets a water tile directly by amount — edit-mode safe (no coroutine).
         public void SetWaterTileEditModeSafe(Vector3Int position, float waterAmount = 1f)
         {
             UpdateWaterTile(position, waterAmount);

@@ -2,51 +2,45 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using Hydrosphere.Tilemaps;
 
-/// <summary>
-/// Renders terrain data from TileManager onto the Tilemap.
-/// Z-axis model: renders only the topmost grid tile per column.
-/// </summary>
 public class TerrainRenderer : MonoBehaviour
 {
-    /// <summary>World-unit Y offset applied per Z level, so higher columns visibly sit higher.</summary>
-    private const float k_HeightOffsetPerLevel = 0.1f;
-
     [SerializeField] private TileManager _tileManager;
     [SerializeField] private Tilemap _tilemap;
-    [SerializeField] private TileBase _clayTile;
-    [SerializeField] private TileBase _loamTile;
-    [SerializeField] private TileBase _sandyTile;
-    [SerializeField] private TileBase _concreteTile;
 
-    /// <summary>Renders one column: finds its topmost block and draws that block's terrain.</summary>
+    // Renders one column: draws every block from z=0 up to its surface height.
     public void RenderColumn(Vector2Int column)
     {
         int height = _tileManager.GetSurfaceHeight(column);
-        Vector3Int displayPos = new Vector3Int(column.x, column.y, 0);
 
         if (height < 0)
         {
-            _tilemap.SetTile(displayPos, null);
+            ClearColumnFrom(column, 0);
             return;
         }
 
-        TerrainType? terrain = _tileManager.GetTerrainAt(new Vector3Int(column.x, column.y, height));
-        _tilemap.SetTile(displayPos, terrain.HasValue ? GetSurfaceTile(terrain.Value) : null);
+        for (int z = 0; z <= height; z++)
+        {
+            Vector3Int displayPos = new Vector3Int(column.x, column.y, z);
+            TerrainType? terrain = _tileManager.GetTerrainAt(displayPos);
+            if (!terrain.HasValue) continue;
 
-        float heightOffset = height * k_HeightOffsetPerLevel;
-        _tilemap.SetTransformMatrix(displayPos, Matrix4x4.Translate(new Vector3(0f, heightOffset, 0f)));
+            bool useSurface = z == height && _tileManager.IsSurfaceTile(displayPos);
+            _tilemap.SetTile(displayPos, _tileManager.GetTerrainTile(terrain.Value, useSurface));
+        }
+
+        ClearColumnFrom(column, height + 1);
     }
 
-    private TileBase GetSurfaceTile(TerrainType terrain) => terrain switch
+    // Removes any leftover tiles above the given z — needed when a column shrinks (excavate).
+    private void ClearColumnFrom(Vector2Int column, int fromZ)
     {
-        TerrainType.Clay => _clayTile,
-        TerrainType.Loam => _loamTile,
-        TerrainType.Sandy => _sandyTile,
-        TerrainType.Concrete => _concreteTile,
-        _ => null
-    };
+        for (int z = fromZ; z <= _tileManager.MaxElevation; z++)
+        {
+            _tilemap.SetTile(new Vector3Int(column.x, column.y, z), null);
+        }
+    }
 
-    /// <summary>Renders every column that currently has at least one grid tile.</summary>
+    // Renders every column that currently has at least one grid tile.
     public void RenderAll()
     {
         foreach (Vector2Int column in _tileManager.GetAllGridColumns())
