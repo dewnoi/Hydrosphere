@@ -15,6 +15,8 @@ public class GridManager : MonoBehaviour
     private Dictionary<Vector3Int, GridCell> cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
     private readonly HashSet<Vector3Int> occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
     private readonly Dictionary<Vector3Int, GameObject> placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+    // Placeholder for elevation, just store that highest surface of each x, y
+    private readonly Dictionary<Vector2Int, int> surfaceLevels = new Dictionary<Vector2Int, int>();
 
     public TileManager TileManager;
     public static GridManager Instance { get; private set; }
@@ -25,6 +27,24 @@ public class GridManager : MonoBehaviour
     /// </summary>
     private void InitializeGrid(){
         cells = TileManager.GetAllGridCells();
+
+        surfaceLevels.Clear();
+        foreach (Vector3Int position in cells.Keys)
+            RaiseSurfaceLevel(position);
+    }
+
+    private void RaiseSurfaceLevel(Vector3Int position){
+        Vector2Int column = new Vector2Int(position.x, position.y);
+        if (!surfaceLevels.TryGetValue(column, out int level) || position.z > level)
+            surfaceLevels[column] = position.z;
+    }
+
+    // Remove may cause surface level change.
+    private void RefreshSurfaceLevel(Vector2Int column){
+        surfaceLevels.Remove(column);
+        foreach (Vector3Int position in cells.Keys)
+            if (position.x == column.x && position.y == column.y)
+                RaiseSurfaceLevel(position);
     }
     
     private void Awake(){
@@ -58,6 +78,7 @@ public class GridManager : MonoBehaviour
 
     public void PlaceGrid(Vector3Int position, TerrainType gridType) {
         cells[position] = new GridCell(position, gridType);
+        RaiseSurfaceLevel(position);
         TileManager.AddGridTile(position, gridType);
     }
 
@@ -66,6 +87,7 @@ public class GridManager : MonoBehaviour
         if (occupiedCells.Contains(position)) return false;
 
         cells.Remove(position);
+        RefreshSurfaceLevel(new Vector2Int(position.x, position.y));
         TileManager.RemoveGridTile(position);
         return true;
     }
@@ -126,10 +148,19 @@ public class GridManager : MonoBehaviour
         return new Vector2Int(cell3D.x, cell3D.y);
     }
 
-    //Grid to Screen (isometric)
+    // Ground is flat at this level for now. use for x y that doesnot process surface level
+    private const int k_GroundLevel = 0;
+    private const float k_LevelZOffset = 0.5f;
+
+    // Highest ground z in the x y column.
+    public int GetSurfaceLevel(Vector2Int column) => surfaceLevels.TryGetValue(column, out int level) ? level : k_GroundLevel;
+
     public Vector3 CellToWorld(Vector2Int cell){
-        Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 1);
-        return unityGrid.GetCellCenterWorld(cell3D);
+        // adding 0.5 to both moves it to the middle.
+        // We use Interpolated since if we use GetCellCenterWorld it will use z to calculate.
+        const float cellCenterOffset = 0.5f;
+        Vector3 localCenter = unityGrid.CellToLocalInterpolated(new Vector3(cell.x + cellCenterOffset, cell.y + cellCenterOffset, GetSurfaceLevel(cell) - k_LevelZOffset));
+        return unityGrid.LocalToWorld(localCenter);
     }
     private void OnDrawGizmos()
     {
@@ -159,6 +190,6 @@ public class GridManager : MonoBehaviour
     // returns the cell anchor (bottom vertex of the isometric diamond). you might need to adjust sprite's pivot since each came from different assets.
     public Vector3 GetStructurePlacementPosition(Vector2Int origin)
     {
-        return unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, 0));
+        return unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, GetSurfaceLevel(origin)));
     }
 }
