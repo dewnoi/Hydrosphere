@@ -35,6 +35,7 @@ namespace Hydrosphere.Structures
             base.Initialize(structureData, gridPosition);
             FitCollider();
             ApplyFlowLimiter();
+            SetFlowMultiplier(0f);
         }
 
         // adjust water flow rate.
