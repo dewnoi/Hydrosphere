@@ -1,41 +1,58 @@
 using UnityEngine;
 using Hydrosphere.Tilemaps;
 
-/// <summary>
-/// Test-only tool: fills a rectangular area with varied elevation so water
-/// flow has terrain to react to. Not a real world-gen system — just calls
-/// the existing ElevateColumn API repeatedly per column.
-/// </summary>
 public class WorldTestGenerator : MonoBehaviour
 {
+    public TerrainGenerator TerrainGenerator;
     [SerializeField] private TileManager _tileManager;
     [SerializeField] private TerrainType _terrain = TerrainType.Loam;
     [SerializeField] private int _minHeight = 0;
     [SerializeField] private int _maxHeight = 5;
 
-    /// <summary>Random height per column — good for messy, unpredictable terrain.</summary>
-    public void GenerateRandomArea(Vector2Int origin, Vector2Int size)
+    [Header("Edit Mode Area")]
+    [SerializeField] private Vector2Int _editModeOrigin = Vector2Int.zero;
+    [SerializeField] private Vector2Int _editModeSize = new Vector2Int(10, 10);
+
+    private void Awake()
     {
-        for (int x = 0; x < size.x; x++)
-        {
-            for (int y = 0; y < size.y; y++)
-            {
-                Vector2Int column = new Vector2Int(origin.x + x, origin.y + y);
-                int targetHeight = Random.Range(_minHeight, _maxHeight + 1);
-                BuildColumnTo(column, targetHeight);
-            }
-        }
+        if (TerrainGenerator == null)
+            TerrainGenerator = GetComponent<TerrainGenerator>();
     }
 
-    /// <summary>Height increases linearly along X — good for a clean visual staircase.</summary>
-    public void GenerateStaircaseArea(Vector2Int origin, Vector2Int size)
+    // Runtime (P key): same generation as edit mode, then one water flow update at the end.
+    public void GeneratePerlinArea(Vector2Int origin, Vector2Int size)
     {
+        GenerateArea(origin, size);
+        _tileManager.WaterManager?.TriggerWaterFlow();
+    }
+
+    [ContextMenu("Generate Perlin Terrain (Edit Mode)")]
+    public void GeneratePerlinAreaEditMode()
+    {
+        if (TerrainGenerator == null)
+            TerrainGenerator = GetComponent<TerrainGenerator>(); // Awake does not run in edit mode
+
+        GenerateArea(_editModeOrigin, _editModeSize);
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(_tileManager);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
+    }
+
+    // Shared by runtime and edit mode. Sets tiles directly (no per-block water flow),
+    // so every column is rebuilt exactly to its target height — higher or lower than before.
+    private void GenerateArea(Vector2Int origin, Vector2Int size)
+    {
+        TerrainGenerator.Initialize(); // New seed each generate when Randomize Seed is on
+
         for (int x = 0; x < size.x; x++)
         {
-            int targetHeight = Mathf.Clamp(x, _minHeight, _maxHeight);
             for (int y = 0; y < size.y; y++)
             {
                 Vector2Int column = new Vector2Int(origin.x + x, origin.y + y);
+                float rawHeight = TerrainGenerator.GetHeightAtPosition(column.x, column.y);
+                int targetHeight = Mathf.Clamp(Mathf.RoundToInt(rawHeight), _minHeight, _maxHeight);
                 BuildColumnTo(column, targetHeight);
             }
         }
@@ -43,51 +60,18 @@ public class WorldTestGenerator : MonoBehaviour
 
     private void BuildColumnTo(Vector2Int column, int targetHeight)
     {
+        // Remove anything above the target left over from a previous, taller column
         int currentHeight = _tileManager.GetSurfaceHeight(column);
-        while (currentHeight < targetHeight)
-        {
-            if (!_tileManager.ElevateColumn(column, _terrain)) break; // hit k_MaxElevation
-            currentHeight++;
-        }
-    }
-    [ContextMenu("Generate Staircase (Edit Mode)")]
-    public void GenerateStaircaseAreaEditMode()
-    {
-        BuildAreaEditMode(isStaircase: true);
+        for (int z = currentHeight; z > targetHeight; z--)
+            _tileManager.RemoveGridTileEditModeSafe(new Vector3Int(column.x, column.y, z));
+
+        // Fill every layer as Surface (grass); the renderer turns everything below the top into bare soil
+        for (int z = 0; z <= targetHeight; z++)
+            _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, surface: true);
+
+        _tileManager.TerrainRenderer?.RenderColumn(column);
     }
 
-    [ContextMenu("Generate Random Terrain (Edit Mode)")]
-    public void GenerateRandomAreaEditMode()
-    {
-        BuildAreaEditMode(isStaircase: false);
-    }
-
-    private void BuildAreaEditMode(bool isStaircase)
-    {
-        Vector2Int origin = Vector2Int.zero;
-        Vector2Int size = new Vector2Int(10, 10);
-
-        for (int x = 0; x < size.x; x++)
-        {
-            int targetHeight = isStaircase
-                ? Mathf.Clamp(x, _minHeight, _maxHeight)
-                : Random.Range(_minHeight, _maxHeight + 1);
-
-            for (int y = 0; y < size.y; y++)
-            {
-                Vector2Int column = new Vector2Int(origin.x + x, origin.y + y);
-                for (int z = 0; z <= targetHeight; z++)
-                {
-                    _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain);
-                }
-            }
-        }
-
-#if UNITY_EDITOR
-        UnityEditor.EditorUtility.SetDirty(_tileManager);
-        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
-#endif
-    }
     [ContextMenu("Clear All Tiles (Edit Mode)")]
     public void ClearAllTilesEditMode()
     {
@@ -110,6 +94,7 @@ public class WorldTestGenerator : MonoBehaviour
                 _tileManager.RemoveGridTileEditModeSafe(position);
         }
     }
+
     [Header("Water (Edit Mode)")]
     [SerializeField] private Vector2Int _waterOrigin = new Vector2Int(3, 3);
     [SerializeField] private Vector2Int _waterSize = new Vector2Int(3, 3);
