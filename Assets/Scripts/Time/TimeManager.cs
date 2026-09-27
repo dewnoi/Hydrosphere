@@ -39,15 +39,26 @@ namespace Hydrosphere.Calendar
         private float _timer;
 
         void Awake() {
-            Day = _startDate; 
-            Minute = _startMinute; 
-            Hour = _startHour; 
             // Standard Singleton setup
             if (Instance != null && Instance != this) {
                 Destroy(gameObject);
                 return;
             }
             Instance = this;
+            ResetTime(); 
+        }
+
+        private void ResetTime(){ 
+            Day = _startDate; 
+            Minute = _startMinute; 
+            Hour = _startHour; 
+
+        }
+
+        public void SetTimeTo(int day, int hour, int minute){
+            Day = day; 
+            Hour = hour; 
+            Minute = minute;            
         }
 
         void Start(){ 
