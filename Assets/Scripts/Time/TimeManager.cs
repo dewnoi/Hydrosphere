@@ -56,9 +56,12 @@ namespace Hydrosphere.Calendar
         }
 
         public void SetTimeTo(int day, int hour, int minute){
-            Day = day; 
-            Hour = hour; 
-            Minute = minute;            
+            
+            _startDate = day; 
+            _startHour = hour; 
+            _startMinute = minute; 
+            
+            ResetTime();
         }
 
         void Start(){ 
