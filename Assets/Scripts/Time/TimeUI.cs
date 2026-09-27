@@ -11,7 +11,7 @@ namespace Hydrosphere.Calendar
                 TimeManager.Instance.OnMinuteChanged += UpdateTime;
                 UpdateTime();
             } else {
-                Debug.LogError("TimeManager instance not found in the scene!");
+                Debug.LogError("[TimeUI] TimeManager instance not found in the scene!");
             }
         }
 

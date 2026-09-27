@@ -61,7 +61,10 @@ namespace Hydrosphere.Calendar
 
         public void SetTimeTo(int day, int hour, int minute){
             if (day < 0 || hour < 0 || minute < 0) 
-                return;
+            {
+                Debug.LogError("[TimeManager] Can't set time using negative value.");
+                return ; 
+            }
 
             _startDate = day; 
             _startHour = hour; 
