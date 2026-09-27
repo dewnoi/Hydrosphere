@@ -1,30 +1,29 @@
 using UnityEngine;
-using TMPro;
+using UnityEngine.UI;
 
-public class TimeUI : MonoBehaviour {
-    public TextMeshProUGUI timeText; 
+namespace Hydrosphere.Calendar
+{
+    public class TimeUI : MonoBehaviour {
+        [SerializeField] Text _timeText; 
 
-
-    private void Start() {
-        if (TimeManager.Instance != null) {
-            TimeManager.Instance.OnMinuteChanged += UpdateTime;
-            TimeManager.Instance.OnHourChanged += UpdateTime; 
-            
-            UpdateTime();
-        } else {
-            Debug.LogError("TimeManager instance not found in the scene!");
+        private void Start() {
+            if (TimeManager.Instance != null) {
+                TimeManager.Instance.OnMinuteChanged += UpdateTime;
+                UpdateTime();
+            } else {
+                Debug.LogError("TimeManager instance not found in the scene!");
+            }
         }
-    }
 
-    private void OnDisable(){
-        if (TimeManager.Instance != null){
-                TimeManager.Instance.OnMinuteChanged -= UpdateTime;
-                TimeManager.Instance.OnHourChanged -= UpdateTime; 
+        private void OnDisable(){
+            if (TimeManager.Instance != null){
+                    TimeManager.Instance.OnMinuteChanged -= UpdateTime;
+            }
         }
-    }
 
-    private void UpdateTime(){
-        if (TimeManager.Instance)
-            timeText.text = $"<b>Day {TimeManager.Day:00}</b>\n{TimeManager.Hour:00}:{TimeManager.Minute:00}";
+        private void UpdateTime(){
+            if (TimeManager.Instance)
+                _timeText.text = $"<b>Day {TimeManager.Day:00}</b> {TimeManager.Hour:00}:{TimeManager.Minute:00}";
+        }
     }
 }
