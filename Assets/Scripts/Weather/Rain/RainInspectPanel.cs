@@ -6,7 +6,7 @@ namespace Hydrosphere.Weather.Rain
     // Rain Status panel for InspectMode.
     public class RainInspectPanel : IInspectPanel
     {
-        private const int k_LineCount = 4;
+        private const int k_LineCount = 3;
 
         public bool IsAvailable => RainManager.Instance != null;
         public int LineCount => k_LineCount;
@@ -35,7 +35,6 @@ namespace Hydrosphere.Weather.Rain
             }
 
             GUILayout.Label($"  Rainfall total: {rain.TotalRainfallDepth:0.0} mm");
-            GUILayout.Label($"  Unrouted (on ground): {rain.UnroutedWaterVolume:0.00} m3");
             GUILayout.EndArea();
         }
     }
