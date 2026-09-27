@@ -158,7 +158,8 @@ public class GridManager : MonoBehaviour
     public Vector3 CellToWorld(Vector2Int cell){
         // adding 0.5 to both moves it to the middle.
         // We use Interpolated since if we use GetCellCenterWorld it will use z to calculate.
-        Vector3 localCenter = unityGrid.CellToLocalInterpolated(new Vector3(cell.x + 0.5f, cell.y + 0.5f, GetSurfaceLevel(cell) - k_LevelZOffset));
+        float cellCenterOffset = 0.5f;
+        Vector3 localCenter = unityGrid.CellToLocalInterpolated(new Vector3(cell.x + cellCenterOffset, cell.y + cellCenterOffset, GetSurfaceLevel(cell) - k_LevelZOffset));
         return unityGrid.LocalToWorld(localCenter);
     }
     private void OnDrawGizmos()
