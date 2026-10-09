@@ -8737,9 +8737,9 @@ Tilemap:
   m_AnimatedTiles: {}
   m_TileAssetArray:
   - m_RefCount: 85
-    m_Data: {fileID: 11400000, guid: 13f02b085bcf87ddeab7a369a3da65d8, type: 2}
+    m_Data: {fileID: 11400000, guid: bd0980b64909d404baaa89a1b526297a, type: 2}
   - m_RefCount: 749
-    m_Data: {fileID: 11400000, guid: ced922a83fdf5f660aac1b5c4d72ac00, type: 2}
+    m_Data: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
   m_TileSpriteArray:
   - m_RefCount: 85
     m_Data: {fileID: 9119526668327078243, guid: add2c2639e6587e458b74335bbac82ac, type: 3}
@@ -9095,16 +9095,12 @@ MonoBehaviour:
   _waterTilemap: {fileID: 1064103954}
   _gridTilemap: {fileID: 959140531}
   _waterTiles:
-  - {fileID: 11400000, guid: f13cfc712d2228dd1b05f7144f7d61cb, type: 2}
-  - {fileID: 11400000, guid: cdf6d69cc19b5f1a6ad4d7414f4f0687, type: 2}
-  - {fileID: 11400000, guid: 1fd3fa2666e6f68d99eecc03ba65d08f, type: 2}
-  - {fileID: 11400000, guid: 2e09e2378a3444f0d840eec59b8f2114, type: 2}
-  - {fileID: 11400000, guid: 6992712c0350b1a4f931001d2b4805a4, type: 2}
-  - {fileID: 11400000, guid: 71d1d6380f3625c04ae13913dbd47dba, type: 2}
-  _terrainTiles:
-  - Type: 1
-    Surface: {fileID: 11400000, guid: 13f02b085bcf87ddeab7a369a3da65d8, type: 2}
-    Exposed: {fileID: 11400000, guid: ced922a83fdf5f660aac1b5c4d72ac00, type: 2}
+  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
+  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
+  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
+  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
+  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
+  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
   WaterManager: {fileID: 687701960}
   TerrainRenderer: {fileID: 1319556960}
 --- !u!4 &1260394154
