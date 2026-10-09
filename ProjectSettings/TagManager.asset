@@ -56,6 +56,9 @@ TagManager:
   - name: Labor Layer
     uniqueID: 695532937
     locked: 0
+  - name: Weather Layer
+    uniqueID: 2708473321
+    locked: 0
   - name: UI Layer
     uniqueID: 1701483363
     locked: 0

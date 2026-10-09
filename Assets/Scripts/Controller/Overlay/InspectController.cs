@@ -1,0 +1,200 @@
+using Hydrosphere.Utility;
+using Hydrosphere.Water;
+using Hydrosphere.Weather;
+using Hydrosphere.Weather.Rain;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Hydrosphere.Controller
+{
+    /*  This Mode is for inspect information of certain type of object and cells
+     *  Press I to toggle - independent of GameModeManager, since this is a read-only
+     *  overlay (no clicks consumed), so it can stay on in parallel with Build/GridTest/None :
+     *  Water cell will show waterAmount
+     *  Normal cell e.g. dirt, will show water and capacity, but we'll leave it for now.
+     *  After Implmenting Weather Controller or Manager, this will also show the temperature, water in air etc.
+    */
+    public class InspectController : GridInteractionController
+    {
+        private bool _isActive = false;
+        private bool _showAll = false;
+
+        // Reusable hashset, used in showall mode.
+        private readonly HashSet<Vector3Int> _showAllPositionsBuffer = new HashSet<Vector3Int>();
+
+        // Status panels shown in the top-left. add a new system in Awake by adding one line.
+        private readonly List<IInspectPanel> _panels = new List<IInspectPanel>();
+
+        public static InspectController Instance { get; private set; }
+        public static bool IsActive { get; private set; }
+
+        // auto-creates itself on scene load, same pattern as GameModeManager/PlacementController
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void CreateInstance()
+        {
+            if (Instance == null)
+                new GameObject("InspectController").AddComponent<InspectController>();
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Instance = this;
+            IsActive = _isActive;
+
+            // Order matter.
+            _panels.Add(new WeatherInspectPanel());
+            _panels.Add(new RainInspectPanel());
+            _panels.Add(new WaterBalanceInspectPanel());
+        }
+
+        private void SetActive(bool active)
+        {
+            _isActive = active;
+            IsActive = active;
+        }
+
+        private void Update()
+        {
+            if (Keyboard.current == null) return;
+
+            // I toggles the overlay.
+            if (Keyboard.current[Keybinds.ToggleInspectMode].wasPressedThisFrame)
+            {
+                SetActive(!_isActive);
+
+                if (!_isActive)
+                {
+                    if (GameModeManager.Instance)
+                        Time.timeScale = GameModeManager.Instance.IsAnyModeActive ? 0f : 1f;
+                }
+
+            }
+
+            if (!_isActive) return;
+
+            // A toggle between show every cell and single cell.
+            if (Keyboard.current[Keybinds.ToggleShowAllCells].wasPressedThisFrame)
+            {
+                _showAll = !_showAll;
+            }
+
+            // Space toggle timescale 1 and 0
+            if (Keyboard.current[Keybinds.ToggleTimeScale].wasPressedThisFrame)
+            {
+                Time.timeScale = Mathf.Approximately(Time.timeScale, 0f) ? 1f : 0f;
+            }
+
+        }
+
+        private float GetCellQuickInfo( Vector3Int position )
+        {
+            /* This method will get the interest data according to cell type.
+             * We have to seperate waterCell from terrainType since it label as NONE.
+             */
+            WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
+            if (waterCell != null) return waterCell.GetWaterAmount();
+
+            float ret = -1f;
+            if (!_gridManager.TryGetCell(position, out GridCell cell)) return ret;
+
+            // Wait for cells properties.
+            switch (cell.Terrain)
+            {
+                case TerrainType.Clay:
+                    break;
+                case TerrainType.Loam:
+                    break;
+                case TerrainType.Sandy:
+                    break;
+                case TerrainType.Concrete:
+                    break;
+            }
+            return ret;
+        }
+
+        private void OnGUI()
+        {
+            if (!_isActive || _gridManager == null || _camera == null || WaterManager.Instance == null) return;
+
+            if (_showAll)
+            {
+                // Clear old set.
+                _showAllPositionsBuffer.Clear();
+                // Combine every cells, keep it in HashSet which we use for iteraion later.
+                foreach (WaterCell waterCell in WaterManager.Instance.AllWaterCells)
+                    _showAllPositionsBuffer.Add(waterCell.GetPosition());
+                foreach (GridCell gridCell in _gridManager.GetAllCells())
+                    _showAllPositionsBuffer.Add(gridCell.Position);
+
+                foreach (Vector3Int position in _showAllPositionsBuffer)
+                {
+                    float quickData = GetCellQuickInfo(position);
+                    if (quickData >= 0)
+                        DrawCellLabel(new Vector2Int(position.x, position.y), $"{quickData:0.00}");
+                }
+            }
+
+            if (Mouse.current != null)
+            {
+                Vector2Int hoveredCell = GetMouseCell();
+                float quickData = GetCellQuickInfo((Vector3Int)hoveredCell);
+
+                if (quickData >= 0)
+                    DrawCellLabel(hoveredCell, $"{quickData:0.00}");
+            }
+
+            // Render this last.
+            DrawInfoPanels();
+        }
+
+        private void DrawInfoPanels()
+        {
+            const float offsetX = 10f;
+            const float panelWidth = 260f;
+            const float panelPadding = 6f;
+            const float panelBorderGap = 10f;
+            float lastY = 10f;
+
+            // Read device actually renders a instead of using constants.
+            float lineHeight = GUI.skin.label.lineHeight;
+            // some skin top != bottom
+            float lineGap = Mathf.Max(GUI.skin.label.margin.top, GUI.skin.label.margin.bottom);
+
+            foreach (IInspectPanel panel in _panels)
+            {
+                if (!panel.IsAvailable) continue;
+
+                // (Line x lineHeight) + ( Line x (2 x lineGap) ) + panelBorderGap.
+                // lineGap is x2 since it have to add to top and bottom.
+                float height = panel.LineCount * GUI.skin.label.lineHeight + panel.LineCount * 2 * lineGap + panelBorderGap;
+                panel.Draw(new Rect(offsetX, lastY, panelWidth, height));
+                lastY += height + panelPadding;
+            }
+        }
+
+        private static GUIStyle _centeredLabelStyle;
+
+        private void DrawCellLabel(Vector2Int cell, string text)
+        {
+            const float width = 60f;
+            const float height = 20f;
+
+            Vector3 worldPosition = _gridManager.CellToWorld(cell);
+            Vector3 screenPosition = _camera.WorldToScreenPoint(worldPosition);
+
+            Rect rect = new Rect(
+                screenPosition.x - width / 2f,
+                Screen.height - screenPosition.y - height / 2f, width, height
+                );
+
+            if (_centeredLabelStyle == null)
+            {
+                _centeredLabelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
+            }
+
+            GUI.Label(rect, text, _centeredLabelStyle);
+        }
+    }
+}

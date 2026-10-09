@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
@@ -139,9 +138,50 @@ namespace Hydrosphere.Water
             currentCell.RemoveLimitWaterFlow();    
         }
 
-        public WaterCell GetWaterCell(Vector3Int position){ 
+        public WaterCell GetWaterCell(Vector3Int position){
             _waterDictionary.TryGetValue(position, out WaterCell cell);
-            return cell;        
+            return cell;
+        }
+
+        // For all systems that require data of every existing water cell such as WeatherManager,
+        public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
+
+        // Remove wateramount from watercell directly.
+        public float ApplyEvaporation(Vector3Int position, float amountLost)
+        {
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
+
+            float removed = cell.ReduceWaterAmount(amountLost);
+            if (removed <= 0f) 
+                return 0f;
+
+            if (cell.IsEmpty())
+            {
+                _waterDictionary.Remove(position);
+                TileManager.RemoveWaterTile(position);
+            }
+            else
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
+
+            return removed;
+        }
+
+        // Add wateramount from watercell directly.
+        public float ApplyRainfall(Vector3Int position, float amountGained)
+        {
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) 
+                return 0f;
+
+            float accepted = cell.AddWaterAmount(amountGained);
+
+            if (accepted > 0f)
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+            }
+
+            return accepted;
         }
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
@@ -155,6 +195,5 @@ namespace Hydrosphere.Water
             amount = 0f; // Default value when not found
             return false;
         }
-        
     }
 }

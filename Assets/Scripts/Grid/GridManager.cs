@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Hydrosphere.Tilemaps;
 
 public class GridManager : MonoBehaviour
 {
-    [SerializeField] private Grid _unityGrid;
-    [SerializeField] private int _mapSizeX = 20;
-    [SerializeField] private int _mapSizeY = 20;
+    [SerializeField, FormerlySerializedAs("unityGrid")] private Grid _unityGrid;
+    [SerializeField, FormerlySerializedAs("mapSizeX")] private int _mapSizeX = 20;
+    [SerializeField, FormerlySerializedAs("mapSizeY")] private int _mapSizeY = 20;
     [SerializeField] private TerrainRenderer _terrainRenderer;
 
     private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
@@ -14,6 +15,7 @@ public class GridManager : MonoBehaviour
     private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
 
     public TileManager TileManager;
+    public static GridManager Instance { get; private set; }
 
     // Loads every existing tile once; ColumnChanged keeps it current afterwards.
     private void InitializeGrid()
@@ -23,7 +25,19 @@ public class GridManager : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this);
+            return;
+        }
+
+        Instance = this;
         InitializeGrid();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void OnEnable()
@@ -55,6 +69,8 @@ public class GridManager : MonoBehaviour
 
     public bool TryGetCell(Vector3Int pos, out GridCell cell)
         => _cells.TryGetValue(pos, out cell);
+
+    public IEnumerable<GridCell> GetAllCells() => _cells.Values;
 
     public bool TryGetPlacedObject(Vector3Int pos, out GameObject placedObject)
         => _placedObjects.TryGetValue(pos, out placedObject);
@@ -171,10 +187,16 @@ public class GridManager : MonoBehaviour
         return new Vector2Int(flat.x, flat.y);
     }
 
-    // Grid to Screen (isometric) — 2D overload, kept for callers that don't care about height (uses z=0)
+    private const float k_CellCenterOffset = 0.5f;
+    private const float k_TopFaceZOffset = 0.5f;
+
+    // Grid to Screen (isometric) — 2D overload, returns the center of the column's top face
     public Vector3 CellToWorld(Vector2Int cell)
     {
-        return CellToWorld(new Vector3Int(cell.x, cell.y, 0));
+        int surfaceHeight = TileManager != null ? Mathf.Max(0, TileManager.GetSurfaceHeight(cell)) : 0;
+        Vector3 localCenter = _unityGrid.CellToLocalInterpolated(
+            new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, surfaceHeight - k_TopFaceZOffset));
+        return _unityGrid.LocalToWorld(localCenter);
     }
 
     // Grid to Screen (isometric) — 3D overload, respects actual column height for correct Y offset

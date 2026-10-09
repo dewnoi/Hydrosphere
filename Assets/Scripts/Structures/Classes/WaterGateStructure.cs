@@ -35,6 +35,7 @@ namespace Hydrosphere.Structures
             base.Initialize(structureData, gridPosition);
             FitCollider();
             ApplyFlowLimiter();
+            SetFlowMultiplier(0f);
         }
 
         // adjust water flow rate.
@@ -69,8 +70,7 @@ namespace Hydrosphere.Structures
         // right-clicked toggles the flow-control panel
         private void OnMouseOver()
         {
-            // return if buildmode is on
-            if (PlacementController.IsActive) return;
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
                 _isMenuOpen = !_isMenuOpen;
@@ -98,8 +98,7 @@ namespace Hydrosphere.Structures
         {
             if (_data == null || Camera.main == null) return;
 
-            // disable in build mode, same as GatherableStructure menu.
-            if (PlacementController.IsActive)
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
             {
                 _isMenuOpen = false;
                 return;
