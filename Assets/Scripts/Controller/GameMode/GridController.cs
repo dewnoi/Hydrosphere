@@ -12,17 +12,10 @@ namespace Hydrosphere.Controller
     public class GridController : ModeController
     {
         [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
-        [SerializeField] private Sprite _demoSprite;
+        [SerializeField] private float _cursorWidth = 0.03f;
 
         public WaterManager WaterManager;
-        private GameObject _previewObject;
-        private SpriteRenderer _previewRenderer;
-
-        public Sprite DemoSprite
-        {
-            get => _demoSprite;
-            set => _demoSprite = value;
-        }
+        private GridCursor _cursor;
 
         protected override GameMode ActiveMode => GameMode.Grid;
 
@@ -30,11 +23,8 @@ namespace Hydrosphere.Controller
         {
             base.Start();
 
-            _previewObject = new GameObject("GridPreview");
-            _previewRenderer = _previewObject.AddComponent<SpriteRenderer>();
-            _previewRenderer.sprite = _demoSprite;
-            _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
-            _previewRenderer.enabled = _isActive;
+            _cursor = new GridCursor("GridCursor", _cursorWidth);
+            _cursor.SetVisible(_isActive);
         }
 
         private void Update()
@@ -43,13 +33,18 @@ namespace Hydrosphere.Controller
             if (Mouse.current == null) return;
 
             Vector2Int cell = GetMouseCell();
-            Vector3 snappedWorldPos = _gridManager.CellToWorld(cell);
-            Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+            int surfaceHeight = _gridManager.TileManager.GetSurfaceHeight(cell);
+            bool isEmptyColumn = surfaceHeight < 0;
 
-            _previewObject.transform.position = snappedWorldPos;
+            // Empty column: placement sits on the floor (z=0), never z=-1
+            Vector3Int cell3D = new Vector3Int(cell.x, cell.y, Mathf.Max(0, surfaceHeight));
 
-            bool canPlace = !_gridManager.IsCellBlocked(cell3D);
-            _previewRenderer.color = canPlace ? Color.green : Color.red;
+            // New ground only on an empty, dry column. Stacking on existing ground is ElevateColumn's job.
+            bool canPlace = isEmptyColumn
+                && !_gridManager.IsCellBlocked(cell3D)
+                && !_gridManager.TileManager.HasWaterTile(cell3D);
+
+            _cursor.Show(_gridManager.CellToWorld(cell), _gridManager.CellSize, canPlace ? Color.green : Color.red);
 
             if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
             {
@@ -57,19 +52,22 @@ namespace Hydrosphere.Controller
                 Debug.Log($"[GridController] Placed at cell {cell}");
             }
 
-            if (Mouse.current.rightButton.wasPressedThisFrame)
+            // Removes the top block only; the z=0 floor is never removed
+            if (Mouse.current.rightButton.wasPressedThisFrame && !isEmptyColumn)
             {
                 if (_gridManager.RemoveGrid(cell3D))
-                    Debug.Log($"[GridController] Removed at cell {cell}");
-                else
+                    Debug.Log($"[GridController] Removed top block at cell {cell}");
+                else if (_gridManager.IsCellOccupied(cell3D))
                     Debug.Log($"[GridController] Cannot remove at cell {cell}, structure present");
+                else
+                    Debug.Log($"[GridController] Cannot remove at cell {cell}, already at floor (z=0)");
             }
         }
 
         protected override void SetActive(bool active)
         {
             base.SetActive(active);
-            _previewRenderer.enabled = active;
+            _cursor?.SetVisible(active);
         }
     }
 }
