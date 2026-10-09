@@ -8,16 +8,6 @@ using Hydrosphere.Utility;
 
 namespace Hydrosphere.Tilemaps
 {
-    // Both tile variants of one soil type. Grass is a surface cover, not a soil type:
-    // Surface = original generated ground (grass), Exposed = bare soil (dug, filled, or buried).
-    [System.Serializable]
-    public struct TerrainTiles
-    {
-        public TerrainType Type;
-        public TileBase Surface;
-        public TileBase Exposed;
-    }
-
     // Job list and display name for UI
     public class TileManager : MonoBehaviour
     {
@@ -30,7 +20,7 @@ namespace Hydrosphere.Tilemaps
         // tile data
         [Header("Tile References")]
         [SerializeField] private List<TileBase> _waterTiles;
-        [SerializeField] private TerrainTiles[] _terrainTiles;
+        [SerializeField] private TerrainTilePalette _terrainPalette; // Leave empty to use the shared default from Resources
 
         public WaterManager WaterManager;
         public TerrainRenderer TerrainRenderer;
@@ -50,43 +40,28 @@ namespace Hydrosphere.Tilemaps
         public TileBase SandyTile => GetTerrainTile(TerrainType.Sandy, true);
         public TileBase ConcreteTile => GetTerrainTile(TerrainType.Concrete, true);
 
+        // Resolved lazily so edit-mode tools (no Awake) also get the default palette.
+        private TerrainTilePalette TerrainPalette
+        {
+            get
+            {
+                if (_terrainPalette == null)
+                    _terrainPalette = TerrainTilePalette.LoadDefault();
+                return _terrainPalette;
+            }
+        }
+
         // Grid Functions
 
-        // Returns the tile for a soil type. Falls back to the other variant if one is unassigned.
         public TileBase GetTerrainTile(TerrainType terrain, bool surface)
-        {
-            foreach (TerrainTiles set in _terrainTiles)
-            {
-                if (set.Type != terrain) continue;
-                if (surface) return set.Surface != null ? set.Surface : set.Exposed;
-                return set.Exposed != null ? set.Exposed : set.Surface;
-            }
-            return null;
-        }
+            => TerrainPalette.GetTile(terrain, surface);
 
         private TerrainType? TileBaseToTerrainType(TileBase tile)
-        {
-            if (tile == null) return null;
-
-            foreach (TerrainTiles set in _terrainTiles)
-                if (tile == set.Surface || tile == set.Exposed)
-                    return set.Type;
-
-            return null;
-        }
+            => TerrainPalette.GetTerrainType(tile);
 
         // True if the tile at this position is a Surface (grass) variant.
         public bool IsSurfaceTile(Vector3Int position)
-        {
-            TileBase tile = _gridTilemap.GetTile(position);
-            if (tile == null) return false;
-
-            foreach (TerrainTiles set in _terrainTiles)
-                if (tile == set.Surface && set.Surface != set.Exposed)
-                    return true;
-
-            return false;
-        }
+            => TerrainPalette.IsSurfaceTile(_gridTilemap.GetTile(position));
 
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));

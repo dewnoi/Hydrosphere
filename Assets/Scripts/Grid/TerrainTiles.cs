@@ -1,0 +1,14 @@
+using UnityEngine.Tilemaps;
+
+namespace Hydrosphere.Tilemaps
+{
+    // Both tile variants of one soil type. Grass is a surface cover, not a soil type:
+    // Surface = original generated ground (grass), Exposed = bare soil (dug, filled, or buried).
+    [System.Serializable]
+    public struct TerrainTiles
+    {
+        public TerrainType Type;
+        public TileBase Surface;
+        public TileBase Exposed;
+    }
+}

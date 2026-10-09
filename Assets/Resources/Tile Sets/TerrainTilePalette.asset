@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb31c82b364547ff931d8f5fa3d996a4, type: 3}
+  m_Name: TerrainTilePalette
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TerrainTilePalette
+  _entries:
+  - Type: 1
+    Surface: {fileID: 11400000, guid: bd0980b64909d404baaa89a1b526297a, type: 2}
+    Exposed: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
+  - Type: 0
+    Surface: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
+    Exposed: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
+  - Type: 2
+    Surface: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
+    Exposed: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
+  - Type: 4
+    Surface: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
+    Exposed: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
