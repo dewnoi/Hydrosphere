@@ -169,13 +169,9 @@ public class GridManager : MonoBehaviour
     // and return the first column whose surface is exactly at the tested height.
     public Vector2Int WorldToCell(Vector3 worldPosition)
     {
-        Vector3 origin = _unityGrid.CellToWorld(Vector3Int.zero);
-
         for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
         {
-            // Screen offset the Grid applies for z = h (computed by the Grid, not hardcoded)
-            Vector3 heightOffset = _unityGrid.CellToWorld(new Vector3Int(0, 0, h)) - origin;
-            Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - heightOffset);
+            Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - TopFaceShift(h));
             var column = new Vector2Int(candidate.x, candidate.y);
 
             if (TileManager.GetSurfaceHeight(column) == h)
@@ -187,6 +183,12 @@ public class GridManager : MonoBehaviour
         return new Vector2Int(flat.x, flat.y);
     }
 
+    // World-space shift the Grid applies to a block stacked at the given height, relative to z=0.
+    // Shared by WorldToCell and CellToWorld(Vector2Int), so the picked cell always matches the cursor drawn on it.
+    // Uses the integer CellToWorld: CellToLocalInterpolated does not apply the z offset for this layout.
+    private Vector3 TopFaceShift(int height)
+        => _unityGrid.CellToWorld(new Vector3Int(0, 0, height)) - _unityGrid.CellToWorld(Vector3Int.zero);
+
     private const float k_CellCenterOffset = 0.5f;
     private const float k_TopFaceZOffset = 0.5f;
 
@@ -194,9 +196,11 @@ public class GridManager : MonoBehaviour
     public Vector3 CellToWorld(Vector2Int cell)
     {
         int surfaceHeight = TileManager != null ? Mathf.Max(0, TileManager.GetSurfaceHeight(cell)) : 0;
+
+        // Center of the cell on the z=0 plane, then lifted by the column's height
         Vector3 localCenter = _unityGrid.CellToLocalInterpolated(
-            new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, surfaceHeight - k_TopFaceZOffset));
-        return _unityGrid.LocalToWorld(localCenter);
+            new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, -k_TopFaceZOffset));
+        return _unityGrid.LocalToWorld(localCenter) + TopFaceShift(surfaceHeight);
     }
 
     // Grid to Screen (isometric) — 3D overload, respects actual column height for correct Y offset
