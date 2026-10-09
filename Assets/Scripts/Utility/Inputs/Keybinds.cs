@@ -20,6 +20,11 @@ namespace Hydrosphere.Utility
         public const Key PreviousBuildOption = Key.Digit1;
         public const Key NextBuildOption = Key.Digit2;
 
+        // ElevationTestController (Grid mode)
+        public const Key ExcavateColumn = Key.E;
+        public const Key ElevateColumn = Key.R;
+        public const Key GeneratePerlinArea = Key.P;
+
         // GridDebugRenderer
         public const Key ToggleGridOverlay = Key.G;
     }
