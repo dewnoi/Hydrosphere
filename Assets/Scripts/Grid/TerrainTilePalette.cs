@@ -9,7 +9,7 @@ namespace Hydrosphere.Tilemaps
     public class TerrainTilePalette : ScriptableObject
     {
         // Path under a Resources folder, used when a TileManager has no palette assigned.
-        public const string k_DefaultResourcePath = "Tile Sets/TerrainTilePalette";
+        private const string k_DefaultResourcePath = "Tile Sets/TerrainTilePalette";
 
         // Order matters when two types share a tile: the first entry wins on lookup.
         [SerializeField] private TerrainTiles[] _entries;
@@ -17,12 +17,12 @@ namespace Hydrosphere.Tilemaps
         public static TerrainTilePalette LoadDefault() => Resources.Load<TerrainTilePalette>(k_DefaultResourcePath);
 
         // Returns the tile for a soil type. Falls back to the other variant if one is unassigned.
-        public TileBase GetTile(TerrainType terrain, bool surface)
+        public TileBase GetTile(TerrainType terrain, bool useSurface)
         {
             foreach (TerrainTiles entry in _entries)
             {
                 if (entry.Type != terrain) continue;
-                if (surface) return entry.Surface != null ? entry.Surface : entry.Exposed;
+                if (useSurface) return entry.Surface != null ? entry.Surface : entry.Exposed;
                 return entry.Exposed != null ? entry.Exposed : entry.Surface;
             }
             return null;

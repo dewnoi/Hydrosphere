@@ -11,6 +11,8 @@ namespace Hydrosphere.Controller
     /// </summary>
     public class GridController : ModeController
     {
+        private const string k_CursorObjectName = "GridCursor";
+
         [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
         [SerializeField] private float _cursorWidth = 0.03f;
 
@@ -23,7 +25,7 @@ namespace Hydrosphere.Controller
         {
             base.Start();
 
-            _cursor = new GridCursor("GridCursor", _cursorWidth);
+            _cursor = new GridCursor(k_CursorObjectName, _cursorWidth);
             _cursor.SetVisible(_isActive);
         }
 

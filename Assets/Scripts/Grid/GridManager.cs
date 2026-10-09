@@ -171,7 +171,7 @@ public class GridManager : MonoBehaviour
     {
         for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
         {
-            Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - TopFaceShift(h));
+            Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(h));
             var column = new Vector2Int(candidate.x, candidate.y);
 
             if (TileManager.GetSurfaceHeight(column) == h)
@@ -186,7 +186,7 @@ public class GridManager : MonoBehaviour
     // World-space shift the Grid applies to a block stacked at the given height, relative to z=0.
     // Shared by WorldToCell and CellToWorld(Vector2Int), so the picked cell always matches the cursor drawn on it.
     // Uses the integer CellToWorld: CellToLocalInterpolated does not apply the z offset for this layout.
-    private Vector3 TopFaceShift(int height)
+    private Vector3 GetTopFaceShift(int height)
         => _unityGrid.CellToWorld(new Vector3Int(0, 0, height)) - _unityGrid.CellToWorld(Vector3Int.zero);
 
     private const float k_CellCenterOffset = 0.5f;
@@ -200,7 +200,7 @@ public class GridManager : MonoBehaviour
         // Center of the cell on the z=0 plane, then lifted by the column's height
         Vector3 localCenter = _unityGrid.CellToLocalInterpolated(
             new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, -k_TopFaceZOffset));
-        return _unityGrid.LocalToWorld(localCenter) + TopFaceShift(surfaceHeight);
+        return _unityGrid.LocalToWorld(localCenter) + GetTopFaceShift(surfaceHeight);
     }
 
     // Grid to Screen (isometric) — 3D overload, respects actual column height for correct Y offset

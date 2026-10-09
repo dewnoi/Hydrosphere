@@ -31,14 +31,14 @@ public class ElevationTestController : ModeController
 
         if (Keyboard.current[Keybinds.ExcavateColumn].wasPressedThisFrame)
         {
-            bool excavated = tileManager.ExcavateColumn(cell);
-            Debug.Log($"[ElevationTest] Excavate at {cell}: {(excavated ? "success" : "failed (already at floor)")}");
+            bool isExcavated = tileManager.ExcavateColumn(cell);
+            Debug.Log($"[ElevationTest] Excavate at {cell}: {(isExcavated ? "success" : "failed (already at floor)")}");
         }
 
         if (Keyboard.current[Keybinds.ElevateColumn].wasPressedThisFrame)
         {
-            bool elevated = tileManager.ElevateColumn(cell, _elevateTerrain);
-            Debug.Log($"[ElevationTest] Elevate at {cell}: {(elevated ? "success" : "failed (at max height or water on top)")}");
+            bool isElevated = tileManager.ElevateColumn(cell, _elevateTerrain);
+            Debug.Log($"[ElevationTest] Elevate at {cell}: {(isElevated ? "success" : "failed (at max height or water on top)")}");
         }
 
         if (Keyboard.current[Keybinds.GeneratePerlinArea].wasPressedThisFrame && _worldTestGenerator != null)

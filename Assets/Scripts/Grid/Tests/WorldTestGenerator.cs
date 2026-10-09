@@ -67,7 +67,7 @@ public class WorldTestGenerator : MonoBehaviour
 
         // Fill every layer as Surface (grass); the renderer turns everything below the top into bare soil
         for (int z = 0; z <= targetHeight; z++)
-            _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, surface: true);
+            _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, useSurface: true);
 
         _tileManager.TerrainRenderer?.RenderColumn(column);
     }

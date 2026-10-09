@@ -10,18 +10,19 @@ namespace Hydrosphere.Controller
     {
         private const int k_CornerCount = 4;
         private const float k_HalfCell = 0.5f;
+        private const string k_LineShaderName = "Sprites/Default";
 
         private readonly LineRenderer _outline;
 
         public GridCursor(string name, float lineWidth)
         {
-            var go = new GameObject(name);
-            _outline = go.AddComponent<LineRenderer>();
+            var cursorObject = new GameObject(name);
+            _outline = cursorObject.AddComponent<LineRenderer>();
             _outline.loop = true;
             _outline.positionCount = k_CornerCount;
             _outline.useWorldSpace = true;
             _outline.widthMultiplier = lineWidth;
-            _outline.material = new Material(Shader.Find("Sprites/Default"));
+            _outline.material = new Material(Shader.Find(k_LineShaderName));
             _outline.sortingLayerID = SortingLayers.PreviewObjectLayerId;
             _outline.enabled = false;
         }

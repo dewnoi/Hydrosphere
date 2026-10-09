@@ -53,8 +53,8 @@ namespace Hydrosphere.Tilemaps
 
         // Grid Functions
 
-        public TileBase GetTerrainTile(TerrainType terrain, bool surface)
-            => TerrainPalette.GetTile(terrain, surface);
+        public TileBase GetTerrainTile(TerrainType terrain, bool useSurface)
+            => TerrainPalette.GetTile(terrain, useSurface);
 
         private TerrainType? TileBaseToTerrainType(TileBase tile)
             => TerrainPalette.GetTerrainType(tile);
@@ -90,9 +90,9 @@ namespace Hydrosphere.Tilemaps
         }
 
         // Runtime placement. Defaults to bare soil — placed/filled ground has no grass.
-        public void AddGridTile(Vector3Int position, TerrainType gridType, bool surface = false)
+        public void AddGridTile(Vector3Int position, TerrainType gridType, bool useSurface = false)
         {
-            _gridTilemap.SetTile(position, GetTerrainTile(gridType, surface));
+            _gridTilemap.SetTile(position, GetTerrainTile(gridType, useSurface));
             RaiseColumnChanged(position);
             WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
@@ -221,7 +221,7 @@ namespace Hydrosphere.Tilemaps
             Vector3Int target = new Vector3Int(column.x, column.y, height + 1);
             if (HasWaterTile(target)) return false;
 
-            AddGridTile(target, terrain, surface: false);
+            AddGridTile(target, terrain, useSurface: false);
             TerrainRenderer?.RenderColumn(column);
             return true;
         }
@@ -247,9 +247,9 @@ namespace Hydrosphere.Tilemaps
 
         // Sets a grid tile without triggering water flow — safe to call outside Play mode.
         // Defaults to Surface because generators use this; the renderer turns blocks below the top into bare soil.
-        public void SetGridTileEditModeSafe(Vector3Int position, TerrainType terrain, bool surface = true)
+        public void SetGridTileEditModeSafe(Vector3Int position, TerrainType terrain, bool useSurface = true)
         {
-            _gridTilemap.SetTile(position, GetTerrainTile(terrain, surface));
+            _gridTilemap.SetTile(position, GetTerrainTile(terrain, useSurface));
             RaiseColumnChanged(position);
         }
 
