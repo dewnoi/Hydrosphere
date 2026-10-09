@@ -212,11 +212,16 @@ namespace Hydrosphere.Tilemaps
         }
 
         // Adds a bare-soil block on top. The old top gets buried and re-rendered as bare soil.
+        // Fails if water occupies the target cell — a block must not overlap a water cell.
         public bool ElevateColumn(Vector2Int column, TerrainType terrain)
         {
             int height = GetSurfaceHeight(column);
             if (height >= k_MaxElevation) return false;
-            AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain, surface: false);
+
+            Vector3Int target = new Vector3Int(column.x, column.y, height + 1);
+            if (HasWaterTile(target)) return false;
+
+            AddGridTile(target, terrain, surface: false);
             TerrainRenderer?.RenderColumn(column);
             return true;
         }
