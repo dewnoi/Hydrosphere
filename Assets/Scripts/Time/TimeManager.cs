@@ -59,6 +59,9 @@ namespace Hydrosphere.Calendar
             }
         }
 
+        // Game minutes passed this frame
+        public float DeltaGameMinutes => Time.deltaTime * Mathf.Max(_gameMinuteInWorldSecond, 0.001f) * SpeedMultiplier;
+
         void Awake() {
             // Standard Singleton setup
             if (Instance != null && Instance != this) {

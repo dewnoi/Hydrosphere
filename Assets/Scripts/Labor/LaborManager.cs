@@ -44,13 +44,12 @@ namespace Hydrosphere.Labor
         // Walk every unit here instead 
         private void Update()
         {
-            // Follow fast forward
-            float speed = TimeManager.Instance != null ? TimeManager.Instance.SpeedMultiplier : 1f;
-            float deltaTime = Time.deltaTime * speed;
+            // Walk on game time so labor matches the clock, real seconds if there is no TimeManager
+            float deltaGameMinutes = TimeManager.Instance != null ? TimeManager.Instance.DeltaGameMinutes : Time.deltaTime;
 
             for (int i = 0; i < _units.Count; i++)
             {
-                _units[i].UpdatePosition(deltaTime);
+                _units[i].UpdatePosition(deltaGameMinutes);
             }
         }
 
