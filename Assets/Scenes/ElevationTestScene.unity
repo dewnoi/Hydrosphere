@@ -163,55 +163,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &253655333
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 253655335}
-  - component: {fileID: 253655334}
-  m_Layer: 0
-  m_Name: ElevationTestController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &253655334
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 253655333}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 65c83899acad40a6a052fbda5019903b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ElevationTestController
-  _gridManager: {fileID: 1343833782}
-  _camera: {fileID: 803031000}
-  _worldTestGenerator: {fileID: 1137452451}
-  _elevateTerrain: 1
-  _generateAreaSize: {x: 10, y: 10}
---- !u!4 &253655335
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 253655333}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.24317, y: 4.14508, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &320105291
 GameObject:
   m_ObjectHideFlags: 0
@@ -3826,7 +3777,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
   _terrainPalette: {fileID: 11400000, guid: f3d0ca6ca344408a9e0ec4921a76b3cb, type: 2}
   WaterManager: {fileID: 687701960}
-  TerrainRenderer: {fileID: 1319556960}
 --- !u!4 &1260394154
 Transform:
   m_ObjectHideFlags: 0
@@ -3834,52 +3784,6 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1260394152}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.55705, y: -0.41863, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1319556959
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1319556961}
-  - component: {fileID: 1319556960}
-  m_Layer: 0
-  m_Name: TerrainRenderer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1319556960
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1319556959}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 213cee0b6b82bf247b4bfaee0aaa6734, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TerrainRenderer
-  _tileManager: {fileID: 1260394153}
-  _tilemap: {fileID: 959140531}
---- !u!4 &1319556961
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1319556959}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.55705, y: -0.41863, z: 0}
@@ -3920,7 +3824,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 1343833782}
   _camera: {fileID: 803031000}
-  _testSize: {x: 1, y: 1}
+  _elevateTerrain: 1
   _cursorWidth: 0.03
   WaterManager: {fileID: 687701960}
 --- !u!114 &1343833782
@@ -3938,7 +3842,6 @@ MonoBehaviour:
   _unityGrid: {fileID: 320105293}
   _mapSizeX: 20
   _mapSizeY: 20
-  _terrainRenderer: {fileID: 1319556960}
   TileManager: {fileID: 1260394153}
 --- !u!4 &1343833783
 Transform:
@@ -3964,7 +3867,5 @@ SceneRoots:
   - {fileID: 1260394154}
   - {fileID: 687701962}
   - {fileID: 1343833783}
-  - {fileID: 1319556961}
   - {fileID: 1137452452}
   - {fileID: 94732484}
-  - {fileID: 253655335}

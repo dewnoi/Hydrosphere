@@ -8,11 +8,11 @@ public class GridManager : MonoBehaviour
     [SerializeField, FormerlySerializedAs("unityGrid")] private Grid _unityGrid;
     [SerializeField, FormerlySerializedAs("mapSizeX")] private int _mapSizeX = 20;
     [SerializeField, FormerlySerializedAs("mapSizeY")] private int _mapSizeY = 20;
-    [SerializeField] private TerrainRenderer _terrainRenderer;
 
     private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
     private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
     private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
+    private GridCoordinateConverter _coordinates;
 
     public TileManager TileManager;
     public static GridManager Instance { get; private set; }
@@ -87,21 +87,24 @@ public class GridManager : MonoBehaviour
 
     public bool IsCellOccupied(Vector3Int position) => _occupiedCells.Contains(position);
 
-    // _cells is updated by RefreshColumn when TileManager raises ColumnChanged
-    public void PlaceGrid(Vector3Int position, TerrainType gridType)
-    {
-        TileManager.AddGridTile(position, gridType);
-    }
+    // Terrain edits go through these so a structure is never buried or left floating.
+    // _cells is updated by RefreshColumn when TileManager raises ColumnChanged.
+    public bool CanElevateColumn(Vector2Int column)
+        => !IsSurfaceOccupied(column) && TileManager.CanElevateColumn(column);
 
-    // Removes the top block of the column at position, using the same rule as excavation:
-    // z=0 is the floor and is never removed. Fails if a structure sits on the cell.
-    public bool RemoveGrid(Vector3Int position)
-    {
-        if (_occupiedCells.Contains(position)) return false;
+    public bool CanExcavateColumn(Vector2Int column)
+        => !IsSurfaceOccupied(column) && TileManager.CanExcavateColumn(column);
 
-        var column = new Vector2Int(position.x, position.y);
-        return TileManager.ExcavateColumn(column);
-    }
+    // Adds a block on top of the column; an empty column gets its z=0 floor block.
+    public bool ElevateColumn(Vector2Int column, TerrainType terrain)
+        => CanElevateColumn(column) && TileManager.ElevateColumn(column, terrain);
+
+    // Removes the top block of the column; the z=0 floor is never removed.
+    public bool ExcavateColumn(Vector2Int column)
+        => CanExcavateColumn(column) && TileManager.ExcavateColumn(column);
+
+    private bool IsSurfaceOccupied(Vector2Int column)
+        => _occupiedCells.Contains(new Vector3Int(column.x, column.y, TileManager.GetSurfaceHeight(column)));
 
     // Checks whether all cells in the specified area are available for placement.
     // allowWater lets a cell with an existing water tile count as valid ground too,
@@ -164,53 +167,31 @@ public class GridManager : MonoBehaviour
             }
     }
 
-    // Screen/world position to column, accounting for elevation.
-    // Taller blocks are drawn higher on screen and in front, so check from the top down
-    // and return the first column whose surface is exactly at the tested height.
-    public Vector2Int WorldToCell(Vector3 worldPosition)
+    // Created on first use so edit-mode callers (gizmos) work without Awake. Null until TileManager is assigned.
+    private GridCoordinateConverter Coordinates
     {
-        for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
+        get
         {
-            Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(h));
-            var column = new Vector2Int(candidate.x, candidate.y);
-
-            if (TileManager.GetSurfaceHeight(column) == h)
-                return column;
+            if (_coordinates == null && TileManager != null)
+                _coordinates = new GridCoordinateConverter(
+                    _unityGrid, TileManager.GetSurfaceHeight, TileManager.MinElevation, TileManager.MaxElevation);
+            return _coordinates;
         }
-
-        // Nothing hit: fall back to the z=0 plane
-        Vector3Int flat = _unityGrid.WorldToCell(worldPosition);
-        return new Vector2Int(flat.x, flat.y);
     }
 
-    // World-space shift the Grid applies to a block stacked at the given height, relative to z=0.
-    // Shared by WorldToCell and CellToWorld(Vector2Int), so the picked cell always matches the cursor drawn on it.
-    // Uses the integer CellToWorld: CellToLocalInterpolated does not apply the z offset for this layout.
-    private Vector3 GetTopFaceShift(int height)
-        => _unityGrid.CellToWorld(new Vector3Int(0, 0, height)) - _unityGrid.CellToWorld(Vector3Int.zero);
+    // Screen/world position to the column whose top face is visible there.
+    public Vector2Int WorldToCell(Vector3 worldPosition) => Coordinates.WorldToColumn(worldPosition);
 
-    private const float k_CellCenterOffset = 0.5f;
-    private const float k_TopFaceZOffset = 0.5f;
+    // Center of the column's top face.
+    public Vector3 CellToWorld(Vector2Int cell) => Coordinates.ColumnTopToWorld(cell);
 
-    // Grid to Screen (isometric) — 2D overload, returns the center of the column's top face
-    public Vector3 CellToWorld(Vector2Int cell)
-    {
-        int surfaceHeight = TileManager != null ? Mathf.Max(0, TileManager.GetSurfaceHeight(cell)) : 0;
-
-        // Center of the cell on the z=0 plane, then lifted by the column's height
-        Vector3 localCenter = _unityGrid.CellToLocalInterpolated(
-            new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, -k_TopFaceZOffset));
-        return _unityGrid.LocalToWorld(localCenter) + GetTopFaceShift(surfaceHeight);
-    }
-
-    // Grid to Screen (isometric) — 3D overload, respects actual column height for correct Y offset
-    public Vector3 CellToWorld(Vector3Int cell3D)
-    {
-        return _unityGrid.GetCellCenterWorld(cell3D);
-    }
+    // Center of one block.
+    public Vector3 CellToWorld(Vector3Int cell3D) => Coordinates.CellCenterToWorld(cell3D);
 
     private void OnDrawGizmos()
     {
+        if (Coordinates == null) return;
+
         Gizmos.color = Color.yellow;
 
         Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));

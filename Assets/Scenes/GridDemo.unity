@@ -129,7 +129,6 @@ GameObject:
   m_Component:
   - component: {fileID: 65880282}
   - component: {fileID: 65880281}
-  - component: {fileID: 65880283}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged
@@ -166,28 +165,6 @@ Transform:
   - {fileID: 2041292779}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &65880283
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 65880280}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 213cee0b6b82bf247b4bfaee0aaa6734, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TerrainRenderer
-  _gridManager: {fileID: 739656192}
-  _tilemap: {fileID: 94111939}
-  _clayTile: {fileID: 11400000, guid: 5a3d71d38c5919b47942eb31bd795dcb, type: 2}
-  _loamTile: {fileID: 11400000, guid: 5c7edb569040af94e99c4c3e119f1367, type: 2}
-  _sandyTile: {fileID: 11400000, guid: 469d344fa1d980a41b98e04a2b5c0739, type: 2}
-  _waterTile: {fileID: 11400000, guid: 15b6972f7cfb521429db087609cb86b0, type: 2}
-  _concreteTile: {fileID: 11400000, guid: d6819dbda9cf9584aa4a23903f866442, type: 2}
-  _excavatedTile: {fileID: 11400000, guid: 5a3d71d38c5919b47942eb31bd795dcb, type: 2}
-  _undergroundTilemap: {fileID: 2041292777}
-  _undergroundTile: {fileID: 11400000, guid: e15829af497aabd4497fbee6de1f1981, type: 2}
 --- !u!1 &94111936
 GameObject:
   m_ObjectHideFlags: 0
@@ -3389,7 +3366,6 @@ MonoBehaviour:
   _unityGrid: {fileID: 65880281}
   _mapSizeX: 20
   _mapSizeY: 20
-  _terrainRenderer: {fileID: 65880283}
 --- !u!4 &739656193
 Transform:
   m_ObjectHideFlags: 0
