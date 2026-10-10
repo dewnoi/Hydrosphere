@@ -958,7 +958,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1212412659710156746, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1212412659710156746, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Sort3DAs2D
@@ -982,7 +982,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6231996044226195928, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Mode
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6231996044226195928, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_SortingLayer
@@ -1034,7 +1034,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7448308287411619876, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_Mode
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7448308287411619876, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
       propertyPath: m_SortingOrder
