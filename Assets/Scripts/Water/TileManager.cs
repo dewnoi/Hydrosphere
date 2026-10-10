@@ -23,7 +23,6 @@ namespace Hydrosphere.Tilemaps
         [SerializeField] private TerrainTilePalette _terrainPalette; // Leave empty to use the shared default from Resources
 
         public WaterManager WaterManager;
-        public TerrainRenderer TerrainRenderer;
 
         // Raised whenever blocks are added to or removed from a column.
         public event Action<Vector2Int> ColumnChanged;
@@ -58,10 +57,6 @@ namespace Hydrosphere.Tilemaps
 
         private TerrainType? TileBaseToTerrainType(TileBase tile)
             => TerrainPalette.GetTerrainType(tile);
-
-        // True if the tile at this position is a Surface (grass) variant.
-        public bool IsSurfaceTile(Vector3Int position)
-            => TerrainPalette.IsSurfaceTile(_gridTilemap.GetTile(position));
 
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));
@@ -193,37 +188,46 @@ namespace Hydrosphere.Tilemaps
             return highest;
         }
 
-        // Removes the top block. z=0 is the floor and cannot be dug.
-        // The newly exposed block becomes bare soil, even if it was never re-rendered after generation.
-        public bool ExcavateColumn(Vector2Int column)
-        {
-            int height = GetSurfaceHeight(column);
-            if (height <= k_MinElevation) return false;
+        // z=0 is the floor and cannot be dug.
+        public bool CanExcavateColumn(Vector2Int column) => GetSurfaceHeight(column) > k_MinElevation;
 
-            RemoveGridTile(new Vector3Int(column.x, column.y, height));
-
-            Vector3Int newTop = new Vector3Int(column.x, column.y, height - 1);
-            TerrainType? terrain = GetTerrainAt(newTop);
-            if (terrain.HasValue)
-                _gridTilemap.SetTile(newTop, GetTerrainTile(terrain.Value, false)); // Variant only; terrain type unchanged, no event needed
-
-            TerrainRenderer?.RenderColumn(column);
-            return true;
-        }
-
-        // Adds a bare-soil block on top. The old top gets buried and re-rendered as bare soil.
-        // Fails if water occupies the target cell — a block must not overlap a water cell.
-        public bool ElevateColumn(Vector2Int column, TerrainType terrain)
+        // An empty column starts at the floor (z=0). A block must not overlap a water cell.
+        public bool CanElevateColumn(Vector2Int column)
         {
             int height = GetSurfaceHeight(column);
             if (height >= k_MaxElevation) return false;
 
-            Vector3Int target = new Vector3Int(column.x, column.y, height + 1);
-            if (HasWaterTile(target)) return false;
+            return !HasWaterTile(new Vector3Int(column.x, column.y, height + 1));
+        }
 
-            AddGridTile(target, terrain, useSurface: false);
-            TerrainRenderer?.RenderColumn(column);
+        // Removes the top block. The block below becomes the new top and turns into bare soil.
+        public bool ExcavateColumn(Vector2Int column)
+        {
+            if (!CanExcavateColumn(column)) return false;
+
+            int height = GetSurfaceHeight(column);
+            SetExposedVariant(new Vector3Int(column.x, column.y, height - 1));
+            RemoveGridTile(new Vector3Int(column.x, column.y, height));
             return true;
+        }
+
+        // Adds a bare-soil block on top. The old top gets buried, so it turns into bare soil too.
+        public bool ElevateColumn(Vector2Int column, TerrainType terrain)
+        {
+            if (!CanElevateColumn(column)) return false;
+
+            int height = GetSurfaceHeight(column);
+            SetExposedVariant(new Vector3Int(column.x, column.y, height));
+            AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain, useSurface: false);
+            return true;
+        }
+
+        // Swaps a block to its bare-soil tile. Terrain type is unchanged, so no ColumnChanged is raised.
+        private void SetExposedVariant(Vector3Int position)
+        {
+            TerrainType? terrain = GetTerrainAt(position);
+            if (terrain.HasValue)
+                _gridTilemap.SetTile(position, GetTerrainTile(terrain.Value, false));
         }
 
         public HashSet<Vector2Int> GetAllGridColumns()
@@ -246,7 +250,7 @@ namespace Hydrosphere.Tilemaps
         }
 
         // Sets a grid tile without triggering water flow — safe to call outside Play mode.
-        // Defaults to Surface because generators use this; the renderer turns blocks below the top into bare soil.
+        // Defaults to Surface because generators use this for the top block.
         public void SetGridTileEditModeSafe(Vector3Int position, TerrainType terrain, bool useSurface = true)
         {
             _gridTilemap.SetTile(position, GetTerrainTile(terrain, useSurface));

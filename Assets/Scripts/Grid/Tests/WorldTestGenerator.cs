@@ -19,13 +19,6 @@ public class WorldTestGenerator : MonoBehaviour
             TerrainGenerator = GetComponent<TerrainGenerator>();
     }
 
-    // Runtime (P key): same generation as edit mode, then one water flow update at the end.
-    public void GeneratePerlinArea(Vector2Int origin, Vector2Int size)
-    {
-        GenerateArea(origin, size);
-        _tileManager.WaterManager?.TriggerWaterFlow();
-    }
-
     [ContextMenu("Generate Perlin Terrain (Edit Mode)")]
     public void GeneratePerlinAreaEditMode()
     {
@@ -40,7 +33,7 @@ public class WorldTestGenerator : MonoBehaviour
 #endif
     }
 
-    // Shared by runtime and edit mode. Sets tiles directly (no per-block water flow),
+    // Sets tiles directly (no per-block water flow),
     // so every column is rebuilt exactly to its target height — higher or lower than before.
     private void GenerateArea(Vector2Int origin, Vector2Int size)
     {
@@ -65,11 +58,9 @@ public class WorldTestGenerator : MonoBehaviour
         for (int z = currentHeight; z > targetHeight; z--)
             _tileManager.RemoveGridTileEditModeSafe(new Vector3Int(column.x, column.y, z));
 
-        // Fill every layer as Surface (grass); the renderer turns everything below the top into bare soil
+        // Only the top block is Surface (grass); everything buried under it is bare soil
         for (int z = 0; z <= targetHeight; z++)
-            _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, useSurface: true);
-
-        _tileManager.TerrainRenderer?.RenderColumn(column);
+            _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, useSurface: z == targetHeight);
     }
 
     [ContextMenu("Clear All Tiles (Edit Mode)")]
