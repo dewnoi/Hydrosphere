@@ -1,5 +1,6 @@
 using UnityEngine;
 using Hydrosphere.Utility;
+using Hydrosphere.Calendar;
 using System.Collections.Generic;
 
 
@@ -43,7 +44,9 @@ namespace Hydrosphere.Labor
         // Walk every unit here instead 
         private void Update()
         {
-            float deltaTime = Time.deltaTime;
+            // Follow fast forward
+            float speed = TimeManager.Instance != null ? TimeManager.Instance.SpeedMultiplier : 1f;
+            float deltaTime = Time.deltaTime * speed;
 
             for (int i = 0; i < _units.Count; i++)
             {

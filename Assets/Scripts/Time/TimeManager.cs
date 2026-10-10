@@ -1,5 +1,6 @@
 using UnityEngine;
 using System; 
+using System.Collections.Generic;
 
 namespace Hydrosphere.Calendar
 {
@@ -27,6 +28,7 @@ namespace Hydrosphere.Calendar
         public event Action OnDayChanged; 
         public event Action OnMinuteChanged;
         public event Action OnHourChanged; 
+        public event Action<bool> OnPauseChanged;
 
         [Header("Time multipliers")]
         [SerializeField] private int _fastForwardMultiplier = 4; 
@@ -39,6 +41,24 @@ namespace Hydrosphere.Calendar
         private float _minuteToRealTimeSecond; 
         private float _timer;
 
+        // Time runs only while no one holds a pause
+        private readonly HashSet<object> _pauseSources = new HashSet<object>();
+        private readonly object _playerPauseSource = new object();
+
+        // Force run beats every pause, used by debug tools like inspect
+        private readonly HashSet<object> _forceRunSources = new HashSet<object>();
+
+        public bool IsPaused => _forceRunSources.Count == 0 && _pauseSources.Count > 0;
+
+        // Exposed so real-time systems (labor movement) can follow fast forward
+        public int SpeedMultiplier {
+            get {
+                if (_isSuperFastForward) return _superFastForwardMultiplier;
+                if (_isFastForward) return _fastForwardMultiplier;
+                return 1;
+            }
+        }
+
         void Awake() {
             // Standard Singleton setup
             if (Instance != null && Instance != this) {
@@ -47,6 +67,14 @@ namespace Hydrosphere.Calendar
             }
             Instance = this;
             ResetTime(); 
+        }
+
+        void OnDestroy() {
+            if (Instance != this) return;
+
+            // timeScale is global, restore it so the next scene does not start frozen
+            Time.timeScale = 1f;
+            Instance = null;
         }
 
         public void ResetTime(){ 
@@ -106,12 +134,57 @@ namespace Hydrosphere.Calendar
                 if (isUpdateHour) OnHourChanged?.Invoke();
                 if (isUpdateDay) OnDayChanged?.Invoke();
 
-                int multiplier = 1;
-                if (_isSuperFastForward) multiplier = _superFastForwardMultiplier;
-                else if (_isFastForward) multiplier = _fastForwardMultiplier;
-
-                _timer = (_minuteToRealTimeSecond / multiplier);
+                _timer = (_minuteToRealTimeSecond / SpeedMultiplier);
             }
+        }
+
+        public void RequestPause(object source){
+            if (source == null) {
+                Debug.LogError("[TimeManager] Pause source can't be null.");
+                return;
+            }
+
+            bool wasPaused = IsPaused;
+            // HashSet ignores repeats, so callers don't need to track their own state
+            if (_pauseSources.Add(source)) ApplyPause(wasPaused);
+        }
+
+        public void ReleasePause(object source){
+            if (source == null) return;
+
+            bool wasPaused = IsPaused;
+            if (_pauseSources.Remove(source)) ApplyPause(wasPaused);
+        }
+
+        public void RequestForceRun(object source){
+            if (source == null) {
+                Debug.LogError("[TimeManager] Force run source can't be null.");
+                return;
+            }
+
+            bool wasPaused = IsPaused;
+            if (_forceRunSources.Add(source)) ApplyPause(wasPaused);
+        }
+
+        public void ReleaseForceRun(object source){
+            if (source == null) return;
+
+            bool wasPaused = IsPaused;
+            if (_forceRunSources.Remove(source)) ApplyPause(wasPaused);
+        }
+
+        [ContextMenu("Trigger Pause")]
+        public void TogglePause(){
+            if (_pauseSources.Contains(_playerPauseSource)) ReleasePause(_playerPauseSource);
+            else RequestPause(_playerPauseSource);
+        }
+
+        private void ApplyPause(bool wasPaused){
+            // Only react when the overall state flips, not on every extra source
+            if (wasPaused == IsPaused) return;
+
+            Time.timeScale = IsPaused ? 0f : 1f;
+            OnPauseChanged?.Invoke(IsPaused);
         }
 
 
