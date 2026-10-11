@@ -18,9 +18,12 @@ namespace Hydrosphere.Calendar
         // Values for when initialize time 
         // Later would change to read from save? 
         [Header("Time Setting")]
+        [Min(0)]
         [SerializeField] private int _startDate = 0; 
+        [Range(0, k_HourInDay - 1)]
         [SerializeField] private int _startHour = 0; 
-        [SerializeField] private int _startMinute = 0; 
+        [Range(0, k_MinuteInHour - 1)]
+        [SerializeField] private int _startMinute = 0;
 
         public static TimeManager Instance { get; private set; }
         
@@ -38,7 +41,6 @@ namespace Hydrosphere.Calendar
         private bool _isFastForward = false; 
         private bool _isSuperFastForward = false; 
 
-        private float _minuteToRealTimeSecond; 
         private float _timer;
 
         // Time runs only while no one holds a pause
@@ -58,6 +60,10 @@ namespace Hydrosphere.Calendar
                 return 1;
             }
         }
+
+        // Read live, so the clock and labor always use the same speed, even if changed during Play
+        private float GameMinutesPerSecond => Mathf.Max(_gameMinuteInWorldSecond, 0.001f);
+        private float MinuteToRealTimeSecond => 1f / GameMinutesPerSecond;
 
         // Game minutes passed this frame
         public float DeltaGameMinutes => Time.deltaTime * Mathf.Max(_gameMinuteInWorldSecond, 0.001f) * SpeedMultiplier;
@@ -97,17 +103,23 @@ namespace Hydrosphere.Calendar
                 return ; 
             }
 
+            if (hour >= k_HourInDay || minute >= k_MinuteInHour) 
+            {
+                Debug.LogError($"[TimeManager] Can't set time to {hour}:{minute}, hour must be below {k_HourInDay} and minute below {k_MinuteInHour}.");
+                return ; 
+            }
+
             _startDate = day; 
             _startHour = hour; 
             _startMinute = minute; 
             
+            // Count the new minute from zero
+            _timer = (MinuteToRealTimeSecond / SpeedMultiplier);
             ResetTime();
         }
 
         void Start(){ 
-            // Using max to prevent 1/0
-            _minuteToRealTimeSecond = 1f / Mathf.Max(_gameMinuteInWorldSecond,0.001f);
-            _timer = _minuteToRealTimeSecond; 
+            _timer = MinuteToRealTimeSecond; 
         }
 
         void Update() {
@@ -136,7 +148,7 @@ namespace Hydrosphere.Calendar
                 if (isUpdateHour) OnHourChanged?.Invoke();
                 if (isUpdateDay) OnDayChanged?.Invoke();
 
-                _timer = (_minuteToRealTimeSecond / SpeedMultiplier);
+                _timer = (MinuteToRealTimeSecond / SpeedMultiplier);
             }
         }
 
@@ -199,6 +211,12 @@ namespace Hydrosphere.Calendar
         public void TriggerSuperFastForward(){ 
             _isSuperFastForward = !_isSuperFastForward; 
             if (_isSuperFastForward) _isFastForward = false; 
+        }
+
+        [ContextMenu("Set Time")]
+        private void SetTime(){
+            SetTimeTo(_startDate, _startHour, _startMinute);
+            Debug.Log($"[TimeManager] Set time to dates:{_startDate}, hours:{_startHour}, minutes: {_startMinute}.");
         }
 
     }
