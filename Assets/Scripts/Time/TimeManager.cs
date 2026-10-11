@@ -126,11 +126,10 @@ namespace Hydrosphere.Calendar
                 }
 
                 if (Hour >= k_HourInDay){
-                        isUpdateDay = true; 
-                        Day += (int) (Hour / k_HourInDay) ;
-                        Hour %= k_HourInDay;
+                    isUpdateDay = true; 
+                    Day += (int) (Hour / k_HourInDay) ;
+                    Hour %= k_HourInDay;
                 }
-
 
                 // Notice the subscriber.
                 OnMinuteChanged?.Invoke();
@@ -189,7 +188,6 @@ namespace Hydrosphere.Calendar
             Time.timeScale = IsPaused ? 0f : 1f;
             OnPauseChanged?.Invoke(IsPaused);
         }
-
 
         [ContextMenu("Trigger Fast Forward")]
         public void TriggerFastForward(){ 
