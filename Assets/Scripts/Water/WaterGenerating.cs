@@ -27,6 +27,8 @@ public class WaterGenerating : MonoBehaviour {
     private bool _isSpreading = false; 
     private int _minutesSinceSpread = 0; 
 
+    private bool _hasStarted = false;
+
     // Tracks the current edge where water is expanding from
     private Queue<Vector3Int> _frontier = new Queue<Vector3Int>();
     private HashSet<Vector3Int> _visited = new HashSet<Vector3Int>();
@@ -46,35 +48,53 @@ public class WaterGenerating : MonoBehaviour {
         
         // Reset tile every time this was activate 
         if(!WaterManager.IsWaterFlow){
-            if (TimeManager.Instance == null){
-                Debug.LogError("[WaterGenerating] No TimeManager in scene, water can't spread.", this);
-                return;
-            }
-
             InitializeWaterFrontier();
             if (_frontier.Count == 0) return; 
 
             WaterManager.IsWaterFlow = true; 
             _minutesSinceSpread = 0; 
-            TimeManager.Instance.OnMinuteChanged += HandleMinuteChanged;
             _isSpreading = true; 
         }
     }
 
     public void DisableWaterGenerate(){ 
-        if (_isSpreading)
-            StopSpreading();
+        if (_isSpreading) StopSpreading();
     }
 
-    // Stop listening when disabled, otherwise the clock keeps calling a disabled object
+    // Re-subscribe time manager when enable
+    private void OnEnable()
+        {
+            if (_hasStarted)
+            {
+                SubscribeToTime();
+            }
+        }
+
+    // First attempt subscribe time manager
+    private void Start(){
+        _hasStarted = true;
+        SubscribeToTime();
+    }
+
     private void OnDisable(){ 
-        DisableWaterGenerate();
-    }
-
-    private void StopSpreading(){ 
         if (TimeManager.Instance != null)
             TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
 
+        DisableWaterGenerate();
+    }
+
+    // Subscribe time manager method
+    private void SubscribeToTime(){
+        if (TimeManager.Instance == null){
+            Debug.LogError("[WaterGenerating] No TimeManager in scene, water can't spread.", this);
+            return;
+        }
+
+        TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
+        TimeManager.Instance.OnMinuteChanged += HandleMinuteChanged;
+    }
+
+    private void StopSpreading(){ 
         _isSpreading = false;
         // WaterManager can be gone first when the scene unloads
         if (WaterManager != null)
@@ -93,9 +113,10 @@ public class WaterGenerating : MonoBehaviour {
     
     }
 
-
-    // Called once per game minute while water is flowing
+    // Called every game minute while enabled
     private void HandleMinuteChanged(){
+        if (!_isSpreading) return; 
+
         _minutesSinceSpread++; 
         if (_minutesSinceSpread < _spreadIntervalMinutes) return; 
         _minutesSinceSpread = 0; 

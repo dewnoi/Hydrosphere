@@ -30,7 +30,7 @@ namespace Hydrosphere.Weather.Rain
         [Tooltip("Rain lighter than this is skipped rather than started.")]
         [SerializeField] private float _minimumRainDepthMillimeters = 0.5f;
 
-        private bool _isSubscribedToTime = false;
+        private bool _hasStarted = false;
 
         private Rainfall _currentRainfall;
 
@@ -67,20 +67,20 @@ namespace Hydrosphere.Weather.Rain
             }
         }
 
+        // Re-subscribe time manager when enable
         private void OnEnable()
         {
-            SubscribeToTime();
+            if (_hasStarted)
+            {
+                SubscribeToTime();
+            }
         }
 
-        // TimeManager may wake after this object, so try again once every Awake has run.
+        // First attempt subscribe time manager
         private void Start()
         {
+            _hasStarted = true;
             SubscribeToTime();
-
-            if (!_isSubscribedToTime)
-            {
-                Debug.LogWarning("[RainManager] No TimeManager in scene, rain will not run.", this);
-            }
         }
 
         private void OnDisable()
@@ -88,30 +88,25 @@ namespace Hydrosphere.Weather.Rain
             UnsubscribeFromTime();
         }
 
+        // Subscribe time manager method
         private void SubscribeToTime()
         {
-            if (_isSubscribedToTime || TimeManager.Instance == null)
+            if (TimeManager.Instance == null)
             {
+                Debug.LogWarning("[RainManager] No TimeManager in scene, rain will not run.", this);
                 return;
             }
 
+            TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
             TimeManager.Instance.OnMinuteChanged += HandleMinuteChanged;
-            _isSubscribedToTime = true;
         }
 
         private void UnsubscribeFromTime()
         {
-            if (!_isSubscribedToTime)
-            {
-                return;
-            }
-
             if (TimeManager.Instance != null)
             {
                 TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
             }
-
-            _isSubscribedToTime = false;
         }
 
         private void HandleMinuteChanged()

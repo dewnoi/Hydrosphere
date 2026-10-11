@@ -78,7 +78,8 @@ namespace Hydrosphere.Weather
         // How much water (m^3) is currently suspended in the air, map-wide. initialy 0.
         private float _airMoisture = 0f;
 
-        private bool _isSubscribedToTime = false;
+        // Set in Start, so OnEnable only subscribes after every Awake has run
+        private bool _hasStarted = false;
 
         private readonly HashSet<Vector2Int> _surfaceColumns = new HashSet<Vector2Int>();
 
@@ -141,9 +142,13 @@ namespace Hydrosphere.Weather
             if (Instance == this) Instance = null;
         }
 
+        // Re-subscribe time manager when enable
         private void OnEnable()
         {
-            SubscribeToTime();
+            if (_hasStarted)
+            {
+                SubscribeToTime();
+            }
         }
 
         private void OnDisable()
@@ -151,6 +156,7 @@ namespace Hydrosphere.Weather
             UnsubscribeFromTime();
         }
 
+        // First attempt subscribe time manager
         private void Start()
         {
             if (GridManager.Instance == null)
@@ -165,31 +171,27 @@ namespace Hydrosphere.Weather
 
             RebuildSurfaceColumns();
 
-            // TimeManager may wake after this object, so try again once every Awake has run.
+            _hasStarted = true;
             SubscribeToTime();
-
-            if (!_isSubscribedToTime)
-            {
-                Debug.LogWarning("[WeatherManager] No TimeManager in scene, evaporation will not run.", this);
-            }
         }
 
+        // Subscribe time manager method
         private void SubscribeToTime()
         {
-            if (_isSubscribedToTime || TimeManager.Instance == null) return;
+            if (TimeManager.Instance == null)
+            {
+                Debug.LogWarning("[WeatherManager] No TimeManager in scene, evaporation will not run.", this);
+                return;
+            }
 
+            TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
             TimeManager.Instance.OnHourChanged += RunEvaporationTick;
-            _isSubscribedToTime = true;
         }
 
         private void UnsubscribeFromTime()
         {
-            if (!_isSubscribedToTime) return;
-
             if (TimeManager.Instance != null)
                 TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
-
-            _isSubscribedToTime = false;
         }
 
         // Reduce AirMoisture to be rain
