@@ -1,19 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 
 namespace Hydrosphere.Controller
 {
     /// <summary>
-    /// Terrain editing in Grid mode (T key): left click adds a block on top of the column under the mouse,
-    /// right click removes the top block. The cursor is green when a block can be added there.
+    /// Terrain editing in Grid mode (T key): left click places a block on top of the column under the mouse,
+    /// right click removes the top block. The cursor is green when a block can be placed there.
     /// </summary>
     public class GridController : ModeController
     {
         private const string k_CursorObjectName = "GridCursor";
 
-        [SerializeField] private TerrainType _elevateTerrain = TerrainType.Loam;
+        [SerializeField, FormerlySerializedAs("_elevateTerrain")] private TerrainType _placeTerrain = TerrainType.Loam;
         [SerializeField] private float _cursorWidth = 0.03f;
 
         public WaterManager WaterManager;
@@ -35,15 +36,15 @@ namespace Hydrosphere.Controller
             if (Mouse.current == null) return;
 
             Vector2Int column = GetMouseCell();
-            bool canElevate = _gridManager.CanElevateColumn(column);
+            bool canPlace = _gridManager.CanPlaceBlock(column);
 
-            _cursor.Show(_gridManager.CellToWorld(column), _gridManager.CellSize, canElevate ? Color.green : Color.red);
+            _cursor.Show(_gridManager.CellToWorld(column), _gridManager.CellSize, canPlace ? Color.green : Color.red);
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
-                _gridManager.ElevateColumn(column, _elevateTerrain);
+                _gridManager.PlaceBlock(column, _placeTerrain);
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
-                _gridManager.ExcavateColumn(column);
+                _gridManager.RemoveBlock(column);
         }
 
         protected override void SetActive(bool active)
