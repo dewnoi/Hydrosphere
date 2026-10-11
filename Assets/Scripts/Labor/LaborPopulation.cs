@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Hydrosphere.Utility;
 using UnityEngine;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Labor
 {
