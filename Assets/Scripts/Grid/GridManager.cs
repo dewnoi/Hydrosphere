@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
 
@@ -8,22 +7,32 @@ namespace Hydrosphere.GridSystem
 {
     public class GridManager : MonoBehaviour
     {
-        [SerializeField, FormerlySerializedAs("unityGrid")] private Grid _unityGrid;
-        [SerializeField, FormerlySerializedAs("mapSizeX")] private int _mapSizeX = 20;
-        [SerializeField, FormerlySerializedAs("mapSizeY")] private int _mapSizeY = 20;
+        [SerializeField] private Grid _unityGrid;
+        [SerializeField] private int _mapSizeX = 20;
+        [SerializeField] private int _mapSizeY = 20;
 
         private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
         private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
 
+        private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
+
         public TileManager TileManager;
         public static GridManager Instance { get; private set; }
 
-        // Loads every existing tile once; ColumnChanged keeps it current afterwards.
+        // Fixes the map border to the painted ground, lays bedrock under it,
+        // then loads every existing tile once; ColumnChanged keeps it current afterwards.
         private void InitializeGrid()
         {
+            BoundsInt ground = TileManager.GridTilemapBounds();
+            _mapArea = new RectInt(ground.xMin, ground.yMin, ground.size.x, ground.size.y);
+
+            TileManager.FillBedrock(_mapArea);
             _cells = TileManager.GetAllGridCells();
         }
+
+        // Anything outside the map border can't be placed, removed, or built on.
+        public bool IsInsideMap(Vector2Int column) => _mapArea.Contains(column);
 
         private void Awake()
         {
@@ -92,16 +101,16 @@ namespace Hydrosphere.GridSystem
         // Block edits go through these so a structure is never buried or left floating.
         // _cells is updated by RefreshColumn when TileManager raises ColumnChanged.
         public bool CanPlaceBlock(Vector2Int column)
-            => !IsSurfaceOccupied(column) && TileManager.CanPlaceBlock(column);
+            => IsInsideMap(column) && !IsSurfaceOccupied(column) && TileManager.CanPlaceBlock(column);
 
         public bool CanRemoveBlock(Vector2Int column)
-            => !IsSurfaceOccupied(column) && TileManager.CanRemoveBlock(column);
+            => IsInsideMap(column) && !IsSurfaceOccupied(column) && TileManager.CanRemoveBlock(column);
 
         // Places a block on top of the column; an empty column gets its z=0 floor block.
         public bool PlaceBlock(Vector2Int column, TerrainType terrain)
             => CanPlaceBlock(column) && TileManager.PlaceBlock(column, terrain);
 
-        // Removes the top block of the column; the z=0 floor is never removed.
+        // Removes the top block of the column; bedrock is never removed.
         public bool RemoveBlock(Vector2Int column)
             => CanRemoveBlock(column) && TileManager.RemoveBlock(column);
 
@@ -119,6 +128,8 @@ namespace Hydrosphere.GridSystem
                 for (int y = 0; y < size.y; y++)
                 {
                     var column = new Vector2Int(origin.x + x, origin.y + y);
+                    if (!IsInsideMap(column)) return false;
+
                     int surfaceHeight = TileManager.GetSurfaceHeight(column);
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
 

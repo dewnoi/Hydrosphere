@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 
@@ -14,7 +13,7 @@ namespace Hydrosphere.Controller
     {
         private const string k_CursorObjectName = "GridCursor";
 
-        [SerializeField, FormerlySerializedAs("_elevateTerrain")] private TerrainType _placeTerrain = TerrainType.Loam;
+        [SerializeField] private TerrainType _placeTerrain = TerrainType.Loam;
         [SerializeField] private float _cursorWidth = 0.03f;
 
         public WaterManager WaterManager;

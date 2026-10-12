@@ -3824,7 +3824,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 1343833782}
   _camera: {fileID: 803031000}
-  _elevateTerrain: 1
+  _placeTerrain: 1
   _cursorWidth: 0.03
   WaterManager: {fileID: 687701960}
 --- !u!114 &1343833782

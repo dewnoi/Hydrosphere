@@ -253,9 +253,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
-  unityGrid: {fileID: 0}
-  mapSizeX: 20
-  mapSizeY: 20
+  _unityGrid: {fileID: 0}
+  _mapSizeX: 20
+  _mapSizeY: 20
   TileManager: {fileID: 3773570151672308376}
 --- !u!114 &8101950551164421124
 MonoBehaviour:
