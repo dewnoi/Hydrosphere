@@ -8,6 +8,7 @@ namespace Hydrosphere.Utility
         Loam,
         Sandy,
         Water,
-        Concrete
+        Concrete,
+        Bedrock     // Unremovable base layer under the map (z = -1)
     }
 }

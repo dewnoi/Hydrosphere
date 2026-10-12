@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -12,8 +11,10 @@ namespace Hydrosphere.Tilemaps
     // Job list and display name for UI
     public class TileManager : MonoBehaviour
     {
-        private const int k_MinElevation = 0;
+        private const int k_BedrockElevation = -1; // Unremovable base layer, filled under the whole map at start
+        private const int k_MinElevation = k_BedrockElevation;
         private const int k_MaxElevation = 10;
+        private const int k_NoSurface = k_MinElevation - 1; // GetSurfaceHeight result for a column with no blocks at all
 
         [SerializeField] private Tilemap _waterTilemap;
         [SerializeField] private Tilemap _gridTilemap;
@@ -31,6 +32,7 @@ namespace Hydrosphere.Tilemaps
         // Single source of truth for elevation bounds — other scripts read these instead of keeping their own constants
         public int MinElevation => k_MinElevation;
         public int MaxElevation => k_MaxElevation;
+        public int BedrockElevation => k_BedrockElevation;
 
         public List<TileBase> WaterTiles => _waterTiles;
 
@@ -180,23 +182,25 @@ namespace Hydrosphere.Tilemaps
 
         public bool HasGridTile(Vector3Int position) => _gridTilemap.HasTile(position);
 
+        // Highest block in the column; bedrock-only columns return BedrockElevation, empty columns go below it.
         public int GetSurfaceHeight(Vector2Int column)
         {
-            int highest = -1;
+            int highest = k_NoSurface;
             for (int z = k_MinElevation; z <= k_MaxElevation; z++)
                 if (HasGridTile(new Vector3Int(column.x, column.y, z)))
                     highest = z;
             return highest;
         }
 
-        // z=0 is the floor and cannot be removed.
-        public bool CanRemoveBlock(Vector2Int column) => GetSurfaceHeight(column) > k_MinElevation;
+        // Every block can be removed except bedrock.
+        public bool CanRemoveBlock(Vector2Int column) => GetSurfaceHeight(column) > k_BedrockElevation;
 
-        // An empty column starts at the floor (z=0). A block must not overlap a water cell.
+        // Blocks only stack on top of bedrock, so columns without it (outside the map) can't be built on.
+        // A block must not overlap a water cell.
         public bool CanPlaceBlock(Vector2Int column)
         {
             int height = GetSurfaceHeight(column);
-            if (height >= k_MaxElevation) return false;
+            if (height < k_BedrockElevation || height >= k_MaxElevation) return false;
 
             return !HasWaterTile(new Vector3Int(column.x, column.y, height + 1));
         }
@@ -221,6 +225,20 @@ namespace Hydrosphere.Tilemaps
             SetTileVariant(new Vector3Int(column.x, column.y, height), useSurface: false);
             AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain, useSurface: false);
             return true;
+        }
+
+        // Puts a bedrock tile under every column in the area that doesn't have one yet.
+        // Called once at start, before the grid reads its cells, so no ColumnChanged or water update is needed.
+        public void FillBedrock(RectInt area)
+        {
+            TileBase bedrock = GetTerrainTile(TerrainType.Bedrock, false);
+
+            foreach (Vector2Int column in area.allPositionsWithin)
+            {
+                var position = new Vector3Int(column.x, column.y, k_BedrockElevation);
+                if (!_gridTilemap.HasTile(position))
+                    _gridTilemap.SetTile(position, bedrock);
+            }
         }
 
         // Swaps a block between its Surface (grass) and Exposed (bare soil) tile.
