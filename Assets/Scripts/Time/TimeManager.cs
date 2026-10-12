@@ -85,11 +85,31 @@ namespace Hydrosphere.Calendar
             Time.timeScale = 1f;
             Instance = null;
         }
+        private bool IsValidTime(int day, int hour, int minute){
+            if (day < 0 || hour < 0 || minute < 0) 
+            {
+                Debug.LogError("[TimeManager] Can't set time using negative value.");
+                return false; 
+            }
+
+            if (hour >= k_HourInDay || minute >= k_MinuteInHour) 
+            {
+                Debug.LogError($"[TimeManager] Can't set time to {hour}:{minute}, hour must be below {k_HourInDay} and minute below {k_MinuteInHour}.");
+                return false; 
+            }
+
+            return true;
+        }
 
         public void ResetTime(){ 
-            Day = Mathf.Max(0, _startDate); 
-            Hour = Mathf.Max(0, _startHour); 
-            Minute = Mathf.Max(0, _startMinute); 
+            if(!IsValidTime(_startDate, _startHour, _startMinute))
+            {
+                return;
+            }
+
+            Day = _startDate; 
+            Hour = _startHour; 
+            Minute = _startMinute; 
 
             OnMinuteChanged?.Invoke();
             OnHourChanged?.Invoke();
@@ -97,16 +117,9 @@ namespace Hydrosphere.Calendar
         }
 
         public void SetTimeTo(int day, int hour, int minute){
-            if (day < 0 || hour < 0 || minute < 0) 
+            if(!IsValidTime(day, hour, minute))
             {
-                Debug.LogError("[TimeManager] Can't set time using negative value.");
-                return ; 
-            }
-
-            if (hour >= k_HourInDay || minute >= k_MinuteInHour) 
-            {
-                Debug.LogError($"[TimeManager] Can't set time to {hour}:{minute}, hour must be below {k_HourInDay} and minute below {k_MinuteInHour}.");
-                return ; 
+                return;
             }
 
             _startDate = day; 
