@@ -1,0 +1,43 @@
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Hydrosphere.Utility;
+
+namespace Hydrosphere.Tilemaps
+{
+    // Maps each TerrainType to its Surface/Exposed tiles. One shared asset for every scene,
+    // so scenes don't each need their own tile references.
+    [CreateAssetMenu(fileName = "TerrainTilePalette", menuName = "Hydrosphere/Terrain Tile Palette")]
+    public class TerrainTilePalette : ScriptableObject
+    {
+        // Path under a Resources folder, used when a TileManager has no palette assigned.
+        private const string k_DefaultResourcePath = "Tile Sets/TerrainTilePalette";
+
+        // Order matters when two types share a tile: the first entry wins on lookup.
+        [SerializeField] private TerrainTileVariants[] _entries;
+
+        public static TerrainTilePalette LoadDefault() => Resources.Load<TerrainTilePalette>(k_DefaultResourcePath);
+
+        // Returns the tile for a soil type. Falls back to the other variant if one is unassigned.
+        public TileBase GetTile(TerrainType terrain, bool useSurface)
+        {
+            foreach (TerrainTileVariants entry in _entries)
+            {
+                if (entry.Type != terrain) continue;
+                if (useSurface) return entry.Surface != null ? entry.Surface : entry.Exposed;
+                return entry.Exposed != null ? entry.Exposed : entry.Surface;
+            }
+            return null;
+        }
+
+        public TerrainType? GetTerrainType(TileBase tile)
+        {
+            if (tile == null) return null;
+
+            foreach (TerrainTileVariants entry in _entries)
+                if (tile == entry.Surface || tile == entry.Exposed)
+                    return entry.Type;
+
+            return null;
+        }
+    }
+}

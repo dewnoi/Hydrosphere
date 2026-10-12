@@ -1,41 +1,27 @@
 using UnityEngine;
+using Hydrosphere.Utility;
 
-/// <summary>
-/// Stores data for a single grid cell, including its position,
-/// terrain type, and water amount.
-/// Independent of Tilemap and visual rendering.
-/// </summary>
-public class GridCell
+namespace Hydrosphere.GridSystem
 {
-    private Vector3Int position;
-    private TerrainType terrain;
-    private float waterAmount;
-
     /// <summary>
-    /// Changes the terrain type of this cell.
-    /// Used during testing and runtime biome generation.
+    /// Data for one solid block at a specific (x, y, z) position.
+    /// Z *is* the elevation — no separate elevation field.
+    /// No Tilemap/visual logic here.
     /// </summary>
-    public void SetTerrain(TerrainType newTerrain)
+    public class GridCell
     {
-        terrain = newTerrain;
-    }
+        private Vector3Int _position;
+        private TerrainType _terrain;
 
-    public GridCell(Vector3Int cellPosition, TerrainType cellTerrain)
-    {
-        position = cellPosition;
-        terrain = cellTerrain;
-        waterAmount = 0f;
-    }
+        public GridCell(Vector3Int cellPosition, TerrainType cellTerrain)
+        {
+            _position = cellPosition;
+            _terrain = cellTerrain;
+        }
 
-    public Vector3Int Position => position;
-    public TerrainType Terrain => terrain;
-    public float WaterAmount => waterAmount;
+        public Vector3Int Position => _position;
+        public TerrainType Terrain => _terrain;
 
-    /// <summary>
-    /// Adds or removes water while preventing the amount from going below zero.
-    /// </summary>
-    public void AddWater(float amount)
-    {
-        waterAmount = Mathf.Max(0f, waterAmount + amount);
+        public void SetTerrain(TerrainType newTerrain) => _terrain = newTerrain;
     }
 }

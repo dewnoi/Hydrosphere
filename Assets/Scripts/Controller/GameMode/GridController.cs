@@ -6,23 +6,18 @@ using Hydrosphere.Water;
 namespace Hydrosphere.Controller
 {
     /// <summary>
-    /// Test controller for verifying GridManager placement, removal, and isometric coordinate conversion.
-    /// Activated via GameModeManager (T key)
+    /// Terrain editing in Grid mode (T key): left click places a block on top of the column under the mouse,
+    /// right click removes the top block. The cursor is green when a block can be placed there.
     /// </summary>
     public class GridController : ModeController
     {
-        [SerializeField] private Vector2Int _testSize = new Vector2Int(1, 1);
-        [SerializeField] private Sprite _demoSprite;
+        private const string k_CursorObjectName = "GridCursor";
+
+        [SerializeField] private TerrainType _placeTerrain = TerrainType.Loam;
+        [SerializeField] private float _cursorWidth = 0.03f;
 
         public WaterManager WaterManager;
-        private GameObject _previewObject;
-        private SpriteRenderer _previewRenderer;
-
-        public Sprite DemoSprite
-        {
-            get => _demoSprite;
-            set => _demoSprite = value;
-        }
+        private GridCursor _cursor;
 
         protected override GameMode ActiveMode => GameMode.Grid;
 
@@ -30,11 +25,8 @@ namespace Hydrosphere.Controller
         {
             base.Start();
 
-            _previewObject = new GameObject("GridPreview");
-            _previewRenderer = _previewObject.AddComponent<SpriteRenderer>();
-            _previewRenderer.sprite = _demoSprite;
-            _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
-            _previewRenderer.enabled = _isActive;
+            _cursor = new GridCursor(k_CursorObjectName, _cursorWidth);
+            _cursor.SetVisible(_isActive);
         }
 
         private void Update()
@@ -42,34 +34,22 @@ namespace Hydrosphere.Controller
             if (!_isActive) return;
             if (Mouse.current == null) return;
 
-            Vector2Int cell = GetMouseCell();
-            Vector3 snappedWorldPos = _gridManager.CellToWorld(cell);
-            Vector3Int cell3D = new Vector3Int(cell.x, cell.y, 0);
+            Vector2Int column = GetMouseCell();
+            bool canPlace = _gridManager.CanPlaceBlock(column);
 
-            _previewObject.transform.position = snappedWorldPos;
+            _cursor.Show(_gridManager.CellToWorld(column), _gridManager.CellSize, canPlace ? Color.green : Color.red);
 
-            bool canPlace = !_gridManager.IsCellBlocked(cell3D);
-            _previewRenderer.color = canPlace ? Color.green : Color.red;
-
-            if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
-            {
-                _gridManager.PlaceGrid(cell3D, TerrainType.Loam);
-                Debug.Log($"[GridController] Placed at cell {cell}");
-            }
+            if (Mouse.current.leftButton.wasPressedThisFrame)
+                _gridManager.PlaceBlock(column, _placeTerrain);
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
-            {
-                if (_gridManager.RemoveGrid(cell3D))
-                    Debug.Log($"[GridController] Removed at cell {cell}");
-                else
-                    Debug.Log($"[GridController] Cannot remove at cell {cell}, structure present");
-            }
+                _gridManager.RemoveBlock(column);
         }
 
         protected override void SetActive(bool active)
         {
             base.SetActive(active);
-            _previewRenderer.enabled = active;
+            _cursor?.SetVisible(active);
         }
     }
 }

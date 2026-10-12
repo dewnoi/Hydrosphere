@@ -858,9 +858,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
-  unityGrid: {fileID: 1601392698}
-  mapSizeX: 64
-  mapSizeY: 64
+  _unityGrid: {fileID: 1601392698}
+  _mapSizeX: 64
+  _mapSizeY: 64
   TileManager: {fileID: 1287211010}
 --- !u!1 &980125226
 GameObject:

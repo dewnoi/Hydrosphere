@@ -1,10 +1,14 @@
 using UnityEngine;
 
-public enum TerrainType
+namespace Hydrosphere.Utility
 {
-    Clay,
-    Loam,
-    Sandy,
-    Water,
-    Concrete
+    public enum TerrainType
+    {
+        Clay,
+        Loam,
+        Sandy,
+        Water,
+        Concrete,
+        Bedrock     // Unremovable base layer under the map (z = -1)
+    }
 }

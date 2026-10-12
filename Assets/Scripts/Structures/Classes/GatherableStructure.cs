@@ -2,6 +2,7 @@ using Hydrosphere.Labor;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Structures
 {

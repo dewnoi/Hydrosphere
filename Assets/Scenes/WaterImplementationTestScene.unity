@@ -351,9 +351,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
-  unityGrid: {fileID: 1173576492}
-  mapSizeX: 20
-  mapSizeY: 20
+  _unityGrid: {fileID: 1173576492}
+  _mapSizeX: 20
+  _mapSizeY: 20
   TileManager: {fileID: 2066746518}
 --- !u!1839735485 &781616816 stripped
 Tilemap:

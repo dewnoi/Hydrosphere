@@ -2,6 +2,7 @@ using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.Calendar;
 using System.Collections.Generic;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Labor
 {
