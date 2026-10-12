@@ -1,3 +1,4 @@
+using Hydrosphere.Calendar;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 using Hydrosphere.Weather;
@@ -65,12 +66,8 @@ namespace Hydrosphere.Controller
             {
                 SetActive(!_isActive);
 
-                if (!_isActive)
-                {
-                    if (GameModeManager.Instance)
-                        Time.timeScale = GameModeManager.Instance.IsAnyModeActive ? 0f : 1f;
-                }
-
+                // Closing inspect hands time back to Build/Grid and the player.
+                if (!_isActive) ReleaseTimeOverride();
             }
 
             if (!_isActive) return;
@@ -81,12 +78,39 @@ namespace Hydrosphere.Controller
                 _showAll = !_showAll;
             }
 
-            // Space toggle timescale 1 and 0
+            // Space flips time whatever else is pausing it.
             if (Keyboard.current[Keybinds.ToggleTimeScale].wasPressedThisFrame)
             {
-                Time.timeScale = Mathf.Approximately(Time.timeScale, 0f) ? 1f : 0f;
+                ToggleTimeOverride();
             }
 
+        }
+
+        private void ToggleTimeOverride()
+        {
+            TimeManager time = TimeManager.Instance;
+            if (time == null) return;
+
+            if (time.IsPaused)
+            {
+                // Drop our own pause first and force run pauses.
+                time.ReleasePause(this);
+                if (time.IsPaused) time.RequestForceRun(this);
+            }
+            else
+            {
+                // Drop our own force run and pause normal.
+                time.ReleaseForceRun(this);
+                if (!time.IsPaused) time.RequestPause(this);
+            }
+        }
+
+        private void ReleaseTimeOverride()
+        {
+            if (TimeManager.Instance == null) return;
+
+            TimeManager.Instance.ReleasePause(this);
+            TimeManager.Instance.ReleaseForceRun(this);
         }
 
         private float GetCellQuickInfo( Vector3Int position )

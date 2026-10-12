@@ -1,8 +1,8 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Water;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Calendar;
 
 namespace Hydrosphere.Weather
 {
@@ -58,14 +58,6 @@ namespace Hydrosphere.Weather
                  "tune it during until evaporation feels right.")]
         [SerializeField] private float _massTransferCoefficient = 0.002f;
 
-        [Header("Timing")]
-        [Tooltip("How many simulated hours pass per evaporation tick. Dalton's Law gives a " +
-                 "per/day rate, so this is converted to a fraction of a day as we discuss last meeting.")]
-        [SerializeField] private float _simulatedHoursPerTick = 24f;
-
-        [Tooltip("How many real-world seconds one tick takes.")]
-        [SerializeField] private float _realSecondsPerTick = 120f;
-
         /* One WaterCell tile represents a 3m x 3m x 3m block, a 3m x 3m footprint or surface, up to
          * 3m deep. WaterCell's 0-1 "amount" is the fraction of that 3m depth currently filled.
          */
@@ -76,6 +68,10 @@ namespace Hydrosphere.Weather
         private const float k_FallbackMapAreaSquareMeters = 8100f;
 
         private const float k_HoursPerDay = 24f;
+
+        // Evaporation ticks once per game hour from TimeManager.
+        // Dalton's Law gives a per-day rate, so each tick takes 1/24 of it.
+        private const float k_SimulatedHoursPerTick = 1f;
         private const float k_MillimetersPerMeter = 1000f;
         private const float k_ReferencePrecipitableWaterMeters = 0.05f;
         private const float k_ReferenceTemperatureCelsius = 25f;
@@ -83,7 +79,8 @@ namespace Hydrosphere.Weather
         // How much water (m^3) is currently suspended in the air, map-wide. initialy 0.
         private float _airMoisture = 0f;
 
-        private Coroutine _evaporationRoutine;
+        // Set in Start, so OnEnable only subscribes after every Awake has run
+        private bool _hasStarted = false;
 
         private readonly HashSet<Vector2Int> _surfaceColumns = new HashSet<Vector2Int>();
 
@@ -146,6 +143,21 @@ namespace Hydrosphere.Weather
             if (Instance == this) Instance = null;
         }
 
+        // Re-subscribe time manager when enable
+        private void OnEnable()
+        {
+            if (_hasStarted)
+            {
+                SubscribeToTime();
+            }
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeFromTime();
+        }
+
+        // First attempt subscribe time manager
         private void Start()
         {
             if (GridManager.Instance == null)
@@ -159,7 +171,28 @@ namespace Hydrosphere.Weather
             }
 
             RebuildSurfaceColumns();
-            _evaporationRoutine = StartCoroutine(EvaporationLoop());
+
+            _hasStarted = true;
+            SubscribeToTime();
+        }
+
+        // Subscribe time manager method
+        private void SubscribeToTime()
+        {
+            if (TimeManager.Instance == null)
+            {
+                Debug.LogWarning("[WeatherManager] No TimeManager in scene, evaporation will not run.", this);
+                return;
+            }
+
+            TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
+            TimeManager.Instance.OnHourChanged += RunEvaporationTick;
+        }
+
+        private void UnsubscribeFromTime()
+        {
+            if (TimeManager.Instance != null)
+                TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
         }
 
         // Reduce AirMoisture to be rain
@@ -212,17 +245,6 @@ namespace Hydrosphere.Weather
             return volumeCubicMeters / MapArea * k_MillimetersPerMeter;
         }
 
-        private IEnumerator EvaporationLoop()
-        {
-            WaitForSeconds wait = new WaitForSeconds(_realSecondsPerTick);
-
-            while (true)
-            {
-                yield return wait;
-                RunEvaporationTick();
-            }
-        }
-
         private void RunEvaporationTick()
         {
             if (WaterManager.Instance == null) return;
@@ -245,7 +267,7 @@ namespace Hydrosphere.Weather
             // E
             float evaporationDepthPerDay = _massTransferCoefficient * (saturationVaporPressure - actualVaporPressure);
 
-            float simulatedDaysThisTick = _simulatedHoursPerTick / k_HoursPerDay;
+            float simulatedDaysThisTick = k_SimulatedHoursPerTick / k_HoursPerDay;
             return evaporationDepthPerDay * simulatedDaysThisTick;
         }
 

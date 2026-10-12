@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Hydrosphere.Calendar;
 
 namespace Hydrosphere.Utility
 {
@@ -54,10 +55,19 @@ namespace Hydrosphere.Utility
 
             CurrentMode = mode;
 
-            /* freeze game while any mode is active. Update() still runs regardless of timeScale but scale it to 0f resulted freezed-like for
-             * time-scaled waits and delta-time math
+            /* freeze game while any mode is active.
+             * Pause goes through TimeManager so it does not overwrite other pause sources
+             * (player pause, inspect pause). Switching Build -> Grid requests again, which TimeManager ignores.
              */
-            Time.timeScale = mode == GameMode.None ? 1f : 0f;
+            if (TimeManager.Instance != null)
+            {
+                if (mode == GameMode.None) TimeManager.Instance.ReleasePause(this);
+                else TimeManager.Instance.RequestPause(this);
+            }
+            else
+            {
+                Debug.LogWarning("[GameModeManager] No TimeManager in scene, modes will not pause time.", this);
+            }
 
             // broadcast event to subscriber, trigger subscribe method
             ModeChanged?.Invoke(mode);

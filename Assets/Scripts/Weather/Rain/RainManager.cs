@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using System.Collections;
+using Hydrosphere.Calendar;
 
 namespace Hydrosphere.Weather.Rain
 {
@@ -10,6 +10,9 @@ namespace Hydrosphere.Weather.Rain
         private const string k_StopRainMenu = "Stop Rain";
 
         private const float k_MinutesPerHour = 60f;
+
+        // Rain steps once per game minute from TimeManager.
+        private const float k_MinutesPerStep = 1f;
 
         public static RainManager Instance { get; private set; }
 
@@ -27,13 +30,7 @@ namespace Hydrosphere.Weather.Rain
         [Tooltip("Rain lighter than this is skipped rather than started.")]
         [SerializeField] private float _minimumRainDepthMillimeters = 0.5f;
 
-        [Header("Time")]
-        [SerializeField] private float _gameMinutesPerRealSecond = 12f;
-        [Tooltip("How often rain steps, in real seconds. Keep it small so a storm is many steps " +
-         "rather than two, otherwise its start and end snap to a visible grid.")]
-        [SerializeField] private float _realSecondsPerStep = 0.1f;
-
-        private Coroutine _rainRoutine;
+        private bool _hasStarted = false;
 
         private Rainfall _currentRainfall;
 
@@ -70,40 +67,57 @@ namespace Hydrosphere.Weather.Rain
             }
         }
 
+        // Re-subscribe time manager when enable
         private void OnEnable()
         {
-            _rainRoutine = StartCoroutine(RainLoop());
+            if (_hasStarted)
+            {
+                SubscribeToTime();
+            }
+        }
+
+        // First attempt subscribe time manager
+        private void Start()
+        {
+            _hasStarted = true;
+            SubscribeToTime();
         }
 
         private void OnDisable()
         {
-            if (_rainRoutine == null)
+            UnsubscribeFromTime();
+        }
+
+        // Subscribe time manager method
+        private void SubscribeToTime()
+        {
+            if (TimeManager.Instance == null)
             {
+                Debug.LogWarning("[RainManager] No TimeManager in scene, rain will not run.", this);
                 return;
             }
 
-            StopCoroutine(_rainRoutine);
-            _rainRoutine = null;
+            TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
+            TimeManager.Instance.OnMinuteChanged += HandleMinuteChanged;
         }
 
-        private IEnumerator RainLoop()
+        private void UnsubscribeFromTime()
         {
-            WaitForSeconds wait = new WaitForSeconds(_realSecondsPerStep);
-
-            float minutesPerStep = _realSecondsPerStep * _gameMinutesPerRealSecond;
-
-            while (true)
+            if (TimeManager.Instance != null)
             {
-                yield return wait;
+                TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
+            }
+        }
 
-                if (IsRaining)
-                {
-                    UpdateRain(minutesPerStep);
-                }
-                else
-                {
-                    TryStartRain();
-                }
+        private void HandleMinuteChanged()
+        {
+            if (IsRaining)
+            {
+                UpdateRain(k_MinutesPerStep);
+            }
+            else
+            {
+                TryStartRain();
             }
         }
 

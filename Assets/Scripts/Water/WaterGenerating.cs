@@ -1,32 +1,33 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 using Hydrosphere.Water; 
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
+using Hydrosphere.Calendar;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
-    private const float k_MaxInterval = 0.5f;
+    private const int k_DefaultSpreadIntervalMinutes = 1;
     private const int k_MinWorldLevel = 0;
     [Header("Dependecies")]
-    [SerializeField] private float _spreadInterval = k_MaxInterval; 
+    [Tooltip("Game minutes between spread ticks, follows TimeManager so fast forward speeds it up.")]
+    [Min(1)]
+    [SerializeField] private int _spreadIntervalMinutes = k_DefaultSpreadIntervalMinutes; 
     [SerializeField] private int _maxSpreadPerTick = k_MaxSpread; 
 
-    public float SpreadInterval => _spreadInterval; 
+    public int SpreadIntervalMinutes => _spreadIntervalMinutes; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
     [SerializeField] private int _subStepsPerTick = 1;
 
     public WaterManager WaterManager; 
     public TileManager TileManager; 
 
-    /*
-    Coroutine is similar to Update() but with more freely time manipulation
-    This allow us to run codes within some interval of time instead of frame by frame. 
-    */
-    private Coroutine spreadRoutine; 
+    private bool _isSpreading = false; 
+    private int _minutesSinceSpread = 0; 
+
+    private bool _hasStarted = false;
 
     // Tracks the current edge where water is expanding from
     private Queue<Vector3Int> _frontier = new Queue<Vector3Int>();
@@ -48,16 +49,56 @@ public class WaterGenerating : MonoBehaviour {
         // Reset tile every time this was activate 
         if(!WaterManager.IsWaterFlow){
             InitializeWaterFrontier();
+            if (_frontier.Count == 0) return; 
+
             WaterManager.IsWaterFlow = true; 
-            spreadRoutine = StartCoroutine(SpreadLoop());
+            _minutesSinceSpread = 0; 
+            _isSpreading = true; 
         }
     }
 
     public void DisableWaterGenerate(){ 
-        if (spreadRoutine != null){
-            StopCoroutine(spreadRoutine);
-            WaterManager.IsWaterFlow = false; 
+        if (_isSpreading) StopSpreading();
+    }
+
+    // Re-subscribe time manager when enable
+    private void OnEnable()
+        {
+            if (_hasStarted)
+            {
+                SubscribeToTime();
+            }
         }
+
+    // First attempt subscribe time manager
+    private void Start(){
+        _hasStarted = true;
+        SubscribeToTime();
+    }
+
+    private void OnDisable(){ 
+        if (TimeManager.Instance != null)
+            TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
+
+        DisableWaterGenerate();
+    }
+
+    // Subscribe time manager method
+    private void SubscribeToTime(){
+        if (TimeManager.Instance == null){
+            Debug.LogError("[WaterGenerating] No TimeManager in scene, water can't spread.", this);
+            return;
+        }
+
+        TimeManager.Instance.OnMinuteChanged -= HandleMinuteChanged;
+        TimeManager.Instance.OnMinuteChanged += HandleMinuteChanged;
+    }
+
+    private void StopSpreading(){ 
+        _isSpreading = false;
+        // WaterManager can be gone first when the scene unloads
+        if (WaterManager != null)
+            WaterManager.IsWaterFlow = false; 
     }
 
     private void InitializeWaterFrontier() {
@@ -72,17 +113,19 @@ public class WaterGenerating : MonoBehaviour {
     
     }
 
+    // Called every game minute while enabled
+    private void HandleMinuteChanged(){
+        if (!_isSpreading) return; 
 
-    // Coroutine function
-    private IEnumerator SpreadLoop(){
-        var wait = new WaitForSeconds(_spreadInterval);
-        // Loop update water terrain
-        while(_frontier.Count > 0){
-            yield return wait; 
-            for (int i = 0; i < _subStepsPerTick && _frontier.Count > 0; i++)
-                SpreadWaterTick();
-        }
-        WaterManager.IsWaterFlow = false;
+        _minutesSinceSpread++; 
+        if (_minutesSinceSpread < _spreadIntervalMinutes) return; 
+        _minutesSinceSpread = 0; 
+
+        for (int i = 0; i < _subStepsPerTick && _frontier.Count > 0; i++)
+            SpreadWaterTick();
+
+        if (_frontier.Count == 0)
+            StopSpreading();
     }
 
     private void SpreadWaterTick(){ 

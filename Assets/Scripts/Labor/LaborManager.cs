@@ -1,8 +1,8 @@
 using UnityEngine;
 using Hydrosphere.Utility;
+using Hydrosphere.Calendar;
 using System.Collections.Generic;
 using Hydrosphere.GridSystem;
-
 
 namespace Hydrosphere.Labor
 {
@@ -39,16 +39,23 @@ namespace Hydrosphere.Labor
             {
                 Debug.LogWarning("[LaborManager] no GridManager, labor can walk anywhere", this);
             }
+
+            if (TimeManager.Instance == null)
+            {
+                Debug.LogWarning("[LaborManager] no TimeManager, labor walks on real seconds instead of game minutes", this);
+            }
         }
 
         // Walk every unit here instead 
         private void Update()
         {
-            float deltaTime = Time.deltaTime;
+            // Walk on game time so labor matches the clock, real seconds if there is no TimeManager
+            // Log on start
+            float deltaGameMinutes = TimeManager.Instance != null ? TimeManager.Instance.DeltaGameMinutes : Time.deltaTime;
 
             for (int i = 0; i < _units.Count; i++)
             {
-                _units[i].UpdatePosition(deltaTime);
+                _units[i].UpdatePosition(deltaGameMinutes);
             }
         }
 
@@ -200,9 +207,17 @@ namespace Hydrosphere.Labor
                 return true;
             }
 
-            Vector2Int cell = _grid.WorldToCell(position);
+            return IsCellWalkable(_grid.WorldToCell(position));
+        }
 
-            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && _grid.CanPlace(new Vector2Int(cell.x, cell.y), new Vector2Int(1, 1), false);
+        public bool IsCellWalkable(Vector2Int cell)
+        {
+            if (_grid == null)
+            {
+                return true;
+            }
+
+            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && _grid.CanPlace(cell, new Vector2Int(1, 1), false);
         }
 
         private void Awake()

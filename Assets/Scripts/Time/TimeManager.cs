@@ -1,5 +1,6 @@
 using UnityEngine;
 using System; 
+using System.Collections.Generic;
 
 namespace Hydrosphere.Calendar
 {
@@ -17,9 +18,12 @@ namespace Hydrosphere.Calendar
         // Values for when initialize time 
         // Later would change to read from save? 
         [Header("Time Setting")]
+        [Min(0)]
         [SerializeField] private int _startDate = 0; 
+        [Range(0, k_HourInDay - 1)]
         [SerializeField] private int _startHour = 0; 
-        [SerializeField] private int _startMinute = 0; 
+        [Range(0, k_MinuteInHour - 1)]
+        [SerializeField] private int _startMinute = 0;
 
         public static TimeManager Instance { get; private set; }
         
@@ -27,6 +31,7 @@ namespace Hydrosphere.Calendar
         public event Action OnDayChanged; 
         public event Action OnMinuteChanged;
         public event Action OnHourChanged; 
+        public event Action<bool> OnPauseChanged;
 
         [Header("Time multipliers")]
         [SerializeField] private int _fastForwardMultiplier = 4; 
@@ -36,8 +41,32 @@ namespace Hydrosphere.Calendar
         private bool _isFastForward = false; 
         private bool _isSuperFastForward = false; 
 
-        private float _minuteToRealTimeSecond; 
         private float _timer;
+
+        // Time runs only while no one holds a pause
+        private readonly HashSet<object> _pauseSources = new HashSet<object>();
+        private readonly object _playerPauseSource = new object();
+
+        // Force run beats every pause, used by debug tools like inspect
+        private readonly HashSet<object> _forceRunSources = new HashSet<object>();
+
+        public bool IsPaused => _forceRunSources.Count == 0 && _pauseSources.Count > 0;
+
+        // Exposed so real-time systems (labor movement) can follow fast forward
+        public int SpeedMultiplier {
+            get {
+                if (_isSuperFastForward) return _superFastForwardMultiplier;
+                if (_isFastForward) return _fastForwardMultiplier;
+                return 1;
+            }
+        }
+
+        // Read live, so the clock and labor always use the same speed, even if changed during Play
+        private float GameMinutesPerSecond => Mathf.Max(_gameMinuteInWorldSecond, 0.001f);
+        private float MinuteToRealTimeSecond => 1f / GameMinutesPerSecond;
+
+        // Game minutes passed this frame
+        public float DeltaGameMinutes => Time.deltaTime * Mathf.Max(_gameMinuteInWorldSecond, 0.001f) * SpeedMultiplier;
 
         void Awake() {
             // Standard Singleton setup
@@ -49,10 +78,38 @@ namespace Hydrosphere.Calendar
             ResetTime(); 
         }
 
+        void OnDestroy() {
+            if (Instance != this) return;
+
+            // timeScale is global, restore it so the next scene does not start frozen
+            Time.timeScale = 1f;
+            Instance = null;
+        }
+        private bool IsValidTime(int day, int hour, int minute){
+            if (day < 0 || hour < 0 || minute < 0) 
+            {
+                Debug.LogError("[TimeManager] Can't set time using negative value.");
+                return false; 
+            }
+
+            if (hour >= k_HourInDay || minute >= k_MinuteInHour) 
+            {
+                Debug.LogError($"[TimeManager] Can't set time to {hour}:{minute}, hour must be below {k_HourInDay} and minute below {k_MinuteInHour}.");
+                return false; 
+            }
+
+            return true;
+        }
+
         public void ResetTime(){ 
-            Day = Mathf.Max(0, _startDate); 
-            Hour = Mathf.Max(0, _startHour); 
-            Minute = Mathf.Max(0, _startMinute); 
+            if(!IsValidTime(_startDate, _startHour, _startMinute))
+            {
+                return;
+            }
+
+            Day = _startDate; 
+            Hour = _startHour; 
+            Minute = _startMinute; 
 
             OnMinuteChanged?.Invoke();
             OnHourChanged?.Invoke();
@@ -60,23 +117,22 @@ namespace Hydrosphere.Calendar
         }
 
         public void SetTimeTo(int day, int hour, int minute){
-            if (day < 0 || hour < 0 || minute < 0) 
+            if(!IsValidTime(day, hour, minute))
             {
-                Debug.LogError("[TimeManager] Can't set time using negative value.");
-                return ; 
+                return;
             }
 
             _startDate = day; 
             _startHour = hour; 
             _startMinute = minute; 
             
+            // Count the new minute from zero
+            _timer = (MinuteToRealTimeSecond / SpeedMultiplier);
             ResetTime();
         }
 
         void Start(){ 
-            // Using max to prevent 1/0
-            _minuteToRealTimeSecond = 1f / Mathf.Max(_gameMinuteInWorldSecond,0.001f);
-            _timer = _minuteToRealTimeSecond; 
+            _timer = MinuteToRealTimeSecond; 
         }
 
         void Update() {
@@ -95,25 +151,68 @@ namespace Hydrosphere.Calendar
                 }
 
                 if (Hour >= k_HourInDay){
-                        isUpdateDay = true; 
-                        Day += (int) (Hour / k_HourInDay) ;
-                        Hour %= k_HourInDay;
+                    isUpdateDay = true; 
+                    Day += (int) (Hour / k_HourInDay) ;
+                    Hour %= k_HourInDay;
                 }
-
 
                 // Notice the subscriber.
                 OnMinuteChanged?.Invoke();
                 if (isUpdateHour) OnHourChanged?.Invoke();
                 if (isUpdateDay) OnDayChanged?.Invoke();
 
-                int multiplier = 1;
-                if (_isSuperFastForward) multiplier = _superFastForwardMultiplier;
-                else if (_isFastForward) multiplier = _fastForwardMultiplier;
-
-                _timer = (_minuteToRealTimeSecond / multiplier);
+                _timer = (MinuteToRealTimeSecond / SpeedMultiplier);
             }
         }
 
+        public void RequestPause(object source){
+            if (source == null) {
+                Debug.LogError("[TimeManager] Pause source can't be null.");
+                return;
+            }
+
+            bool wasPaused = IsPaused;
+            // HashSet ignores repeats, so callers don't need to track their own state
+            if (_pauseSources.Add(source)) ApplyPause(wasPaused);
+        }
+
+        public void ReleasePause(object source){
+            if (source == null) return;
+
+            bool wasPaused = IsPaused;
+            if (_pauseSources.Remove(source)) ApplyPause(wasPaused);
+        }
+
+        public void RequestForceRun(object source){
+            if (source == null) {
+                Debug.LogError("[TimeManager] Force run source can't be null.");
+                return;
+            }
+
+            bool wasPaused = IsPaused;
+            if (_forceRunSources.Add(source)) ApplyPause(wasPaused);
+        }
+
+        public void ReleaseForceRun(object source){
+            if (source == null) return;
+
+            bool wasPaused = IsPaused;
+            if (_forceRunSources.Remove(source)) ApplyPause(wasPaused);
+        }
+
+        [ContextMenu("Trigger Pause")]
+        public void TogglePause(){
+            if (_pauseSources.Contains(_playerPauseSource)) ReleasePause(_playerPauseSource);
+            else RequestPause(_playerPauseSource);
+        }
+
+        private void ApplyPause(bool wasPaused){
+            // Only react when the overall state flips, not on every extra source
+            if (wasPaused == IsPaused) return;
+
+            Time.timeScale = IsPaused ? 0f : 1f;
+            OnPauseChanged?.Invoke(IsPaused);
+        }
 
         [ContextMenu("Trigger Fast Forward")]
         public void TriggerFastForward(){ 
@@ -125,6 +224,12 @@ namespace Hydrosphere.Calendar
         public void TriggerSuperFastForward(){ 
             _isSuperFastForward = !_isSuperFastForward; 
             if (_isSuperFastForward) _isFastForward = false; 
+        }
+
+        [ContextMenu("Set Time")]
+        private void SetTime(){
+            SetTimeTo(_startDate, _startHour, _startMinute);
+            Debug.Log($"[TimeManager] Set time to dates:{_startDate}, hours:{_startHour}, minutes: {_startMinute}.");
         }
 
     }
