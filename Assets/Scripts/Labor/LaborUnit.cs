@@ -39,11 +39,15 @@ namespace Hydrosphere.Labor
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _food = 1f;
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _environment = 1f;
 
+        // Movement runs on TimeManager's game minutes
         [Header("Movement")]
-        [SerializeField] private float _moveSpeed = 1f;
+        [Tooltip("World units per game minute.")]
+        [SerializeField] private float _moveSpeed = 0.5f;
         [SerializeField] private float _wanderRadius = 3f;
-        [SerializeField] private float _minPauseTime = 0.5f;
-        [SerializeField] private float _maxPauseTime = 2f;
+        [Tooltip("Shortest rest between walks, in game minutes.")]
+        [SerializeField] private float _minPauseTime = 2.5f;
+        [Tooltip("Longest rest between walks, in game minutes.")]
+        [SerializeField] private float _maxPauseTime = 3f;
         private int _lastCellY = int.MinValue;
 
         private LaborDefinition _definition;
@@ -184,7 +188,6 @@ namespace Hydrosphere.Labor
             PickNewTarget();
         }
 
-        // Walk, rest, pick a new point, forever
         public void UpdatePosition (float deltaTime)
         {
             if (_pauseTimer > 0f)
