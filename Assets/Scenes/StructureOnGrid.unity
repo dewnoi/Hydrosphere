@@ -3423,22 +3423,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.PlacementController
   _gridManager: {fileID: 739656192}
-  _options:
-  - prefab: {fileID: 8795498651009287848, guid: 8ff668400634c494c808ab9d635f5895, type: 3}
-    data: {fileID: 11400000, guid: fe84aede735deac4d8c893cc4dc41866, type: 2}
-  - prefab: {fileID: 7169624552009266933, guid: d413200a10dc4a9469f96801c9109417, type: 3}
-    data: {fileID: 11400000, guid: 77931c6821ac98043ae35f20506bee4d, type: 2}
-  - prefab: {fileID: 5199901556277882111, guid: bf4d569a570160c43b10f0e3c4378e49, type: 3}
-    data: {fileID: 11400000, guid: c6f547d7356e80b4b86bb89dc6fbbe16, type: 2}
-  - prefab: {fileID: 6626033274931570910, guid: b4f95deb2ac076d4a8e4bdb31a4b4a7a, type: 3}
-    data: {fileID: 11400000, guid: 2b4371d8ede16fb488da92e9566feca0, type: 2}
-  - prefab: {fileID: 6132614091100087746, guid: 4bf957ebc171c174fb01d045e231d08e, type: 3}
-    data: {fileID: 11400000, guid: 1fd5292b185b0fe478277fd313c92a8f, type: 2}
+  _camera: {fileID: 0}
+  _debugOptions: []
   _validColor: {r: 0.06978583, g: 1, b: 0, a: 0.5882353}
   _invalidColor: {r: 1, g: 0, b: 0, a: 0.5882353}
   _flowTileColor: {r: 1, g: 0.9764151, b: 0.9764151, a: 0.5882353}
-  _inflowTileSprite: {fileID: 3625043607559282579, guid: fe381a93bd53d8441a80734b12966786, type: 3}
-  _outflowTileSprite: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
+  _refundRatio: 0.5
 --- !u!4 &474005165
 Transform:
   m_ObjectHideFlags: 0
@@ -3537,6 +3527,9 @@ MonoBehaviour:
   _spawnAreaSize: {x: 10, y: 6}
   _spawnOnStart: 1
   _randomizeMeters: 1
+  _maxSpawnTry: 20
+  _minRandomMeter: 0.35
+  _grid: {fileID: 0}
 --- !u!4 &709888503
 Transform:
   m_ObjectHideFlags: 0
@@ -3583,6 +3576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
+  _worldTileRenderer: {fileID: 970793014}
   _unityGrid: {fileID: 65880281}
   _mapSizeX: 20
   _mapSizeY: 20
@@ -3615,8 +3609,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 0}
-  _testSize: {x: 1, y: 1}
-  _demoSprite: {fileID: 0}
+  _camera: {fileID: 0}
+  _placeTerrain: 1
+  _cursorWidth: 0.03
+  WaterManager: {fileID: 0}
 --- !u!114 &739656195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3632,6 +3628,8 @@ MonoBehaviour:
   _gridManager: {fileID: 739656192}
   _gridColor: {r: 1, g: 1, b: 0, a: 0.35}
   _showGrid: 0
+  _cellPadding: 2
+  _lineWidth: 2
 --- !u!1001 &885282545
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3702,6 +3700,7 @@ GameObject:
   m_Component:
   - component: {fileID: 970793013}
   - component: {fileID: 970793012}
+  - component: {fileID: 970793014}
   m_Layer: 0
   m_Name: TileManager
   m_TagString: Untagged
@@ -3721,13 +3720,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 330617809df84cc8fb0c11b197fd502d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
-  _waterTilemap: {fileID: 0}
   _gridTilemap: {fileID: 94111939}
-  _waterTile: {fileID: 11400000, guid: 5c7edb569040af94e99c4c3e119f1367, type: 2}
-  _clayTile: {fileID: 11400000, guid: a553ebaada31f6048a480e71537d6ea8, type: 2}
-  _loamTile: {fileID: 11400000, guid: 5c7edb569040af94e99c4c3e119f1367, type: 2}
-  _sandyTile: {fileID: 11400000, guid: ced922a83fdf5f660aac1b5c4d72ac00, type: 2}
-  _concreteTile: {fileID: 11400000, guid: 6633ce438b4d2dbc8adb4f8095bfdcf3, type: 2}
+  _worldTileRenderer: {fileID: 970793014}
+  _terrainPalette: {fileID: 0}
   WaterManager: {fileID: 0}
 --- !u!4 &970793013
 Transform:
@@ -3744,6 +3739,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &970793014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 970793011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69aa0755f2677ee448d6133363e3a54a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Rendering.WorldTileRenderer
+  _waterTilemap: {fileID: 0}
+  _waterTiles:
+  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
+  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
+  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
+  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
+  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
+  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
 --- !u!1 &1102010842 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6132614091100087746, guid: 4bf957ebc171c174fb01d045e231d08e, type: 3}
