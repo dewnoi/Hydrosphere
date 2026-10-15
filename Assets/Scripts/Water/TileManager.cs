@@ -5,6 +5,7 @@ using UnityEngine.Tilemaps;
 using Hydrosphere.Water;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Rendering;
 
 namespace Hydrosphere.Tilemaps
 {
@@ -18,6 +19,7 @@ namespace Hydrosphere.Tilemaps
 
         [SerializeField] private Tilemap _waterTilemap;
         [SerializeField] private Tilemap _gridTilemap;
+        [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
         // tile data
         [Header("Tile References")]
@@ -202,7 +204,7 @@ namespace Hydrosphere.Tilemaps
             int height = GetSurfaceHeight(column);
             if (height < k_BedrockElevation || height >= k_MaxElevation) return false;
 
-            return !HasWaterTile(new Vector3Int(column.x, column.y, height + 1));
+            return !_worldTileRenderer.HasWaterTile(new Vector3Int(column.x, column.y, height + 1));
         }
 
         // Removes the top block. The block below becomes the new top and turns into bare soil.
