@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,6 +21,9 @@ namespace Hydrosphere.Structures
 
         public ResourceType OutputType => WaterGateData.OutputType;
 
+        // flow set using slider int  0-5 each step is 20%
+        private const int k_FlowSteps = 5;
+
         // How much allow to pass 0 (closed) to 1 (fully open).
         [SerializeField] [Range(0f, 1f)] private float _flowMultiplier = 1f;
         public float FlowMultiplier => _flowMultiplier;
@@ -28,7 +32,16 @@ namespace Hydrosphere.Structures
 
         private bool _isHovered;
         private bool _isMenuOpen;
-        private Rect _menuRect;
+
+        // only one popup show show at the same time
+        private static WaterGateStructure _active;
+
+        private Action<int> _onFlowStepChanged;
+
+        private void Awake()
+        {
+            _onFlowStepChanged = OnFlowStepChanged;
+        }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
         {
@@ -43,6 +56,11 @@ namespace Hydrosphere.Structures
         {
             _flowMultiplier = Mathf.Clamp01(multiplier);
             ApplyFlowLimiter();
+        }
+
+        private void OnFlowStepChanged(int step)
+        {
+            SetFlowMultiplier(step / (float)k_FlowSteps);
         }
 
         private void ApplyFlowLimiter()
@@ -62,6 +80,12 @@ namespace Hydrosphere.Structures
             if (GetComponent<PlacementPreview>() != null) return;
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition);
+
+            if (_active == this)
+            {
+                WaterGateMenuUI.Instance?.Hide();
+                _active = null;
+            }
         }
 
         private void OnMouseEnter() => _isHovered = true;
@@ -73,59 +97,68 @@ namespace Hydrosphere.Structures
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
+            {
                 _isMenuOpen = !_isMenuOpen;
+                if (_isMenuOpen) Activate();
+            }
+        }
+
+        private void Activate()
+        {
+            if (_active != null && _active != this)
+                _active._isMenuOpen = false;
+
+            _active = this;
+        }
+
+        private void CloseMenu()
+        {
+            _isMenuOpen = false;
+            if (_active == this)
+            {
+                WaterGateMenuUI.Instance?.Hide();
+                _active = null;
+            }
         }
 
         private void Update()
         {
-            if (!_isMenuOpen) return;
-
-            bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
-                              || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
-
-            // input-click and mouse is outside the panel
-            if (dismissClick && !_menuRect.Contains(GetGuiMousePosition()))
-                _isMenuOpen = false;
-        }
-
-        private static Vector2 GetGuiMousePosition()
-        {
-            Vector2 mouse = Mouse.current.position.ReadValue();
-            return new Vector2(mouse.x, Screen.height - mouse.y);
-        }
-
-        private void OnGUI()
-        {
-            if (_data == null || Camera.main == null) return;
+            if (_active != this || WaterGateMenuUI.Instance == null || !_isMenuOpen) return;
 
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
             {
-                _isMenuOpen = false;
+                CloseMenu();
                 return;
             }
 
-            if (!_isMenuOpen) return;
-
-            const float width = 180f;
-            const float height = 78f;
-
-            Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position);
-            float centerX = screenPos.x;
-            float bottomY = Screen.height - screenPos.y;
-
-            _menuRect = new Rect(centerX - width / 2f, bottomY - height - 45f, width, height);
-            GUI.Box(_menuRect, "");
-            GUILayout.BeginArea(_menuRect);
-
-            GUILayout.Label(_data.StructureName);
-            GUILayout.Label($"Flow: {_flowMultiplier * 100f:0}%");
-
-            float newValue = GUILayout.HorizontalSlider(_flowMultiplier, 0f, 1f);
-            if (!Mathf.Approximately(newValue, _flowMultiplier))
-                SetFlowMultiplier(newValue);
-
-            GUILayout.EndArea();
+            UpdateMenu();
+            CheckDismissClick();
         }
+
+        private void UpdateMenu()
+        {
+            int step = Mathf.RoundToInt(_flowMultiplier * k_FlowSteps);
+            WaterGateMenuUI.Instance.ShowMenu(
+                ScreenPosition(),
+                _data.StructureName,
+                $"Flow: {_flowMultiplier * 100f:0}%",
+                "",
+                step, 0, k_FlowSteps,
+                _onFlowStepChanged);
+        }
+
+        private void CheckDismissClick()
+        {
+            bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
+                              || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
+
+            if (dismissClick && !WaterGateMenuUI.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
+            {
+                CloseMenu();
+            }
+        }
+
+        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
 
         private void FitCollider()
         {

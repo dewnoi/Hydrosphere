@@ -1,3 +1,4 @@
+using System;
 using Hydrosphere.Labor;
 using Hydrosphere.Utility;
 using UnityEngine;
@@ -16,18 +17,21 @@ namespace Hydrosphere.Structures
 
         private bool _isHovered;
         private bool _isMenuOpen;
-        private Rect _menuRect;
 
         // Only one Gatherable is shown at a time.
         private static GatherableStructure _active;
 
         private GridManager _gridManager;
 
+        // NOTE : even tho we pass as method, unity will somehow new Action(this.Gather)); behind our back so we store it as Action type.
+        private Action _gatherAction;
+
         private void Awake()
         {
-            _remainingGathers = Random.Range(GatherData.MinGathers, GatherData.MaxGathers);
-            _gatherAmount     = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
+            _remainingGathers = UnityEngine.Random.Range(GatherData.MinGathers, GatherData.MaxGathers);
+            _gatherAmount     = UnityEngine.Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
             _gridManager = FindFirstObjectByType<GridManager>();
+            _gatherAction = Gather;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -45,7 +49,7 @@ namespace Hydrosphere.Structures
             _remainingGathers--;
             if (_remainingGathers <= 0)
             {
-                _isMenuOpen = false;
+                CloseMenu();
                 _gridManager?.Remove(GridPosition, Size);
                 Destroy(gameObject);
             }
@@ -60,7 +64,14 @@ namespace Hydrosphere.Structures
         private void OnMouseExit()
         {
             _isHovered = false;
-            if (_active == this) _active = null;
+
+            if (_isMenuOpen) return;
+
+            if (_active == this)
+            {
+                GatherMenuUI.Instance?.Hide();
+                _active = null;
+            }
         }
 
         // right-clicked toggles the gather menu
@@ -84,93 +95,81 @@ namespace Hydrosphere.Structures
             _active = this;
         }
 
+        private void CloseMenu()
+        {
+            _isMenuOpen = false;
+            if (_active == this)
+            {
+                GatherMenuUI.Instance?.Hide();
+                _active = null;
+            }
+        }
+
         private void Update()
         {
-            if (!_isMenuOpen) return;
-
-            bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
-                              || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
-
-            // input-click and mouse is outside menu
-            if (dismissClick && !_menuRect.Contains(GetGuiMousePosition()))
-                _isMenuOpen = false;
-        }
-
-        private static Vector2 GetGuiMousePosition()
-        {
-            Vector2 mouse = Mouse.current.position.ReadValue();
-            return new Vector2(mouse.x, Screen.height - mouse.y);
-        }
-
-        private void OnGUI()
-        {
-            if (_data == null || Camera.main == null) return;
+            // Check null, only one instance of GatherUI show up.
+            if (_active != this || GatherMenuUI.Instance == null) return;
 
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
             {
-                _isMenuOpen = false;
+                CloseMenu();
                 return;
             }
 
-            // other GatherableUI is currently active stay closed until it yields.
-            if (_active != null && _active != this) return;
-
             if (_isMenuOpen)
-                DrawMenu();
-            else if (_isHovered)
-                DrawTooltip();
-        }
-
-        private const float k_BoxPaddingX = 20f;
-        private const float k_BoxPaddingY = 16f;
-        private const float k_ButtonHeight = 24f;
-        private const float k_ButtonSpacing = 4f;
-
-        // popup shown on hover
-        private void DrawTooltip()
-        {
-            Vector2 size = MeasureLines(TitleText(), GetGatherInfoText(), RemainingText());
-            OpenBoxAbove(size.x + k_BoxPaddingX, size.y + k_BoxPaddingY);
-            DrawInfoLines();
-            GUILayout.EndArea();
-        }
-
-        // same as DrawTooltip, add a button that gathers the resource.
-        private void DrawMenu()
-        {
-            Vector2 size = MeasureLines(TitleText(), GetGatherInfoText(), RemainingText());
-            size.y += k_ButtonSpacing + k_ButtonHeight;
-
-            _menuRect = OpenBoxAbove(size.x + k_BoxPaddingX, size.y + k_BoxPaddingY);
-            DrawInfoLines();
-            GUILayout.Space(k_ButtonSpacing);
-
-            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
-            bool hasRoom = HasStorageRoom();
-
-            GUI.enabled = worker != null && hasRoom;
-            if (GUILayout.Button("Gather", GUILayout.Height(k_ButtonHeight)))
             {
-                int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
-                ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
-
-                OnGathered();
-                _isMenuOpen = false;
+                UpdateMenu();
+                CheckDismissClick();
             }
-            GUI.enabled = true;
-
-            GUILayout.EndArea();
+            else if (_isHovered)
+            {
+                UpdateTooltip();
+            }
+            else
+            {
+                GatherMenuUI.Instance.Hide();
+            }
         }
 
-        private void DrawInfoLines()
+        private void CheckDismissClick()
         {
-            GUILayout.Label(TitleText());
-            GUILayout.Label(GetGatherInfoText());
-            GUILayout.Label(RemainingText());
+            bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
+                              || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
+
+            if (dismissClick && !GatherMenuUI.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
+            {
+                _isMenuOpen = false;
+                GatherMenuUI.Instance.Hide();
+            }
         }
 
-        private string TitleText() => $"<b>{_data.StructureName}</b>";
-        private string RemainingText() => $"{_remainingGathers} left";
+        private void UpdateTooltip()
+        {
+            (string mainDetail, string extraDetail) = GetGatherStatusText();
+            GatherMenuUI.Instance.ShowTooltip(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail);
+        }
+
+        private void UpdateMenu()
+        {
+            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
+            bool canGather = worker != null && HasStorageRoom();
+
+            (string mainDetail, string extraDetail) = GetGatherStatusText();
+            GatherMenuUI.Instance.ShowMenu(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail, canGather, _gatherAction);
+        }
+
+        private void Gather()
+        {
+            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
+            if (worker == null || !HasStorageRoom()) return;
+
+            int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
+            ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
+
+            OnGathered();
+        }
+
+        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
 
         // Gathering is gated by storage.
         private bool HasStorageRoom()
@@ -180,54 +179,28 @@ namespace Hydrosphere.Structures
             return capacity > 0 && stored < capacity;
         }
 
-        private string GetGatherInfoText()
+        // return two line of complete strings. UI part should not know about game data.
+        private (string mainDetail, string extraDetail) GetGatherStatusText()
         {
             int capacity = StorageStructure.GetTotalCapacity(GatherType);
             int stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(GatherType) : 0;
 
             if (capacity <= 0)
-                return "No storage built";
+                return ("No storage built", null);
 
             if (stored >= capacity)
-                return $"{GatherType} storage full ({stored}/{capacity})";
+                return ("Storage full", $"({stored}/{capacity})");
 
             LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
+
             if (worker != null)
             {
                 float multiplier = LaborManager.Instance.GetProficiencyMultiplier(RequiredJob);
                 int finalAmount = Mathf.RoundToInt(_gatherAmount * multiplier);
-                return $"{GatherType}  +{finalAmount}  via {worker.DisplayName} (x{multiplier:0.00})";
+                return ($"{finalAmount}", $"via {worker.DisplayName} (x{multiplier:0.00})");
             }
 
-            return $"Require a {Jobs.GetName(RequiredJob)} worker";
-        }
-
-        private static Vector2 MeasureLines(params string[] lines)
-        {
-            GUIStyle style = GUI.skin.label;
-            float width = 0f;
-            float height = 0f;
-
-            foreach (string line in lines)
-            {
-                Vector2 size = style.CalcSize(new GUIContent(line));
-                width = Mathf.Max(width, size.x);
-                height += size.y;
-            }
-
-            return new Vector2(width, height);
-        }
-
-        private Rect OpenBoxAbove(float width, float height)
-        {
-            Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position);
-            float centerX = screenPos.x;
-            float bottomY = Screen.height - screenPos.y;
-
-            Rect rect = new Rect(centerX - width / 2f, bottomY - height - 45f, width, height);
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            return rect;
+            return ($"{_gatherAmount}", $"Require {Jobs.GetName(RequiredJob)}");
         }
 
         private void FitCollider()
