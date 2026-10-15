@@ -206,7 +206,7 @@ public class WaterGenerating : MonoBehaviour {
         if (cell.z < k_MinWorldLevel) return false;
 
         // Already water/grid exist
-        if (TileManager.TileExist(cell)) return false; 
+        if (_worldTileRenderer.HasWaterTile(cell) || TileManager.HasGridTile(cell)) return false;
 
         return true; 
 
