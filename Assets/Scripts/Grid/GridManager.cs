@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
+using Hydrosphere.Rendering;
 
 namespace Hydrosphere.GridSystem
 {
     public class GridManager : MonoBehaviour
     {
+        [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private Grid _unityGrid;
         [SerializeField] private int _mapSizeX = 20;
         [SerializeField] private int _mapSizeY = 20;
@@ -134,7 +136,7 @@ namespace Hydrosphere.GridSystem
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
 
                     bool hasGround = surfaceHeight >= 0;
-                    bool hasWater = allowWater && TileManager != null && TileManager.HasWaterTile(pos);
+                    bool hasWater = allowWater && _worldTileRenderer != null && _worldTileRenderer.HasWaterTile(pos);
 
                     if ((!hasGround && !hasWater) || _occupiedCells.Contains(pos))
                         return false;
