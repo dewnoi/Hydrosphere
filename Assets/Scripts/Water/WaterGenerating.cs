@@ -5,6 +5,7 @@ using Hydrosphere.Water;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 using Hydrosphere.Calendar;
+using Hydrosphere.Rendering;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
@@ -15,7 +16,8 @@ public class WaterGenerating : MonoBehaviour {
     [Tooltip("Game minutes between spread ticks, follows TimeManager so fast forward speeds it up.")]
     [Min(1)]
     [SerializeField] private int _spreadIntervalMinutes = k_DefaultSpreadIntervalMinutes; 
-    [SerializeField] private int _maxSpreadPerTick = k_MaxSpread; 
+    [SerializeField] private int _maxSpreadPerTick = k_MaxSpread;
+    [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
     public int SpreadIntervalMinutes => _spreadIntervalMinutes; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
@@ -106,7 +108,7 @@ public class WaterGenerating : MonoBehaviour {
         _queued.Clear();
         
         // Refresh bounds so existing tiles placed in the editor are found
-        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
+        foreach (Vector3Int pos in _worldTileRenderer.GetWaterBoundCells()){ 
             _frontier.Enqueue(pos);
             _queued.Add(pos);
         }
