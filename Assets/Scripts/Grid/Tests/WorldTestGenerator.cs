@@ -1,12 +1,14 @@
 using UnityEngine;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
+using Hydrosphere.Rendering;
 
 namespace Hydrosphere.GridSystem
 {
     public class WorldTestGenerator : MonoBehaviour
     {
         public TerrainGenerator TerrainGenerator;
+        [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private TileManager _tileManager;
         [SerializeField] private TerrainType _terrain = TerrainType.Loam;
         [SerializeField] private int _minHeight = 0;
@@ -70,7 +72,7 @@ namespace Hydrosphere.GridSystem
         public void ClearAllTilesEditMode()
         {
             ClearTilemapEditMode(_tileManager.GridTilemapBounds(), isWater: false);
-            ClearTilemapEditMode(_tileManager.WaterTilemapBounds(), isWater: true);
+            ClearTilemapEditMode(_worldTileRenderer.WaterTilemapBounds(), isWater: true);
 
     #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(_tileManager);
@@ -83,7 +85,7 @@ namespace Hydrosphere.GridSystem
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
                 if (isWater)
-                    _tileManager.ClearWaterTileEditModeSafe(position);
+                    _worldTileRenderer.ClearWaterTileEditModeSafe(position);
                 else
                     _tileManager.RemoveGridTileEditModeSafe(position);
             }
@@ -102,7 +104,7 @@ namespace Hydrosphere.GridSystem
                 for (int y = 0; y < _waterSize.y; y++)
                 {
                     Vector3Int position = new Vector3Int(_waterOrigin.x + x, _waterOrigin.y + y, _waterZ);
-                    _tileManager.SetWaterTileEditModeSafe(position);
+                    _worldTileRenderer.SetWaterTileEditModeSafe(position);
                 }
             }
 
