@@ -809,6 +809,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5285944619352354728, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+      propertyPath: _waterTilemap
+      value: 
+      objectReference: {fileID: 1710503386}
     - target: {fileID: 7751331270867331400, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
       propertyPath: m_Name
       value: Tile Systems
