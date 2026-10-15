@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Hydrosphere.Structures
 {
     [RequireComponent(typeof(UIDocument))]
-    public class ResourceHUD : MonoBehaviour
+    public class StateInfoBarUIS : MonoBehaviour
     {
         private static readonly ResourceType[] _displayedTypes =
         {

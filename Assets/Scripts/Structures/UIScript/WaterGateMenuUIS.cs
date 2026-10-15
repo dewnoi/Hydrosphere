@@ -4,9 +4,9 @@ using UnityEngine.UIElements;
 
 namespace Hydrosphere.Structures
 {
-    public class WaterGateMenuUI : FloatingPopupUI
+    public class WaterGateMenuUIS : FloatingPopupUIS
     {
-        public static WaterGateMenuUI Instance { get; private set; }
+        public static WaterGateMenuUIS Instance { get; private set; }
 
         private SliderInt _slider;
         private Action<int> _onValueChanged;
@@ -16,7 +16,7 @@ namespace Hydrosphere.Structures
             base.Awake();
             Instance = this;
 
-            _slider = Document.rootVisualElement.Q<SliderInt>();
+            _slider = Document.rootVisualElement.Q<SliderInt>("SliderInt");
             _slider.RegisterValueChangedCallback(evt => _onValueChanged?.Invoke(evt.newValue));
 
             Hide();

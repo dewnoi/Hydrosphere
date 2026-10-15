@@ -4,9 +4,9 @@ using UnityEngine.UIElements;
 
 namespace Hydrosphere.Structures
 {
-    public class GatherMenuUI : FloatingPopupUI
+    public class GatherMenuUIS : FloatingPopupUIS
     {
-        public static GatherMenuUI Instance { get; private set; }
+        public static GatherMenuUIS Instance { get; private set; }
 
         private Button _gatherButton;
         private Action _onGatherClicked;
@@ -16,7 +16,7 @@ namespace Hydrosphere.Structures
             base.Awake();
             Instance = this;
 
-            _gatherButton = Document.rootVisualElement.Q<Button>();
+            _gatherButton = Document.rootVisualElement.Q<Button>("Button");
             _gatherButton.clicked += () => _onGatherClicked?.Invoke();
 
             Hide();
@@ -38,7 +38,6 @@ namespace Hydrosphere.Structures
             _onGatherClicked = onGather;
             Show(screenPosition, resourceType, mainDetail, extraDetail);
 
-            _gatherButton.SetEnabled(canGather);
             _gatherButton.style.display = canGather ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }

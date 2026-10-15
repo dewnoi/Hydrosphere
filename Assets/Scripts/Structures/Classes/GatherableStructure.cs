@@ -69,7 +69,7 @@ namespace Hydrosphere.Structures
 
             if (_active == this)
             {
-                GatherMenuUI.Instance?.Hide();
+                GatherMenuUIS.Instance?.Hide();
                 _active = null;
             }
         }
@@ -100,7 +100,7 @@ namespace Hydrosphere.Structures
             _isMenuOpen = false;
             if (_active == this)
             {
-                GatherMenuUI.Instance?.Hide();
+                GatherMenuUIS.Instance?.Hide();
                 _active = null;
             }
         }
@@ -108,7 +108,7 @@ namespace Hydrosphere.Structures
         private void Update()
         {
             // Check null, only one instance of GatherUI show up.
-            if (_active != this || GatherMenuUI.Instance == null) return;
+            if (_active != this || GatherMenuUIS.Instance == null) return;
 
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
             {
@@ -127,7 +127,7 @@ namespace Hydrosphere.Structures
             }
             else
             {
-                GatherMenuUI.Instance.Hide();
+                GatherMenuUIS.Instance.Hide();
             }
         }
 
@@ -136,17 +136,17 @@ namespace Hydrosphere.Structures
             bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
                               || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
 
-            if (dismissClick && !GatherMenuUI.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
+            if (dismissClick && !GatherMenuUIS.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
             {
                 _isMenuOpen = false;
-                GatherMenuUI.Instance.Hide();
+                GatherMenuUIS.Instance.Hide();
             }
         }
 
         private void UpdateTooltip()
         {
             (string mainDetail, string extraDetail) = GetGatherStatusText();
-            GatherMenuUI.Instance.ShowTooltip(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail);
+            GatherMenuUIS.Instance.ShowTooltip(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail);
         }
 
         private void UpdateMenu()
@@ -155,7 +155,7 @@ namespace Hydrosphere.Structures
             bool canGather = worker != null && HasStorageRoom();
 
             (string mainDetail, string extraDetail) = GetGatherStatusText();
-            GatherMenuUI.Instance.ShowMenu(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail, canGather, _gatherAction);
+            GatherMenuUIS.Instance.ShowMenu(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail, canGather, _gatherAction);
         }
 
         private void Gather()

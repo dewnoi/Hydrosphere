@@ -83,7 +83,7 @@ namespace Hydrosphere.Structures
 
             if (_active == this)
             {
-                WaterGateMenuUI.Instance?.Hide();
+                WaterGateMenuUIS.Instance?.Hide();
                 _active = null;
             }
         }
@@ -116,14 +116,14 @@ namespace Hydrosphere.Structures
             _isMenuOpen = false;
             if (_active == this)
             {
-                WaterGateMenuUI.Instance?.Hide();
+                WaterGateMenuUIS.Instance?.Hide();
                 _active = null;
             }
         }
 
         private void Update()
         {
-            if (_active != this || WaterGateMenuUI.Instance == null || !_isMenuOpen) return;
+            if (_active != this || WaterGateMenuUIS.Instance == null || !_isMenuOpen) return;
 
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
             {
@@ -138,7 +138,7 @@ namespace Hydrosphere.Structures
         private void UpdateMenu()
         {
             int step = Mathf.RoundToInt(_flowMultiplier * k_FlowSteps);
-            WaterGateMenuUI.Instance.ShowMenu(
+            WaterGateMenuUIS.Instance.ShowMenu(
                 ScreenPosition(),
                 _data.StructureName,
                 $"Flow: {_flowMultiplier * 100f:0}%",
@@ -152,7 +152,7 @@ namespace Hydrosphere.Structures
             bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
                               || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
 
-            if (dismissClick && !WaterGateMenuUI.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
+            if (dismissClick && !WaterGateMenuUIS.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
             {
                 CloseMenu();
             }

@@ -5,7 +5,7 @@ namespace Hydrosphere.Calendar
 {
     // Use for Time progression UI
     [RequireComponent(typeof(UIDocument))]
-    public class TimeProgressDial : MonoBehaviour
+    public class TimeProgressDialUIS : MonoBehaviour
     {
         private const float k_MinutesPerDay = TimeManager.k_HourInDay * TimeManager.k_MinuteInHour;
 
@@ -65,7 +65,7 @@ namespace Hydrosphere.Calendar
         {
             if (TimeManager.Instance == null)
             {
-                Debug.LogError("[TimeProgressDial] TimeManager instance not found");
+                Debug.LogError("[TimeProgressDialUIS] TimeManager instance not found");
                 return;
             }
 
@@ -101,6 +101,7 @@ namespace Hydrosphere.Calendar
 
         private void ResetRotation()
         {
+            if (_progress == null) return;
             _progress.style.rotate = new Rotate(_startDayDegrees);
         }
     }

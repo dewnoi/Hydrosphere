@@ -5,7 +5,7 @@ namespace Hydrosphere.Structures
 {
     // Parent Class for Popup UI window used inside Structure.
     [RequireComponent(typeof(UIDocument))]
-    public abstract class FloatingPopupUI : MonoBehaviour
+    public abstract class FloatingPopupUIS : MonoBehaviour
     {
         private const float k_GapAboveTarget = 45f;
 
