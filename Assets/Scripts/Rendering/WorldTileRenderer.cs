@@ -13,6 +13,19 @@ namespace Hydrosphere.Rendering
         [SerializeField] private List<TileBase> _waterTiles;
 
         public List<TileBase> WaterTiles => _waterTiles;
+
+        // Returns true if this tile asset is one of the water tiles.
+        public bool IsWaterTile(TileBase tile)
+        {
+            return _waterTiles.Contains(tile);
+        }
+
+        public bool IsWaterAt(Vector3Int position)
+        {
+            TileBase tile = _waterTilemap.GetTile(position);
+            return IsWaterTile(tile);
+        }
+
         public void UpdateWaterTile(Vector3Int position, float waterAmount)
         {
             TileBase waterTile;
@@ -38,13 +51,14 @@ namespace Hydrosphere.Rendering
 
         public void RemoveWaterTile(Vector3Int position)
         {
-            _waterTilemap.SetTile(position, null);
+            if (IsWaterAt(position))
+                _waterTilemap.SetTile(position, null);
         }
 
         // Removes a water tile directly — edit-mode safe (no coroutine involved).
         public void ClearWaterTileEditModeSafe(Vector3Int position)
         {
-            _waterTilemap.SetTile(position, null);
+            RemoveWaterTile(position);
         }
 
         public BoundsInt WaterTilemapBounds()
@@ -58,7 +72,7 @@ namespace Hydrosphere.Rendering
 
         public bool HasWaterTile(Vector3Int position)
         {
-            return _waterTilemap.HasTile(position);
+            return IsWaterAt(position);
         }
 
         public HashSet<Vector3Int> GetWaterBoundCells()
@@ -70,12 +84,12 @@ namespace Hydrosphere.Rendering
 
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
-                if (!_waterTilemap.HasTile(position))
+                if (!IsWaterAt(position))
                     continue;
-                // check neighbor if any was empty -> is bound
+                // A water cell is on the boundary if any horizontal neighbor is not water
                 foreach (Vector3Int direction in TileDirection.HorizontalDirections)
                 {
-                    if (!_waterTilemap.HasTile(position + direction))
+                    if (!IsWaterAt(position + direction))
                     {
                         boundarySets.Add(position);
                         break;
@@ -95,7 +109,7 @@ namespace Hydrosphere.Rendering
 
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
-                if (_waterTilemap.HasTile(position))
+                if (IsWaterAt(position))
                 {
                     cellSets.Add(position);
                 }
