@@ -1,13 +1,44 @@
+using Hydrosphere.Utility;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using Hydrosphere.Utility;
 
 namespace Hydrosphere.Rendering
 {
     public class WorldTileRenderer : MonoBehaviour
     {
         [SerializeField] private Tilemap _waterTilemap;
+        [SerializeField] private Tilemap _tilemap;
+
+        // TEMP: one-time tool to move water tiles into the terrain Tilemap. Remove after migrating all scenes.
+        [ContextMenu("Move Water Tiles Into Terrain Tilemap")]
+        private void MoveWaterTilesIntoTerrainTileMap()
+        {
+            if (_tilemap == null || _tilemap == _waterTilemap)
+            {
+                Debug.LogError("Assign the terrain Tilemap to _tilemap first.");
+                return;
+            }
+
+            _waterTilemap.CompressBounds();
+            BoundsInt bounds = _waterTilemap.cellBounds;
+            
+            foreach (Vector3Int position in bounds.allPositionsWithin)
+            {
+                TileBase tile = _waterTilemap.GetTile(position);
+
+                if (tile == null)
+                {
+                    continue;
+                }
+
+                _tilemap.SetTile(position, tile);
+                _waterTilemap.SetTile(position, null);
+            }
+#if UNITY_EDITOR
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
+        }
 
         [Header("Tile References")]
         [SerializeField] private List<TileBase> _waterTiles;
@@ -22,7 +53,7 @@ namespace Hydrosphere.Rendering
 
         public bool IsWaterAt(Vector3Int position)
         {
-            TileBase tile = _waterTilemap.GetTile(position);
+            TileBase tile = _tilemap.GetTile(position);
             return IsWaterTile(tile);
         }
 
@@ -40,7 +71,7 @@ namespace Hydrosphere.Rendering
             }
 
             // get water sprite reference from amount
-            _waterTilemap.SetTile(position, waterTile);
+            _tilemap.SetTile(position, waterTile);
         }
 
         // Sets a water tile directly by amount — edit-mode safe (no coroutine).
@@ -52,7 +83,7 @@ namespace Hydrosphere.Rendering
         public void RemoveWaterTile(Vector3Int position)
         {
             if (IsWaterAt(position))
-                _waterTilemap.SetTile(position, null);
+                _tilemap.SetTile(position, null);
         }
 
         // Removes a water tile directly — edit-mode safe (no coroutine involved).
@@ -63,8 +94,8 @@ namespace Hydrosphere.Rendering
 
         public BoundsInt WaterTilemapBounds()
         {
-            _waterTilemap.CompressBounds();
-            return _waterTilemap.cellBounds;
+            _tilemap.CompressBounds();
+            return _tilemap.cellBounds;
         }
 
         // TODO: Reads water positions from the Tilemap for now.
@@ -79,8 +110,8 @@ namespace Hydrosphere.Rendering
         {
             HashSet<Vector3Int> boundarySets = new HashSet<Vector3Int>();
 
-            _waterTilemap.CompressBounds();
-            BoundsInt bounds = _waterTilemap.cellBounds;
+            _tilemap.CompressBounds();
+            BoundsInt bounds = _tilemap.cellBounds;
 
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
@@ -104,8 +135,8 @@ namespace Hydrosphere.Rendering
         {
             HashSet<Vector3Int> cellSets = new HashSet<Vector3Int>();
 
-            _waterTilemap.CompressBounds();
-            BoundsInt bounds = _waterTilemap.cellBounds;
+            _tilemap.CompressBounds();
+            BoundsInt bounds = _tilemap.cellBounds;
 
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
