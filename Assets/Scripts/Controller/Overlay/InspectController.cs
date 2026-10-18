@@ -25,19 +25,11 @@ namespace Hydrosphere.Controller
         // Reusable hashset, used in showall mode.
         private readonly HashSet<Vector3Int> _showAllPositionsBuffer = new HashSet<Vector3Int>();
 
-        // Status panels shown in the top-left. add a new system in Awake by adding one line.
+        // Status panels shown in the bottom-left. add a new system in Awake by adding one line.
         private readonly List<IInspectPanel> _panels = new List<IInspectPanel>();
 
         public static InspectController Instance { get; private set; }
         public static bool IsActive { get; private set; }
-
-        // auto-creates itself on scene load, same pattern as GameModeManager/PlacementController
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void CreateInstance()
-        {
-            if (Instance == null)
-                new GameObject("InspectController").AddComponent<InspectController>();
-        }
 
         protected override void Awake()
         {
@@ -177,10 +169,11 @@ namespace Hydrosphere.Controller
         private void DrawInfoPanels()
         {
             const float offsetX = 10f;
+            const float offsetBottom = 10f;
             const float panelWidth = 260f;
             const float panelPadding = 6f;
             const float panelBorderGap = 10f;
-            float lastY = 10f;
+            float lastY = Screen.height - offsetBottom;
 
             // Read device actually renders a instead of using constants.
             float lineHeight = GUI.skin.label.lineHeight;
@@ -194,8 +187,9 @@ namespace Hydrosphere.Controller
                 // (Line x lineHeight) + ( Line x (2 x lineGap) ) + panelBorderGap.
                 // lineGap is x2 since it have to add to top and bottom.
                 float height = panel.LineCount * GUI.skin.label.lineHeight + panel.LineCount * 2 * lineGap + panelBorderGap;
+                lastY -= height;
                 panel.Draw(new Rect(offsetX, lastY, panelWidth, height));
-                lastY += height + panelPadding;
+                lastY -= panelPadding;
             }
         }
 

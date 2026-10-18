@@ -52,14 +52,6 @@ namespace Hydrosphere.Controller
 
         protected override GameMode ActiveMode => GameMode.Build;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void CreateInstance()
-        {
-            // auto-creates itself on scene load. if it doesnt already exist
-            if (Instance == null)
-                new GameObject("PlacementController").AddComponent<PlacementController>();
-        }
-
         protected override void Awake()
         {
             base.Awake();
