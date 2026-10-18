@@ -95,13 +95,15 @@ namespace Hydrosphere.Tilemaps
 
         public void RemoveGridTile(Vector3Int position)
         {
+            if (!HasGridTile(position)) return;
+
             _gridTilemap.SetTile(position, null);
             RaiseColumnChanged(position);
             WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
         // elevation
-        public bool HasGridTile(Vector3Int position) => _gridTilemap.HasTile(position);
+        public bool HasGridTile(Vector3Int position) => GetTerrainAt(position).HasValue;
 
         // Highest block in the column; bedrock-only columns return BedrockElevation, empty columns go below it.
         public int GetSurfaceHeight(Vector2Int column)
@@ -157,7 +159,7 @@ namespace Hydrosphere.Tilemaps
             foreach (Vector2Int column in area.allPositionsWithin)
             {
                 var position = new Vector3Int(column.x, column.y, k_BedrockElevation);
-                if (!_gridTilemap.HasTile(position))
+                if (!HasGridTile(position))
                     _gridTilemap.SetTile(position, bedrock);
             }
         }
@@ -201,6 +203,8 @@ namespace Hydrosphere.Tilemaps
         // Removes a grid tile without triggering water flow — edit-mode safe.
         public void RemoveGridTileEditModeSafe(Vector3Int position)
         {
+            if (!HasGridTile(position)) return;
+
             _gridTilemap.SetTile(position, null);
             RaiseColumnChanged(position);
         }
