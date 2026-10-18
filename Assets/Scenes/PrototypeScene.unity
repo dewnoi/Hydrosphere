@@ -452,6 +452,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Rendering.WorldTileRenderer
   _waterTilemap: {fileID: 1601392699}
+  _tilemap: {fileID: 1601392700}
   _waterTiles:
   - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
   - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
@@ -1058,7 +1059,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
   _gridTilemap: {fileID: 1601392700}
   _worldTileRenderer: {fileID: 232311122}
-  _terrainPalette: {fileID: 0}
+  _terrainPalette: {fileID: 11400000, guid: f3d0ca6ca344408a9e0ec4921a76b3cb, type: 2}
   WaterManager: {fileID: 160312119}
 --- !u!1001 &1317820671
 PrefabInstance:
@@ -1290,9 +1291,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8311861289613666333, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_ChunkCullingBounds.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8311861289613666333, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_ChunkCullingBounds.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8806223703412669322, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
       propertyPath: m_Name
       value: World Tile
+      objectReference: {fileID: 0}
+    - target: {fileID: 8806223703412669322, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
