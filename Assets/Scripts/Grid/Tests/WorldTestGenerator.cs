@@ -72,7 +72,7 @@ namespace Hydrosphere.GridSystem
         public void ClearAllTilesEditMode()
         {
             ClearTilemapEditMode(_tileManager.GridTilemapBounds(), isWater: false);
-            ClearTilemapEditMode(_worldTileRenderer.WaterTilemapBounds(), isWater: true);
+            ClearTilemapEditMode(_worldTileRenderer.TilemapBounds(), isWater: true);
 
     #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(_tileManager);
@@ -109,7 +109,7 @@ namespace Hydrosphere.GridSystem
             }
 
     #if UNITY_EDITOR
-            UnityEditor.EditorUtility.SetDirty(_tileManager);
+            UnityEditor.EditorUtility.SetDirty(_worldTileRenderer);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     #endif
         }

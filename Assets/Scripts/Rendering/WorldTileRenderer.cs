@@ -7,38 +7,7 @@ namespace Hydrosphere.Rendering
 {
     public class WorldTileRenderer : MonoBehaviour
     {
-        [SerializeField] private Tilemap _waterTilemap;
         [SerializeField] private Tilemap _tilemap;
-
-        // TEMP: one-time tool to move water tiles into the terrain Tilemap. Remove after migrating all scenes.
-        [ContextMenu("Move Water Tiles Into Terrain Tilemap")]
-        private void MoveWaterTilesIntoTerrainTileMap()
-        {
-            if (_tilemap == null || _tilemap == _waterTilemap)
-            {
-                Debug.LogError("Assign the terrain Tilemap to _tilemap first.");
-                return;
-            }
-
-            _waterTilemap.CompressBounds();
-            BoundsInt bounds = _waterTilemap.cellBounds;
-            
-            foreach (Vector3Int position in bounds.allPositionsWithin)
-            {
-                TileBase tile = _waterTilemap.GetTile(position);
-
-                if (tile == null)
-                {
-                    continue;
-                }
-
-                _tilemap.SetTile(position, tile);
-                _waterTilemap.SetTile(position, null);
-            }
-#if UNITY_EDITOR
-            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
-#endif
-        }
 
         [Header("Tile References")]
         [SerializeField] private List<TileBase> _waterTiles;
@@ -92,7 +61,7 @@ namespace Hydrosphere.Rendering
             RemoveWaterTile(position);
         }
 
-        public BoundsInt WaterTilemapBounds()
+        public BoundsInt TilemapBounds()
         {
             _tilemap.CompressBounds();
             return _tilemap.cellBounds;
