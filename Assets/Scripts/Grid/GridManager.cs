@@ -134,9 +134,10 @@ namespace Hydrosphere.GridSystem
 
                     int surfaceHeight = TileManager.GetSurfaceHeight(column);
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
+                    var waterPos = new Vector3Int(column.x, column.y, surfaceHeight + 1);
 
                     bool hasGround = surfaceHeight >= 0;
-                    bool hasWater = allowWater && _worldTileRenderer != null && _worldTileRenderer.HasWaterTile(pos);
+                    bool hasWater = allowWater && _worldTileRenderer != null && _worldTileRenderer.HasWaterTile(waterPos);
 
                     if ((!hasGround && !hasWater) || _occupiedCells.Contains(pos))
                         return false;
