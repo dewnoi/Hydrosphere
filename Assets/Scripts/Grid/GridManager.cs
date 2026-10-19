@@ -227,23 +227,6 @@ namespace Hydrosphere.GridSystem
             return new Vector3(shift.x, shift.y, 0f);
         }
 
-        private void OnDrawGizmos()
-        {
-            if (TileManager == null) return;
-
-            Gizmos.color = Color.yellow;
-
-            Vector3 corner00 = CellToWorld(new Vector2Int(0, 0));
-            Vector3 cornerX0 = CellToWorld(new Vector2Int(_mapSizeX, 0));
-            Vector3 corner0Y = CellToWorld(new Vector2Int(0, _mapSizeY));
-            Vector3 cornerXY = CellToWorld(new Vector2Int(_mapSizeX, _mapSizeY));
-
-            Gizmos.DrawLine(corner00, cornerX0);
-            Gizmos.DrawLine(cornerX0, cornerXY);
-            Gizmos.DrawLine(cornerXY, corner0Y);
-            Gizmos.DrawLine(corner0Y, corner00);
-        }
-
         public int MapSizeX => _mapSizeX;
         public int MapSizeY => _mapSizeY;
         public Grid UnityGrid => _unityGrid;
