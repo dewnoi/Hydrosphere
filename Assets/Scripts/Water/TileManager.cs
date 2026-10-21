@@ -115,6 +115,32 @@ namespace Hydrosphere.Tilemaps
             return highest;
         }
 
+        // Height of the topmost filled cell in the column, ground or water.
+        // Water fills the empty cell above the ground, so a water cell at z is level with a ground block at z.
+        // Empty columns return a value below bedrock, like GetSurfaceHeight.
+        public int GetTopHeight(Vector2Int column, out bool isWater)
+        {
+            for (int z = k_MaxElevation; z >= k_MinElevation; z--)
+            {
+                var position = new Vector3Int(column.x, column.y, z);
+
+                if (HasGridTile(position))
+                {
+                    isWater = false;
+                    return z;
+                }
+
+                if (_worldTileRenderer.IsWaterAt(position))
+                {
+                    isWater = true;
+                    return z;
+                }
+            }
+
+            isWater = false;
+            return k_NoSurface;
+        }
+
         // Every block can be removed except bedrock.
         public bool CanRemoveBlock(Vector2Int column) => GetSurfaceHeight(column) > k_BedrockElevation;
 

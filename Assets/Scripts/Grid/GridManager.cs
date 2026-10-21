@@ -134,19 +134,19 @@ namespace Hydrosphere.GridSystem
 
                     int surfaceHeight = TileManager.GetSurfaceHeight(column);
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
-                    var waterPos = new Vector3Int(column.x, column.y, surfaceHeight + 1);
 
-                    bool hasGround = surfaceHeight >= 0;
-                    bool hasWater = allowWater && _worldTileRenderer != null && _worldTileRenderer.HasWaterTile(waterPos);
+                    // Ground and water count the same: the top filled cell sets the column's height.
+                    int topHeight = TileManager.GetTopHeight(column, out bool topIsWater);
 
-                    if ((!hasGround && !hasWater) || _occupiedCells.Contains(pos))
+                    if (topHeight < 0 || _occupiedCells.Contains(pos))
                         return false;
 
-                    if (!hasGround) continue;
+                    if (topIsWater && !allowWater)
+                        return false;
 
                     if (requiredHeight == null)
-                        requiredHeight = surfaceHeight;
-                    else if (surfaceHeight != requiredHeight)
+                        requiredHeight = topHeight;
+                    else if (topHeight != requiredHeight)
                         return false;
                 }
             return true;
