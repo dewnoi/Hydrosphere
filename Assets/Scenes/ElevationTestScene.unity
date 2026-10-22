@@ -3773,7 +3773,6 @@ MonoBehaviour:
   _gridTilemap: {fileID: 959140531}
   _worldTileRenderer: {fileID: 1260394155}
   _terrainPalette: {fileID: 11400000, guid: f3d0ca6ca344408a9e0ec4921a76b3cb, type: 2}
-  WaterManager: {fileID: 687701960}
 --- !u!4 &1260394154
 Transform:
   m_ObjectHideFlags: 0
@@ -3856,7 +3855,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 306511b9e1322dc4eb141b6d54b3c903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
-  _worldTileRenderer: {fileID: 1260394155}
   _unityGrid: {fileID: 320105293}
   _mapSizeX: 20
   _mapSizeY: 20
