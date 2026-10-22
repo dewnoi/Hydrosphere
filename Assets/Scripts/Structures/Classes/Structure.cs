@@ -38,5 +38,17 @@ namespace Hydrosphere.Structures
             */
             transform.localScale = new Vector3(_data.Size.x, _data.Size.y, 1f);
         }
+
+        protected void FitCollider()
+        {
+            SpriteRenderer sr = GetComponent<SpriteRenderer>();
+            BoxCollider2D col = GetComponent<BoxCollider2D>();
+            if (col == null) col = gameObject.AddComponent<BoxCollider2D>();
+            if (sr != null && sr.sprite != null)
+            {
+                col.size = sr.sprite.bounds.size;
+                col.offset = sr.sprite.bounds.center;
+            }
+        }
     }
 }

@@ -17,6 +17,8 @@ namespace Hydrosphere.Water
 
         private Vector3Int _position;
         [SerializeField] private float _waterAmount;
+        // 1 = pure 0 = contaminate
+        [SerializeField] private float _quality = 1f;
         [SerializeField] private HashSet<Vector3Int> _inflowDirections = new HashSet<Vector3Int>();
         [SerializeField] private HashSet<Vector3Int> _outflowDirections = new HashSet<Vector3Int>();   
         [SerializeField] private float _flowRatio = 1f;     
@@ -36,15 +38,20 @@ namespace Hydrosphere.Water
         // Get and set values
         public Vector3Int GetPosition() => _position;
         public float GetWaterAmount() => _waterAmount;
-    
-        // Returns how much was actually added
-        public float AddWaterAmount(float amount)
+        public float GetQuality() => _quality;
+
+        // add only amount and keep the current quality.
+        public float AddWaterAmount(float amount) => AddWaterAmount(amount, _quality);
+
+        // Returns how much was actually added, blend incomingQuality into current quality
+        public float AddWaterAmount(float amount, float incomingQuality)
         {
             if (amount <= 0f) return 0f;
 
             float accepted = Mathf.Min(amount, 1 - _waterAmount);
             if (accepted <= 0f) return 0f;
 
+            _quality = (_waterAmount * _quality + accepted * incomingQuality) / (_waterAmount + accepted);
             _waterAmount += accepted;
             return accepted;
         }

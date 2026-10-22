@@ -145,6 +145,23 @@ namespace Hydrosphere.Labor
             return count;
         }
 
+        public LaborUnit FindHomelessLabor(LaborSpecies? preferredSpecies = null)
+        {
+            LaborUnit fallback = null;
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].HasHome) continue;
+
+                if (preferredSpecies == null || _units[i].Species == preferredSpecies)
+                    return _units[i];
+
+                if (fallback == null) fallback = _units[i];
+            }
+
+            return fallback;
+        }
+
         // Null when everyone is busy
         public LaborUnit FindIdleLabor()
         {

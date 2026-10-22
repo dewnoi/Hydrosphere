@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1567ac9484f5cce45ab351d8e2c12b53, type: 3}
+  m_Name: WaterPurifierData
+  m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.ProducerStructureData
+  StructureName: WaterPurifier
+  Size: {x: 1, y: 1}
+  Sprite: {fileID: -2372433599143105839, guid: c14b85396a55f0b4aa1433bcb76a5ec2, type: 3}
+  CanPlaceOnWater: 0
+  RequiredResource:
+  - Type: 1
+    Amount: 4
+  - Type: 2
+    Amount: 4
+  OutputType: 4

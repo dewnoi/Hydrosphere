@@ -1,3 +1,4 @@
+using Hydrosphere.Structures;
 using Hydrosphere.Utility;
 using UnityEngine;
 
@@ -33,6 +34,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private string _displayName = "Dewnoi";
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private JobType _assignedJob = JobType.None;
+        [SerializeField] private HouseStructure _assignedHome;
 
         [Header("Meters")]
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _happiness = 1f;
@@ -71,6 +73,10 @@ namespace Hydrosphere.Labor
         public JobType AssignedJob => _assignedJob;
 
         public bool IsIdle => _assignedJob == JobType.None;
+
+        public HouseStructure AssignedHome => _assignedHome;
+
+        public bool HasHome => _assignedHome != null;
 
         public string DisplayName => _displayName;
 
@@ -162,6 +168,17 @@ namespace Hydrosphere.Labor
         public void ClearAssignedJob()
         {
             _assignedJob = JobType.None;
+        }
+
+        // call via house structure
+        public void SetAssignedHome(HouseStructure home)
+        {
+            _assignedHome = home;
+        }
+
+        public void ClearAssignedHome()
+        {
+            _assignedHome = null;
         }
 
         // Setup

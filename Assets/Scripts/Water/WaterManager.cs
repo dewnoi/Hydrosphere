@@ -9,7 +9,10 @@ namespace Hydrosphere.Water
         [SerializeField] private WaterGenerating _waterGenerator; 
         private Dictionary<Vector3Int, WaterCell> _waterDictionary;
         
-        private const float k_MaxInflowPerTick = 1f; 
+        private const float k_MaxInflowPerTick = 1f;
+
+        public const float TileFootprintAreaSquareMeters = 3f * 3f;
+        public const float TileMaxDepthMeters = 3f;
         
         public WaterGenerating WaterGenerator => _waterGenerator; 
         public TileManager TileManager; 
@@ -147,7 +150,7 @@ namespace Hydrosphere.Water
         public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
 
         // Remove wateramount from watercell directly.
-        public float ApplyEvaporation(Vector3Int position, float amountLost)
+        public float ConsumeWater(Vector3Int position, float amountLost)
         {
             if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
 
@@ -163,15 +166,16 @@ namespace Hydrosphere.Water
             else
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+                TriggerWaterFlow();
             }
 
             return removed;
         }
 
         // Add wateramount from watercell directly.
-        public float ApplyRainfall(Vector3Int position, float amountGained)
+        public float SupplyWater(Vector3Int position, float amountGained)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) 
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
                 return 0f;
 
             float accepted = cell.AddWaterAmount(amountGained);
@@ -179,6 +183,28 @@ namespace Hydrosphere.Water
             if (accepted > 0f)
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+                TriggerWaterFlow();
+            }
+
+            return accepted;
+        }
+
+        // Alt method, since SupplyWater WILL NOT create new water cells.
+        // and this method will add water quality to it.
+        public float ReturnWater(Vector3Int position, float amountGained, float quality = 1f)
+        {
+            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
+            {
+                cell = new WaterCell(position, 0f);
+                _waterDictionary[position] = cell;
+            }
+
+            float accepted = cell.AddWaterAmount(amountGained, quality);
+
+            if (accepted > 0f)
+            {
+                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+                TriggerWaterFlow();
             }
 
             return accepted;

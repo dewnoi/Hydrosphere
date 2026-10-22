@@ -48,6 +48,22 @@ namespace Hydrosphere.Utility
             return result;
         }
 
+        // get area by size origin and margin
+        public static List<Vector2Int> GetAreaCells(Vector2Int size, Vector2Int origin, int margin)
+        {
+            List<Vector2Int> result = new List<Vector2Int>();
+
+            for (int x = -margin; x < size.x + margin; x++)
+            {
+                for (int y = -margin; y < size.y + margin; y++)
+                {
+                    result.Add(new Vector2Int(origin.x + x, origin.y + y));
+                }
+            }
+
+            return result;
+        }
+
         public static Vector3Int ToTileDirection(this CardinalDirection direction)
         {
             switch (direction)

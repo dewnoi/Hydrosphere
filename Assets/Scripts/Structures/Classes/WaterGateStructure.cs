@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 
@@ -30,17 +29,13 @@ namespace Hydrosphere.Structures
 
         private Vector3Int CellPosition => new Vector3Int(GridPosition.x, GridPosition.y, 0);
 
-        private bool _isHovered;
-        private bool _isMenuOpen;
-
-        // only one popup show show at the same time
-        private static WaterGateStructure _active;
-
         private Action<int> _onFlowStepChanged;
+        private PopupMenuGate<WaterGateStructure> _popupGate;
 
         private void Awake()
         {
             _onFlowStepChanged = OnFlowStepChanged;
+            _popupGate = new PopupMenuGate<WaterGateStructure>(() => WaterGateMenuUIS.Instance, UpdateMenu, toggleOnRightClick: true);
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -81,59 +76,18 @@ namespace Hydrosphere.Structures
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition);
 
-            if (_active == this)
-            {
-                WaterGateMenuUIS.Instance?.Hide();
-                _active = null;
-            }
+            _popupGate.Close();
         }
 
-        private void OnMouseEnter() => _isHovered = true;
-        private void OnMouseExit()  => _isHovered = false;
+        private void OnMouseEnter() => _popupGate.OnMouseEnter();
+        private void OnMouseExit()  => _popupGate.OnMouseExit();
 
         // right-clicked toggles the flow-control panel
         private void OnMouseOver()
-        {
-            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
-
-            if (Mouse.current.rightButton.wasPressedThisFrame)
-            {
-                _isMenuOpen = !_isMenuOpen;
-                if (_isMenuOpen) Activate();
-            }
-        }
-
-        private void Activate()
-        {
-            if (_active != null && _active != this)
-                _active._isMenuOpen = false;
-
-            _active = this;
-        }
-
-        private void CloseMenu()
-        {
-            _isMenuOpen = false;
-            if (_active == this)
-            {
-                WaterGateMenuUIS.Instance?.Hide();
-                _active = null;
-            }
-        }
+            => _popupGate.OnMouseOver(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
 
         private void Update()
-        {
-            if (_active != this || WaterGateMenuUIS.Instance == null || !_isMenuOpen) return;
-
-            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
-            {
-                CloseMenu();
-                return;
-            }
-
-            UpdateMenu();
-            CheckDismissClick();
-        }
+            => _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
 
         private void UpdateMenu()
         {
@@ -147,29 +101,6 @@ namespace Hydrosphere.Structures
                 _onFlowStepChanged);
         }
 
-        private void CheckDismissClick()
-        {
-            bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
-                              || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
-
-            if (dismissClick && !WaterGateMenuUIS.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
-            {
-                CloseMenu();
-            }
-        }
-
         private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
-
-        private void FitCollider()
-        {
-            SpriteRenderer sr = GetComponent<SpriteRenderer>();
-            BoxCollider2D col = GetComponent<BoxCollider2D>();
-            if (col == null) col = gameObject.AddComponent<BoxCollider2D>();
-            if (sr != null && sr.sprite != null)
-            {
-                col.size = sr.sprite.bounds.size;
-                col.offset = sr.sprite.bounds.center;
-            }
-        }
     }
 }

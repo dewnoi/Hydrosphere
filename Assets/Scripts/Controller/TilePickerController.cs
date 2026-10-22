@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Hydrosphere.Utility;
+
+namespace Hydrosphere.Controller
+{
+    // general-ish grid interaction controller, use bound, left and/or right click
+    public class TilePickerController : GridInteractionController
+    {
+        private const string k_CursorObjectName = "TilePickerController";
+        [SerializeField] private float _cursorWidth = 0.03f;
+
+        public static TilePickerController Instance { get; private set; }
+        public bool IsPicking { get; private set; }
+
+        private IReadOnlyList<Vector3Int> _candidates;
+        private Action<Vector3Int> _onLeftClicked;
+        private Action<Vector3Int> _onRightClicked;
+        private GridCursor _cursor;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Instance = this;
+            _cursor = new GridCursor(k_CursorObjectName, _cursorWidth);
+            _cursor.SetVisible(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null)
+        {
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
+
+            _candidates = candidates;
+            _onLeftClicked = onLeftClicked;
+            _onRightClicked = onRightClicked;
+            IsPicking = true;
+            _cursor.SetVisible(true);
+        }
+
+        public void CancelPick()
+        {
+            IsPicking = false;
+            _candidates = null;
+            _onLeftClicked = null;
+            _onRightClicked = null;
+            _cursor.SetVisible(false);
+        }
+
+        private bool IsCandidate(Vector3Int cell)
+        {
+            for (int i = 0; i < _candidates.Count; i++)
+                if (_candidates[i] == cell) return true;
+            return false;
+        }
+
+        private void Update()
+        {
+            if (!IsPicking) return;
+
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
+            {
+                CancelPick();
+                return;
+            }
+
+            if (Keyboard.current != null && Keyboard.current[Key.Escape].wasPressedThisFrame)
+            {
+                CancelPick();
+                return;
+            }
+
+            Vector2Int hovered = GetMouseCell();
+            Vector3Int hovered3D = new Vector3Int(hovered.x, hovered.y, 0);
+            bool isValid = IsCandidate(hovered3D);
+
+            _cursor.Show(_gridManager.CellToWorld(hovered), _gridManager.CellSize, isValid ? Color.green : Color.red);
+
+            if (Mouse.current.rightButton.wasPressedThisFrame && isValid)
+            {
+                Action<Vector3Int> onPicked = _onRightClicked;
+                CancelPick();
+                if(onPicked == null) return;
+                onPicked?.Invoke(hovered3D);
+            }
+
+            if (Mouse.current.leftButton.wasPressedThisFrame && isValid)
+            {
+                Action<Vector3Int> onPicked = _onLeftClicked;
+                CancelPick();
+                if (onPicked == null) return;
+                onPicked?.Invoke(hovered3D);
+            }
+        }
+    }
+}
