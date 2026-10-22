@@ -115,21 +115,21 @@ namespace Hydrosphere.Structures
 
         private void UpdateTooltip()
         {
-            WaterPurifierMenuUIS.Instance.ShowTooltip(ScreenPosition(), _data.StructureName, InputStatusLine(), OutputStatusLine());
+            WaterPurifierMenuUIS.Instance.ShowTooltip(ScreenPosition(), _data.StructureName, FirstStatusLine(), SecondStatusLine());
             _shouldDraw = true;
             UpdateWaterCursors();
         }
 
         private void UpdateMenu()
         {
-            WaterPurifierMenuUIS.Instance.ShowMenu(ScreenPosition(), _data.StructureName, InputStatusLine(), OutputStatusLine(),
+            WaterPurifierMenuUIS.Instance.ShowMenu(ScreenPosition(), _data.StructureName, FirstStatusLine(), SecondStatusLine(),
                 _onPickInputClicked, _onPickOutputClicked);
             _shouldDraw = true;
             UpdateWaterCursors();
         }
 
-        private string InputStatusLine()  => $"Input: {(_waterPort.InputCell == null ? "not set" : "set")}";
-        private string OutputStatusLine() => $"Output: {(_waterPort.OutputCell == null ? "not set" : "set")}";
+        private string FirstStatusLine()  => $"Purify per day: {_purifyAmountPerDay}";
+        private string SecondStatusLine() => $"In: {(_waterPort.InputCell == null ? "none" : "set")} Out: {(_waterPort.OutputCell == null ? "none" : "set")}";
 
         private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
 
