@@ -15,7 +15,7 @@ namespace Hydrosphere.Rendering
         public List<TileBase> WaterTiles => _waterTiles;
 
         // Returns true if this tile asset is one of the water tiles.
-        public bool IsWaterTile(TileBase tile)
+        private bool IsWaterTile(TileBase tile)
         {
             return _waterTiles.Contains(tile);
         }
@@ -26,11 +26,12 @@ namespace Hydrosphere.Rendering
             return IsWaterTile(tile);
         }
 
+        // Picks the water tile for the amount and draws it. Safe to call in edit mode.
         public void UpdateWaterTile(Vector3Int position, float waterAmount)
         {
             TileBase waterTile;
 
-            // Exceed per block waater
+            // More than one block of water
             if (waterAmount > 1) waterTile = _waterTiles[_waterTiles.Count - 1];
             else
             {
@@ -43,22 +44,11 @@ namespace Hydrosphere.Rendering
             _tilemap.SetTile(position, waterTile);
         }
 
-        // Sets a water tile directly by amount — edit-mode safe (no coroutine).
-        public void SetWaterTileEditModeSafe(Vector3Int position, float waterAmount = 1f)
-        {
-            UpdateWaterTile(position, waterAmount);
-        }
-
+        // Only removes water tiles, never ground. Safe to call in edit mode.
         public void RemoveWaterTile(Vector3Int position)
         {
             if (IsWaterAt(position))
                 _tilemap.SetTile(position, null);
-        }
-
-        // Removes a water tile directly — edit-mode safe (no coroutine involved).
-        public void ClearWaterTileEditModeSafe(Vector3Int position)
-        {
-            RemoveWaterTile(position);
         }
 
         public BoundsInt TilemapBounds()
@@ -67,13 +57,8 @@ namespace Hydrosphere.Rendering
             return _tilemap.cellBounds;
         }
 
-        // TODO: Reads water positions from the Tilemap for now.
-        // Switch to WaterManager's data when rendering is reworked.
-
-        public bool HasWaterTile(Vector3Int position)
-        {
-            return IsWaterAt(position);
-        }
+        // TODO: These are water system queries, not rendering. They read water positions from the Tilemap for now.
+        // Move them to the water side once water data no longer lives in the Tilemap (RefactorTileRendering).
 
         public HashSet<Vector3Int> GetWaterBoundCells()
         {

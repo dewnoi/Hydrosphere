@@ -61,11 +61,11 @@ namespace Hydrosphere.GridSystem
             // Remove anything above the target left over from a previous, taller column
             int currentHeight = _tileManager.GetSurfaceHeight(column);
             for (int z = currentHeight; z > targetHeight; z--)
-                _tileManager.RemoveGridTileEditModeSafe(new Vector3Int(column.x, column.y, z));
+                _tileManager.RemoveGridTile(new Vector3Int(column.x, column.y, z));
 
             // Only the top block is Surface (grass); everything buried under it is bare soil
             for (int z = 0; z <= targetHeight; z++)
-                _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, useSurface: z == targetHeight);
+                _tileManager.AddGridTile(new Vector3Int(column.x, column.y, z), _terrain, useSurface: z == targetHeight);
         }
 
         [ContextMenu("Clear All Tiles (Edit Mode)")]
@@ -85,9 +85,9 @@ namespace Hydrosphere.GridSystem
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
                 if (isWater)
-                    _worldTileRenderer.ClearWaterTileEditModeSafe(position);
+                    _worldTileRenderer.RemoveWaterTile(position);
                 else
-                    _tileManager.RemoveGridTileEditModeSafe(position);
+                    _tileManager.RemoveGridTile(position);
             }
         }
 
@@ -104,7 +104,7 @@ namespace Hydrosphere.GridSystem
                 for (int y = 0; y < _waterSize.y; y++)
                 {
                     Vector3Int position = new Vector3Int(_waterOrigin.x + x, _waterOrigin.y + y, _waterZ);
-                    _worldTileRenderer.SetWaterTileEditModeSafe(position);
+                    _worldTileRenderer.UpdateWaterTile(position, 1f);
                 }
             }
 

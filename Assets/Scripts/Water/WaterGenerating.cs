@@ -11,7 +11,6 @@ public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
     private const int k_DefaultSpreadIntervalMinutes = 1;
-    private const int k_MinWorldLevel = 0;
     [Header("Dependecies")]
     [Tooltip("Game minutes between spread ticks, follows TimeManager so fast forward speeds it up.")]
     [Min(1)]
@@ -202,11 +201,11 @@ public class WaterGenerating : MonoBehaviour {
     }
 
     private bool CanSpreadTo(Vector3Int cell){
-        // Limit the world depth
-        if (cell.z < k_MinWorldLevel) return false;
+        // Water can't go below the ground level (into bedrock)
+        if (cell.z < TileManager.GroundElevation) return false;
 
         // Already water/grid exist
-        if (_worldTileRenderer.HasWaterTile(cell) || TileManager.HasGridTile(cell)) return false;
+        if (_worldTileRenderer.IsWaterAt(cell) || TileManager.HasGridTile(cell)) return false;
 
         return true; 
 

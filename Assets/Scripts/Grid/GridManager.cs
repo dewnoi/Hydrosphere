@@ -2,13 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
-using Hydrosphere.Rendering;
 
 namespace Hydrosphere.GridSystem
 {
     public class GridManager : MonoBehaviour
     {
-        [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private Grid _unityGrid;
         [SerializeField] private int _mapSizeX = 20;
         [SerializeField] private int _mapSizeY = 20;
@@ -88,11 +86,6 @@ namespace Hydrosphere.GridSystem
         public bool TryGetPlacedObject(Vector3Int pos, out GameObject placedObject)
             => _placedObjects.TryGetValue(pos, out placedObject);
 
-        public bool IsExistCell(Vector3Int position)
-        {
-            return _cells.ContainsKey(position);
-        }
-
         public bool IsCellBlocked(Vector3Int position)
         {
             return _cells.ContainsKey(position) || _occupiedCells.Contains(position);
@@ -101,20 +94,24 @@ namespace Hydrosphere.GridSystem
         public bool IsCellOccupied(Vector3Int position) => _occupiedCells.Contains(position);
 
         // Block edits go through these so a structure is never buried or left floating.
+        // GridManager checks its own rules (map border, structures); TileManager checks the block rules itself.
         // _cells is updated by RefreshColumn when TileManager raises ColumnChanged.
+        private bool CanEditColumn(Vector2Int column)
+            => IsInsideMap(column) && !IsSurfaceOccupied(column);
+
         public bool CanPlaceBlock(Vector2Int column)
-            => IsInsideMap(column) && !IsSurfaceOccupied(column) && TileManager.CanPlaceBlock(column);
+            => CanEditColumn(column) && TileManager.CanPlaceBlock(column);
 
         public bool CanRemoveBlock(Vector2Int column)
-            => IsInsideMap(column) && !IsSurfaceOccupied(column) && TileManager.CanRemoveBlock(column);
+            => CanEditColumn(column) && TileManager.CanRemoveBlock(column);
 
-        // Places a block on top of the column; an empty column gets its z=0 floor block.
+        // Places a block on top of the column; an empty column gets its floor block at ground level.
         public bool PlaceBlock(Vector2Int column, TerrainType terrain)
-            => CanPlaceBlock(column) && TileManager.PlaceBlock(column, terrain);
+            => CanEditColumn(column) && TileManager.PlaceBlock(column, terrain);
 
         // Removes the top block of the column; bedrock is never removed.
         public bool RemoveBlock(Vector2Int column)
-            => CanRemoveBlock(column) && TileManager.RemoveBlock(column);
+            => CanEditColumn(column) && TileManager.RemoveBlock(column);
 
         private bool IsSurfaceOccupied(Vector2Int column)
             => _occupiedCells.Contains(new Vector3Int(column.x, column.y, TileManager.GetSurfaceHeight(column)));
@@ -138,7 +135,7 @@ namespace Hydrosphere.GridSystem
                     // Ground and water count the same: the top filled cell sets the column's height.
                     int topHeight = TileManager.GetTopHeight(column, out bool topIsWater);
 
-                    if (topHeight < 0 || _occupiedCells.Contains(pos))
+                    if (topHeight < TileManager.GroundElevation || _occupiedCells.Contains(pos))
                         return false;
 
                     if (topIsWater && !allowWater)
@@ -236,7 +233,7 @@ namespace Hydrosphere.GridSystem
         // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint).
         public Vector3 GetStructurePlacementPosition(Vector2Int origin)
         {
-            int surfaceHeight = Mathf.Max(0, TileManager.GetSurfaceHeight(origin));
+            int surfaceHeight = Mathf.Max(TileManager.GroundElevation, TileManager.GetSurfaceHeight(origin));
             return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight));
         }
     }

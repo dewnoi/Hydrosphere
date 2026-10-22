@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using Hydrosphere.Water;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Rendering;
 
 namespace Hydrosphere.Tilemaps
 {
-    // Job list and display name for UI
     public class TileManager : MonoBehaviour
     {
         private const int k_BedrockElevation = -1; // Unremovable base layer, filled under the whole map at start
+        private const int k_GroundElevation = k_BedrockElevation + 1; // Lowest level for ground blocks and water, right above bedrock
         private const int k_MinElevation = k_BedrockElevation;
         private const int k_MaxElevation = 10;
         private const int k_NoSurface = k_MinElevation - 1; // GetSurfaceHeight result for a column with no blocks at all
@@ -24,15 +23,14 @@ namespace Hydrosphere.Tilemaps
         [Header("Tile References")]
         [SerializeField] private TerrainTilePalette _terrainPalette; // Leave empty to use the shared default from Resources
 
-        public WaterManager WaterManager;
-
-        // Raised whenever blocks are added to or removed from a column.
+        // Raised whenever blocks are added to or removed from a column. WaterManager listens to it to restart the flow.
         public event Action<Vector2Int> ColumnChanged;
 
         // Single source of truth for elevation bounds — other scripts read these instead of keeping their own constants
         public int MinElevation => k_MinElevation;
         public int MaxElevation => k_MaxElevation;
         public int BedrockElevation => k_BedrockElevation;
+        public int GroundElevation => k_GroundElevation;
 
         // Kept for existing callers — return the Surface variant
         public TileBase ClayTile => GetTerrainTile(TerrainType.Clay, true);
@@ -85,37 +83,36 @@ namespace Hydrosphere.Tilemaps
             return cellDicts;
         }
 
-        // Runtime placement. Defaults to bare soil — placed/filled ground has no grass.
+        // Defaults to bare soil — placed/filled ground has no grass. Safe to call in edit mode.
         public void AddGridTile(Vector3Int position, TerrainType gridType, bool useSurface = false)
         {
             _gridTilemap.SetTile(position, GetTerrainTile(gridType, useSurface));
             RaiseColumnChanged(position);
-            WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
+        // Only removes ground tiles, never water. Safe to call in edit mode.
         public void RemoveGridTile(Vector3Int position)
         {
             if (!HasGridTile(position)) return;
 
             _gridTilemap.SetTile(position, null);
             RaiseColumnChanged(position);
-            WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
         // elevation
         public bool HasGridTile(Vector3Int position) => GetTerrainAt(position).HasValue;
 
-        // Highest block in the column; bedrock-only columns return BedrockElevation, empty columns go below it.
+        // Highest ground block in the column, ignoring water. Blocks stack on ground, so block editing uses this.
+        // Bedrock-only columns return BedrockElevation, empty columns go below it.
         public int GetSurfaceHeight(Vector2Int column)
         {
-            int highest = k_NoSurface;
-            for (int z = k_MinElevation; z <= k_MaxElevation; z++)
+            for (int z = k_MaxElevation; z >= k_MinElevation; z--)
                 if (HasGridTile(new Vector3Int(column.x, column.y, z)))
-                    highest = z;
-            return highest;
+                    return z;
+            return k_NoSurface;
         }
 
-        // Height of the topmost filled cell in the column, ground or water.
+        // Height of the topmost filled cell in the column, ground or water. Structure placement uses this.
         // Water fills the empty cell above the ground, so a water cell at z is level with a ground block at z.
         // Empty columns return a value below bedrock, like GetSurfaceHeight.
         public int GetTopHeight(Vector2Int column, out bool isWater)
@@ -151,7 +148,7 @@ namespace Hydrosphere.Tilemaps
             int height = GetSurfaceHeight(column);
             if (height < k_BedrockElevation || height >= k_MaxElevation) return false;
 
-            return !_worldTileRenderer.HasWaterTile(new Vector3Int(column.x, column.y, height + 1));
+            return !_worldTileRenderer.IsWaterAt(new Vector3Int(column.x, column.y, height + 1));
         }
 
         // Removes the top block. The block below becomes the new top and turns into bare soil.
@@ -216,23 +213,6 @@ namespace Hydrosphere.Tilemaps
         {
             TileBase tile = _gridTilemap.GetTile(position);
             return tile != null ? TileBaseToTerrainType(tile) : null;
-        }
-
-        // Sets a grid tile without triggering water flow — safe to call outside Play mode.
-        // Defaults to Surface because generators use this for the top block.
-        public void SetGridTileEditModeSafe(Vector3Int position, TerrainType terrain, bool useSurface = true)
-        {
-            _gridTilemap.SetTile(position, GetTerrainTile(terrain, useSurface));
-            RaiseColumnChanged(position);
-        }
-
-        // Removes a grid tile without triggering water flow — edit-mode safe.
-        public void RemoveGridTileEditModeSafe(Vector3Int position)
-        {
-            if (!HasGridTile(position)) return;
-
-            _gridTilemap.SetTile(position, null);
-            RaiseColumnChanged(position);
         }
 
         public BoundsInt GridTilemapBounds()

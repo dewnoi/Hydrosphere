@@ -23,8 +23,23 @@ namespace Hydrosphere.Water
         private void Awake(){
             Instance = this;
             InitiateWaterManager();
+        }
+
+        // In Start, not Awake, so WaterGenerating and the other systems are set up first.
+        private void Start(){
             TriggerWaterFlow();
         }
+
+        // Terrain changes can open new paths for water, so restart the flow whenever a column changes.
+        private void OnEnable(){
+            if (TileManager != null) TileManager.ColumnChanged += HandleColumnChanged;
+        }
+
+        private void OnDisable(){
+            if (TileManager != null) TileManager.ColumnChanged -= HandleColumnChanged;
+        }
+
+        private void HandleColumnChanged(Vector2Int column) => TriggerWaterFlow();
 
         private void OnDestroy(){
             if (Instance == this) Instance = null;
