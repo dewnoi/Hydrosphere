@@ -41,14 +41,25 @@ namespace Hydrosphere.Structures
         private GridCursor _inputCursor;
         private GridCursor _outputCursor;
 
-        private void OnEnable()
-        {
-            if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged += ConsumeDailyWater;
-        }
+        private bool _isPreview;
+        private bool _subscribedToTime;
+
+        private void OnEnable() => TrySubscribeToTime();
 
         private void OnDisable()
         {
-            if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= ConsumeDailyWater;
+            if (_subscribedToTime && TimeManager.Instance != null)
+                TimeManager.Instance.OnDayChanged -= ConsumeDailyWater;
+            _subscribedToTime = false;
+
+            _popupGate?.Close();
+        }
+
+        private void TrySubscribeToTime()
+        {
+            if (_subscribedToTime || TimeManager.Instance == null) return;
+            TimeManager.Instance.OnDayChanged += ConsumeDailyWater;
+            _subscribedToTime = true;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -56,9 +67,10 @@ namespace Hydrosphere.Structures
             base.Initialize(structureData, gridPosition);
             FitCollider();
 
+            _isPreview = GetComponent<PlacementPreview>() != null;
             _waterPort = new WaterPort(Size, GridPosition, k_WaterSearchAreaMargin);
 
-            if (GetComponent<PlacementPreview>() == null)
+            if (!_isPreview)
             {
                 _inputCursor = new GridCursor($"{name}_WaterInputCursor", _waterCursorWidth, transform);
                 _outputCursor = new GridCursor($"{name}_WaterOutputCursor", _waterCursorWidth, transform);
@@ -72,7 +84,7 @@ namespace Hydrosphere.Structures
 
         private void ConsumeDailyWater()
         {
-            if (GetComponent<PlacementPreview>() != null) return;
+            if (_isPreview) return;
             if (OccupantCount == 0 || _waterPort.InputCell == null)
             {
                 Debug.Log($"[House] : Do not consume [OccupantCount : {OccupantCount}], [InputCell : {_waterPort.InputCell}]");
@@ -89,7 +101,10 @@ namespace Hydrosphere.Structures
             float happinessProduce = ComputeHappinessProduce(satisfactionRatio);
             ApplyHappinessToOccupants(happinessProduce);
 
-            Debug.Log($"[House] : Consumed {actual * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters} / {totalWaterNeeded}, satisfaction {satisfactionRatio:P0}, happiness {happinessProduce}");
+            if (_useAsActualAmount)
+                Debug.Log($"[House] : Consumed {actual} / {totalWaterNeeded} (ratio), satisfaction {satisfactionRatio:P0}, happiness {happinessProduce}");
+            else
+                Debug.Log($"[House] : Consumed {actual * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters} / {totalWaterNeeded} m3, satisfaction {satisfactionRatio:P0}, happiness {happinessProduce}");
         }
 
         private float ComputeHappinessProduce(float satisfactionRatio)
@@ -195,7 +210,10 @@ namespace Hydrosphere.Structures
             => _popupGate.OnMouseOver(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
 
         private void Update()
-            => _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+        {
+            TrySubscribeToTime();
+            _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+        }
 
         private void UpdateTooltip()
         {
@@ -253,12 +271,13 @@ namespace Hydrosphere.Structures
             return names;
         }
 
-        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
+        private Vector2 ScreenPosition()
+            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // pull homeless labor from the pool, try with same species first.
         public void TryFillOccupant()
         {
-            if (GetComponent<PlacementPreview>() != null) return;
+            if (_isPreview) return;
 
             while (HasOccupantSpace)
             {

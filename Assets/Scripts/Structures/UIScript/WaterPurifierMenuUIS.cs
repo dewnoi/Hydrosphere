@@ -19,10 +19,10 @@ namespace Hydrosphere.Structures
             base.Awake();
             Instance = this;
 
-            _progressBar = Document.rootVisualElement.Q<ProgressBar>("ProgressBar");
+            _progressBar = RequireElement<ProgressBar>("ProgressBar");
+            _setOutputButton = RequireElement<Button>("RightButton");
+            _setInputButton = RequireElement<Button>("LeftButton");
 
-            _setOutputButton = Document.rootVisualElement.Q<Button>("Button1");
-            _setInputButton = Document.rootVisualElement.Q<Button>("Button2");
             _setOutputButton.clicked += () => _onSetOutputClicked?.Invoke();
             _setOutputButton.text = "Out";
             _setOutputButton.style.backgroundColor = new Color(0.8f, 0, 0);

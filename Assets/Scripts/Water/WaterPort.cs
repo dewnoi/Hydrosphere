@@ -21,7 +21,7 @@ namespace Hydrosphere.Water
 
         public bool TrySetInputCell(Vector3Int cell)
         {
-            if (!_candidates.Contains(cell))
+            if (!_candidates.Contains(cell) || cell == OutputCell)
             {
                 Debug.Log($"[WaterPort] cannot SetInput at {cell}");
                 return false;
@@ -33,13 +33,13 @@ namespace Hydrosphere.Water
 
         public bool TrySetOutputCell(Vector3Int cell)
         {
-            if (!_candidates.Contains(cell))
+            if (!_candidates.Contains(cell) || cell == InputCell)
             {
-                Debug.Log($"[WaterPort] cannot SetOuput at {cell}");
+                Debug.Log($"[WaterPort] cannot SetOutput at {cell}");
                 return false;
             }
             OutputCell = cell;
-            Debug.Log($"[WaterPort] SetOuput at {cell}");
+            Debug.Log($"[WaterPort] SetOutput at {cell}");
             return true;
         }
 
@@ -68,8 +68,32 @@ namespace Hydrosphere.Water
 
         public float Return(float amount, float quality = 1f)
         {
-            if (OutputCell == null || WaterManager.Instance == null) return 0f;
-            return WaterManager.Instance.ReturnWater(OutputCell.Value, amount, quality);
+            if (amount <= 0f || OutputCell == null || WaterManager.Instance == null) return 0f;
+
+            float remaining = amount;
+            float accepted = 0f;
+            Vector3Int cell = OutputCell.Value;
+            int maxElevation = WaterManager.Instance.TileManager.MaxElevation;
+
+            while (remaining > 0f)
+            {
+                float placed = WaterManager.Instance.ReturnWater(cell, remaining, quality);
+                accepted += placed;
+                remaining -= placed;
+
+                if (remaining <= 0f) break;
+
+                if (cell.z >= maxElevation)
+                {
+                    Debug.Log($"[WaterPort] Excess water has nowhere to go, lost {remaining} at {cell}");
+                    break;
+                }
+
+                cell += TileDirection.UpDirection;
+                Debug.Log($"[WaterPort] Excess water overflowed to upper tile at {cell}");
+            }
+
+            return accepted;
         }
     }
 }

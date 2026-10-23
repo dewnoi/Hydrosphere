@@ -49,7 +49,7 @@ namespace Hydrosphere.Structures
         public void OnMouseOver(bool isAnyModeActive)
         {
             if (isAnyModeActive) return;
-            if (!Mouse.current.rightButton.wasPressedThisFrame) return;
+            if (Mouse.current == null || !Mouse.current.rightButton.wasPressedThisFrame) return;
 
             if (_toggleOnRightClick && IsMenuOpen)
             {
@@ -113,6 +113,12 @@ namespace Hydrosphere.Structures
 
         private void CheckDismissClick(FloatingPopupUIS popup)
         {
+            if (Mouse.current == null)
+            {
+                Close();
+                return;
+            }
+
             bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
                               || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
 

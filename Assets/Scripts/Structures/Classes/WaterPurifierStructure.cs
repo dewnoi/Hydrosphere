@@ -29,14 +29,25 @@ namespace Hydrosphere.Structures
         private GridCursor _inputCursor;
         private GridCursor _outputCursor;
 
-        private void OnEnable()
-        {
-            if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged += PurifyDailyWater;
-        }
+        private bool _isPreview;
+        private bool _subscribedToTime;
+
+        private void OnEnable() => TrySubscribeToTime();
 
         private void OnDisable()
         {
-            if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= PurifyDailyWater;
+            if (_subscribedToTime && TimeManager.Instance != null)
+                TimeManager.Instance.OnDayChanged -= PurifyDailyWater;
+            _subscribedToTime = false;
+
+            _popupGate?.Close();
+        }
+
+        private void TrySubscribeToTime()
+        {
+            if (_subscribedToTime || TimeManager.Instance == null) return;
+            TimeManager.Instance.OnDayChanged += PurifyDailyWater;
+            _subscribedToTime = true;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -44,9 +55,10 @@ namespace Hydrosphere.Structures
             base.Initialize(structureData, gridPosition);
             FitCollider();
 
+            _isPreview = GetComponent<PlacementPreview>() != null;
             _waterPort = new WaterPort(Size, GridPosition, k_WaterSearchAreaMargin);
 
-            if (GetComponent<PlacementPreview>() == null)
+            if (!_isPreview)
             {
                 _inputCursor = new GridCursor($"{name}_WaterInputCursor", _waterCursorWidth, transform);
                 _outputCursor = new GridCursor($"{name}_WaterOutputCursor", _waterCursorWidth, transform);
@@ -58,7 +70,7 @@ namespace Hydrosphere.Structures
 
         private void PurifyDailyWater()
         {
-            if (GetComponent<PlacementPreview>() != null) return;
+            if (_isPreview) return;
             if (_waterPort.InputCell == null || _waterPort.OutputCell == null)
             {
                 Debug.Log($"[WaterPurifier] : Do not purify [InputCell : {_waterPort.InputCell}], [OutputCell : {_waterPort.OutputCell}]");
@@ -72,7 +84,10 @@ namespace Hydrosphere.Structures
             float actual = _waterPort.Consume(demand);
             _waterPort.Return(actual, 1f);
 
-            Debug.Log($"[WaterPurifier] : Purified {actual * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters} / {_purifyAmountPerDay}");
+            if (_useAsActualAmount)
+                Debug.Log($"[WaterPurifier] : Purified {actual} / {_purifyAmountPerDay} (ratio)");
+            else
+                Debug.Log($"[WaterPurifier] : Purified {actual * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters} / {_purifyAmountPerDay} m3");
         }
 
         private Action _onPickInputClicked;
@@ -131,7 +146,8 @@ namespace Hydrosphere.Structures
         private string FirstStatusLine()  => $"Purify per day: {_purifyAmountPerDay}";
         private string SecondStatusLine() => $"In: {(_waterPort.InputCell == null ? "none" : "set")} Out: {(_waterPort.OutputCell == null ? "none" : "set")}";
 
-        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
+        private Vector2 ScreenPosition()
+            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // For debugging purpose
         private void OnDrawGizmos()
@@ -160,6 +176,7 @@ namespace Hydrosphere.Structures
 
         private void Update()
         {
+            TrySubscribeToTime();
             _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
         }
 

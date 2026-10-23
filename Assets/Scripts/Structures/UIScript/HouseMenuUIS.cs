@@ -8,7 +8,7 @@ namespace Hydrosphere.Structures
     {
         public static HouseMenuUIS Instance { get; private set; }
 
-        private ProgressBar _progress;
+        private ProgressBar _progressBar;
         private Button _setOutputButton;
         private Button _setInputButton;
         private Action _onSetInputClicked;
@@ -19,10 +19,10 @@ namespace Hydrosphere.Structures
             base.Awake();
             Instance = this;
 
-            _progress = Document.rootVisualElement.Q<ProgressBar>("ProgressBar");
+            _progressBar = RequireElement<ProgressBar>("ProgressBar");
+            _setOutputButton = RequireElement<Button>("RightButton");
+            _setInputButton = RequireElement<Button>("LeftButton");
 
-            _setOutputButton = Document.rootVisualElement.Q<Button>("Button1");
-            _setInputButton = Document.rootVisualElement.Q<Button>("Button2");
             _setOutputButton.clicked += () => _onSetOutputClicked?.Invoke();
             _setOutputButton.text = "Out";
             _setOutputButton.style.backgroundColor = new Color(0.8f, 0, 0);
@@ -64,17 +64,17 @@ namespace Hydrosphere.Structures
         {
             if (isHouseEmpty)
             {
-                _progress.style.display = DisplayStyle.None;
+                _progressBar.style.display = DisplayStyle.None;
                 return;
             }
 
-            _progress.style.display = DisplayStyle.Flex;
-            _progress.lowValue = lowValue;
-            _progress.highValue = highValue;
-            _progress.value = value;
+            _progressBar.style.display = DisplayStyle.Flex;
+            _progressBar.lowValue = lowValue;
+            _progressBar.highValue = highValue;
+            _progressBar.value = value;
 
             float range = Mathf.Max(highValue - lowValue, 0.0001f);
-            _progress.title = $"{Mathf.RoundToInt((value - lowValue) / range * 100f)}%";
+            _progressBar.title = $"{Mathf.RoundToInt((value - lowValue) / range * 100f)}%";
         }
     }
 }

@@ -36,6 +36,11 @@ namespace Hydrosphere.Controller
         public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null)
         {
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
+            if (candidates == null || candidates.Count == 0)
+            {
+                Debug.Log("[TilePickerController] BeginPick called with no candidates");
+                return;
+            }
 
             _candidates = candidates;
             _onLeftClicked = onLeftClicked;
@@ -71,6 +76,12 @@ namespace Hydrosphere.Controller
             }
 
             if (Keyboard.current != null && Keyboard.current[Key.Escape].wasPressedThisFrame)
+            {
+                CancelPick();
+                return;
+            }
+
+            if (Mouse.current == null)
             {
                 CancelPick();
                 return;
