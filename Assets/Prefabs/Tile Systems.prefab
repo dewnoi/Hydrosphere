@@ -215,9 +215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 330617809df84cc8fb0c11b197fd502d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
-  _gridTilemap: {fileID: 0}
   _worldTileRenderer: {fileID: 5285944619352354728}
-  _terrainPalette: {fileID: 0}
 --- !u!1 &7123009435815755685
 GameObject:
   m_ObjectHideFlags: 0

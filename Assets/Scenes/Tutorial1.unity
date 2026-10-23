@@ -762,10 +762,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1277773270}
     - target: {fileID: 3773570151672308376, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
-      propertyPath: _gridTilemap
-      value: 
-      objectReference: {fileID: 231963169}
-    - target: {fileID: 3773570151672308376, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
       propertyPath: _waterTilemap
       value: 
       objectReference: {fileID: 0}

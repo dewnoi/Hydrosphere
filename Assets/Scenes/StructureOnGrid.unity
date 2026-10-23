@@ -3719,9 +3719,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 330617809df84cc8fb0c11b197fd502d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
-  _gridTilemap: {fileID: 94111939}
   _worldTileRenderer: {fileID: 970793014}
-  _terrainPalette: {fileID: 0}
 --- !u!4 &970793013
 Transform:
   m_ObjectHideFlags: 0
