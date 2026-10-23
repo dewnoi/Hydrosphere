@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Rendering;
@@ -16,12 +15,8 @@ namespace Hydrosphere.Tilemaps
         private const int k_MaxElevation = 10;
         private const int k_NoSurface = k_MinElevation - 1; // GetSurfaceHeight result for a column with no blocks at all
 
-        [SerializeField] private Tilemap _gridTilemap;
+        // Block rules live here; all tile drawing and reading goes through the renderer.
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
-
-        // tile data
-        [Header("Tile References")]
-        [SerializeField] private TerrainTilePalette _terrainPalette; // Leave empty to use the shared default from Resources
 
         // Raised whenever blocks are added to or removed from a column. WaterManager listens to it to restart the flow.
         public event Action<Vector2Int> ColumnChanged;
@@ -32,31 +27,6 @@ namespace Hydrosphere.Tilemaps
         public int BedrockElevation => k_BedrockElevation;
         public int GroundElevation => k_GroundElevation;
 
-        // Kept for existing callers — return the Surface variant
-        public TileBase ClayTile => GetTerrainTile(TerrainType.Clay, true);
-        public TileBase LoamTile => GetTerrainTile(TerrainType.Loam, true);
-        public TileBase SandyTile => GetTerrainTile(TerrainType.Sandy, true);
-        public TileBase ConcreteTile => GetTerrainTile(TerrainType.Concrete, true);
-
-        // Resolved lazily so edit-mode tools (no Awake) also get the default palette.
-        private TerrainTilePalette TerrainPalette
-        {
-            get
-            {
-                if (_terrainPalette == null)
-                    _terrainPalette = TerrainTilePalette.LoadDefault();
-                return _terrainPalette;
-            }
-        }
-
-        // Grid Functions
-
-        public TileBase GetTerrainTile(TerrainType terrain, bool useSurface)
-            => TerrainPalette.GetTile(terrain, useSurface);
-
-        private TerrainType? TileBaseToTerrainType(TileBase tile)
-            => TerrainPalette.GetTerrainType(tile);
-
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));
 
@@ -64,20 +34,12 @@ namespace Hydrosphere.Tilemaps
         {
             Dictionary<Vector3Int, GridCell> cellDicts = new Dictionary<Vector3Int, GridCell>();
 
-            _gridTilemap.CompressBounds();
-            BoundsInt bounds = _gridTilemap.cellBounds;
-
-            foreach (Vector3Int position in bounds.allPositionsWithin)
+            foreach (Vector3Int position in _worldTileRenderer.TilemapBounds().allPositionsWithin)
             {
-                TileBase currentTile = _gridTilemap.GetTile(position);
+                TerrainType? tileType = GetTerrainAt(position);
 
-                if (currentTile != null)
-                {
-                    TerrainType? tileType = TileBaseToTerrainType(currentTile);
-
-                    if (tileType.HasValue)
-                        cellDicts[position] = new GridCell(position, tileType.Value);
-                }
+                if (tileType.HasValue)
+                    cellDicts[position] = new GridCell(position, tileType.Value);
             }
 
             return cellDicts;
@@ -86,7 +48,7 @@ namespace Hydrosphere.Tilemaps
         // Defaults to bare soil — placed/filled ground has no grass. Safe to call in edit mode.
         public void AddGridTile(Vector3Int position, TerrainType gridType, bool useSurface = false)
         {
-            _gridTilemap.SetTile(position, GetTerrainTile(gridType, useSurface));
+            _worldTileRenderer.SetTerrainTile(position, gridType, useSurface);
             RaiseColumnChanged(position);
         }
 
@@ -95,12 +57,12 @@ namespace Hydrosphere.Tilemaps
         {
             if (!HasGridTile(position)) return;
 
-            _gridTilemap.SetTile(position, null);
+            _worldTileRenderer.RemoveTerrainTile(position);
             RaiseColumnChanged(position);
         }
 
         // elevation
-        public bool HasGridTile(Vector3Int position) => GetTerrainAt(position).HasValue;
+        public bool HasGridTile(Vector3Int position) => _worldTileRenderer.HasTerrainAt(position);
 
         // Highest ground block in the column, ignoring water. Blocks stack on ground, so block editing uses this.
         // Bedrock-only columns return BedrockElevation, empty columns go below it.
@@ -177,48 +139,22 @@ namespace Hydrosphere.Tilemaps
         // Called once at start, before the grid reads its cells, so no ColumnChanged or water update is needed.
         public void FillBedrock(RectInt area)
         {
-            TileBase bedrock = GetTerrainTile(TerrainType.Bedrock, false);
-
             foreach (Vector2Int column in area.allPositionsWithin)
             {
                 var position = new Vector3Int(column.x, column.y, k_BedrockElevation);
                 if (!HasGridTile(position))
-                    _gridTilemap.SetTile(position, bedrock);
+                    _worldTileRenderer.SetTerrainTile(position, TerrainType.Bedrock, false);
             }
         }
 
         // Swaps a block between its Surface (grass) and Exposed (bare soil) tile.
         // Terrain type is unchanged, so no ColumnChanged is raised.
         public void SetTileVariant(Vector3Int position, bool useSurface)
-        {
-            TerrainType? terrain = GetTerrainAt(position);
-            if (terrain.HasValue)
-                _gridTilemap.SetTile(position, GetTerrainTile(terrain.Value, useSurface));
-        }
+            => _worldTileRenderer.SetTerrainVariant(position, useSurface);
 
-        public HashSet<Vector2Int> GetAllGridColumns()
-        {
-            HashSet<Vector2Int> columns = new HashSet<Vector2Int>();
-            _gridTilemap.CompressBounds();
-            BoundsInt bounds = _gridTilemap.cellBounds;
+        public TerrainType? GetTerrainAt(Vector3Int position) => _worldTileRenderer.GetTerrainAt(position);
 
-            foreach (Vector3Int position in bounds.allPositionsWithin)
-                if (HasGridTile(position))
-                    columns.Add(new Vector2Int(position.x, position.y));
-
-            return columns;
-        }
-
-        public TerrainType? GetTerrainAt(Vector3Int position)
-        {
-            TileBase tile = _gridTilemap.GetTile(position);
-            return tile != null ? TileBaseToTerrainType(tile) : null;
-        }
-
-        public BoundsInt GridTilemapBounds()
-        {
-            _gridTilemap.CompressBounds();
-            return _gridTilemap.cellBounds;
-        }
+        // Bounds of everything painted in the world Tilemap, ground and water.
+        public BoundsInt GridTilemapBounds() => _worldTileRenderer.TilemapBounds();
     }
 }

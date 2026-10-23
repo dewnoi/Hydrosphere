@@ -1,16 +1,67 @@
 using Hydrosphere.Utility;
+using Hydrosphere.Tilemaps;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace Hydrosphere.Rendering
 {
+    // The only class that reads or writes the world Tilemap. Ground and water share it.
     public class WorldTileRenderer : MonoBehaviour
     {
         [SerializeField] private Tilemap _tilemap;
 
         [Header("Tile References")]
+        [SerializeField] private TerrainTilePalette _terrainPalette; // Leave empty to use the shared default from Resources
         [SerializeField] private List<TileBase> _waterTiles;
+
+        // Kept apart from _terrainPalette so the default never gets saved into the scene.
+        private TerrainTilePalette _resolvedTerrainPalette;
+
+        // Resolved lazily so edit-mode tools (no Awake) also get the default palette.
+        private TerrainTilePalette TerrainPalette
+        {
+            get
+            {
+                if (_resolvedTerrainPalette == null)
+                    _resolvedTerrainPalette = _terrainPalette != null ? _terrainPalette : TerrainTilePalette.LoadDefault();
+                return _resolvedTerrainPalette;
+            }
+        }
+
+        // Terrain
+
+        // Terrain type of the tile at this cell, or null if it's empty or not a ground tile (e.g. water).
+        public TerrainType? GetTerrainAt(Vector3Int position)
+        {
+            TileBase tile = _tilemap.GetTile(position);
+            return tile != null ? TerrainPalette.GetTerrainType(tile) : null;
+        }
+
+        public bool HasTerrainAt(Vector3Int position) => GetTerrainAt(position).HasValue;
+
+        // useSurface picks the grass top (Surface) or the bare soil (Exposed) tile. Safe to call in edit mode.
+        public void SetTerrainTile(Vector3Int position, TerrainType terrain, bool useSurface)
+        {
+            _tilemap.SetTile(position, TerrainPalette.GetTile(terrain, useSurface));
+        }
+
+        // Only removes ground tiles, never water. Safe to call in edit mode.
+        public void RemoveTerrainTile(Vector3Int position)
+        {
+            if (HasTerrainAt(position))
+                _tilemap.SetTile(position, null);
+        }
+
+        // Swaps a ground tile between its Surface and Exposed tile, keeping the terrain type.
+        public void SetTerrainVariant(Vector3Int position, bool useSurface)
+        {
+            TerrainType? terrain = GetTerrainAt(position);
+            if (terrain.HasValue)
+                SetTerrainTile(position, terrain.Value, useSurface);
+        }
+
+        // Water
 
         public List<TileBase> WaterTiles => _waterTiles;
 
