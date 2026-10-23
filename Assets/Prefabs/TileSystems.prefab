@@ -125,7 +125,7 @@ GameObject:
   - component: {fileID: 7858502155943793820}
   - component: {fileID: 5285944619352354728}
   m_Layer: 0
-  m_Name: Tile Systems
+  m_Name: TileSystems
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

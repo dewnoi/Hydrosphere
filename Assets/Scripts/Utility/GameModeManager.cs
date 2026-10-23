@@ -22,14 +22,6 @@ namespace Hydrosphere.Utility
         public GameMode CurrentMode { get; private set; } = GameMode.None;
         public event Action<GameMode> ModeChanged;
 
-        // auto-creates itself on scene load
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void CreateInstance()
-        {
-            if (Instance == null)
-                new GameObject("GameModeManager").AddComponent<GameModeManager>();
-        }
-
         private void Awake()
         {
             Instance = this;
