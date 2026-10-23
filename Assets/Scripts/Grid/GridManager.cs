@@ -93,25 +93,47 @@ namespace Hydrosphere.GridSystem
 
         public bool IsCellOccupied(Vector3Int position) => _occupiedCells.Contains(position);
 
-        // Block edits go through these so a structure is never buried or left floating.
-        // GridManager checks its own rules (map border, structures); TileManager checks the block rules itself.
+        // All block edit rules live here; TileManager only applies the edit.
         // _cells is updated by RefreshColumn when TileManager raises ColumnChanged.
+
+        // Inside the map and no structure on top, so a structure is never buried or left floating.
         private bool CanEditColumn(Vector2Int column)
             => IsInsideMap(column) && !IsSurfaceOccupied(column);
 
+        // Blocks stack on bedrock (columns without it are outside the map), stay under the height limit,
+        // and can't go into a flooded column.
         public bool CanPlaceBlock(Vector2Int column)
-            => CanEditColumn(column) && TileManager.CanPlaceBlock(column);
+        {
+            if (!CanEditColumn(column)) return false;
 
+            int height = TileManager.GetSurfaceHeight(column);
+            if (height < TileManager.BedrockElevation || height >= TileManager.MaxElevation) return false;
+
+            TileManager.GetTopHeight(column, out bool topIsWater);
+            return !topIsWater;
+        }
+
+        // Every block can be removed except bedrock.
         public bool CanRemoveBlock(Vector2Int column)
-            => CanEditColumn(column) && TileManager.CanRemoveBlock(column);
+            => CanEditColumn(column) && TileManager.GetSurfaceHeight(column) > TileManager.BedrockElevation;
 
         // Places a block on top of the column; an empty column gets its floor block at ground level.
         public bool PlaceBlock(Vector2Int column, TerrainType terrain)
-            => CanEditColumn(column) && TileManager.PlaceBlock(column, terrain);
+        {
+            if (!CanPlaceBlock(column)) return false;
+
+            TileManager.PlaceBlock(column, terrain);
+            return true;
+        }
 
         // Removes the top block of the column; bedrock is never removed.
         public bool RemoveBlock(Vector2Int column)
-            => CanEditColumn(column) && TileManager.RemoveBlock(column);
+        {
+            if (!CanRemoveBlock(column)) return false;
+
+            TileManager.RemoveBlock(column);
+            return true;
+        }
 
         private bool IsSurfaceOccupied(Vector2Int column)
             => _occupiedCells.Contains(new Vector3Int(column.x, column.y, TileManager.GetSurfaceHeight(column)));

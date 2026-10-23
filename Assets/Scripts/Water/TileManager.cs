@@ -100,39 +100,23 @@ namespace Hydrosphere.Tilemaps
             return k_NoSurface;
         }
 
-        // Every block can be removed except bedrock.
-        public bool CanRemoveBlock(Vector2Int column) => GetSurfaceHeight(column) > k_BedrockElevation;
-
-        // Blocks only stack on top of bedrock, so columns without it (outside the map) can't be built on.
-        // A block must not overlap a water cell.
-        public bool CanPlaceBlock(Vector2Int column)
-        {
-            int height = GetSurfaceHeight(column);
-            if (height < k_BedrockElevation || height >= k_MaxElevation) return false;
-
-            return !_worldTileRenderer.IsWaterAt(new Vector3Int(column.x, column.y, height + 1));
-        }
+        // Block edits only apply the change. The rules (map border, structures, height, water, bedrock)
+        // are checked by GridManager.CanRemoveBlock / CanPlaceBlock, so always go through GridManager.
 
         // Removes the top block. The block below becomes the new top and turns into bare soil.
-        public bool RemoveBlock(Vector2Int column)
+        public void RemoveBlock(Vector2Int column)
         {
-            if (!CanRemoveBlock(column)) return false;
-
             int height = GetSurfaceHeight(column);
             SetTileVariant(new Vector3Int(column.x, column.y, height - 1), useSurface: false);
             RemoveGridTile(new Vector3Int(column.x, column.y, height));
-            return true;
         }
 
         // Places a bare-soil block on top. The old top gets buried, so it turns into bare soil too.
-        public bool PlaceBlock(Vector2Int column, TerrainType terrain)
+        public void PlaceBlock(Vector2Int column, TerrainType terrain)
         {
-            if (!CanPlaceBlock(column)) return false;
-
             int height = GetSurfaceHeight(column);
             SetTileVariant(new Vector3Int(column.x, column.y, height), useSurface: false);
             AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain, useSurface: false);
-            return true;
         }
 
         // Puts a bedrock tile under every column in the area that doesn't have one yet.
