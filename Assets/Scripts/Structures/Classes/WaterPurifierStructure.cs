@@ -126,7 +126,7 @@ namespace Hydrosphere.Structures
         private void OnMouseExit()  => _popupGate.OnMouseExit();
 
         private void OnMouseOver()
-            => _popupGate.OnMouseOver(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
 
         private void UpdateTooltip()
         {
@@ -152,7 +152,13 @@ namespace Hydrosphere.Structures
         // For debugging purpose
         private void OnDrawGizmos()
         {
-            if (!_shouldDraw || _waterPort == null || GridManager.Instance == null) return;
+            if (_waterPort == null || GridManager.Instance == null) return;
+
+            bool isPickingThis = TilePickerController.Instance != null
+                && TilePickerController.Instance.IsPicking
+                && TilePickerController.Instance.ActiveCandidates == _waterPort.Candidates;
+
+            if (!_shouldDraw && !isPickingThis) return;
 
             Gizmos.color = new Color(0.2f, 1f, 0.3f, 0.5f);
             Vector3 cellSize = GridManager.Instance.CellSize;
@@ -177,7 +183,7 @@ namespace Hydrosphere.Structures
         private void Update()
         {
             TrySubscribeToTime();
-            _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+            _popupGate.Update(TilePickerController.IsInteractionBlocked);
         }
 
         private void UpdateWaterCursors()

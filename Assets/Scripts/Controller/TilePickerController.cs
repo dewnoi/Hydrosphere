@@ -14,6 +14,11 @@ namespace Hydrosphere.Controller
 
         public static TilePickerController Instance { get; private set; }
         public bool IsPicking { get; private set; }
+        public IReadOnlyList<Vector3Int> ActiveCandidates => _candidates;
+
+        public static bool IsInteractionBlocked
+            => (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
+            || (Instance != null && Instance.IsPicking);
 
         private IReadOnlyList<Vector3Int> _candidates;
         private Action<Vector3Int> _onLeftClicked;
@@ -35,6 +40,7 @@ namespace Hydrosphere.Controller
 
         public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null)
         {
+            if (IsPicking) return;
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
             if (candidates == null || candidates.Count == 0)
             {

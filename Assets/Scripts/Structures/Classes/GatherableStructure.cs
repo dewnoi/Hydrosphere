@@ -1,5 +1,6 @@
 using System;
 using Hydrosphere.Labor;
+using Hydrosphere.Controller;
 using Hydrosphere.Utility;
 using UnityEngine;
 using Hydrosphere.GridSystem;
@@ -55,10 +56,10 @@ namespace Hydrosphere.Structures
 
         // right-clicked toggles the gather menu
         private void OnMouseOver()
-            => _popupGate.OnMouseOver(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
 
         private void Update()
-            => _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+            => _popupGate.Update(TilePickerController.IsInteractionBlocked);
 
         private void UpdateTooltip()
         {

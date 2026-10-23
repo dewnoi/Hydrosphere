@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Water
 {
@@ -16,7 +17,11 @@ namespace Hydrosphere.Water
         {
             _candidates = new List<Vector3Int>();
             foreach (Vector2Int cell in DirectionUtility.GetAreaCells(size, origin, margin))
+            {
+                if (GridManager.Instance != null && !GridManager.Instance.IsInsideMap(cell)) continue;
+                if (GridManager.Instance != null && GridManager.Instance.IsSurfaceOccupied(cell)) continue;
                 _candidates.Add(new Vector3Int(cell.x, cell.y, 0));
+            }
         }
 
         public bool TrySetInputCell(Vector3Int cell)

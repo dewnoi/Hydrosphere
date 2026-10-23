@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
+using Hydrosphere.Controller;
 using Hydrosphere.Water;
 
 namespace Hydrosphere.Structures
@@ -84,10 +85,10 @@ namespace Hydrosphere.Structures
 
         // right-clicked toggles the flow-control panel
         private void OnMouseOver()
-            => _popupGate.OnMouseOver(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
 
         private void Update()
-            => _popupGate.Update(GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive);
+            => _popupGate.Update(TilePickerController.IsInteractionBlocked);
 
         private void UpdateMenu()
         {
