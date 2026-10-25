@@ -87,7 +87,8 @@ namespace Hydrosphere.Structures
             OnGathered();
         }
 
-        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
+        private Vector2 ScreenPosition()
+            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // Gathering is gated by storage.
         private bool HasStorageRoom()

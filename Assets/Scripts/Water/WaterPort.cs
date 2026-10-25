@@ -19,14 +19,17 @@ namespace Hydrosphere.Water
             foreach (Vector2Int cell in DirectionUtility.GetAreaCells(size, origin, margin))
             {
                 if (GridManager.Instance != null && !GridManager.Instance.IsInsideMap(cell)) continue;
-                if (GridManager.Instance != null && GridManager.Instance.IsSurfaceOccupied(cell)) continue;
                 _candidates.Add(new Vector3Int(cell.x, cell.y, 0));
             }
         }
 
+        // check whether the candidate is legit, instead of just keep the initially legit one.
+        private static bool IsAvailable(Vector3Int cell)
+            => GridManager.Instance == null || !GridManager.Instance.IsSurfaceOccupied(new Vector2Int(cell.x, cell.y));
+
         public bool TrySetInputCell(Vector3Int cell)
         {
-            if (!_candidates.Contains(cell) || cell == OutputCell)
+            if (!_candidates.Contains(cell) || cell == OutputCell || !IsAvailable(cell))
             {
                 Debug.Log($"[WaterPort] cannot SetInput at {cell}");
                 return false;
@@ -38,7 +41,7 @@ namespace Hydrosphere.Water
 
         public bool TrySetOutputCell(Vector3Int cell)
         {
-            if (!_candidates.Contains(cell) || cell == InputCell)
+            if (!_candidates.Contains(cell) || cell == InputCell || !IsAvailable(cell))
             {
                 Debug.Log($"[WaterPort] cannot SetOutput at {cell}");
                 return false;

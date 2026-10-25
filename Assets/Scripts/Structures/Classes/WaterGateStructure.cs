@@ -32,6 +32,7 @@ namespace Hydrosphere.Structures
 
         private Action<int> _onFlowStepChanged;
         private PopupMenuGate<WaterGateStructure> _popupGate;
+        private bool _isPreview;
 
         private void Awake()
         {
@@ -43,6 +44,7 @@ namespace Hydrosphere.Structures
         {
             base.Initialize(structureData, gridPosition);
             FitCollider();
+            _isPreview = GetComponent<PlacementPreview>() != null;
             ApplyFlowLimiter();
             SetFlowMultiplier(0f);
         }
@@ -62,7 +64,7 @@ namespace Hydrosphere.Structures
         private void ApplyFlowLimiter()
         {
             // If this only on preview, return
-            if (GetComponent<PlacementPreview>() != null) return;
+            if (_isPreview) return;
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
 
@@ -73,7 +75,7 @@ namespace Hydrosphere.Structures
         private void OnDestroy()
         {
             // If this only on preview, return
-            if (GetComponent<PlacementPreview>() != null) return;
+            if (_isPreview) return;
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition);
 
@@ -102,6 +104,7 @@ namespace Hydrosphere.Structures
                 _onFlowStepChanged);
         }
 
-        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
+        private Vector2 ScreenPosition()
+            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
     }
 }
