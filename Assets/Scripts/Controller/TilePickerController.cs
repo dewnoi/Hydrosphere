@@ -23,6 +23,7 @@ namespace Hydrosphere.Controller
         private IReadOnlyList<Vector3Int> _candidates;
         private Action<Vector3Int> _onLeftClicked;
         private Action<Vector3Int> _onRightClicked;
+        private Func<Vector3Int, bool> _isValid;
         private GridCursor _cursor;
 
         protected override void Awake()
@@ -38,7 +39,7 @@ namespace Hydrosphere.Controller
             if (Instance == this) Instance = null;
         }
 
-        public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null)
+        public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null, Func<Vector3Int, bool> isValid = null)
         {
             if (IsPicking) return;
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
@@ -51,6 +52,7 @@ namespace Hydrosphere.Controller
             _candidates = candidates;
             _onLeftClicked = onLeftClicked;
             _onRightClicked = onRightClicked;
+            _isValid = isValid;
             IsPicking = true;
             _cursor.SetVisible(true);
         }
@@ -61,14 +63,22 @@ namespace Hydrosphere.Controller
             _candidates = null;
             _onLeftClicked = null;
             _onRightClicked = null;
+            _isValid = null;
             _cursor.SetVisible(false);
         }
 
         private bool IsCandidate(Vector3Int cell)
         {
+            bool inRange = false;
             for (int i = 0; i < _candidates.Count; i++)
-                if (_candidates[i] == cell) return true;
-            return false;
+                if (_candidates[i] == cell) 
+                { 
+                    inRange = true;
+                    break;
+                }
+
+            // check _isValid function if any.
+            return inRange && (_isValid == null || _isValid(cell));
         }
 
         private void Update()

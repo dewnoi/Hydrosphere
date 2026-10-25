@@ -113,13 +113,15 @@ namespace Hydrosphere.Structures
         private void OnPickInput()
         {
             _popupGate.Close();
-            TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetInputCell(cell));
+            TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetInputCell(cell),
+                isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.OutputCell);
         }
 
         private void OnPickOutput()
         {
             _popupGate.Close();
-            TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetOutputCell(cell));
+            TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetOutputCell(cell),
+                isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.InputCell);
         }
 
         private void OnMouseEnter() => _popupGate.OnMouseEnter();
