@@ -69,7 +69,7 @@ namespace Hydrosphere.Structures
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
 
             // we have to re trigger waterflow just in case it settled.
-            WaterManager.Instance?.TriggerWaterFlow();
+            WaterManager.Instance?.TriggerWaterFlow(CellPosition);
         }
 
         private void OnDestroy()

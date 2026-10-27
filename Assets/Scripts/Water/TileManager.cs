@@ -92,14 +92,14 @@ namespace Hydrosphere.Tilemaps
         {
             _gridTilemap.SetTile(position, GetTerrainTile(gridType, useSurface));
             RaiseColumnChanged(position);
-            WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
+            WaterManager.TriggerWaterFlow(position); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
         public void RemoveGridTile(Vector3Int position)
         {
             _gridTilemap.SetTile(position, null);
             RaiseColumnChanged(position);
-            WaterManager.TriggerWaterFlow(); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
+            WaterManager.TriggerWaterFlow(position); // TODO: move to a ColumnChanged listener when terrain/water are decoupled
         }
 
         // Water Functions
