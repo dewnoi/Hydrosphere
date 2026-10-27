@@ -114,7 +114,7 @@ namespace Hydrosphere.GridSystem
         public bool RemoveBlock(Vector2Int column)
             => CanRemoveBlock(column) && TileManager.RemoveBlock(column);
 
-        private bool IsSurfaceOccupied(Vector2Int column)
+        public bool IsSurfaceOccupied(Vector2Int column)
             => _occupiedCells.Contains(new Vector3Int(column.x, column.y, TileManager.GetSurfaceHeight(column)));
 
         // Checks whether all cells in the specified area are available for placement.

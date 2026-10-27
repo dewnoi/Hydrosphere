@@ -14,9 +14,10 @@ namespace Hydrosphere.Controller
 
         private readonly LineRenderer _outline;
 
-        public GridCursor(string name, float lineWidth)
+        public GridCursor(string name, float lineWidth, Transform parent = null)
         {
             var cursorObject = new GameObject(name);
+            if (parent != null) cursorObject.transform.SetParent(parent);
             _outline = cursorObject.AddComponent<LineRenderer>();
             _outline.loop = true;
             _outline.positionCount = k_CornerCount;

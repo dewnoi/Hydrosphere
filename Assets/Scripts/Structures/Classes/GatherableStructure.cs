@@ -1,8 +1,8 @@
 using System;
 using Hydrosphere.Labor;
+using Hydrosphere.Controller;
 using Hydrosphere.Utility;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Structures
@@ -15,16 +15,11 @@ namespace Hydrosphere.Structures
         private int _gatherAmount;
         private int _remainingGathers;
 
-        private bool _isHovered;
-        private bool _isMenuOpen;
-
-        // Only one Gatherable is shown at a time.
-        private static GatherableStructure _active;
-
         private GridManager _gridManager;
 
         // NOTE : even tho we pass as method, unity will somehow new Action(this.Gather)); behind our back so we store it as Action type.
         private Action _gatherAction;
+        private PopupMenuGate<GatherableStructure> _popupGate;
 
         private void Awake()
         {
@@ -32,6 +27,7 @@ namespace Hydrosphere.Structures
             _gatherAmount     = UnityEngine.Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
             _gridManager = FindFirstObjectByType<GridManager>();
             _gatherAction = Gather;
+            _popupGate = new PopupMenuGate<GatherableStructure>(() => GatherMenuUIS.Instance, UpdateMenu, UpdateTooltip, toggleOnRightClick: true);
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -49,99 +45,21 @@ namespace Hydrosphere.Structures
             _remainingGathers--;
             if (_remainingGathers <= 0)
             {
-                CloseMenu();
+                _popupGate.Close();
                 _gridManager?.Remove(GridPosition, Size);
                 Destroy(gameObject);
             }
         }
 
-        private void OnMouseEnter()
-        {
-            _isHovered = true;
-            Activate();
-        }
-
-        private void OnMouseExit()
-        {
-            _isHovered = false;
-
-            if (_isMenuOpen) return;
-
-            if (_active == this)
-            {
-                GatherMenuUIS.Instance?.Hide();
-                _active = null;
-            }
-        }
+        private void OnMouseEnter() => _popupGate.OnMouseEnter();
+        private void OnMouseExit()  => _popupGate.OnMouseExit();
 
         // right-clicked toggles the gather menu
         private void OnMouseOver()
-        {
-            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
-
-            if (Mouse.current.rightButton.wasPressedThisFrame)
-            {
-                _isMenuOpen = !_isMenuOpen;
-                if (_isMenuOpen) Activate();
-            }
-        }
-
-        // Closing whichever other one's menu was open.
-        private void Activate()
-        {
-            if (_active != null && _active != this)
-                _active._isMenuOpen = false;
-
-            _active = this;
-        }
-
-        private void CloseMenu()
-        {
-            _isMenuOpen = false;
-            if (_active == this)
-            {
-                GatherMenuUIS.Instance?.Hide();
-                _active = null;
-            }
-        }
+            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
 
         private void Update()
-        {
-            // Check null, only one instance of GatherUI show up.
-            if (_active != this || GatherMenuUIS.Instance == null) return;
-
-            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
-            {
-                CloseMenu();
-                return;
-            }
-
-            if (_isMenuOpen)
-            {
-                UpdateMenu();
-                CheckDismissClick();
-            }
-            else if (_isHovered)
-            {
-                UpdateTooltip();
-            }
-            else
-            {
-                GatherMenuUIS.Instance.Hide();
-            }
-        }
-
-        private void CheckDismissClick()
-        {
-            bool dismissClick = Mouse.current.leftButton.wasPressedThisFrame
-                              || (Mouse.current.rightButton.wasPressedThisFrame && !_isHovered);
-
-            if (dismissClick && !GatherMenuUIS.Instance.ContainsScreenPoint(Mouse.current.position.ReadValue()))
-            {
-                _isMenuOpen = false;
-                GatherMenuUIS.Instance.Hide();
-            }
-        }
+            => _popupGate.Update(TilePickerController.IsInteractionBlocked);
 
         private void UpdateTooltip()
         {
@@ -169,7 +87,8 @@ namespace Hydrosphere.Structures
             OnGathered();
         }
 
-        private Vector2 ScreenPosition() => Camera.main.WorldToScreenPoint(transform.position);
+        private Vector2 ScreenPosition()
+            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // Gathering is gated by storage.
         private bool HasStorageRoom()
@@ -201,18 +120,6 @@ namespace Hydrosphere.Structures
             }
 
             return ($"{_gatherAmount}", $"Require {Jobs.GetName(RequiredJob)}");
-        }
-
-        private void FitCollider()
-        {
-            SpriteRenderer sr = GetComponent<SpriteRenderer>();
-            BoxCollider2D col = GetComponent<BoxCollider2D>();
-            if (col == null) col = gameObject.AddComponent<BoxCollider2D>();
-            if (sr != null && sr.sprite != null)
-            {
-                col.size = sr.sprite.bounds.size;
-                col.offset = sr.sprite.bounds.center;
-            }
         }
     }
 }

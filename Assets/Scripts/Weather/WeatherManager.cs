@@ -58,12 +58,6 @@ namespace Hydrosphere.Weather
                  "tune it during until evaporation feels right.")]
         [SerializeField] private float _massTransferCoefficient = 0.002f;
 
-        /* One WaterCell tile represents a 3m x 3m x 3m block, a 3m x 3m footprint or surface, up to
-         * 3m deep. WaterCell's 0-1 "amount" is the fraction of that 3m depth currently filled.
-         */
-        private const float k_TileFootprintAreaSquareMeters = 3f * 3f;
-        private const float k_TileMaxDepthMeters = 3f;
-
         // Used when the map area cannot be read
         private const float k_FallbackMapAreaSquareMeters = 8100f;
 
@@ -90,7 +84,7 @@ namespace Hydrosphere.Weather
         {
             get
             {
-                float areaFromSurface = _surfaceColumns.Count * k_TileFootprintAreaSquareMeters;
+                float areaFromSurface = _surfaceColumns.Count * WaterManager.TileFootprintAreaSquareMeters;
                 return areaFromSurface > 0f ? areaFromSurface : k_FallbackMapAreaSquareMeters;
             }
         }
@@ -302,7 +296,7 @@ namespace Hydrosphere.Weather
                 positions.Add(cell.GetPosition());
 
             // Scale it back to 0-1
-            float amountLostPerFullCell = evaporationDepthMeters / k_TileMaxDepthMeters;
+            float amountLostPerFullCell = evaporationDepthMeters / WaterManager.TileMaxDepthMeters;
 
             // 1 : working on how much each cell will lose, and what that adds up to, without touching any WaterCell yet.
             Dictionary<Vector3Int, float> amountLostByCell = new Dictionary<Vector3Int, float>();
@@ -318,7 +312,7 @@ namespace Hydrosphere.Weather
                 if (amountLost <= 0f) continue;
 
                 amountLostByCell[position] = amountLost;
-                uncappedTotalVolume += amountLost * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
+                uncappedTotalVolume += amountLost * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
             }
 
             // 2 : If total will over AirMoisture, we have to scale everyone down together.
@@ -329,8 +323,8 @@ namespace Hydrosphere.Weather
             foreach (KeyValuePair<Vector3Int, float> entry in amountLostByCell)
             {
                 float scaledAmountLost = entry.Value * scale;
-                float removedAmount = WaterManager.Instance.ApplyEvaporation(entry.Key, scaledAmountLost);
-                totalVolumeEvaporated += removedAmount * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
+                float removedAmount = WaterManager.Instance.ConsumeWater(entry.Key, scaledAmountLost);
+                totalVolumeEvaporated += removedAmount * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
             }
 
             _airMoisture += totalVolumeEvaporated;
@@ -348,14 +342,14 @@ namespace Hydrosphere.Weather
         {
             if (WaterManager.Instance == null || depthMillimeters <= 0f) return 0f;
 
-            float amountGained = depthMillimeters / k_MillimetersPerMeter / k_TileMaxDepthMeters;
+            float amountGained = depthMillimeters / k_MillimetersPerMeter / WaterManager.TileMaxDepthMeters;
 
             float acceptedVolume = 0f;
 
             foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
             {
-                float accepted = WaterManager.Instance.ApplyRainfall(cell.GetPosition(), amountGained);
-                acceptedVolume += accepted * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
+                float accepted = WaterManager.Instance.SupplyWater(cell.GetPosition(), amountGained);
+                acceptedVolume += accepted * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
             }
 
             return acceptedVolume;
@@ -370,7 +364,7 @@ namespace Hydrosphere.Weather
 
             float total = 0f;
             foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
-                total += cell.GetWaterAmount() * k_TileMaxDepthMeters * k_TileFootprintAreaSquareMeters;
+                total += cell.GetWaterAmount() * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
 
             return total;
         }

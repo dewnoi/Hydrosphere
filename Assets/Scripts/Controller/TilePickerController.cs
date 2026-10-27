@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Hydrosphere.Utility;
+
+namespace Hydrosphere.Controller
+{
+    // general-ish grid interaction controller, use bound, left and/or right click
+    public class TilePickerController : GridInteractionController
+    {
+        private const string k_CursorObjectName = "TilePickerController";
+        [SerializeField] private float _cursorWidth = 0.03f;
+
+        public static TilePickerController Instance { get; private set; }
+        public bool IsPicking { get; private set; }
+        public IReadOnlyList<Vector3Int> ActiveCandidates => _candidates;
+
+        public static bool IsInteractionBlocked
+            => (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
+            || (Instance != null && Instance.IsPicking);
+
+        private IReadOnlyList<Vector3Int> _candidates;
+        private Action<Vector3Int> _onLeftClicked;
+        private Action<Vector3Int> _onRightClicked;
+        private Func<Vector3Int, bool> _isValid;
+        private GridCursor _cursor;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Instance = this;
+            _cursor = new GridCursor(k_CursorObjectName, _cursorWidth);
+            _cursor.SetVisible(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null, Func<Vector3Int, bool> isValid = null)
+        {
+            if (IsPicking) return;
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
+            if (candidates == null || candidates.Count == 0)
+            {
+                Debug.Log("[TilePickerController] BeginPick called with no candidates");
+                return;
+            }
+
+            _candidates = candidates;
+            _onLeftClicked = onLeftClicked;
+            _onRightClicked = onRightClicked;
+            _isValid = isValid;
+            IsPicking = true;
+            _cursor.SetVisible(true);
+        }
+
+        public void CancelPick()
+        {
+            IsPicking = false;
+            _candidates = null;
+            _onLeftClicked = null;
+            _onRightClicked = null;
+            _isValid = null;
+            _cursor.SetVisible(false);
+        }
+
+        private bool IsCandidate(Vector3Int cell)
+        {
+            bool inRange = false;
+            for (int i = 0; i < _candidates.Count; i++)
+                if (_candidates[i] == cell) 
+                { 
+                    inRange = true;
+                    break;
+                }
+
+            // check _isValid function if any.
+            return inRange && (_isValid == null || _isValid(cell));
+        }
+
+        private void Update()
+        {
+            if (!IsPicking) return;
+
+            if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
+            {
+                CancelPick();
+                return;
+            }
+
+            if (Keyboard.current != null && Keyboard.current[Key.Escape].wasPressedThisFrame)
+            {
+                CancelPick();
+                return;
+            }
+
+            if (Mouse.current == null)
+            {
+                CancelPick();
+                return;
+            }
+
+            Vector2Int hovered = GetMouseCell();
+            Vector3Int hovered3D = new Vector3Int(hovered.x, hovered.y, 0);
+            bool isValid = IsCandidate(hovered3D);
+
+            _cursor.Show(_gridManager.CellToWorld(hovered), _gridManager.CellSize, isValid ? Color.green : Color.red);
+
+            if (Mouse.current.rightButton.wasPressedThisFrame && isValid)
+            {
+                Action<Vector3Int> onPicked = _onRightClicked;
+                CancelPick();
+                if(onPicked == null) return;
+                onPicked?.Invoke(hovered3D);
+            }
+
+            if (Mouse.current.leftButton.wasPressedThisFrame && isValid)
+            {
+                Action<Vector3Int> onPicked = _onLeftClicked;
+                CancelPick();
+                if (onPicked == null) return;
+                onPicked?.Invoke(hovered3D);
+            }
+        }
+    }
+}

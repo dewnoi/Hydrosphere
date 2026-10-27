@@ -131,9 +131,34 @@ namespace Hydrosphere.Controller
             return ret;
         }
 
+        private float GetCellSecondInfo(Vector3Int position)
+        {
+            WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
+            if (waterCell != null) return waterCell.GetQuality();
+
+            float ret = -1f;
+            if (!_gridManager.TryGetCell(position, out GridCell cell)) return ret;
+
+            // Wait for cells properties.
+            switch (cell.Terrain)
+            {
+                case TerrainType.Clay:
+                    break;
+                case TerrainType.Loam:
+                    break;
+                case TerrainType.Sandy:
+                    break;
+                case TerrainType.Concrete:
+                    break;
+            }
+            return ret;
+        }
+
         private void OnGUI()
         {
             if (!_isActive || _gridManager == null || _camera == null || WaterManager.Instance == null) return;
+
+            Vector2Int hoveredCell = GetMouseCell();
 
             if (_showAll)
             {
@@ -148,14 +173,14 @@ namespace Hydrosphere.Controller
                 foreach (Vector3Int position in _showAllPositionsBuffer)
                 {
                     float quickData = GetCellQuickInfo(position);
+                    if (new Vector2Int(position.x, position.y) == hoveredCell) quickData = GetCellSecondInfo(position);
                     if (quickData >= 0)
                         DrawCellLabel(new Vector2Int(position.x, position.y), $"{quickData:0.00}");
                 }
             }
 
-            if (Mouse.current != null)
+            if (Mouse.current != null && !_showAll)
             {
-                Vector2Int hoveredCell = GetMouseCell();
                 float quickData = GetCellQuickInfo((Vector3Int)hoveredCell);
 
                 if (quickData >= 0)
