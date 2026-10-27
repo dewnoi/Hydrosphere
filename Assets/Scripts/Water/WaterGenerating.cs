@@ -76,6 +76,12 @@ public class WaterGenerating : MonoBehaviour {
                 Debug.Log($"[WaterGenerating] {position + dir} is not water cell.");
             }
 
+        Vector3Int above = position + TileDirection.UpDirection;
+        Vector3Int below = position + TileDirection.DownDirection;
+
+        if (WaterManager.GetWaterCell(above) != null) Requeue(above);
+        if (WaterManager.GetWaterCell(below) != null) Requeue(below);
+
         if (!_isSpreading)
         {
             WaterManager.IsWaterFlow = true;
