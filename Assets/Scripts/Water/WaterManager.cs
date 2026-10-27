@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
-using Hydrosphere.Utility; 
+using Hydrosphere.Utility;
+using Hydrosphere.Rendering;
 
 namespace Hydrosphere.Water
 {
     public class WaterManager: MonoBehaviour {
+        [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private WaterGenerating _waterGenerator; 
         private Dictionary<Vector3Int, WaterCell> _waterDictionary;
         
@@ -24,8 +26,23 @@ namespace Hydrosphere.Water
         private void Awake(){
             Instance = this;
             InitiateWaterManager();
+        }
+
+        // In Start, not Awake, so WaterGenerating and the other systems are set up first.
+        private void Start(){
             TriggerWaterFlow();
         }
+
+        // Terrain changes can open new paths for water, so restart the flow whenever a column changes.
+        private void OnEnable(){
+            if (TileManager != null) TileManager.ColumnChanged += HandleColumnChanged;
+        }
+
+        private void OnDisable(){
+            if (TileManager != null) TileManager.ColumnChanged -= HandleColumnChanged;
+        }
+
+        private void HandleColumnChanged(Vector2Int column) => TriggerWaterFlow();
 
         private void OnDestroy(){
             if (Instance == this) Instance = null;
@@ -35,7 +52,7 @@ namespace Hydrosphere.Water
             _waterDictionary = new Dictionary<Vector3Int, WaterCell>();
 
             // Create and store all existed water tile
-            HashSet<Vector3Int> allWaterCells = TileManager.GetAllWaterCells(); 
+            HashSet<Vector3Int> allWaterCells = _worldTileRenderer.GetAllWaterCells(); 
             foreach (Vector3Int cell in allWaterCells) {
                 _waterDictionary[cell] = new WaterCell(cell); 
             }
@@ -75,10 +92,10 @@ namespace Hydrosphere.Water
 
                 if (cell.IsEmpty()){
                     _waterDictionary.Remove(cell.GetPosition());
-                    TileManager.RemoveWaterTile(cell.GetPosition());
+                    _worldTileRenderer.RemoveWaterTile(cell.GetPosition());
                 } 
                 else if (isChanges) {
-                    TileManager.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
+                    _worldTileRenderer.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
                     stillWet.Add(cell.GetPosition());
                 }
             }
@@ -164,12 +181,11 @@ namespace Hydrosphere.Water
             if (cell.IsEmpty())
             {
                 _waterDictionary.Remove(position);
-                TileManager.RemoveWaterTile(position);
+                _worldTileRenderer.RemoveWaterTile(position);
             }
             else
             {
-                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
-                TriggerWaterFlow(position);
+                _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
             }
 
             return removed;
@@ -185,7 +201,7 @@ namespace Hydrosphere.Water
 
             if (accepted > 0f)
             {
-                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+                _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
                 TriggerWaterFlow(position);
             }
 
@@ -206,8 +222,9 @@ namespace Hydrosphere.Water
 
             if (accepted > 0f)
             {
-                TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
+                _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
                 TriggerWaterFlow(position);
+                
             }
 
             return accepted;

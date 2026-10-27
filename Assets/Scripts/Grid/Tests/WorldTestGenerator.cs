@@ -1,12 +1,14 @@
 using UnityEngine;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
+using Hydrosphere.Rendering;
 
 namespace Hydrosphere.GridSystem
 {
     public class WorldTestGenerator : MonoBehaviour
     {
         public TerrainGenerator TerrainGenerator;
+        [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private TileManager _tileManager;
         [SerializeField] private TerrainType _terrain = TerrainType.Loam;
         [SerializeField] private int _minHeight = 0;
@@ -59,18 +61,18 @@ namespace Hydrosphere.GridSystem
             // Remove anything above the target left over from a previous, taller column
             int currentHeight = _tileManager.GetSurfaceHeight(column);
             for (int z = currentHeight; z > targetHeight; z--)
-                _tileManager.RemoveGridTileEditModeSafe(new Vector3Int(column.x, column.y, z));
+                _tileManager.RemoveGridTile(new Vector3Int(column.x, column.y, z));
 
             // Only the top block is Surface (grass); everything buried under it is bare soil
             for (int z = 0; z <= targetHeight; z++)
-                _tileManager.SetGridTileEditModeSafe(new Vector3Int(column.x, column.y, z), _terrain, useSurface: z == targetHeight);
+                _tileManager.AddGridTile(new Vector3Int(column.x, column.y, z), _terrain, useSurface: z == targetHeight);
         }
 
         [ContextMenu("Clear All Tiles (Edit Mode)")]
         public void ClearAllTilesEditMode()
         {
             ClearTilemapEditMode(_tileManager.GridTilemapBounds(), isWater: false);
-            ClearTilemapEditMode(_tileManager.WaterTilemapBounds(), isWater: true);
+            ClearTilemapEditMode(_worldTileRenderer.TilemapBounds(), isWater: true);
 
     #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(_tileManager);
@@ -83,9 +85,9 @@ namespace Hydrosphere.GridSystem
             foreach (Vector3Int position in bounds.allPositionsWithin)
             {
                 if (isWater)
-                    _tileManager.ClearWaterTileEditModeSafe(position);
+                    _worldTileRenderer.RemoveWaterTile(position);
                 else
-                    _tileManager.RemoveGridTileEditModeSafe(position);
+                    _tileManager.RemoveGridTile(position);
             }
         }
 
@@ -102,12 +104,12 @@ namespace Hydrosphere.GridSystem
                 for (int y = 0; y < _waterSize.y; y++)
                 {
                     Vector3Int position = new Vector3Int(_waterOrigin.x + x, _waterOrigin.y + y, _waterZ);
-                    _tileManager.SetWaterTileEditModeSafe(position);
+                    _worldTileRenderer.UpdateWaterTile(position, 1f);
                 }
             }
 
     #if UNITY_EDITOR
-            UnityEditor.EditorUtility.SetDirty(_tileManager);
+            UnityEditor.EditorUtility.SetDirty(_worldTileRenderer);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     #endif
         }

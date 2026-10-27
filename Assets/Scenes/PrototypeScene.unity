@@ -251,6 +251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30f00368f388abe1bb0dc052b6aed9f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Water.WaterManager
+  _worldTileRenderer: {fileID: 232311122}
   _waterGenerator: {fileID: 160312120}
   TileManager: {fileID: 1287211010}
   IsWaterFlow: 0
@@ -266,8 +267,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fed174b1c29b160ebb6f9c355879168e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterGenerating
-  _spreadInterval: 0.2
+  _spreadIntervalMinutes: 1
   _maxSpreadPerTick: 128
+  _worldTileRenderer: {fileID: 232311122}
   _subStepsPerTick: 1
   WaterManager: {fileID: 160312119}
   TileManager: {fileID: 1287211010}
@@ -409,6 +411,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 232311121}
+  - component: {fileID: 232311122}
   m_Layer: 0
   m_Name: Tile Systems
   m_TagString: Untagged
@@ -436,6 +439,27 @@ Transform:
   - {fileID: 1357819969}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &232311122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 232311120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69aa0755f2677ee448d6133363e3a54a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Rendering.WorldTileRenderer
+  _waterTilemap: {fileID: 1601392699}
+  _tilemap: {fileID: 1601392700}
+  _waterTiles:
+  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
+  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
+  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
+  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
+  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
+  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
 --- !u!1001 &288879643
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -843,8 +867,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 908934575}
   _camera: {fileID: 0}
-  _testSize: {x: 1, y: 1}
-  _demoSprite: {fileID: 9119526668327078243, guid: add2c2639e6587e458b74335bbac82ac, type: 3}
+  _placeTerrain: 1
+  _cursorWidth: 0.03
   WaterManager: {fileID: 160312119}
 --- !u!114 &908934575
 MonoBehaviour:
@@ -988,8 +1012,6 @@ MonoBehaviour:
   _season: 0
   _temperatureCelsius: 25
   _massTransferCoefficient: 0.002
-  _simulatedHoursPerTick: 24
-  _realSecondsPerTick: 5
 --- !u!1 &1287211008
 GameObject:
   m_ObjectHideFlags: 0
@@ -1034,20 +1056,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 330617809df84cc8fb0c11b197fd502d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
-  _waterTilemap: {fileID: 1601392699}
-  _gridTilemap: {fileID: 1601392700}
-  _waterTiles:
-  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
-  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
-  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
-  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
-  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
-  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
-  _clayTile: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
-  _loamTile: {fileID: 11400000, guid: bd0980b64909d404baaa89a1b526297a, type: 2}
-  _sandyTile: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
-  _concreteTile: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
-  WaterManager: {fileID: 160312119}
+  _worldTileRenderer: {fileID: 232311122}
 --- !u!1001 &1317820671
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1140,8 +1149,6 @@ MonoBehaviour:
   _minIntensity: 10
   _maxIntensity: 50
   _minimumRainDepthMillimeters: 0.5
-  _gameMinutesPerRealSecond: 12
-  _realSecondsPerStep: 0.1
 --- !u!4 &1357819969
 Transform:
   m_ObjectHideFlags: 0
@@ -1280,9 +1287,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8311861289613666333, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_ChunkCullingBounds.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8311861289613666333, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_ChunkCullingBounds.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8806223703412669322, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
       propertyPath: m_Name
       value: World Tile
+      objectReference: {fileID: 0}
+    - target: {fileID: 8806223703412669322, guid: 15fc0d6e193b451b2a2154ff0a1cd72f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

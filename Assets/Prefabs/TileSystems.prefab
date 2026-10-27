@@ -47,8 +47,6 @@ MonoBehaviour:
   _season: 0
   _temperatureCelsius: 25
   _massTransferCoefficient: 0.02
-  _simulatedHoursPerTick: 24
-  _realSecondsPerTick: 5
 --- !u!1 &319554461939889485
 GameObject:
   m_ObjectHideFlags: 0
@@ -94,8 +92,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fed174b1c29b160ebb6f9c355879168e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterGenerating
-  _spreadInterval: 0
+  _spreadIntervalMinutes: 1
   _maxSpreadPerTick: 1028
+  _worldTileRenderer: {fileID: 5285944619352354728}
   _subStepsPerTick: 2
   WaterManager: {fileID: 7018373004478410389}
   TileManager: {fileID: 3773570151672308376}
@@ -111,6 +110,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30f00368f388abe1bb0dc052b6aed9f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Water.WaterManager
+  _worldTileRenderer: {fileID: 5285944619352354728}
   _waterGenerator: {fileID: 3332335907305956941}
   TileManager: {fileID: 3773570151672308376}
   IsWaterFlow: 0
@@ -123,6 +123,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7858502155943793820}
+  - component: {fileID: 5285944619352354728}
   m_Layer: 0
   m_Name: TileSystems
   m_TagString: Untagged
@@ -150,6 +151,26 @@ Transform:
   - {fileID: 4850910644174798906}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5285944619352354728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1935510299630771828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69aa0755f2677ee448d6133363e3a54a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Rendering.WorldTileRenderer
+  _waterTilemap: {fileID: 0}
+  _waterTiles:
+  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
+  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
+  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
+  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
+  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
+  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
 --- !u!1 &5902242664097565776
 GameObject:
   m_ObjectHideFlags: 0
@@ -194,20 +215,80 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 330617809df84cc8fb0c11b197fd502d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TileManager
-  _waterTilemap: {fileID: 0}
-  _gridTilemap: {fileID: 0}
-  _waterTiles:
-  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
-  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
-  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
-  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
-  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
-  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
-  _clayTile: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
-  _loamTile: {fileID: 11400000, guid: bd0980b64909d404baaa89a1b526297a, type: 2}
-  _sandyTile: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
-  _concreteTile: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
-  WaterManager: {fileID: 7018373004478410389}
+  _worldTileRenderer: {fileID: 5285944619352354728}
+--- !u!1 &7123009435815755685
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4850910644174798906}
+  - component: {fileID: 2684472143217805994}
+  - component: {fileID: 3881106505317204444}
+  m_Layer: 0
+  m_Name: RainManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4850910644174798906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7123009435815755685}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.97079, y: -2.59858, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7858502155943793820}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2684472143217805994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7123009435815755685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c52e44134b314d3408ef5c16beb48817, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainManager
+  _rainStartHumidity: 0.8
+  _rainStopHumidity: 0.3
+  _minIntensity: 10
+  _maxIntensity: 50
+  _minimumRainDepthMillimeters: 0.5
+--- !u!114 &3881106505317204444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7123009435815755685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b404f950cae9714093fef4909a5993d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainVisual
+  _targetCamera: {fileID: 0}
+  _dropSprite: {fileID: 0}
+  _dropColor: {r: 0.8, g: 0.87, b: 1, a: 0.6}
+  _dropSize: 0.01
+  _fallSpeed: 20
+  _windSpeed: -3
+  _stretchLength: 0.03
+  _dropsPerSecondPerIntensity: 20
+  _maxDrops: 6000
+  _viewMarginFraction: 2
+  _dropSortingOrder: 100
 --- !u!1 &7461683402826638014
 GameObject:
   m_ObjectHideFlags: 0
@@ -270,80 +351,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTestController
   _gridManager: {fileID: 3558698436825116895}
-  _testSize: {x: 1, y: 1}
-  _demoSprite: {fileID: 9119526668327078243, guid: add2c2639e6587e458b74335bbac82ac, type: 3}
+  _camera: {fileID: 0}
+  _placeTerrain: 1
+  _cursorWidth: 0.03
   WaterManager: {fileID: 7018373004478410389}
---- !u!1 &7123009435815755685
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4850910644174798906}
-  - component: {fileID: 2684472143217805994}
-  - component: {fileID: 3881106505317204444}
-  m_Layer: 0
-  m_Name: RainManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4850910644174798906
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7123009435815755685}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.97079, y: -2.59858, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7858502155943793820}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2684472143217805994
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7123009435815755685}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c52e44134b314d3408ef5c16beb48817, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainManager
-  _rainStartHumidity: 0.8
-  _rainStopHumidity: 0.3
-  _minIntensity: 10
-  _maxIntensity: 50
-  _minimumRainDepthMillimeters: 0.5
-  _gameMinutesPerRealSecond: 12
-  _realSecondsPerStep: 0.1
---- !u!114 &3881106505317204444
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7123009435815755685}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b404f950cae9714093fef4909a5993d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.Rain.RainVisual
-  _dropSprite: {fileID: 0}
-  _dropColor: {r: 0.8, g: 0.87, b: 1, a: 0.6}
-  _dropSize: 0.01
-  _fallSpeed: 20
-  _windSpeed: -3
-  _stretchLength: 0.03
-  _dropsPerSecondPerIntensity: 20
-  _maxDrops: 6000
-  _viewMarginFraction: 2
-  _dropSortingOrder: 100

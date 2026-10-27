@@ -5,17 +5,18 @@ using Hydrosphere.Water;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 using Hydrosphere.Calendar;
+using Hydrosphere.Rendering;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
     private const int k_MaxSpread = 128;
     private const int k_DefaultSpreadIntervalMinutes = 1;
-    private const int k_MinWorldLevel = 0;
     [Header("Dependecies")]
     [Tooltip("Game minutes between spread ticks, follows TimeManager so fast forward speeds it up.")]
     [Min(1)]
     [SerializeField] private int _spreadIntervalMinutes = k_DefaultSpreadIntervalMinutes; 
-    [SerializeField] private int _maxSpreadPerTick = k_MaxSpread; 
+    [SerializeField] private int _maxSpreadPerTick = k_MaxSpread;
+    [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
     public int SpreadIntervalMinutes => _spreadIntervalMinutes; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
@@ -135,7 +136,7 @@ public class WaterGenerating : MonoBehaviour {
         _queued.Clear();
         
         // Refresh bounds so existing tiles placed in the editor are found
-        foreach (Vector3Int pos in TileManager.GetWaterBoundCells()){ 
+        foreach (Vector3Int pos in _worldTileRenderer.GetWaterBoundCells()){ 
             _frontier.Enqueue(pos);
             _queued.Add(pos);
         }
@@ -229,11 +230,11 @@ public class WaterGenerating : MonoBehaviour {
     }
 
     private bool CanSpreadTo(Vector3Int cell){
-        // Limit the world depth
-        if (cell.z < k_MinWorldLevel) return false;
+        // Water can't go below the ground level (into bedrock)
+        if (cell.z < TileManager.GroundElevation) return false;
 
         // Already water/grid exist
-        if (TileManager.TileExist(cell)) return false; 
+        if (_worldTileRenderer.IsWaterAt(cell) || TileManager.HasGridTile(cell)) return false;
 
         return true; 
 
