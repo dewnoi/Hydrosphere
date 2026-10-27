@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using Hydrosphere.Utility;
 
-namespace Hydrosphere.Tilemaps
+namespace Hydrosphere.Rendering
 {
     // Maps each TerrainType to its Surface/Exposed tiles. One shared asset for every scene,
     // so scenes don't each need their own tile references.
