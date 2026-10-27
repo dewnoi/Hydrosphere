@@ -15,7 +15,7 @@ namespace Hydrosphere.Tilemaps
         private const int k_MaxElevation = 10;
         private const int k_NoSurface = k_MinElevation - 1; // GetSurfaceHeight result for a column with no blocks at all
 
-        // Block rules live here; all tile drawing and reading goes through the renderer.
+        // Applies block edits only; the rules are in GridManager. All tile drawing and reading goes through the renderer.
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
         // Raised whenever blocks are added to or removed from a column. WaterManager listens to it to restart the flow.

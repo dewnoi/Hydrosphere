@@ -96,17 +96,17 @@ namespace Hydrosphere.GridSystem
         // All block edit rules live here; TileManager only applies the edit.
         // _cells is updated by RefreshColumn when TileManager raises ColumnChanged.
 
-        // Inside the map and no structure on top, so a structure is never buried or left floating.
-        private bool CanEditColumn(Vector2Int column)
-            => IsInsideMap(column) && !IsSurfaceOccupied(column);
+        // Inside the map and no structure on the top block, so a structure is never buried or left floating.
+        // Takes the surface height so callers only scan the column once.
+        private bool CanEditColumn(Vector2Int column, int surfaceHeight)
+            => IsInsideMap(column) && !_occupiedCells.Contains(new Vector3Int(column.x, column.y, surfaceHeight));
 
         // Blocks stack on bedrock (columns without it are outside the map), stay under the height limit,
         // and can't go into a flooded column.
         public bool CanPlaceBlock(Vector2Int column)
         {
-            if (!CanEditColumn(column)) return false;
-
             int height = TileManager.GetSurfaceHeight(column);
+            if (!CanEditColumn(column, height)) return false;
             if (height < TileManager.BedrockElevation || height >= TileManager.MaxElevation) return false;
 
             TileManager.GetTopHeight(column, out bool topIsWater);
@@ -115,7 +115,10 @@ namespace Hydrosphere.GridSystem
 
         // Every block can be removed except bedrock.
         public bool CanRemoveBlock(Vector2Int column)
-            => CanEditColumn(column) && TileManager.GetSurfaceHeight(column) > TileManager.BedrockElevation;
+        {
+            int height = TileManager.GetSurfaceHeight(column);
+            return CanEditColumn(column, height) && height > TileManager.BedrockElevation;
+        }
 
         // Places a block on top of the column; an empty column gets its floor block at ground level.
         public bool PlaceBlock(Vector2Int column, TerrainType terrain)
