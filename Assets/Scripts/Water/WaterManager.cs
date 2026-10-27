@@ -43,10 +43,13 @@ namespace Hydrosphere.Water
 
         // Water flows
         [ContextMenu("Trigger Water Flow")]
-        public void TriggerWaterFlow(){ 
-            _waterGenerator.EnableWaterGenerate(); 
+        public void TriggerWaterFlow(){
+            _waterGenerator.EnableWaterGenerate();
             Debug.Log("Water flow success!");
         }
+
+        // Target only specific cell while other is continue doing its thing.
+        public void TriggerWaterFlow(Vector3Int position) => _waterGenerator.RequeueCell(position);
         
         public List<Vector3Int> UpdateWaterTiles(IEnumerable<Vector3Int> positions){
             var touched = new List<WaterCell>();
@@ -166,7 +169,7 @@ namespace Hydrosphere.Water
             else
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
-                TriggerWaterFlow();
+                TriggerWaterFlow(position);
             }
 
             return removed;
@@ -183,7 +186,7 @@ namespace Hydrosphere.Water
             if (accepted > 0f)
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
-                TriggerWaterFlow();
+                TriggerWaterFlow(position);
             }
 
             return accepted;
@@ -204,7 +207,7 @@ namespace Hydrosphere.Water
             if (accepted > 0f)
             {
                 TileManager.UpdateWaterTile(position, cell.GetWaterAmount());
-                TriggerWaterFlow();
+                TriggerWaterFlow(position);
             }
 
             return accepted;

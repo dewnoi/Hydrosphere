@@ -57,8 +57,31 @@ public class WaterGenerating : MonoBehaviour {
         }
     }
 
-    public void DisableWaterGenerate(){ 
+    public void DisableWaterGenerate(){
         if (_isSpreading) StopSpreading();
+    }
+
+    // When we trigger EnableWaterGenerate via normal TriggerWaterFlow, it skip InitializeWaterFrontier when IsWaterFlow is currently true
+    // so this method requeue specific coordinate.
+    public void RequeueCell(Vector3Int position)
+    {
+        Requeue(position);
+        foreach (Vector3Int dir in TileDirection.HorizontalDirections)
+            if (WaterManager.GetWaterCell(position + dir) != null)
+            {
+                Requeue(position + dir);
+                continue;
+            } else
+            {
+                Debug.Log($"[WaterGenerating] {position + dir} is not water cell.");
+            }
+
+        if (!_isSpreading)
+        {
+            WaterManager.IsWaterFlow = true;
+            _minutesSinceSpread = 0;
+            _isSpreading = true;
+        }
     }
 
     // Re-subscribe time manager when enable
