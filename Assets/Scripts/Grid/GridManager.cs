@@ -63,7 +63,7 @@ namespace Hydrosphere.GridSystem
                 TileManager.ColumnChanged -= RefreshColumn;
         }
 
-        // Rebuilds the cached cells of one column from the tilemap (the source of truth).
+        // Re-reads the ground of one column from the tilemap. Water in the same cells is kept.
         private void RefreshColumn(Vector2Int column)
         {
             for (int z = TileManager.MinElevation; z <= TileManager.MaxElevation; z++)
@@ -72,9 +72,14 @@ namespace Hydrosphere.GridSystem
                 TerrainType? terrain = TileManager.GetTerrainAt(pos);
 
                 if (terrain.HasValue)
-                    _cells[pos] = new GridCell(pos, terrain.Value);
-                else
-                    _cells.Remove(pos);
+                {
+                    GetOrCreateCell(pos).SetTerrain(terrain.Value);
+                }
+                else if (_cells.TryGetValue(pos, out GridCell cell))
+                {
+                    cell.ClearTerrain();
+                    RemoveCellIfEmpty(pos);
+                }
             }
         }
 
@@ -83,12 +88,39 @@ namespace Hydrosphere.GridSystem
 
         public IEnumerable<GridCell> GetAllCells() => _cells.Values;
 
+        // True only if there is a ground block here. Water-only cells don't count.
+        public bool HasTerrain(Vector3Int pos)
+        {
+            return _cells.TryGetValue(pos, out GridCell cell) && cell.HasTerrain;
+        }
+
+        // Returns the cell at pos, creating an empty one if there is none yet.
+        public GridCell GetOrCreateCell(Vector3Int pos)
+        {
+            if (!_cells.TryGetValue(pos, out GridCell cell))
+            {
+                cell = new GridCell(pos);
+                _cells[pos] = cell;
+            }
+
+            return cell;
+        }
+
+        // Remove the cell once it holds neither ground nor water.
+        public void RemoveCellIfEmpty(Vector3Int pos)
+        {
+            if (_cells.TryGetValue(pos, out GridCell cell) && cell.IsEmpty)
+            {
+                _cells.Remove(pos);
+            }
+        }
+
         public bool TryGetPlacedObject(Vector3Int pos, out GameObject placedObject)
             => _placedObjects.TryGetValue(pos, out placedObject);
 
         public bool IsCellBlocked(Vector3Int position)
         {
-            return _cells.ContainsKey(position) || _occupiedCells.Contains(position);
+            return HasTerrain(position) || _occupiedCells.Contains(position);
         }
 
         public bool IsCellOccupied(Vector3Int position) => _occupiedCells.Contains(position);

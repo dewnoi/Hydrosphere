@@ -4,6 +4,7 @@ using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Rendering;
+using Hydrosphere.Water;
 
 namespace Hydrosphere.Tilemaps
 {
@@ -30,6 +31,8 @@ namespace Hydrosphere.Tilemaps
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));
 
+        // Reads every painted tile into cells, ground and water together, so the grid is complete
+        // before any other system's Start. Water tiles from the scene start full.
         public Dictionary<Vector3Int, GridCell> GetAllGridCells()
         {
             Dictionary<Vector3Int, GridCell> cellDicts = new Dictionary<Vector3Int, GridCell>();
@@ -40,6 +43,12 @@ namespace Hydrosphere.Tilemaps
 
                 if (tileType.HasValue)
                     cellDicts[position] = new GridCell(position, tileType.Value);
+                else if (_worldTileRenderer.IsWaterAt(position))
+                {
+                    var cell = new GridCell(position);
+                    cell.SetWater(new WaterCell(position));
+                    cellDicts[position] = cell;
+                }
             }
 
             return cellDicts;
