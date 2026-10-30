@@ -88,6 +88,9 @@ namespace Hydrosphere.GridSystem
 
         public IEnumerable<GridCell> GetAllCells() => _cells.Values;
 
+        // Read-only view for the water flow, which looks up neighbors every tick.
+        public IReadOnlyDictionary<Vector3Int, GridCell> Cells => _cells;
+
         // True only if there is a ground block here. Water-only cells don't count.
         public bool HasTerrain(Vector3Int pos)
         {
