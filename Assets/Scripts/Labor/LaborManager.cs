@@ -234,7 +234,7 @@ namespace Hydrosphere.Labor
                 return true;
             }
 
-            return _grid.TryGetCell(new Vector3Int(cell.x, cell.y, 0), out _) && _grid.CanPlace(cell, new Vector2Int(1, 1), false);
+            return _grid.HasTerrain(new Vector3Int(cell.x, cell.y, 0)) && _grid.CanPlace(cell, new Vector2Int(1, 1), false);
         }
 
         private void Awake()

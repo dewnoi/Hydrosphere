@@ -48,12 +48,12 @@ namespace Hydrosphere.Water
         }
 
         // Water now lives in GridManager's cells; these three helpers are the only way this class touches it.
-        private static GridManager Grid => GridManager.Instance;
+        private static GridManager GridManager => GridManager.Instance;
 
         // The water at position, or null if the cell is dry ground, empty, or missing.
         public WaterCell GetWaterCell(Vector3Int position)
         {
-            if (Grid.TryGetCell(position, out GridCell cell))
+            if (GridManager.TryGetCell(position, out GridCell cell))
                 return cell.Water;
 
             return null;
@@ -62,7 +62,7 @@ namespace Hydrosphere.Water
         // Returns the water at position, adding an empty (0 amount) one if the cell has none yet.
         private WaterCell GetOrCreateWaterCell(Vector3Int position)
         {
-            GridCell cell = Grid.GetOrCreateCell(position);
+            GridCell cell = GridManager.GetOrCreateCell(position);
             if (!cell.HasWater)
             {
                 cell.SetWater(new WaterCell(position, 0));
@@ -73,10 +73,10 @@ namespace Hydrosphere.Water
         // Removes the water at position and drops the cell if nothing is left in it.
         private void RemoveWaterCell(Vector3Int position)
         {
-            if (Grid.TryGetCell(position, out GridCell cell))
+            if (GridManager.TryGetCell(position, out GridCell cell))
             {
                 cell.ClearWater();
-                Grid.RemoveCellIfEmpty(position);
+                GridManager.RemoveCellIfEmpty(position);
             }
             _worldTileRenderer.RemoveWaterTile(position);
         }
@@ -100,11 +100,11 @@ namespace Hydrosphere.Water
             }
 
             foreach (var cell in touched)
-                cell.CalculateFlow(Grid.Cells);
+                cell.CalculateFlow(GridManager.Cells);
 
             ReconcileInflows(touched); 
             foreach (var cell in touched)
-                cell.ApplyFlow(Grid.Cells);
+                cell.ApplyFlow(GridManager.Cells);
 
             var stillWet = new List<Vector3Int>();
             foreach (var cell in touched){
@@ -190,7 +190,7 @@ namespace Hydrosphere.Water
         {
             get
             {
-                foreach (GridCell cell in Grid.GetAllCells())
+                foreach (GridCell cell in GridManager.GetAllCells())
                     if (cell.HasWater)
                         yield return cell.Water;
             }
