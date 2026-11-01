@@ -58,9 +58,10 @@ namespace Hydrosphere.GridSystem
 
         private void BuildColumnTo(Vector2Int column, int targetHeight)
         {
-            // Remove anything above the target left over from a previous, taller column
-            int currentHeight = _tileManager.GetSurfaceHeight(column);
-            for (int z = currentHeight; z > targetHeight; z--)
+            // Remove anything above the target left over from a previous, taller column.
+            // Clears up to the height limit instead of reading the column height: this runs in edit mode,
+            // where GridManager has no cells. RemoveGridTile skips positions without a tile.
+            for (int z = _tileManager.MaxElevation; z > targetHeight; z--)
                 _tileManager.RemoveGridTile(new Vector3Int(column.x, column.y, z));
 
             // Only the top block is Surface (grass); everything buried under it is bare soil

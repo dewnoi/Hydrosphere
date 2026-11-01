@@ -273,7 +273,7 @@ namespace Hydrosphere.Controller
         private void TryDestroyAtMouse()
         {
             Vector2Int cell = GetMouseCell();
-            int surfaceHeight = _gridManager.TileManager.GetSurfaceHeight(cell);
+            int surfaceHeight = _gridManager.GetGroundHeight(cell);
             Vector3Int cell3D = new Vector3Int(cell.x, cell.y, surfaceHeight);
 
             if (!_gridManager.TryGetPlacedObject(cell3D, out GameObject placed))

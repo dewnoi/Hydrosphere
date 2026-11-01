@@ -14,7 +14,7 @@ namespace Hydrosphere.Tilemaps
         private const int k_GroundElevation = k_BedrockElevation + 1; // Lowest level for ground blocks and water, right above bedrock
         private const int k_MinElevation = k_BedrockElevation;
         private const int k_MaxElevation = 10;
-        private const int k_NoSurface = k_MinElevation - 1; // GetSurfaceHeight result for a column with no blocks at all
+        private const int k_NoSurface = k_MinElevation - 1; // Height of a column with no blocks at all
 
         // Applies block edits only; the rules are in GridManager. All tile drawing and reading goes through the renderer.
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
@@ -27,6 +27,7 @@ namespace Hydrosphere.Tilemaps
         public int MaxElevation => k_MaxElevation;
         public int BedrockElevation => k_BedrockElevation;
         public int GroundElevation => k_GroundElevation;
+        public int NoSurface => k_NoSurface;
 
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));
@@ -73,59 +74,22 @@ namespace Hydrosphere.Tilemaps
         // elevation
         public bool HasGridTile(Vector3Int position) => _worldTileRenderer.HasTerrainAt(position);
 
-        // Highest ground block in the column, ignoring water. Blocks stack on ground, so block editing uses this.
-        // Bedrock-only columns return BedrockElevation, empty columns go below it.
-        public int GetSurfaceHeight(Vector2Int column)
-        {
-            for (int z = k_MaxElevation; z >= k_MinElevation; z--)
-                if (HasGridTile(new Vector3Int(column.x, column.y, z)))
-                    return z;
-            return k_NoSurface;
-        }
-
-        // Height of the topmost filled cell in the column, ground or water. Structure placement uses this.
-        // Water fills the empty cell above the ground, so a water cell at z is level with a ground block at z.
-        // Empty columns return a value below bedrock, like GetSurfaceHeight.
-        public int GetTopHeight(Vector2Int column, out bool isWater)
-        {
-            for (int z = k_MaxElevation; z >= k_MinElevation; z--)
-            {
-                var position = new Vector3Int(column.x, column.y, z);
-
-                if (HasGridTile(position))
-                {
-                    isWater = false;
-                    return z;
-                }
-
-                if (_worldTileRenderer.IsWaterAt(position))
-                {
-                    isWater = true;
-                    return z;
-                }
-            }
-
-            isWater = false;
-            return k_NoSurface;
-        }
-
         // Block edits only apply the change. The rules (map border, structures, height, water, bedrock)
         // are checked by GridManager.CanRemoveBlock / CanPlaceBlock, so always go through GridManager.
+        // GridManager also passes the surface height, since it reads heights from its cells.
 
         // Removes the top block. The block below becomes the new top and turns into bare soil.
-        public void RemoveBlock(Vector2Int column)
+        public void RemoveBlock(Vector2Int column, int surfaceHeight)
         {
-            int height = GetSurfaceHeight(column);
-            SetTileVariant(new Vector3Int(column.x, column.y, height - 1), useSurface: false);
-            RemoveGridTile(new Vector3Int(column.x, column.y, height));
+            SetTileVariant(new Vector3Int(column.x, column.y, surfaceHeight - 1), useSurface: false);
+            RemoveGridTile(new Vector3Int(column.x, column.y, surfaceHeight));
         }
 
         // Places a bare-soil block on top. The old top gets buried, so it turns into bare soil too.
-        public void PlaceBlock(Vector2Int column, TerrainType terrain)
+        public void PlaceBlock(Vector2Int column, int surfaceHeight, TerrainType terrain)
         {
-            int height = GetSurfaceHeight(column);
-            SetTileVariant(new Vector3Int(column.x, column.y, height), useSurface: false);
-            AddGridTile(new Vector3Int(column.x, column.y, height + 1), terrain, useSurface: false);
+            SetTileVariant(new Vector3Int(column.x, column.y, surfaceHeight), useSurface: false);
+            AddGridTile(new Vector3Int(column.x, column.y, surfaceHeight + 1), terrain, useSurface: false);
         }
 
         // Puts a bedrock tile under every column in the area that doesn't have one yet.

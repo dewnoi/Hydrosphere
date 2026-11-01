@@ -59,10 +59,11 @@ namespace Hydrosphere.Water
             return null;
         }
 
-        // Returns the water at position, adding an empty (0 amount) one if the cell has none yet.
-        private WaterCell GetOrCreateWaterCell(Vector3Int position)
+        // Write path only: makes sure position has water to write into, adding an empty (0 amount) one if needed.
+        // Reads use GetWaterCell, which never adds cells.
+        private WaterCell EnsureWaterCell(Vector3Int position)
         {
-            GridCell cell = GridManager.GetOrCreateCell(position);
+            GridCell cell = GridManager.EnsureCell(position);
             if (!cell.HasWater)
             {
                 cell.SetWater(new WaterCell(position, 0));
@@ -95,7 +96,7 @@ namespace Hydrosphere.Water
             var touched = new List<WaterCell>();
 
             foreach (var pos in positions){
-                WaterCell cell = GetOrCreateWaterCell(pos);
+                WaterCell cell = EnsureWaterCell(pos);
                 touched.Add(cell);
             }
 
@@ -240,7 +241,7 @@ namespace Hydrosphere.Water
         // and this method will add water quality to it.
         public float ReturnWater(Vector3Int position, float amountGained, float quality = 1f)
         {
-            WaterCell cell = GetOrCreateWaterCell(position);
+            WaterCell cell = EnsureWaterCell(position);
 
             float accepted = cell.AddWaterAmount(amountGained, quality);
 

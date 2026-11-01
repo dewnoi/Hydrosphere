@@ -73,7 +73,7 @@ namespace Hydrosphere.GridSystem
 
                 if (terrain.HasValue)
                 {
-                    GetOrCreateCell(pos).SetTerrain(terrain.Value);
+                    EnsureCell(pos).SetTerrain(terrain.Value);
                 }
                 else if (_cells.TryGetValue(pos, out GridCell cell))
                 {
@@ -97,8 +97,9 @@ namespace Hydrosphere.GridSystem
             return _cells.TryGetValue(pos, out GridCell cell) && cell.HasTerrain;
         }
 
-        // Returns the cell at pos, creating an empty one if there is none yet.
-        public GridCell GetOrCreateCell(Vector3Int pos)
+        // Write path only: returns the cell at pos, adding an empty one if there is none yet.
+        // Use TryGetCell to read, so reading never adds cells.
+        public GridCell EnsureCell(Vector3Int pos)
         {
             if (!_cells.TryGetValue(pos, out GridCell cell))
             {
@@ -108,6 +109,32 @@ namespace Hydrosphere.GridSystem
 
             return cell;
         }
+
+        // Ground and top height of a column in one scan from the top down.
+        // The first filled cell is the top; the first ground cell is the ground, and the scan stops there.
+        // Water fills the empty cell above the ground, so a water cell at z is level with a ground block at z.
+        // Bedrock-only columns have Ground = BedrockElevation; missing heights are TileManager.NoSurface.
+        public ColumnHeights GetColumnHeights(Vector2Int column)
+        {
+            int top = TileManager.NoSurface;
+
+            for (int z = TileManager.MaxElevation; z >= TileManager.MinElevation; z--)
+            {
+                if (!_cells.TryGetValue(new Vector3Int(column.x, column.y, z), out GridCell cell) || cell.IsEmpty)
+                    continue;
+
+                if (top == TileManager.NoSurface)
+                    top = z;
+
+                if (cell.HasTerrain)
+                    return new ColumnHeights(z, top);
+            }
+
+            return new ColumnHeights(TileManager.NoSurface, top);
+        }
+
+        // Highest ground block in the column, ignoring water. For callers that only need the ground.
+        public int GetGroundHeight(Vector2Int column) => GetColumnHeights(column).Ground;
 
         // Remove the cell once it holds neither ground nor water.
         public void RemoveCellIfEmpty(Vector3Int pos)
@@ -140,18 +167,17 @@ namespace Hydrosphere.GridSystem
         // and can't go into a flooded column.
         public bool CanPlaceBlock(Vector2Int column)
         {
-            int height = TileManager.GetSurfaceHeight(column);
-            if (!CanEditColumn(column, height)) return false;
-            if (height < TileManager.BedrockElevation || height >= TileManager.MaxElevation) return false;
+            ColumnHeights heights = GetColumnHeights(column);
+            if (!CanEditColumn(column, heights.Ground)) return false;
+            if (heights.Ground < TileManager.BedrockElevation || heights.Ground >= TileManager.MaxElevation) return false;
 
-            TileManager.GetTopHeight(column, out bool topIsWater);
-            return !topIsWater;
+            return !heights.IsFlooded;
         }
 
         // Every block can be removed except bedrock.
         public bool CanRemoveBlock(Vector2Int column)
         {
-            int height = TileManager.GetSurfaceHeight(column);
+            int height = GetGroundHeight(column);
             return CanEditColumn(column, height) && height > TileManager.BedrockElevation;
         }
 
@@ -160,7 +186,7 @@ namespace Hydrosphere.GridSystem
         {
             if (!CanPlaceBlock(column)) return false;
 
-            TileManager.PlaceBlock(column, terrain);
+            TileManager.PlaceBlock(column, GetGroundHeight(column), terrain);
             return true;
         }
 
@@ -169,12 +195,12 @@ namespace Hydrosphere.GridSystem
         {
             if (!CanRemoveBlock(column)) return false;
 
-            TileManager.RemoveBlock(column);
+            TileManager.RemoveBlock(column, GetGroundHeight(column));
             return true;
         }
 
         public bool IsSurfaceOccupied(Vector2Int column)
-            => _occupiedCells.Contains(new Vector3Int(column.x, column.y, TileManager.GetSurfaceHeight(column)));
+            => _occupiedCells.Contains(new Vector3Int(column.x, column.y, GetGroundHeight(column)));
 
         // Checks whether all cells in the specified area are available for placement.
         // allowWater lets a cell with an existing water tile count as valid ground too,
@@ -189,21 +215,19 @@ namespace Hydrosphere.GridSystem
                     var column = new Vector2Int(origin.x + x, origin.y + y);
                     if (!IsInsideMap(column)) return false;
 
-                    int surfaceHeight = TileManager.GetSurfaceHeight(column);
-                    var pos = new Vector3Int(column.x, column.y, surfaceHeight);
+                    ColumnHeights heights = GetColumnHeights(column);
+                    var pos = new Vector3Int(column.x, column.y, heights.Ground);
+
+                    if (heights.Top < TileManager.GroundElevation || _occupiedCells.Contains(pos))
+                        return false;
+
+                    if (heights.IsFlooded && !allowWater)
+                        return false;
 
                     // Ground and water count the same: the top filled cell sets the column's height.
-                    int topHeight = TileManager.GetTopHeight(column, out bool topIsWater);
-
-                    if (topHeight < TileManager.GroundElevation || _occupiedCells.Contains(pos))
-                        return false;
-
-                    if (topIsWater && !allowWater)
-                        return false;
-
                     if (requiredHeight == null)
-                        requiredHeight = topHeight;
-                    else if (topHeight != requiredHeight)
+                        requiredHeight = heights.Top;
+                    else if (heights.Top != requiredHeight)
                         return false;
                 }
             return true;
@@ -215,7 +239,7 @@ namespace Hydrosphere.GridSystem
                 for (int y = 0; y < size.y; y++)
                 {
                     var column = new Vector2Int(origin.x + x, origin.y + y);
-                    int surfaceHeight = TileManager.GetSurfaceHeight(column);
+                    int surfaceHeight = GetGroundHeight(column);
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                     _occupiedCells.Add(pos);
                     _placedObjects[pos] = placedObject;
@@ -228,7 +252,7 @@ namespace Hydrosphere.GridSystem
                 for (int y = 0; y < size.y; y++)
                 {
                     var column = new Vector2Int(origin.x + x, origin.y + y);
-                    int surfaceHeight = TileManager.GetSurfaceHeight(column);
+                    int surfaceHeight = GetGroundHeight(column);
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                     _occupiedCells.Remove(pos);
 
@@ -252,7 +276,7 @@ namespace Hydrosphere.GridSystem
                 Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(h));
                 var column = new Vector2Int(candidate.x, candidate.y);
 
-                if (TileManager.GetSurfaceHeight(column) >= h)
+                if (GetGroundHeight(column) >= h)
                     return column;
             }
 
@@ -264,7 +288,7 @@ namespace Hydrosphere.GridSystem
         // Center of the column's top face. An empty column uses the floor height.
         public Vector3 CellToWorld(Vector2Int cell)
         {
-            int surfaceHeight = TileManager != null ? Mathf.Max(TileManager.MinElevation, TileManager.GetSurfaceHeight(cell)) : 0;
+            int surfaceHeight = TileManager != null ? Mathf.Max(TileManager.MinElevation, GetGroundHeight(cell)) : 0;
 
             Vector3 localCenter = _unityGrid.CellToLocalInterpolated(
                 new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, 0f));
@@ -293,7 +317,7 @@ namespace Hydrosphere.GridSystem
         // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint).
         public Vector3 GetStructurePlacementPosition(Vector2Int origin)
         {
-            int surfaceHeight = Mathf.Max(TileManager.GroundElevation, TileManager.GetSurfaceHeight(origin));
+            int surfaceHeight = Mathf.Max(TileManager.GroundElevation, GetGroundHeight(origin));
             return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight));
         }
     }
