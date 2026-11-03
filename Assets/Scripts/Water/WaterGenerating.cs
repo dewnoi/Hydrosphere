@@ -69,13 +69,7 @@ public class WaterGenerating : MonoBehaviour {
         Requeue(position);
         foreach (Vector3Int dir in TileDirection.HorizontalDirections)
             if (WaterManager.GetWaterCell(position + dir) != null)
-            {
                 Requeue(position + dir);
-                continue;
-            } else
-            {
-                Debug.Log($"[WaterGenerating] {position + dir} is not water cell.");
-            }
 
         Vector3Int above = position + TileDirection.UpDirection;
         Vector3Int below = position + TileDirection.DownDirection;

@@ -22,11 +22,10 @@ namespace Hydrosphere.Controller
         private bool _isActive = false;
         private bool _showAll = false;
 
-        // Reusable hashset, used in showall mode.
-        private readonly HashSet<Vector3Int> _showAllPositionsBuffer = new HashSet<Vector3Int>();
-
         // Status panels shown in the bottom-left. add a new system in Awake by adding one line.
         private readonly List<IInspectPanel> _panels = new List<IInspectPanel>();
+
+        private readonly InfiltrationInspectDebug _infiltrationDebug = new InfiltrationInspectDebug();
 
         public static InspectController Instance { get; private set; }
         public static bool IsActive { get; private set; }
@@ -58,8 +57,12 @@ namespace Hydrosphere.Controller
             {
                 SetActive(!_isActive);
 
-                // Closing inspect hands time back to Build/Grid and the player.
-                if (!_isActive) ReleaseTimeOverride();
+                // Closing inspect close infiltration debug too.
+                if (!_isActive)
+                {
+                    ReleaseTimeOverride();
+                    _infiltrationDebug.Stop();
+                }
             }
 
             if (!_isActive) return;
@@ -68,6 +71,12 @@ namespace Hydrosphere.Controller
             if (Keyboard.current[Keybinds.ToggleShowAllCells].wasPressedThisFrame)
             {
                 _showAll = !_showAll;
+            }
+
+            // Turn the infiltration column debug.
+            if (Keyboard.current[Keybinds.ToggleInfiltrationDebug].wasPressedThisFrame)
+            {
+                _infiltrationDebug.Toggle();
             }
 
             // Space flips time whatever else is pausing it.
@@ -108,7 +117,7 @@ namespace Hydrosphere.Controller
         private float GetCellQuickInfo( Vector3Int position )
         {
             /* This method will get the interest data according to cell type.
-             * We have to seperate waterCell from terrainType since it label as NONE.
+             * Water is checked first, since a cell can hold both ground and water.
              */
             WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
             if (waterCell != null) return waterCell.GetWaterAmount();
@@ -162,16 +171,10 @@ namespace Hydrosphere.Controller
 
             if (_showAll)
             {
-                // Clear old set.
-                _showAllPositionsBuffer.Clear();
-                // Combine every cells, keep it in HashSet which we use for iteraion later.
-                foreach (WaterCell waterCell in WaterManager.Instance.AllWaterCells)
-                    _showAllPositionsBuffer.Add(waterCell.GetPosition());
+                // Water cells are in GridManager's cells too, so one loop covers ground and water.
                 foreach (GridCell gridCell in _gridManager.GetAllCells())
-                    _showAllPositionsBuffer.Add(gridCell.Position);
-
-                foreach (Vector3Int position in _showAllPositionsBuffer)
                 {
+                    Vector3Int position = gridCell.Position;
                     float quickData = GetCellQuickInfo(position);
                     if (new Vector2Int(position.x, position.y) == hoveredCell) quickData = GetCellSecondInfo(position);
                     if (quickData >= 0)

@@ -134,23 +134,5 @@ namespace Hydrosphere.Rendering
 
             return boundarySets;
         }
-
-        public HashSet<Vector3Int> GetAllWaterCells()
-        {
-            HashSet<Vector3Int> cellSets = new HashSet<Vector3Int>();
-
-            _tilemap.CompressBounds();
-            BoundsInt bounds = _tilemap.cellBounds;
-
-            foreach (Vector3Int position in bounds.allPositionsWithin)
-            {
-                if (IsWaterAt(position))
-                {
-                    cellSets.Add(position);
-                }
-            }
-
-            return cellSets;
-        }
     }
 }

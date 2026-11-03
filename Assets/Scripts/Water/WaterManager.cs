@@ -3,13 +3,13 @@ using UnityEngine;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility;
 using Hydrosphere.Rendering;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Water
 {
     public class WaterManager: MonoBehaviour {
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private WaterGenerating _waterGenerator; 
-        private Dictionary<Vector3Int, WaterCell> _waterDictionary;
         
         private const float k_MaxInflowPerTick = 1f;
 
@@ -25,7 +25,6 @@ namespace Hydrosphere.Water
 
         private void Awake(){
             Instance = this;
-            InitiateWaterManager();
         }
 
         // In Start, not Awake, so WaterGenerating and the other systems are set up first.
@@ -48,14 +47,39 @@ namespace Hydrosphere.Water
             if (Instance == this) Instance = null;
         }
 
-        public void InitiateWaterManager(){ 
-            _waterDictionary = new Dictionary<Vector3Int, WaterCell>();
+        // Water now lives in GridManager's cells; these three helpers are the only way this class touches it.
+        private static GridManager GridManager => GridManager.Instance;
 
-            // Create and store all existed water tile
-            HashSet<Vector3Int> allWaterCells = _worldTileRenderer.GetAllWaterCells(); 
-            foreach (Vector3Int cell in allWaterCells) {
-                _waterDictionary[cell] = new WaterCell(cell); 
+        // The water at position, or null if the cell is dry ground, empty, or missing.
+        public WaterCell GetWaterCell(Vector3Int position)
+        {
+            if (GridManager.TryGetCell(position, out GridCell cell))
+                return cell.Water;
+
+            return null;
+        }
+
+        // Write path only: makes sure position has water to write into, adding an empty (0 amount) one if needed.
+        // Reads use GetWaterCell, which never adds cells.
+        private WaterCell EnsureWaterCell(Vector3Int position)
+        {
+            GridCell cell = GridManager.EnsureCell(position);
+            if (!cell.HasWater)
+            {
+                cell.SetWater(new WaterCell(position, 0));
             }
+            return cell.Water;
+        }
+
+        // Removes the water at position and drops the cell if nothing is left in it.
+        private void RemoveWaterCell(Vector3Int position)
+        {
+            if (GridManager.TryGetCell(position, out GridCell cell))
+            {
+                cell.ClearWater();
+                GridManager.RemoveCellIfEmpty(position);
+            }
+            _worldTileRenderer.RemoveWaterTile(position);
         }
 
         // Water flows
@@ -72,27 +96,23 @@ namespace Hydrosphere.Water
             var touched = new List<WaterCell>();
 
             foreach (var pos in positions){
-                if (!_waterDictionary.TryGetValue(pos, out WaterCell cell)){
-                    cell = new WaterCell(pos, 0f);
-                    _waterDictionary[pos] = cell;
-                }
+                WaterCell cell = EnsureWaterCell(pos);
                 touched.Add(cell);
             }
 
             foreach (var cell in touched)
-                cell.CalculateFlow(_waterDictionary);
+                cell.CalculateFlow(GridManager.Cells);
 
             ReconcileInflows(touched); 
             foreach (var cell in touched)
-                cell.ApplyFlow(_waterDictionary);
+                cell.ApplyFlow(GridManager.Cells);
 
             var stillWet = new List<Vector3Int>();
             foreach (var cell in touched){
                 bool isChanges = cell.CommitFlow();
 
                 if (cell.IsEmpty()){
-                    _waterDictionary.Remove(cell.GetPosition());
-                    _worldTileRenderer.RemoveWaterTile(cell.GetPosition());
+                    RemoveWaterCell(cell.GetPosition());
                 } 
                 else if (isChanges) {
                     _worldTileRenderer.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
@@ -113,7 +133,8 @@ namespace Hydrosphere.Water
 
                 foreach (Vector3Int dir in TileDirection.HorizontalDirections)
                 {
-                    if (_waterDictionary.TryGetValue(pos + dir, out WaterCell neighbor))
+                    WaterCell neighbor = GetWaterCell(pos + dir);
+                    if (neighbor != null)
                     {
                         Vector3Int towardUs = -dir;
                         float waterAmount = neighbor.GetOutflowTo(towardUs);
@@ -126,7 +147,8 @@ namespace Hydrosphere.Water
                 }
 
                 Vector3Int upDir = TileDirection.UpDirection;
-                if (_waterDictionary.TryGetValue(pos + upDir, out WaterCell above))
+                WaterCell above = GetWaterCell(pos + upDir);
+                if (above != null)
                 {
                     Vector3Int towardUs = -upDir;
                     float waterAmount = above.GetOutflowTo(towardUs);
@@ -148,31 +170,38 @@ namespace Hydrosphere.Water
 
         // Outside usage
         public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
-            if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
+            WaterCell currentCell = GetWaterCell(position);
+            if (currentCell == null)
                 return ;
 
             currentCell.SetLimitWaterFlow(waterFlowRatio, outflowDirection);    
         }
 
         public void SetWaterLimiter(Vector3Int position){
-            if (!_waterDictionary.TryGetValue(position, out WaterCell currentCell))
+            WaterCell currentCell = GetWaterCell(position);
+            if (currentCell == null)
                 return ;
 
             currentCell.RemoveLimitWaterFlow();    
         }
 
-        public WaterCell GetWaterCell(Vector3Int position){
-            _waterDictionary.TryGetValue(position, out WaterCell cell);
-            return cell;
+        // For all systems that require data of every existing water cell such as WeatherManager.
+        // Walks every grid cell and hands out the ones holding water, one at a time.
+        public IEnumerable<WaterCell> AllWaterCells
+        {
+            get
+            {
+                foreach (GridCell cell in GridManager.GetAllCells())
+                    if (cell.HasWater)
+                        yield return cell.Water;
+            }
         }
-
-        // For all systems that require data of every existing water cell such as WeatherManager,
-        public IEnumerable<WaterCell> AllWaterCells => _waterDictionary.Values;
 
         // Remove wateramount from watercell directly.
         public float ConsumeWater(Vector3Int position, float amountLost)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell)) return 0f;
+            WaterCell cell = GetWaterCell(position);
+            if (cell == null) return 0f;
 
             float removed = cell.ReduceWaterAmount(amountLost);
             if (removed <= 0f) 
@@ -180,13 +209,15 @@ namespace Hydrosphere.Water
 
             if (cell.IsEmpty())
             {
-                _waterDictionary.Remove(position);
-                _worldTileRenderer.RemoveWaterTile(position);
+                RemoveWaterCell(position);
             }
             else
             {
                 _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
             }
+
+            // Wake the neighbours in both cases, otherwise water next to a cell that just ran dry never refills it.
+            TriggerWaterFlow(position);
 
             return removed;
         }
@@ -194,7 +225,8 @@ namespace Hydrosphere.Water
         // Add wateramount from watercell directly.
         public float SupplyWater(Vector3Int position, float amountGained)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
+            WaterCell cell = GetWaterCell(position);
+            if (cell == null)
                 return 0f;
 
             float accepted = cell.AddWaterAmount(amountGained);
@@ -212,11 +244,7 @@ namespace Hydrosphere.Water
         // and this method will add water quality to it.
         public float ReturnWater(Vector3Int position, float amountGained, float quality = 1f)
         {
-            if (!_waterDictionary.TryGetValue(position, out WaterCell cell))
-            {
-                cell = new WaterCell(position, 0f);
-                _waterDictionary[position] = cell;
-            }
+            WaterCell cell = EnsureWaterCell(position);
 
             float accepted = cell.AddWaterAmount(amountGained, quality);
 
@@ -224,7 +252,6 @@ namespace Hydrosphere.Water
             {
                 _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
                 TriggerWaterFlow(position);
-                
             }
 
             return accepted;
@@ -232,7 +259,8 @@ namespace Hydrosphere.Water
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
         { 
-            if (_waterDictionary.TryGetValue(position, out WaterCell cell) && cell != null)
+            WaterCell cell = GetWaterCell(position);
+            if (cell != null)
             {
                 amount = cell.GetWaterAmount();
                 return true;

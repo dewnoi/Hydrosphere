@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Water
 {
@@ -33,6 +34,20 @@ namespace Hydrosphere.Water
         public WaterCell(Vector3Int position, float waterAmount = k_WaterAmountPerBlock){
             _position = position; 
             _waterAmount = waterAmount;  
+        }
+
+        // Finds the water in a neighboring cell. Fails for empty space and dry ground,
+        // so water only flows between cells that already hold water, like before.
+        private static bool TryGetWater(IReadOnlyDictionary<Vector3Int, GridCell> cells, Vector3Int position, out WaterCell water)
+        {
+            if (cells.TryGetValue(position, out GridCell cell) && cell.HasWater)
+            {
+                water = cell.Water;
+                return true;
+            }
+
+            water = null;
+            return false;
         }
 
         // Get and set values
@@ -123,7 +138,8 @@ namespace Hydrosphere.Water
             _isSetFlow = false; 
         }
 
-        public void CalculateFlow(Dictionary<Vector3Int, WaterCell> waterData){
+        public void CalculateFlow(IReadOnlyDictionary<Vector3Int, GridCell> cells)
+        {
 
             if (!_isSetFlow)                
                 _outflowDirections.Clear();
@@ -136,7 +152,7 @@ namespace Hydrosphere.Water
             Vector3Int downPos = _position + downDir;
 
             if (!_isSetFlow &&
-                waterData.TryGetValue(downPos, out WaterCell below))
+                TryGetWater(cells, downPos, out WaterCell below))
             {
                 // Prefer gravity if there is room below.
                 if (below.GetWaterAmount() < k_WaterAmountPerBlock && CanSpread()) {
@@ -154,7 +170,7 @@ namespace Hydrosphere.Water
 
             // Horizontal flow
             foreach (Vector3Int dir in TileDirection.HorizontalDirections){
-                if (!waterData.TryGetValue(_position + dir, out WaterCell neighbor))
+                if (!TryGetWater(cells, _position + dir, out WaterCell neighbor))
                     continue;
 
                 float difference = _waterAmount - neighbor.GetWaterAmount();
@@ -199,12 +215,13 @@ namespace Hydrosphere.Water
             }
         }
 
-        public void ApplyFlow(Dictionary<Vector3Int, WaterCell> waterData){ 
+        public void ApplyFlow(IReadOnlyDictionary<Vector3Int, GridCell> cells)
+        { 
             float inflowSum = 0; 
 
             foreach (Vector3Int dir in _inflowDirections){
                 Vector3Int neighborPos = _position + dir; 
-                if (!waterData.TryGetValue(neighborPos, out WaterCell neighbor))
+                if (!TryGetWater(cells, neighborPos, out WaterCell neighbor))
                     continue;
 
                 Vector3Int neighborToUs = -dir; 
@@ -218,7 +235,7 @@ namespace Hydrosphere.Water
             Vector3Int upDir = TileDirection.UpDirection;
             Vector3Int abovePos = _position + upDir;
 
-            if (waterData.TryGetValue(abovePos, out WaterCell above)) {
+            if (TryGetWater(cells, abovePos, out WaterCell above)) {
                 Vector3Int aboveToUs = -upDir; 
 
                 float incoming = above.GetOutflowTo(aboveToUs);

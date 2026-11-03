@@ -947,11 +947,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1302159097}
   m_SourcePrefab: {fileID: 100100000, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
---- !u!1839735485 &1710503386 stripped
-Tilemap:
-  m_CorrespondingSourceObject: {fileID: 4636186254823753990, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
-  m_PrefabInstance: {fileID: 2381829773882846693}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1911566332
 PrefabInstance:
   m_ObjectHideFlags: 0
