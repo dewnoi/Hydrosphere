@@ -50,7 +50,10 @@ namespace Hydrosphere.Calendar
         // Force run beats every pause, used by debug tools like inspect
         private readonly HashSet<object> _forceRunSources = new HashSet<object>();
 
-        public bool IsPaused => _forceRunSources.Count == 0 && _pauseSources.Count > 0;
+        // Hard pause (Pause menu) > force run.
+        private readonly HashSet<object> _hardPauseSources = new HashSet<object>();
+
+        public bool IsPaused => _hardPauseSources.Count > 0 || (_forceRunSources.Count == 0 && _pauseSources.Count > 0);
 
         // Exposed so real-time systems (labor movement) can follow fast forward
         public int SpeedMultiplier {
@@ -198,6 +201,23 @@ namespace Hydrosphere.Calendar
 
             bool wasPaused = IsPaused;
             if (_forceRunSources.Remove(source)) ApplyPause(wasPaused);
+        }
+
+        public void RequestHardPause(object source){
+            if (source == null) {
+                Debug.LogError("[TimeManager] Hard pause source cannot be null.");
+                return;
+            }
+
+            bool wasPaused = IsPaused;
+            if (_hardPauseSources.Add(source)) ApplyPause(wasPaused);
+        }
+
+        public void ReleaseHardPause(object source){
+            if (source == null) return;
+
+            bool wasPaused = IsPaused;
+            if (_hardPauseSources.Remove(source)) ApplyPause(wasPaused);
         }
 
         [ContextMenu("Trigger Pause")]

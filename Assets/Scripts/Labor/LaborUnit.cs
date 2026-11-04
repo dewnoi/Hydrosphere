@@ -263,6 +263,8 @@ namespace Hydrosphere.Labor
         // Click to select labor
         private void OnMouseDown()
         {
+            if (GameInput.IsBlocked) return;
+
             _selected = IsSelected ? null : this;
         }
 

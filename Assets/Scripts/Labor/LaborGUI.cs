@@ -62,6 +62,8 @@ namespace Hydrosphere.Labor
 
         private void OnGUI()
         {
+            if (GameInput.IsBlocked) return;
+
             LaborUnit hovered = LaborUnit.Hovered;
             LaborUnit selected = LaborUnit.Selected;
 

@@ -3,6 +3,7 @@
 /* -- is like making a variable in uss syntax */
 
     --hs-color-background: rgb(16, 42, 67);
+    --hs-color-overlay: rgba(16, 42, 67, 0.75);
     --hs-color-accent: rgb(143, 221, 177);
     /* --hs-color-accent: rgb(255, 0, 255); */
     --hs-color-accent-hover: rgb(170, 234, 198);
@@ -39,6 +40,11 @@
     background-color: var(--hs-color-background);
     color: var(--hs-color-text);
     -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
+}
+
+/* See-through background for menus shown over the game. Must stay after .hs-screen to win. */
+.hs-overlay {
+    background-color: var(--hs-color-overlay);
 }
 
 .hs-title {

@@ -22,5 +22,8 @@ namespace Hydrosphere.Utility
 
         // GridDebugRenderer
         public const Key ToggleGridOverlay = Key.G;
+
+        // BackStack (cancel pick, leave mode, close menu, open pause)
+        public const Key Back = Key.Escape;
     }
 }

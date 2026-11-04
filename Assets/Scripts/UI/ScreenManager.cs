@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Hydrosphere.Utility;
 using UnityEngine;
 
 namespace Hydrosphere.UI
 {
     // unified manager that manage all Screen menu
-    public class ScreenManager : MonoBehaviour
+    public class ScreenManager : MonoBehaviour, IBackHandler
     {
         public static ScreenManager Instance { get; private set; }
 
+        // rootScreen is optional, with it stack never empty(MainMenu case). without it stack can be empty (Pause case)
         [SerializeField] private ScreenBase _rootScreen;
 
         private readonly Stack<ScreenBase> _screens = new Stack<ScreenBase>();
@@ -16,6 +18,12 @@ namespace Hydrosphere.UI
         public event Action<ScreenBase> ScreenChanged;
 
         public ScreenBase CurrentScreen => _screens.Count > 0 ? _screens.Peek() : null;
+
+        // case Pause doesnot have rootScreen
+        private int MinimumCount => _rootScreen != null ? 1 : 0;
+
+        // In BackStack only while PopScreen would do something.
+        private bool _isInBackStack;
 
         private void Awake()
         {
@@ -29,12 +37,18 @@ namespace Hydrosphere.UI
 
         private void Start()
         {
-            Push(_rootScreen);
+            if (_rootScreen != null) Push(_rootScreen);
         }
 
         private void OnDestroy()
         {
+            BackStack.Remove(this);
             if (Instance == this) Instance = null;
+        }
+
+        public void HandleBack()
+        {
+            PopScreen();
         }
 
         public void Push(ScreenBase screen)
@@ -48,7 +62,7 @@ namespace Hydrosphere.UI
 
         public void PopScreen()
         {
-            if (_screens.Count <= 1) return;
+            if (_screens.Count <= MinimumCount) return;
 
             _screens.Pop().Hide();
             ShowCurrent();
@@ -76,8 +90,20 @@ namespace Hydrosphere.UI
 
         private void ShowCurrent()
         {
-            CurrentScreen.Show();
+            CurrentScreen?.Show();
+            UpdateBackStack();
             ScreenChanged?.Invoke(CurrentScreen);
+        }
+
+        private void UpdateBackStack()
+        {
+            bool canGoBack = _screens.Count > MinimumCount;
+            // return if not on change
+            if (canGoBack == _isInBackStack) return;
+
+            _isInBackStack = canGoBack;
+            if (canGoBack) BackStack.Push(this);
+            else BackStack.Remove(this);
         }
     }
 }

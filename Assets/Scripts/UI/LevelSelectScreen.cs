@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Hydrosphere.Levels;
+using Hydrosphere.Utility;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
@@ -23,7 +23,6 @@ namespace Hydrosphere.UI
         private Button _backButton;
         private VisualElement _topRow;
         private VisualElement _bottomRow;
-        private bool _isLoading;
 
         protected override void Bind()
         {
@@ -106,20 +105,9 @@ namespace Hydrosphere.UI
 
         private void LoadLevel(LevelData level)
         {
-            if (_isLoading || !level.IsAvailable) return;
+            if (!level.IsAvailable) return;
 
-            if (!Application.CanStreamedLevelBeLoaded(level.SceneName))
-            {
-                Debug.Log($"[LevelSelectScreen] Scene '{level.SceneName}' of level '{level.Id}'");
-                return;
-            }
-
-            _isLoading = true;
-
-            // reset time scale just in case.
-            Time.timeScale = 1f;
-
-            SceneManager.LoadSceneAsync(level.SceneName, LoadSceneMode.Single);
+            SceneLoader.TryLoad(level.SceneName);
         }
     }
 }
