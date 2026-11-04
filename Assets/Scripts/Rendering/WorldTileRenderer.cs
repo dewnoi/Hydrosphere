@@ -105,34 +105,6 @@ namespace Hydrosphere.Rendering
         {
             _tilemap.CompressBounds();
             return _tilemap.cellBounds;
-        }
-
-        // TODO: These are water system queries, not rendering. They read water positions from the Tilemap for now.
-        // Move them to the water side once water data no longer lives in the Tilemap (RefactorTileRendering).
-
-        public HashSet<Vector3Int> GetWaterBoundCells()
-        {
-            HashSet<Vector3Int> boundarySets = new HashSet<Vector3Int>();
-
-            _tilemap.CompressBounds();
-            BoundsInt bounds = _tilemap.cellBounds;
-
-            foreach (Vector3Int position in bounds.allPositionsWithin)
-            {
-                if (!IsWaterAt(position))
-                    continue;
-                // A water cell is on the boundary if any horizontal neighbor is not water
-                foreach (Vector3Int direction in TileDirection.HorizontalDirections)
-                {
-                    if (!IsWaterAt(position + direction))
-                    {
-                        boundarySets.Add(position);
-                        break;
-                    }
-                }
-            }
-
-            return boundarySets;
-        }
+        }      
     }
 }

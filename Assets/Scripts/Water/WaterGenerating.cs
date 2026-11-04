@@ -5,7 +5,6 @@ using Hydrosphere.Water;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 using Hydrosphere.Calendar;
-using Hydrosphere.Rendering;
 using Hydrosphere.GridSystem;
 
 public class WaterGenerating : MonoBehaviour {
@@ -17,7 +16,6 @@ public class WaterGenerating : MonoBehaviour {
     [Min(1)]
     [SerializeField] private int _spreadIntervalMinutes = k_DefaultSpreadIntervalMinutes; 
     [SerializeField] private int _maxSpreadPerTick = k_MaxSpread;
-    [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
     public int SpreadIntervalMinutes => _spreadIntervalMinutes; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
@@ -135,9 +133,9 @@ public class WaterGenerating : MonoBehaviour {
     private void InitializeWaterFrontier() {
         _frontier.Clear();
         _queued.Clear();
-        
-        // Refresh bounds so existing tiles placed in the editor are found
-        foreach (Vector3Int pos in _worldTileRenderer.GetWaterBoundCells()){ 
+
+        // Start from the edges of every body of water; the middle has nowhere new to flow
+        foreach (Vector3Int pos in WaterManager.GetWaterBoundCells()){ 
             _frontier.Enqueue(pos);
             _queued.Add(pos);
         }

@@ -197,6 +197,29 @@ namespace Hydrosphere.Water
             }
         }
 
+        // Water cells on the edge of a body of water: at least one horizontal neighbor has no water.
+        // The flow starts from these, since water in the middle has nowhere new to go.
+        public HashSet<Vector3Int> GetWaterBoundCells()
+        {
+            var boundary = new HashSet<Vector3Int>();
+
+            foreach (WaterCell water in AllWaterCells)
+            {
+                Vector3Int position = water.GetPosition();   // where this water is
+
+                foreach (Vector3Int direction in TileDirection.HorizontalDirections)
+                {
+                    if (GetWaterCell(position + direction) == null)                 // the neighbor has no water
+                    {
+                        boundary.Add(position);
+                        break;                // one dry neighbor is enough, stop checking
+                    }
+                }
+            }
+
+            return boundary;
+        }
+
         // Remove wateramount from watercell directly.
         public float ConsumeWater(Vector3Int position, float amountLost)
         {
