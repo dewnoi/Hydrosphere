@@ -8,6 +8,7 @@ using Hydrosphere.Water;
 
 namespace Hydrosphere.Tilemaps
 {
+    [DefaultExecutionOrder(-100)]
     public class TileManager : MonoBehaviour
     {
         private const int k_BedrockElevation = -1; // Unremovable base layer, filled under the whole map at start
@@ -28,6 +29,25 @@ namespace Hydrosphere.Tilemaps
         public int BedrockElevation => k_BedrockElevation;
         public int GroundElevation => k_GroundElevation;
         public int NoSurface => k_NoSurface;
+
+        // The one TileManager in the scene, so other scripts don't need a dragged-in reference
+        public static TileManager Instance { get; private set; }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
 
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));

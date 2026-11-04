@@ -16,8 +16,8 @@ namespace Hydrosphere.Water
         public const float TileFootprintAreaSquareMeters = 3f * 3f;
         public const float TileMaxDepthMeters = 3f;
         
-        public WaterGenerating WaterGenerator => _waterGenerator; 
-        public TileManager TileManager; 
+        public WaterGenerating WaterGenerator => _waterGenerator;
+        private static TileManager TileManager => TileManager.Instance;
         public bool IsWaterFlow = false;
 
         // Allow other object access the water simulation.

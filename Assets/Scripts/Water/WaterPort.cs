@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Tilemaps;
 
 namespace Hydrosphere.Water
 {
@@ -81,7 +82,7 @@ namespace Hydrosphere.Water
             float remaining = amount;
             float accepted = 0f;
             Vector3Int cell = OutputCell.Value;
-            int maxElevation = WaterManager.Instance.TileManager.MaxElevation;
+            int maxElevation = TileManager.Instance.MaxElevation;
 
             while (remaining > 0f)
             {

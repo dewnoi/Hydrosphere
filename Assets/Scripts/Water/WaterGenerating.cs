@@ -21,8 +21,8 @@ public class WaterGenerating : MonoBehaviour {
     public int MaxSpreadPerTick => _maxSpreadPerTick;
     [SerializeField] private int _subStepsPerTick = 1;
 
-    public WaterManager WaterManager; 
-    public TileManager TileManager; 
+    public WaterManager WaterManager;
+    private static TileManager TileManager => TileManager.Instance;
 
     private bool _isSpreading = false; 
     private int _minutesSinceSpread = 0; 

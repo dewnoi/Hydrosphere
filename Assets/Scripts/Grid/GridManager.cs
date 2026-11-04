@@ -17,7 +17,7 @@ namespace Hydrosphere.GridSystem
 
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
 
-        public TileManager TileManager;
+        private static TileManager TileManager => TileManager.Instance;
         public static GridManager Instance { get; private set; }
 
         // Fixes the map border to the painted ground, lays bedrock under it,
