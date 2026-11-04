@@ -58,22 +58,28 @@ namespace Hydrosphere.UI
                 return;
             }
 
+            bool previousUnlocked = true;
+
             for (int i = 0; i < _levels.Count; i++)
             {
                 LevelData level = _levels[i];
                 if (level == null)
                 {
                     Debug.Log($"[LevelSelectScreen] Level at index {i} is empty.");
+                    previousUnlocked = false;
                     continue;
                 }
 
+                bool isUnlocked = previousUnlocked && level.IsAvailable;
+                previousUnlocked = isUnlocked;
+
                 VisualElement row = i < k_LevelsInTopRow ? _topRow : _bottomRow;
-                Button button = CreateLevelButton(level);
+                Button button = CreateLevelButton(level, isUnlocked);
                 if (button != null) row.Add(button);
             }
         }
 
-        private Button CreateLevelButton(LevelData level)
+        private Button CreateLevelButton(LevelData level, bool isUnlocked)
         {
             VisualElement instance = _levelButtonTemplate.Instantiate();
 
@@ -92,21 +98,20 @@ namespace Hydrosphere.UI
                 return null;
             }
 
-            nameLabel.text = level.IsAvailable ? level.DisplayName : UITexts.LockedLevelName;
+            nameLabel.text = isUnlocked ? level.DisplayName : UITexts.LockedLevelName;
 
             thumbnail.sprite = level.Thumbnail;
-            thumbnail.style.display = level.Thumbnail != null && level.IsAvailable ? DisplayStyle.Flex : DisplayStyle.None;
+            thumbnail.style.display = level.Thumbnail != null && isUnlocked ? DisplayStyle.Flex : DisplayStyle.None;
 
-            button.SetEnabled(level.IsAvailable);
-            button.clicked += () => LoadLevel(level);
+            button.SetEnabled(isUnlocked);
+            if (isUnlocked) button.clicked += () => LoadLevel(level);
 
             return button;
         }
 
         private void LoadLevel(LevelData level)
         {
-            if (!level.IsAvailable) return;
-
+            GameSession.Type = SessionType.Level;
             SceneLoader.TryLoad(level.SceneName);
         }
     }

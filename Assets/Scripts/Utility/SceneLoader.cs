@@ -32,5 +32,11 @@ namespace Hydrosphere.Utility
             operation.completed += _ => _isLoading = false;
             return true;
         }
+
+        // Reload from initial state.
+        public static bool TryReload()
+        {
+            return TryLoad(SceneManager.GetActiveScene().name);
+        }
     }
 }

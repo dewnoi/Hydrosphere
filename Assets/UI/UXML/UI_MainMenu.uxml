@@ -3,7 +3,7 @@
         <ui:Label name="Title" text="Hydrosphere" picking-mode="Ignore" class="hs-title"/>
         <ui:VisualElement name="Menu" picking-mode="Ignore" class="hs-menu">
             <ui:Button name="PlayButton" text="Play" class="hs-button"/>
-            <ui:Button name="NewGameButton" text="New Game" enabled="false" class="hs-button"/>
+            <ui:Button name="NewGameButton" text="New Game" enabled="true" class="hs-button"/>
             <ui:Button name="ContinueButton" text="Continue" enabled="false" class="hs-button"/>
             <ui:Button name="SettingsButton" text="Settings" enabled="true" class="hs-button"/>
             <ui:Button name="QuitButton" text="Quit" class="hs-button"/>
