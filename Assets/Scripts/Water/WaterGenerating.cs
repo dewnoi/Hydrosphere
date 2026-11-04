@@ -6,6 +6,7 @@ using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 using Hydrosphere.Calendar;
 using Hydrosphere.Rendering;
+using Hydrosphere.GridSystem;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
@@ -233,10 +234,10 @@ public class WaterGenerating : MonoBehaviour {
         // Water can't go below the ground level (into bedrock)
         if (cell.z < TileManager.GroundElevation) return false;
 
-        // Already water/grid exist
-        if (_worldTileRenderer.IsWaterAt(cell) || TileManager.HasGridTile(cell)) return false;
+        // Water only spreads into empty space, not into cells that already hold water or ground
+        if (GridManager.Instance.TryGetCell(cell, out GridCell gridCell) && !gridCell.IsEmpty)
+            return false;
 
-        return true; 
-
+        return true;
     }
 }
