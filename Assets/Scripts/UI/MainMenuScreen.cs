@@ -43,11 +43,11 @@ namespace Hydrosphere.UI
             if (_playButton != null) _playButton.clicked -= OnPlayClicked;
             if (_settingsButton != null) _settingsButton.clicked -= OnSettingClicked;
             if (_quitButton != null) _quitButton.clicked -= OnQuitClicked;
+            if (_newGameButton != null) _newGameButton.clicked -= OnNewGameClicked;
         }
 
         private void OnNewGameClicked()
         {
-            GameSession.Type = SessionType.FreePlay;
             SceneLoader.TryLoad(k_FreePlayHolder);
         }
 

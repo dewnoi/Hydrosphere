@@ -55,7 +55,8 @@ namespace Hydrosphere.UI
         {
             if (!IsValidTarget(screen)) return;
 
-            CurrentScreen?.Hide();
+            // ? skip Unity destroyed object check
+            if (CurrentScreen != null) CurrentScreen.Hide();
             _screens.Push(screen);
             ShowCurrent();
         }
@@ -81,7 +82,7 @@ namespace Hydrosphere.UI
         {
             if (screen == null)
             {
-                Debug.Log("[ScreenManager] the screen is null reference.");
+                Debug.LogError("[ScreenManager] the screen is null reference.");
                 return false;
             }
 
@@ -90,7 +91,7 @@ namespace Hydrosphere.UI
 
         private void ShowCurrent()
         {
-            CurrentScreen?.Show();
+            if (CurrentScreen != null) CurrentScreen.Show();
             UpdateBackStack();
             ScreenChanged?.Invoke(CurrentScreen);
         }

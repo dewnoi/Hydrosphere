@@ -53,7 +53,7 @@ namespace Hydrosphere.Controller
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
             if (candidates == null || candidates.Count == 0)
             {
-                Debug.Log("[TilePickerController] BeginPick called with no candidates");
+                Debug.LogWarning("[TilePickerController] BeginPick called with no candidates");
                 return;
             }
 
@@ -118,15 +118,14 @@ namespace Hydrosphere.Controller
             {
                 Action<Vector3Int> onPicked = _onRightClicked;
                 CancelPick();
-                if(onPicked == null) return;
                 onPicked?.Invoke(hovered3D);
+                return;
             }
 
             if (Mouse.current.leftButton.wasPressedThisFrame && isValid)
             {
                 Action<Vector3Int> onPicked = _onLeftClicked;
                 CancelPick();
-                if (onPicked == null) return;
                 onPicked?.Invoke(hovered3D);
             }
         }

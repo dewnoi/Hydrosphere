@@ -20,7 +20,7 @@ namespace Hydrosphere.Utility
 
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                Debug.Log($"[SceneLoader] Scene '{sceneName}' is not in Build Settings.");
+                Debug.LogError($"[SceneLoader] Scene '{sceneName}' is not in Build Settings.");
                 return false;
             }
 

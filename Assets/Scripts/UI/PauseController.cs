@@ -14,7 +14,7 @@ namespace Hydrosphere.UI
         {
             if (_screenManager == null)
             {
-                Debug.Log("[PauseController] Screen Manager reference is missing.");
+                Debug.LogError("[PauseController] Screen Manager reference is missing.");
                 return;
             }
 
@@ -39,7 +39,8 @@ namespace Hydrosphere.UI
             if (_isPaused == paused) return;
             _isPaused = paused;
 
-            GameInput.IsBlocked = paused;
+            if (paused) GameInput.Block(this);
+            else GameInput.Unblock(this);
 
             // Hard pause so Inspect cannot keep time running.
             if (TimeManager.Instance != null)

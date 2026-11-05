@@ -14,7 +14,7 @@ namespace Hydrosphere.UI
             Root = GetComponent<UIDocument>().rootVisualElement;
             if (Root == null)
             {
-                Debug.Log($"[{GetType().Name}] rootVisualElement is null");
+                Debug.LogError($"[{GetType().Name}] rootVisualElement is null");
                 return;
             }
 
@@ -52,14 +52,14 @@ namespace Hydrosphere.UI
 
             if (searchRoot == null)
             {
-                Debug.Log($"[{GetType().Name}] rootVisualElement is null");
+                Debug.LogError($"[{GetType().Name}] rootVisualElement is null");
                 return null;
             }
 
             T element = searchRoot.Q<T>(name);
             if (element == null)
             {
-                Debug.Log($"[{GetType().Name}] Missing UI element '{name}' of type {typeof(T).Name}");
+                Debug.LogError($"[{GetType().Name}] Missing UI element '{name}' of type {typeof(T).Name}");
                 return null;
             }
 

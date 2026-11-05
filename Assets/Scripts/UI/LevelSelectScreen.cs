@@ -31,14 +31,24 @@ namespace Hydrosphere.UI
             _bottomRow = RequireElement<VisualElement>(k_BottomRowName);
 
             if (_backButton != null) _backButton.clicked += OnBackClicked;
-
-            BuildLevelButtons();
         }
 
         protected override void Unbind()
         {
             if (_backButton != null) _backButton.clicked -= OnBackClicked;
 
+            ClearLevelData();
+        }
+
+        protected override void OnShow()
+        {
+            base.OnShow();
+            ClearLevelData();
+            BuildLevelButtons();
+        }
+
+        private void ClearLevelData()
+        {
             _topRow?.Clear();
             _bottomRow?.Clear();
         }
@@ -54,7 +64,7 @@ namespace Hydrosphere.UI
 
             if (_levelButtonTemplate == null)
             {
-                Debug.Log($"[LevelSelectScreen] Level button template is missing.");
+                Debug.LogError("[LevelSelectScreen] Level button template is missing.");
                 return;
             }
 
@@ -65,7 +75,7 @@ namespace Hydrosphere.UI
                 LevelData level = _levels[i];
                 if (level == null)
                 {
-                    Debug.Log($"[LevelSelectScreen] Level at index {i} is empty.");
+                    Debug.LogWarning($"[LevelSelectScreen] Level at index {i} is empty.");
                     previousUnlocked = false;
                     continue;
                 }
@@ -84,19 +94,12 @@ namespace Hydrosphere.UI
             VisualElement instance = _levelButtonTemplate.Instantiate();
 
             Button button = RequireElement<Button>(k_LevelButtonName, instance);
-            if (button == null)
-            {
-                Debug.Log($"[LevelSelectScreen] Return due to button is null");
-                return null;
-            }
+            
+            if (button == null) return null;
 
             Label nameLabel = RequireElement<Label>(k_LevelNameLabelName, button);
             Image thumbnail = RequireElement<Image>(k_ThumbnailName, button);
-            if (nameLabel == null || thumbnail == null)
-            {
-                Debug.Log($"[LevelSelectScreen] Return due to namelabel or thumbnail is null");
-                return null;
-            }
+            if (nameLabel == null || thumbnail == null) return null;
 
             nameLabel.text = isUnlocked ? level.DisplayName : UITexts.LockedLevelName;
 
@@ -111,7 +114,6 @@ namespace Hydrosphere.UI
 
         private void LoadLevel(LevelData level)
         {
-            GameSession.Type = SessionType.Level;
             SceneLoader.TryLoad(level.SceneName);
         }
     }

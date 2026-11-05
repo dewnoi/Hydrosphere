@@ -40,8 +40,8 @@ namespace Hydrosphere.UI
 
             if (_resumeButton != null) _resumeButton.clicked += OnResumeClicked;
             if (_restartButton != null) _restartButton.clicked += OnRestartClicked;
-            if (_saveButton != null) _saveButton.clicked += OnSaveClicked;
-            if (_loadButton != null) _loadButton.clicked += OnLoadClicked;
+            //if (_saveButton != null) _saveButton.clicked += OnSaveClicked;
+            //if (_loadButton != null) _loadButton.clicked += OnLoadClicked;
             if (_settingsButton != null) _settingsButton.clicked += OnSettingsClicked;
             if (_homeButton != null) _homeButton.clicked += OnHomeClicked;
             if (_quitButton != null) _quitButton.clicked += OnQuitClicked;
@@ -51,8 +51,8 @@ namespace Hydrosphere.UI
         {
             if (_resumeButton != null) _resumeButton.clicked -= OnResumeClicked;
             if (_restartButton != null) _restartButton.clicked -= OnRestartClicked;
-            if (_saveButton != null) _saveButton.clicked -= OnSaveClicked;
-            if (_loadButton != null) _loadButton.clicked -= OnLoadClicked;
+            //if (_saveButton != null) _saveButton.clicked -= OnSaveClicked;
+            //if (_loadButton != null) _loadButton.clicked -= OnLoadClicked;
             if (_settingsButton != null) _settingsButton.clicked -= OnSettingsClicked;
             if (_homeButton != null) _homeButton.clicked -= OnHomeClicked;
             if (_quitButton != null) _quitButton.clicked -= OnQuitClicked;
@@ -84,15 +84,13 @@ namespace Hydrosphere.UI
             SceneLoader.TryReload();
         }
 
-        private void OnSaveClicked()
-        {
-            Debug.Log($"[PauseScreen] Save Clicked");
-        }
+        //private void OnSaveClicked()
+        //{
+        //}
 
-        private void OnLoadClicked()
-        {
-            Debug.Log($"[PauseScreen] Load Clicked");
-        }
+        //private void OnLoadClicked()
+        //{
+        //}
 
         private void OnSettingsClicked()
         {

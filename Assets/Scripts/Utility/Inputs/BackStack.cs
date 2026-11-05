@@ -33,22 +33,10 @@ namespace Hydrosphere.Utility
         // Asks the top handler to close itself.
         public static bool TryHandleBack()
         {
-            while (_handlers.Count > 0)
-            {
-                IBackHandler top = _handlers[_handlers.Count - 1];
+            if (_handlers.Count == 0) return false;
 
-                // a way to handle a destroyed Unity object when it is not a real null.
-                if (top is Object unityObject && unityObject == null)
-                {
-                    _handlers.RemoveAt(_handlers.Count - 1);
-                    continue;
-                }
-
-                top.HandleBack();
-                return true;
-            }
-
-            return false;
+            _handlers[_handlers.Count - 1].HandleBack();
+            return true;
         }
     }
 }
