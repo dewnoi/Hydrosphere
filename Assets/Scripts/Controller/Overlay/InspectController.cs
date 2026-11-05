@@ -22,9 +22,13 @@ namespace Hydrosphere.Controller
         private bool _isActive = false;
         private bool _showAll = false;
 
+        // Reusable hashset, used in showall mode.
+        private readonly HashSet<Vector3Int> _showAllPositionsBuffer = new HashSet<Vector3Int>();
+
         // Status panels shown in the bottom-left. add a new system in Awake by adding one line.
         private readonly List<IInspectPanel> _panels = new List<IInspectPanel>();
 
+        // Infiltration debug.
         private readonly InfiltrationInspectDebug _infiltrationDebug = new InfiltrationInspectDebug();
 
         public static InspectController Instance { get; private set; }
@@ -57,7 +61,7 @@ namespace Hydrosphere.Controller
             {
                 SetActive(!_isActive);
 
-                // Closing inspect close infiltration debug too.
+                // Closing inspect hands time back to the player and stop infiltration debug.
                 if (!_isActive)
                 {
                     ReleaseTimeOverride();
@@ -73,10 +77,18 @@ namespace Hydrosphere.Controller
                 _showAll = !_showAll;
             }
 
-            // Turn the infiltration column debug.
+            // Infiltration column picking: O checks a column, P adds moisture to it. Press again to turn off.
             if (Keyboard.current[Keybinds.ToggleInfiltrationDebug].wasPressedThisFrame)
             {
-                _infiltrationDebug.Toggle();
+                _infiltrationDebug.Toggle(InfiltrationInspectDebug.Mode.Check);
+            }
+            if (Keyboard.current[Keybinds.ToggleAddMoistureMode].wasPressedThisFrame)
+            {
+                _infiltrationDebug.Toggle(InfiltrationInspectDebug.Mode.AddMoisture);
+            }
+            if (Keyboard.current[Keybinds.ToggleReduceMoistureKey].wasPressedThisFrame)
+            {
+                _infiltrationDebug.Toggle(InfiltrationInspectDebug.Mode.ReduceWater);
             }
 
             // Space flips time whatever else is pausing it.
@@ -117,7 +129,6 @@ namespace Hydrosphere.Controller
         private float GetCellQuickInfo( Vector3Int position )
         {
             /* This method will get the interest data according to cell type.
-             * Water is checked first, since a cell can hold both ground and water.
              */
             WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
             if (waterCell != null) return waterCell.GetWaterAmount();

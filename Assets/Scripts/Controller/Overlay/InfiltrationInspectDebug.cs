@@ -4,22 +4,33 @@ using UnityEngine;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Infiltration;
 using Hydrosphere.Water;
+using Hydrosphere.Weather;
 
 namespace Hydrosphere.Controller
 {
-    // Infiltration debug for InspectMode.
+    // InspectController:
+    // Check: press P
+    // AddMoisture: press O
+    // ReduceWater: press K 
     public class InfiltrationInspectDebug
     {
+        public enum Mode { Check, AddMoisture, ReduceWater }
+
+        private const float k_AddAmount = 0.5f;
+        private const float k_ReduceTo = 0.2f;
+
+        private Mode _mode;
         // Every column inside the map.
         private readonly List<Vector3Int> _columns = new List<Vector3Int>();
         private bool _armed;
 
-        public void Toggle()
+        // Same key again turns it off.
+        public void Toggle(Mode mode)
         {
             TilePickerController picker = TilePickerController.Instance;
             if (picker == null) return;
 
-            if (picker.IsPicking)
+            if (picker.IsPicking && _mode == mode)
             {
                 picker.CancelPick();
                 _armed = false;
@@ -27,7 +38,9 @@ namespace Hydrosphere.Controller
                 return;
             }
 
-            if (Arm()) Debug.Log("[InfiltrationDebug] ON");
+            if (picker.IsPicking) picker.CancelPick();
+            _mode = mode;
+            if (Arm()) Debug.Log($"[InfiltrationDebug] ON, mode {mode}");
         }
 
         // Called when inspect mode closes
@@ -54,7 +67,13 @@ namespace Hydrosphere.Controller
 
         private void OnColumnClicked(Vector3Int cell)
         {
-            Debug.Log(Describe(new Vector2Int(cell.x, cell.y)));
+            var column = new Vector2Int(cell.x, cell.y);
+            switch (_mode)
+            {
+                case Mode.AddMoisture: Debug.Log(AddMoisture(column)); break;
+                case Mode.ReduceWater: Debug.Log(ReduceWater(column)); break;
+                default: Debug.Log(Describe(column)); break;
+            }
             Arm();
         }
 
@@ -69,6 +88,43 @@ namespace Hydrosphere.Controller
                     if (grid.IsInsideMap(new Vector2Int(x, y)))
                         _columns.Add(new Vector3Int(x, y, 0));
         }
+
+        // Adds moisture to the block.
+        private static string AddMoisture(Vector2Int column)
+        {
+            GridManager grid = GridManager.Instance;
+            if (grid == null) return "[InfiltrationDebug] Not ready: GridManager is missing.";
+
+            int top = grid.GetColumnHeights(column).Top;
+            if (!grid.TryGetCell(new Vector3Int(column.x, column.y, top), out GridCell cell) || !cell.HasTerrain)
+                return $"[InfiltrationDebug] ({column.x}, {column.y}) no block at top z = {top}";
+
+            InfiltrationManager infiltration = InfiltrationManager.Instance;
+            if (infiltration == null) return "[InfiltrationDebug] Not ready: InfiltrationManager is missing.";
+
+            float added = infiltration.AddMoisture(cell, k_AddAmount);
+            return $"[InfiltrationDebug] ({column.x}, {column.y}) z = {top} [{cell.Terrain}] added {added:F3} of {k_AddAmount:F3}, moisture now {cell.Moisture:F3}";
+        }
+
+        private static string ReduceWater(Vector2Int column)
+        {
+            GridManager grid = GridManager.Instance;
+            WaterManager waterManager = WaterManager.Instance;
+            if (grid == null || waterManager == null) return "[InfiltrationDebug] Not ready: GridManager or WaterManager is missing.";
+
+            int top = grid.GetColumnHeights(column).Top;
+            var pos = new Vector3Int(column.x, column.y, top);
+            WaterCell waterCell = waterManager.GetWaterCell(pos);
+            if (waterCell == null) return $"[InfiltrationDebug] ({column.x}, {column.y}) no water on top at z = {top}";
+
+            float removed = waterManager.ConsumeWater(pos, waterCell.GetWaterAmount() - k_ReduceTo);
+            float left = waterManager.GetWaterAmount(pos, out float amount) ? amount : 0f;
+            return $"[InfiltrationDebug] ({column.x}, {column.y}) z = {top} water removed {removed:F3}, water now {left:F3}";
+        }
+
+        // Ground evaporation lives in WeatherManager now.
+        private static float LastGroundEvaporated()
+            => WeatherManager.Instance != null ? WeatherManager.Instance.LastGroundEvaporated : 0f;
 
         private static string Describe(Vector2Int column)
         {
@@ -88,8 +144,10 @@ namespace Hydrosphere.Controller
             for (int z = tiles.MaxElevation; z >= tiles.MinElevation; z--)
             {
                 var pos = new Vector3Int(column.x, column.y, z);
-                bool hasBlock = grid.TryGetCell(pos, out GridCell cell);
-                bool hasWater = waterManager.GetWaterAmount(pos, out float water) && water > 0f;
+                bool hasBlock = grid.TryGetCell(pos, out GridCell cell) && cell.HasTerrain;
+                WaterCell waterCell = waterManager.GetWaterCell(pos);
+                float water = waterCell != null ? waterCell.GetWaterAmount() : 0f;
+                bool hasWater = water > 0f;
                 if (!hasBlock && !hasWater) continue;
 
                 layers.Append($"  z = {z,2}  ").Append(hasBlock ? $"[{cell.Terrain}]": "(no block)");
@@ -97,22 +155,22 @@ namespace Hydrosphere.Controller
                 if (hasWater)
                 {
                     waterTotal += water;
-                    layers.Append($" water = {water:F3}  ");
+                    layers.Append($" water = {water:F3} (q {waterCell.GetQuality():F2})  ");
                 }
 
                 if (hasBlock)
                 {
                     moistureTotal += cell.Moisture;
-                    layers.Append($" moisture = {cell.Moisture:F3}  ");
+                    layers.Append($" moisture = {cell.Moisture:F3} (q {cell.Quality:F2})  ");
                 }
 
                 layers.AppendLine();
             }
 
-            string surfaceTerrain = grid.TryGetCell(new Vector3Int(column.x, column.y, surface.Top), out GridCell top) ? top.Terrain.ToString() : "none";
+            string surfaceTerrain = grid.TryGetCell(new Vector3Int(column.x, column.y, surface.Top), out GridCell top) && top.HasTerrain ? top.Terrain.ToString() : "none";
 
             return $"[InfiltrationDebug] ({column.x}, {column.y}) top z = {surface.Top} ({surfaceTerrain}) | moisture {moistureTotal:F3} | water {waterTotal:F3} | " +
-                   $"last hour: tiles absorb {infiltration.LastAbsorbed:F3}, tiles to tiles down {infiltration.LastMovedDown:F3}, tiles to tiles sideway {infiltration.LastMovedSideways:F3}\n" + layers;
+                   $"last hour: tiles absorb {infiltration.LastAbsorbed:F3}, tiles to tiles down {infiltration.LastMovedDown:F3}, tiles to tiles sideway {infiltration.LastMovedSideways:F3}, back to water {infiltration.LastReturned:F3}, seeped out {infiltration.LastSeeped:F3}, ground evaporation {LastGroundEvaporated():F3}\n" + layers;
         }
     }
 }

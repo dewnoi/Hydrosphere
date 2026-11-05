@@ -15,6 +15,8 @@ namespace Hydrosphere.Utility
         public const Key ToggleShowAllCells = Key.A;
         public const Key ToggleTimeScale = Key.Space;
         public const Key ToggleInfiltrationDebug = Key.O;
+        public const Key ToggleAddMoistureMode = Key.P;
+        public const Key ToggleReduceMoistureKey = Key.K;
 
         // PlacementController
         public const Key RotateStructure = Key.R;
