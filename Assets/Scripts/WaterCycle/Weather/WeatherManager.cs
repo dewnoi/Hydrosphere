@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Water;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Infiltration;
+using Hydrosphere.Utility;
 using Hydrosphere.Calendar;
 
 namespace Hydrosphere.Weather
@@ -58,6 +60,9 @@ namespace Hydrosphere.Weather
                  "tune it during until evaporation feels right.")]
         [SerializeField] private float _massTransferCoefficient = 0.002f;
 
+        [Tooltip("How fast bare ground dries compared with open water at the same weather. 1 = same, 0 = off.")]
+        [Min(0f)] [SerializeField] private float _groundEvaporationFactor = 1f;
+
         // Used when the map area cannot be read
         private const float k_FallbackMapAreaSquareMeters = 8100f;
 
@@ -69,6 +74,7 @@ namespace Hydrosphere.Weather
         private const float k_MillimetersPerMeter = 1000f;
         private const float k_ReferencePrecipitableWaterMeters = 0.05f;
         private const float k_ReferenceTemperatureCelsius = 25f;
+        private const float k_TileVolumeCubicMeters = WaterManager.TileFootprintAreaSquareMeters * WaterManager.TileMaxDepthMeters;
 
         // How much water (m^3) is currently suspended in the air, map-wide. initialy 0.
         private float _airMoisture = 0f;
@@ -77,6 +83,10 @@ namespace Hydrosphere.Weather
         private bool _hasStarted = false;
 
         private readonly HashSet<Vector2Int> _surfaceColumns = new HashSet<Vector2Int>();
+
+        // Reused every tick by ground evaporation.
+        private readonly List<GridCell> _groundCells = new List<GridCell>();
+        private readonly List<float> _groundAmounts = new List<float>();
 
         public float AirMoisture => _airMoisture;
 
@@ -120,6 +130,9 @@ namespace Hydrosphere.Weather
         // depth (m) evaporated on the most recent tick. for observation.
         public float LastEvaporationDepthMeters { get; private set; }
 
+        // Soil moisture that left the ground on the most recent tick for debug.
+        public float LastGroundEvaporated { get; private set; }
+
         private void Awake()
         {
             // Removes the duplicate component
@@ -143,12 +156,14 @@ namespace Hydrosphere.Weather
             if (_hasStarted)
             {
                 SubscribeToTime();
+                SubscribeToInfiltration();
             }
         }
 
         private void OnDisable()
         {
             UnsubscribeFromTime();
+            UnsubscribeFromInfiltration();
         }
 
         // First attempt subscribe time manager
@@ -168,6 +183,7 @@ namespace Hydrosphere.Weather
 
             _hasStarted = true;
             SubscribeToTime();
+            SubscribeToInfiltration();
         }
 
         // Subscribe time manager method
@@ -187,6 +203,28 @@ namespace Hydrosphere.Weather
         {
             if (TimeManager.Instance != null)
                 TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
+        }
+
+        // Moisture that leaves the ground when a block is dug comes back here as vapour.
+        private void SubscribeToInfiltration()
+        {
+            if (InfiltrationManager.Instance == null) return;
+
+            InfiltrationManager.Instance.MoistureReleased -= AddAirMoisture;
+            InfiltrationManager.Instance.MoistureReleased += AddAirMoisture;
+        }
+
+        private void UnsubscribeFromInfiltration()
+        {
+            if (InfiltrationManager.Instance != null)
+                InfiltrationManager.Instance.MoistureReleased -= AddAirMoisture;
+        }
+
+
+        // Water that comes back to the air.
+        public void AddAirMoisture(float volume)
+        {
+            if (volume > 0f) _airMoisture += volume;
         }
 
         // Reduce AirMoisture to be rain
@@ -245,10 +283,11 @@ namespace Hydrosphere.Weather
 
             float evaporationDepthMeters = CalculateEvaporationDepthThisTick();
             LastEvaporationDepthMeters = evaporationDepthMeters;
+            LastGroundEvaporated = 0f;
 
             if (evaporationDepthMeters <= 0f) return;
 
-            EvaporateFromAllWaterCells(evaporationDepthMeters);
+            EvaporateFromSurfaces(evaporationDepthMeters);
         }
 
         // Dalton's Law E = k * (e_s - e_a)
@@ -281,7 +320,8 @@ namespace Hydrosphere.Weather
             return RelativeHumidity * saturationVaporPressure;
         }
 
-        private void EvaporateFromAllWaterCells(float evaporationDepthMeters)
+        // Every water cell and every bare ground block gives water to the air.
+        private void EvaporateFromSurfaces(float evaporationDepthMeters)
         {
             /* Moisture in air is already full, return
              * since if not we end up need to convert the excessive moisture into water and put in back anyway.
@@ -315,8 +355,12 @@ namespace Hydrosphere.Weather
                 uncappedTotalVolume += amountLost * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
             }
 
-            // 2 : If total will over AirMoisture, we have to scale everyone down together.
-            float scale = uncappedTotalVolume > airMoistureHeadroom ? airMoistureHeadroom / uncappedTotalVolume : 1f;
+            // Amounts are only planned.
+            float groundVolume = PlanGroundEvaporation(amountLostPerFullCell);
+            float allVolume = uncappedTotalVolume + groundVolume;
+
+            // Scale down incase it reach max air capacity cap.
+            float scale = allVolume > airMoistureHeadroom ? airMoistureHeadroom / allVolume : 1f;
 
             float totalVolumeEvaporated = 0f;
 
@@ -327,7 +371,50 @@ namespace Hydrosphere.Weather
                 totalVolumeEvaporated += removedAmount * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
             }
 
-            _airMoisture += totalVolumeEvaporated;
+            // Soil loss moisture here.
+            float groundRemoved = 0f;
+            for (int i = 0; i < _groundCells.Count; i++)
+                groundRemoved += _groundCells[i].ReduceMoisture(_groundAmounts[i] * scale);
+
+            LastGroundEvaporated = groundRemoved;
+            _airMoisture += totalVolumeEvaporated + groundRemoved * k_TileVolumeCubicMeters;
+        }
+
+        // Plan for soil
+        private float PlanGroundEvaporation(float potentialTiles)
+        {
+            _groundCells.Clear();
+            _groundAmounts.Clear();
+
+            InfiltrationManager infiltration = InfiltrationManager.Instance;
+            if (infiltration == null || infiltration.Properties == null || GridManager.Instance == null) return 0f;
+            if (_groundEvaporationFactor <= 0f) return 0f;
+
+            potentialTiles *= _groundEvaporationFactor;
+
+            float totalVolume = 0f;
+            foreach (GridCell cell in GridManager.Instance.GetAllCells())
+            {
+                if (!cell.HasTerrain || cell.Moisture <= 0f || !IsGroundExposed(cell.Position)) continue;
+                if (!infiltration.Properties.TryGetEntry(cell.Terrain, out TileEntry entry) || entry.Porosity <= 0f) continue;
+
+                float amount = Mathf.Min(cell.Moisture, potentialTiles * (cell.Moisture / entry.Porosity));
+                if (amount <= 0f) continue;
+
+                _groundCells.Add(cell);
+                _groundAmounts.Add(amount);
+                totalVolume += amount * k_TileVolumeCubicMeters;
+            }
+
+            return totalVolume;
+        }
+
+        // Check if nothing above tiles.
+        private static bool IsGroundExposed(Vector3Int position)
+        {
+            GridManager grid = GridManager.Instance;
+            if (grid.TryGetCell(position + TileDirection.UpDirection, out GridCell above) && !above.IsEmpty) return false;
+            return !grid.IsCellOccupied(position);
         }
 
         /* Noted:

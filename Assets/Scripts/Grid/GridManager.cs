@@ -17,6 +17,9 @@ namespace Hydrosphere.GridSystem
 
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
 
+        // Raised just before a block is taken out of a cell.
+        public event System.Action<GridCell> BlockRemoving;
+
         public TileManager TileManager;
         public static GridManager Instance { get; private set; }
 
@@ -71,16 +74,30 @@ namespace Hydrosphere.GridSystem
                 var pos = new Vector3Int(column.x, column.y, z);
                 TerrainType? terrain = TileManager.GetTerrainAt(pos);
 
+                _cells.TryGetValue(pos, out GridCell existing);
+
                 if (!terrain.HasValue)
                 {
-                    _cells.Remove(pos);
+                    if (existing == null) continue;
+
+                    // Moisture back to air before clear cell.
+                    if (existing.HasTerrain)
+                        BlockRemoving?.Invoke(existing);
+
+                    existing.ClearTerrain();
+                    RemoveCellIfEmpty(pos);
                     continue;
                 }
 
-                if (_cells.TryGetValue(pos, out GridCell existing) && existing.Terrain == terrain.Value)
+                if (existing == null)
+                {
+                    _cells[pos] = new GridCell(pos, terrain.Value);
                     continue;
+                }
 
-                _cells[pos] = new GridCell(pos, terrain.Value);
+                // Keep the same cell when the terrain type changes.
+                if (!existing.HasTerrain || existing.Terrain != terrain.Value)
+                    existing.SetTerrain(terrain.Value);
             }
         }
 
