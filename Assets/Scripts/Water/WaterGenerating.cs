@@ -179,8 +179,8 @@ public class WaterGenerating : MonoBehaviour {
             processedThisTick++; 
 
             // Determine spreads
-            WaterCell currentCell = WaterManager.GetWaterCell(current);
-            bool hasEnoughToSpread = currentCell == null || currentCell.CanSpread();
+            GridCell currentCell = WaterManager.GetWaterCell(current);
+            bool hasEnoughToSpread = currentCell == null || currentCell.HasWater;
             if (!hasEnoughToSpread)
                 continue; 
 
@@ -203,7 +203,7 @@ public class WaterGenerating : MonoBehaviour {
         List<Vector3Int> stillWet = WaterManager.UpdateWaterTiles(batch);
         // Add back to check spread
         foreach(Vector3Int pos in stillWet){ 
-            WaterCell cell = WaterManager.GetWaterCell(pos);
+            GridCell cell = WaterManager.GetWaterCell(pos);
 
             if (cell == null) 
                 continue; 
@@ -224,13 +224,15 @@ public class WaterGenerating : MonoBehaviour {
 
             if (WaterManager.GetWaterCell(below) != null)
                 Requeue(below);
-
         }
     }
 
     private bool CanSpreadTo(Vector3Int cell){
         // Water can't go below the ground level (into bedrock)
         if (cell.z < TileManager.GroundElevation) return false;
+
+        // Water stays inside the map; past the edge there is no ground, so it would fall and spread forever
+        if (!GridManager.Instance.IsInsideMap(new Vector2Int(cell.x, cell.y))) return false;
 
         // Water only spreads into empty space, not into cells that already hold water or ground
         if (GridManager.Instance.TryGetCell(cell, out GridCell gridCell) && !gridCell.IsEmpty)

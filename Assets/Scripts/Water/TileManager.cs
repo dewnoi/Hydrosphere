@@ -4,7 +4,6 @@ using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Rendering;
-using Hydrosphere.Water;
 
 namespace Hydrosphere.Tilemaps
 {
@@ -67,7 +66,7 @@ namespace Hydrosphere.Tilemaps
                 else if (_worldTileRenderer.IsWaterAt(position))
                 {
                     var cell = new GridCell(position);
-                    cell.SetWater(new WaterCell(position));
+                    cell.SetWaterAmount(GridCell.FullWater);
                     cellDicts[position] = cell;
                 }
             }

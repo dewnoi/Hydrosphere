@@ -107,8 +107,8 @@ namespace Hydrosphere.Controller
             /* This method will get the interest data according to cell type.
              * Water is checked first, since a cell can hold both ground and water.
              */
-            WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
-            if (waterCell != null) return waterCell.GetWaterAmount();
+            GridCell waterCell = WaterManager.Instance.GetWaterCell(position);
+            if (waterCell != null) return waterCell.WaterAmount;
 
             float ret = -1f;
             if (!_gridManager.TryGetCell(position, out GridCell cell)) return ret;
@@ -130,8 +130,8 @@ namespace Hydrosphere.Controller
 
         private float GetCellSecondInfo(Vector3Int position)
         {
-            WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
-            if (waterCell != null) return waterCell.GetQuality();
+            GridCell waterCell = WaterManager.Instance.GetWaterCell(position);
+            if (waterCell != null) return waterCell.WaterQuality;
 
             float ret = -1f;
             if (!_gridManager.TryGetCell(position, out GridCell cell)) return ret;
