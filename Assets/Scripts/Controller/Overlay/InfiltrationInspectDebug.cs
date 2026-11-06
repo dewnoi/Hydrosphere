@@ -169,7 +169,7 @@ namespace Hydrosphere.Controller
 
             string surfaceTerrain = grid.TryGetCell(new Vector3Int(column.x, column.y, surface.Top), out GridCell top) && top.HasTerrain ? top.Terrain.ToString() : "none";
 
-            return $"[InfiltrationDebug] ({column.x}, {column.y}) top z = {surface.Top} ({surfaceTerrain}) | moisture {moistureTotal:F3} | water {waterTotal:F3} | " +
+            return $"[InfiltrationDebug] ({column.x}, {column.y}) top z = {surface.Top} ({surfaceTerrain}) | Total in this columns >> moisture {moistureTotal:F3} | water {waterTotal:F3} | " +
                    $"last hour: tiles absorb {infiltration.LastAbsorbed:F3}, tiles to tiles down {infiltration.LastMovedDown:F3}, tiles to tiles sideway {infiltration.LastMovedSideways:F3}, back to water {infiltration.LastReturned:F3}, seeped out {infiltration.LastSeeped:F3}, ground evaporation {LastGroundEvaporated():F3}\n" + layers;
         }
     }

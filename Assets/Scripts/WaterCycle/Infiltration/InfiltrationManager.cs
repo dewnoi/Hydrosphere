@@ -32,6 +32,10 @@ namespace Hydrosphere.Infiltration
         [Tooltip("Smallest amount (tiles) that is let out at once, so no tiny puddles are made.")]
         [Min(0f)] [SerializeField] private float _minSeepageBatch = 0.01f;
 
+        [Header("Debug fill")]
+        [Tooltip("Moisture that 'Fill All Blocks Moisture' fills every block up to.")]
+        [Min(0f)] [SerializeField] private float _fillMoistureAmount = 1f;
+
         private const float k_TileVolumeCubicMeters = WaterManager.TileFootprintAreaSquareMeters * WaterManager.TileMaxDepthMeters;
 
         private struct Flow
@@ -149,6 +153,32 @@ namespace Hydrosphere.Infiltration
                 return;
             }
             HandleHourChanged();
+        }
+
+        // Fill all block moisture for debug
+        [ContextMenu("Fill All Blocks Moisture")]
+        private void FillAllBlocksMoisture()
+        {
+            if (_tileProperties == null || GridManager.Instance == null)
+            {
+                Debug.LogWarning("[InfiltrationManager] Not ready, press Play first and check TileProperties is assigned.", this);
+                return;
+            }
+
+            int filled = 0;
+            float added = 0f;
+            foreach (GridCell cell in GridManager.Instance.GetAllCells())
+            {
+                if (!cell.HasTerrain || cell.Moisture >= _fillMoistureAmount) continue;
+
+                float amount = AddMoisture(cell, _fillMoistureAmount - cell.Moisture, 1f);
+                if (amount <= 0f) continue;
+
+                filled++;
+                added += amount;
+            }
+
+            Debug.Log($"[InfiltrationManager] Filled {filled} blocks up to {_fillMoistureAmount:F3}, added {added:F3} tiles of water ({added * k_TileVolumeCubicMeters:F1} m3).", this);
         }
 
         // Total water held in all blocks (m3) for debug.

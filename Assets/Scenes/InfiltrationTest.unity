@@ -931,6 +931,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Tile Systems
       objectReference: {fileID: 0}
+    - target: {fileID: 7862668702753381469, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+      propertyPath: _fillMoistureAmount
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8055598882624195967, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
       propertyPath: unityGrid
       value: 
