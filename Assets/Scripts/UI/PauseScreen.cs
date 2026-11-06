@@ -45,6 +45,8 @@ namespace Hydrosphere.UI
             if (_settingsButton != null) _settingsButton.clicked += OnSettingsClicked;
             if (_homeButton != null) _homeButton.clicked += OnHomeClicked;
             if (_quitButton != null) _quitButton.clicked += OnQuitClicked;
+
+            GameSession.WarnIfNoMarker();
         }
 
         protected override void Unbind()

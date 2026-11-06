@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Hydrosphere.Utility
 {
@@ -12,12 +13,15 @@ namespace Hydrosphere.Utility
 
     public static class GameSession
     {
-        public static SessionType Type { get; set; } = SessionType.None;
+        public static SessionType Type => SessionTypeMarker.Current != null ? SessionTypeMarker.Current.Type : SessionType.None;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetState()
+        public static void WarnIfNoMarker()
         {
-            Type = SessionType.None;
+            if (SessionTypeMarker.Current == null)
+            {
+                Debug.LogWarning($"[GameSession] No SessionTypeMarker in scene '{SceneManager.GetActiveScene().name}'.");
+            }
         }
+
     }
 }

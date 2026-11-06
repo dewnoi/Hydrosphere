@@ -55,7 +55,6 @@ namespace Hydrosphere.UI
         {
             if (!IsValidTarget(screen)) return;
 
-            // ? skip Unity destroyed object check
             if (CurrentScreen != null) CurrentScreen.Hide();
             _screens.Push(screen);
             ShowCurrent();
