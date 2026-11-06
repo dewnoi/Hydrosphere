@@ -142,14 +142,13 @@ namespace Hydrosphere.Infiltration
             LastSeeped = seeped;
         }
 
-        // Play mode only: right click this component's header (or the three dots) > "Run Infiltration Now"
-        // to run one hour of infiltration at once, without waiting for the game hour to change.
+        // Run one hour of infiltration at once.
         [ContextMenu("Run Infiltration Now")]
         private void RunInfiltrationNow()
         {
             if (!IsReady)
             {
-                Debug.LogWarning("[InfiltrationManager] Not ready, press Play first and check TileProperties is assigned.", this);
+                Debug.LogWarning("[InfiltrationManager] Not ready", this);
                 return;
             }
             HandleHourChanged();
@@ -161,7 +160,7 @@ namespace Hydrosphere.Infiltration
         {
             if (_tileProperties == null || GridManager.Instance == null)
             {
-                Debug.LogWarning("[InfiltrationManager] Not ready, press Play first and check TileProperties is assigned.", this);
+                Debug.LogWarning("[InfiltrationManager] Not ready", this);
                 return;
             }
 
