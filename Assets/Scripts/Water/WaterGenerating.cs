@@ -61,26 +61,18 @@ public class WaterGenerating : MonoBehaviour {
         if (_isSpreading) StopSpreading();
     }
 
-    // When we trigger EnableWaterGenerate via normal TriggerWaterFlow, it skip InitializeWaterFrontier when IsWaterFlow is currently true
-    // so this method requeue specific coordinate.
+    // Puts the water at position and every wet cell next to it (sides, above, below) back in the queue,
+    // and starts spreading again if it had stopped. WaterManager calls this whenever water, ground
+    // or a structure changes, so water that had settled notices the change.
     public void RequeueCell(Vector3Int position)
     {
-        Requeue(position);
+        RequeueIfWet(position);
+
         foreach (Vector3Int dir in TileDirection.HorizontalDirections)
-            if (WaterManager.GetWaterCell(position + dir) != null)
-            {
-                Requeue(position + dir);
-                continue;
-            } else
-            {
-                Debug.Log($"[WaterGenerating] {position + dir} is not water cell.");
-            }
+            RequeueIfWet(position + dir);
 
-        Vector3Int above = position + TileDirection.UpDirection;
-        Vector3Int below = position + TileDirection.DownDirection;
-
-        if (WaterManager.GetWaterCell(above) != null) Requeue(above);
-        if (WaterManager.GetWaterCell(below) != null) Requeue(below);
+        RequeueIfWet(position + TileDirection.UpDirection);
+        RequeueIfWet(position + TileDirection.DownDirection);
 
         if (!_isSpreading)
         {
@@ -88,6 +80,12 @@ public class WaterGenerating : MonoBehaviour {
             _minutesSinceSpread = 0;
             _isSpreading = true;
         }
+    }
+
+    private void RequeueIfWet(Vector3Int position)
+    {
+        if (WaterManager.GetWaterCell(position) != null)
+            Requeue(position);
     }
 
     // Re-subscribe time manager when enable
@@ -233,6 +231,9 @@ public class WaterGenerating : MonoBehaviour {
 
         // Water stays inside the map; past the edge there is no ground, so it would fall and spread forever
         if (!GridManager.Instance.IsInsideMap(new Vector2Int(cell.x, cell.y))) return false;
+
+        // Structures keep water out of the cell they stand in (except ones built for water, like WaterGate)
+        if (GridManager.Instance.BlocksWater(cell)) return false;
 
         // Water only spreads into empty space, not into cells that already hold water or ground
         if (GridManager.Instance.TryGetCell(cell, out GridCell gridCell) && !gridCell.IsEmpty)

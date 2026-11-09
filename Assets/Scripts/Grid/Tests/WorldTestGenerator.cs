@@ -123,6 +123,10 @@ namespace Hydrosphere.GridSystem
         private const int k_StepWidth = 2;
         private const int k_LowHeight = 0;
 
+        // Issue #31 check: one water cell boxed in by ground on the low side.
+        // Dig any block next to it and the water should flow out straight away.
+        private static readonly Vector2Int k_PitCenter = new Vector2Int(10, 1);
+
         [Header("Waterfall Test (Edit Mode)")]
         [SerializeField] private Vector2Int _waterfallSize = new Vector2Int(12, 8);
         [SerializeField] private Vector2Int _poolOrigin = new Vector2Int(0, 2);
@@ -142,8 +146,15 @@ namespace Hydrosphere.GridSystem
                            : k_LowHeight;
 
                 for (int y = 0; y < _waterfallSize.y; y++)
-                    BuildColumnTo(new Vector2Int(_editModeOrigin.x + x, _editModeOrigin.y + y), height);
+                {
+                    bool isPitCenter = x == k_PitCenter.x && y == k_PitCenter.y;
+                    bool isPitWall = !isPitCenter && Mathf.Abs(x - k_PitCenter.x) <= 1 && Mathf.Abs(y - k_PitCenter.y) <= 1;
+
+                    BuildColumnTo(new Vector2Int(_editModeOrigin.x + x, _editModeOrigin.y + y), isPitWall ? k_StepHeight : height);
+                }
             }
+
+            _worldTileRenderer.UpdateWaterTile(new Vector3Int(_editModeOrigin.x + k_PitCenter.x, _editModeOrigin.y + k_PitCenter.y, k_LowHeight + 1), 1f);
 
             // Water sits in the empty cell right above the plateau's top block
             for (int x = 0; x < _poolSize.x; x++)

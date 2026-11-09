@@ -4,6 +4,7 @@ using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.Controller;
 using Hydrosphere.Water;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Structures
 {
@@ -28,7 +29,9 @@ namespace Hydrosphere.Structures
         [SerializeField] [Range(0f, 1f)] private float _flowMultiplier = 1f;
         public float FlowMultiplier => _flowMultiplier;
 
-        private Vector3Int CellPosition => new Vector3Int(GridPosition.x, GridPosition.y, 0);
+        // The water cell the gate controls: the one right above the ground at the gate's origin.
+        // Set in Initialize, while GridManager still exists (it may be gone first when the scene unloads).
+        private Vector3Int CellPosition { get; set; }
 
         private Action<int> _onFlowStepChanged;
         private PopupMenuGate<WaterGateStructure> _popupGate;
@@ -43,6 +46,8 @@ namespace Hydrosphere.Structures
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
         {
             base.Initialize(structureData, gridPosition);
+            int groundHeight = GridManager.Instance != null ? GridManager.Instance.GetGroundHeight(gridPosition) : 0;
+            CellPosition = new Vector3Int(gridPosition.x, gridPosition.y, groundHeight + 1);
             FitCollider();
             _isPreview = GetComponent<PlacementPreview>() != null;
             ApplyFlowLimiter();
@@ -66,10 +71,8 @@ namespace Hydrosphere.Structures
             // If this only on preview, return
             if (_isPreview) return;
 
+            // WaterManager wakes the water here itself, so the new limit applies even if the water had settled.
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
-
-            // we have to re trigger waterflow just in case it settled.
-            WaterManager.Instance?.TriggerWaterFlow(CellPosition);
         }
 
         private void OnDestroy()

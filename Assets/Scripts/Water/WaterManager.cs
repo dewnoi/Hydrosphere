@@ -47,21 +47,38 @@ namespace Hydrosphere.Water
             Instance = this;
         }
 
-        // In Start, not Awake, so WaterGenerating and the other systems are set up first.
+        // In Start, not Awake, so WaterGenerating, GridManager and the other systems are set up first.
         private void Start(){
             TriggerWaterFlow();
+            SubscribeToGrid();
         }
 
-        // Terrain changes can open new paths for water, so restart the flow whenever a column changes.
+        // This class wakes the water itself whenever ground, structures or water change,
+        // so other classes never have to remember to trigger the flow.
         private void OnEnable(){
             if (TileManager != null) TileManager.ColumnChanged += HandleColumnChanged;
+            SubscribeToGrid();
         }
 
         private void OnDisable(){
             if (TileManager != null) TileManager.ColumnChanged -= HandleColumnChanged;
+            if (GridManager != null) GridManager.OccupancyChanged -= HandleColumnChanged;
         }
 
-        private void HandleColumnChanged(Vector2Int column) => TriggerWaterFlow();
+        // GridManager may not be awake yet in OnEnable, so Start tries again. Removing first avoids subscribing twice.
+        private void SubscribeToGrid(){
+            if (GridManager == null) return;
+
+            GridManager.OccupancyChanged -= HandleColumnChanged;
+            GridManager.OccupancyChanged += HandleColumnChanged;
+        }
+
+        // Ground or a structure changed in this column: wake the water in it and next to it at every level,
+        // since a hole may have opened or a wall gone. Water elsewhere keeps flowing as it was.
+        private void HandleColumnChanged(Vector2Int column){
+            for (int z = TileManager.GroundElevation; z <= TileManager.MaxElevation; z++)
+                WakeWaterAround(new Vector3Int(column.x, column.y, z));
+        }
 
         private void OnDestroy(){
             if (Instance == this) Instance = null;
@@ -117,8 +134,8 @@ namespace Hydrosphere.Water
             Debug.Log("Water flow success!");
         }
 
-        // Target only specific cell while other is continue doing its thing.
-        public void TriggerWaterFlow(Vector3Int position) => _waterGenerator.RequeueCell(position);
+        // Puts the water at position and its neighbors back in the flow queue, so they react to a change there.
+        private void WakeWaterAround(Vector3Int position) => _waterGenerator.RequeueCell(position);
 
         // Runs one flow step for the batch of positions WaterGenerating picked.
         // Every cell first works out where its water goes, then all moves are applied at once,
@@ -145,6 +162,11 @@ namespace Hydrosphere.Water
                 WaterLimiter? limiter = _limiters.TryGetValue(cell.Position, out WaterLimiter found) ? found : (WaterLimiter?)null;
                 WaterFlow.CalculateOutflows(cell, GetFlowCell, GetAnyCell, limiter, _dropOverLedges, floor, _outflows);
             }
+
+            // A waterfall can land on a structure's cell; drop those moves so water stays out.
+            for (int i = _outflows.Count - 1; i >= 0; i--)
+                if (GridManager.BlocksWater(_outflows[i].Target))
+                    _outflows.RemoveAt(i);
 
             // 2. A cell can't take in more than k_MaxInflowPerTick in one step; scale down everyone sending to it.
             foreach (Outflow outflow in _outflows)
@@ -206,11 +228,13 @@ namespace Hydrosphere.Water
         // A WaterGate makes water at position flow only in outflowDirection, at waterFlowRatio of the normal rate.
         public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
             _limiters[position] = new WaterLimiter(waterFlowRatio, outflowDirection);
+            WakeWaterAround(position);
         }
 
         // Removes the WaterGate limit at position.
         public void SetWaterLimiter(Vector3Int position){
             _limiters.Remove(position);
+            WakeWaterAround(position);
         }
 
         // Every cell that holds water, for systems like WeatherManager.
@@ -264,6 +288,7 @@ namespace Hydrosphere.Water
                 return 0f;
 
             UpdateCellWater(cell);
+            WakeWaterAround(position); // So water next to it flows in to fill the gap
             return removed;
         }
 
@@ -279,7 +304,7 @@ namespace Hydrosphere.Water
             if (accepted > 0f)
             {
                 UpdateCellWater(cell);
-                TriggerWaterFlow(position);
+                WakeWaterAround(position);
             }
 
             return accepted;
@@ -298,7 +323,7 @@ namespace Hydrosphere.Water
             if (accepted > 0f)
             {
                 UpdateCellWater(cell);
-                TriggerWaterFlow(position);
+                WakeWaterAround(position);
             }
             else
             {
