@@ -39,6 +39,9 @@ namespace Hydrosphere.GridSystem
         // Anything outside the map border can't be placed, removed, or built on.
         public bool IsInsideMap(Vector2Int column) => _mapArea.Contains(column);
 
+        // Columns the player can interact with.
+        public RectInt MapArea => _mapArea;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
