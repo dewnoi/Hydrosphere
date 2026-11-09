@@ -15,7 +15,7 @@ namespace Hydrosphere.Utility
     /*  hotkey-to-mode mapping
      *  instead of polling in update, Tools subscribe to this Object
      */
-    public class GameModeManager : MonoBehaviour
+    public class GameModeManager : MonoBehaviour, IBackHandler
     {
         public static GameModeManager Instance { get; private set; }
 
@@ -27,9 +27,21 @@ namespace Hydrosphere.Utility
             Instance = this;
         }
 
+        private void OnDestroy()
+        {
+            BackStack.Remove(this);
+        }
+
+        // Back (ESC) leaves active mode
+        public void HandleBack()
+        {
+            SetMode(GameMode.None);
+        }
+
         private void Update()
         {
             // Keys mapped in Keybinds.cs
+            if (GameInput.IsBlocked) return;
             if (Keyboard.current == null) return;
 
             if (Keyboard.current[Keybinds.ToggleBuildMode].wasPressedThisFrame) ToggleMode(GameMode.Build);
@@ -46,6 +58,10 @@ namespace Hydrosphere.Utility
             if (CurrentMode == mode) return;
 
             CurrentMode = mode;
+
+            // Any active mode can be left with Back.
+            if (mode == GameMode.None) BackStack.Remove(this);
+            else BackStack.Push(this);
 
             /* freeze game while any mode is active.
              * Pause goes through TimeManager so it does not overwrite other pause sources
