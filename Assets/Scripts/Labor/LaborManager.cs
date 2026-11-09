@@ -227,6 +227,39 @@ namespace Hydrosphere.Labor
             return IsCellWalkable(_grid.WorldToCell(position));
         }
 
+        // How far (in cells) a labor looks for dry ground when water reaches it.
+        private const int k_MaxEscapeRadius = 6;
+
+        // Center of the nearest walkable cell around position, searching outward one ring at a time.
+        // False when there is no dry cell within k_MaxEscapeRadius.
+        public bool TryFindNearestDryPosition(Vector2 position, out Vector2 dryPosition)
+        {
+            dryPosition = position;
+            if (_grid == null) return false;
+
+            Vector2Int start = _grid.WorldToCell(position);
+
+            for (int radius = 1; radius <= k_MaxEscapeRadius; radius++)
+            {
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    for (int dy = -radius; dy <= radius; dy++)
+                    {
+                        // Only the cells on this ring; the inner ones were checked already
+                        if (Mathf.Abs(dx) != radius && Mathf.Abs(dy) != radius) continue;
+
+                        var cell = new Vector2Int(start.x + dx, start.y + dy);
+                        if (!IsCellWalkable(cell)) continue;
+
+                        dryPosition = _grid.CellToWorld(cell);
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         public bool IsCellWalkable(Vector2Int cell)
         {
             if (_grid == null)

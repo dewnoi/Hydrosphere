@@ -63,6 +63,9 @@ namespace Hydrosphere.Labor
 
         private float _pauseTimer;
 
+        // True while walking out of water that flowed onto this labor's cell
+        private bool _isEscapingWater;
+
         // For other to read
         public static LaborUnit Selected => _selected;
 
@@ -207,6 +210,21 @@ namespace Hydrosphere.Labor
 
         public void UpdatePosition (float deltaTime)
         {
+            // Water can flow onto the cell a labor stands on. Then it walks out to dry ground first,
+            // since normal wandering refuses every step into water and the labor would be stuck.
+            if (IsStandingInWater())
+            {
+                EscapeWater(deltaTime);
+                return;
+            }
+
+            if (_isEscapingWater)
+            {
+                // Out of the water: rest a moment, then wander as usual
+                _isEscapingWater = false;
+                _targetPosition = transform.position;
+            }
+
             if (_pauseTimer > 0f)
             {
                 _pauseTimer -= deltaTime;
@@ -398,6 +416,26 @@ namespace Hydrosphere.Labor
 
             _lastCellY = cellY;
             _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
+        }
+
+        private bool IsStandingInWater()
+            => LaborManager.Instance != null && !LaborManager.Instance.IsOnMap(transform.position);
+
+        // Walks straight to the nearest dry cell, through the water. Waits in place if nothing dry is close.
+        private void EscapeWater(float deltaTime)
+        {
+            if (!_isEscapingWater || HasArrived())
+            {
+                if (!LaborManager.Instance.TryFindNearestDryPosition(transform.position, out Vector2 dryPosition))
+                    return;
+
+                _targetPosition = dryPosition;
+                _isEscapingWater = true;
+                _pauseTimer = 0f;
+            }
+
+            transform.position = Vector2.MoveTowards(transform.position, _targetPosition, _moveSpeed * deltaTime);
+            UpdateSortingOrder();
         }
 
         // Check distance
