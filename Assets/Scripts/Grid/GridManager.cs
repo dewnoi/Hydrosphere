@@ -185,11 +185,14 @@ namespace Hydrosphere.GridSystem
             return !heights.IsFlooded;
         }
 
-        // Every block can be removed except bedrock.
+        // Every block can be removed except bedrock, and not while water sits on top of it.
         public bool CanRemoveBlock(Vector2Int column)
         {
-            int height = GetGroundHeight(column);
-            return CanEditColumn(column, height) && height > TileManager.BedrockElevation;
+            ColumnHeights heights = GetColumnHeights(column);
+            if (!CanEditColumn(column, heights.Ground) || heights.Ground <= TileManager.BedrockElevation) return false;
+
+            // Same rule as placing: no digging out the ground under water
+            return !heights.IsFlooded;
         }
 
         // Places a block on top of the column; an empty column gets its floor block at ground level.

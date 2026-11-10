@@ -14,9 +14,6 @@ namespace Hydrosphere.Water
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
         [SerializeField] private WaterGenerating _waterGenerator;
 
-        [Tooltip("Water that flows over a ledge falls straight down to where it lands, instead of stepping down one block per tick.")]
-        [SerializeField] private bool _dropOverLedges = true;
-
         private const float k_MaxInflowPerTick = 1f;
 
         public const float TileFootprintAreaSquareMeters = 3f * 3f;
@@ -156,17 +153,11 @@ namespace Hydrosphere.Water
             }
 
             // 1. Where each cell's water wants to go.
-            int floor = TileManager.GroundElevation;
             foreach (GridCell cell in _batchCells.Values)
             {
                 WaterLimiter? limiter = _limiters.TryGetValue(cell.Position, out WaterLimiter found) ? found : (WaterLimiter?)null;
-                WaterFlow.CalculateOutflows(cell, GetFlowCell, GetAnyCell, limiter, _dropOverLedges, floor, _outflows);
+                WaterFlow.CalculateOutflows(cell, GetFlowCell, limiter, _outflows);
             }
-
-            // A waterfall can land on a structure's cell; drop those moves so water stays out.
-            for (int i = _outflows.Count - 1; i >= 0; i--)
-                if (GridManager.BlocksWater(_outflows[i].Target))
-                    _outflows.RemoveAt(i);
 
             // 2. A cell can't take in more than k_MaxInflowPerTick in one step; scale down everyone sending to it.
             foreach (Outflow outflow in _outflows)
@@ -220,9 +211,6 @@ namespace Hydrosphere.Water
 
             return GetWaterCell(position);
         }
-
-        private static GridCell GetAnyCell(Vector3Int position)
-            => GridManager.TryGetCell(position, out GridCell cell) ? cell : null;
 
         // Outside usage
         // A WaterGate makes water at position flow only in outflowDirection, at waterFlowRatio of the normal rate.
