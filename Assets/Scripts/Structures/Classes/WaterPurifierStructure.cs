@@ -77,6 +77,13 @@ namespace Hydrosphere.Structures
                 return;
             }
 
+            // Don't take in water that can't be let out again, or it would disappear
+            if (!_waterPort.IsOutputFree)
+            {
+                Debug.Log($"[WaterPurifier] : Output {_waterPort.OutputCell} is blocked by a structure, not purifying");
+                return;
+            }
+
             float demand = _useAsActualAmount
                 ? _purifyAmountPerDay
                 : _purifyAmountPerDay / (WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters);

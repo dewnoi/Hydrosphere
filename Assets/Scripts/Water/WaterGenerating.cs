@@ -40,21 +40,14 @@ public class WaterGenerating : MonoBehaviour {
             _frontier.Enqueue(pos); 
     }
 
-    // **Functions**
-    // Run when object was created
+    // Queues the edge of every body of water (the middle has nowhere new to flow) and starts spreading.
+    // It only adds to the queue, never clears it, so it is safe whatever ran first: water already queued
+    // by something earlier in the frame (like ScenePlacer placing a structure) keeps its place.
     public void EnableWaterGenerate() {
-        // get initialize bound tile
-        // for each new iteration/tick, we will get tiles from frontier which update constantly instead
-        
-        // Reset tile every time this was activate 
-        if(!WaterManager.IsWaterFlow){
-            InitializeWaterFrontier();
-            if (_frontier.Count == 0) return; 
+        foreach (Vector3Int pos in WaterManager.GetWaterBoundCells())
+            Requeue(pos);
 
-            WaterManager.IsWaterFlow = true; 
-            _minutesSinceSpread = 0; 
-            _isSpreading = true; 
-        }
+        StartSpreadingIfQueued();
     }
 
     public void DisableWaterGenerate(){
@@ -74,12 +67,17 @@ public class WaterGenerating : MonoBehaviour {
         RequeueIfWet(position + TileDirection.UpDirection);
         RequeueIfWet(position + TileDirection.DownDirection);
 
-        if (!_isSpreading)
-        {
-            WaterManager.IsWaterFlow = true;
-            _minutesSinceSpread = 0;
-            _isSpreading = true;
-        }
+        StartSpreadingIfQueued();
+    }
+
+    // Spreading runs only while there is something in the queue.
+    private void StartSpreadingIfQueued()
+    {
+        if (_isSpreading || _frontier.Count == 0) return;
+
+        WaterManager.IsWaterFlow = true;
+        _minutesSinceSpread = 0;
+        _isSpreading = true;
     }
 
     private void RequeueIfWet(Vector3Int position)
@@ -128,18 +126,6 @@ public class WaterGenerating : MonoBehaviour {
             WaterManager.IsWaterFlow = false; 
     }
 
-    private void InitializeWaterFrontier() {
-        _frontier.Clear();
-        _queued.Clear();
-
-        // Start from the edges of every body of water; the middle has nowhere new to flow
-        foreach (Vector3Int pos in WaterManager.GetWaterBoundCells()){ 
-            _frontier.Enqueue(pos);
-            _queued.Add(pos);
-        }
-    
-    }
-
     // Called every game minute while enabled
     private void HandleMinuteChanged(){
         if (!_isSpreading) return; 
@@ -176,12 +162,7 @@ public class WaterGenerating : MonoBehaviour {
             batch.Add(current); 
             processedThisTick++; 
 
-            // Determine spreads
-            GridCell currentCell = WaterManager.GetWaterCell(current);
-            bool hasEnoughToSpread = currentCell == null || currentCell.HasWater;
-            if (!hasEnoughToSpread)
-                continue; 
-
+            // Only wet cells are ever queued, so every cell here has water to spread
             Vector3Int downCell = current + TileDirection.DownDirection; 
             if (CanSpreadTo(downCell)){ 
                 _visited.Add(downCell); 

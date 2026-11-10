@@ -260,6 +260,14 @@ namespace Hydrosphere.Labor
             return false;
         }
 
+        // True if water sits on top of the ground in the column under position.
+        public bool IsInWater(Vector2 position)
+        {
+            if (_grid == null) return false;
+
+            return _grid.GetColumnHeights(_grid.WorldToCell(position)).IsFlooded;
+        }
+
         public bool IsCellWalkable(Vector2Int cell)
         {
             if (_grid == null)

@@ -66,6 +66,10 @@ namespace Hydrosphere.Labor
         // True while walking out of water that flowed onto this labor's cell
         private bool _isEscapingWater;
 
+        // When no dry ground is found, wait this many game minutes before searching the map again
+        private const float k_DrySearchRetryMinutes = 10f;
+        private float _drySearchCooldown;
+
         // For other to read
         public static LaborUnit Selected => _selected;
 
@@ -420,16 +424,32 @@ namespace Hydrosphere.Labor
             _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
         }
 
+        // Checks for water only, so a structure or a missing block under the labor doesn't make it run.
         private bool IsStandingInWater()
-            => LaborManager.Instance != null && !LaborManager.Instance.IsOnMap(transform.position);
+            => LaborManager.Instance != null && LaborManager.Instance.IsInWater(transform.position);
 
-        // Walks straight to the nearest dry cell, through the water. Waits in place if nothing dry is close.
+        // Walks straight to the nearest dry cell, through the water.
+        // If the whole map is under water it waits, and only searches again after a cooldown.
         private void EscapeWater(float deltaTime)
         {
             if (!_isEscapingWater || HasArrived())
             {
-                if (!LaborManager.Instance.TryFindNearestDryPosition(transform.position, out Vector2 dryPosition))
+                if (_drySearchCooldown > 0f)
+                {
+                    _drySearchCooldown -= deltaTime;
                     return;
+                }
+
+                bool found = LaborManager.Instance.TryFindNearestDryPosition(transform.position, out Vector2 dryPosition);
+
+                // Nothing dry, or the nearest dry spot is where we already stand (a tall column in front can
+                // make the cell under a labor read as the flooded one): wait instead of searching every frame.
+                if (!found || Vector2.Distance(transform.position, dryPosition) <= k_ArrivalDistance)
+                {
+                    _drySearchCooldown = k_DrySearchRetryMinutes;
+                    _isEscapingWater = false;
+                    return;
+                }
 
                 _targetPosition = dryPosition;
                 _isEscapingWater = true;

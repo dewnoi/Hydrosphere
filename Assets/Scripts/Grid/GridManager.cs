@@ -17,8 +17,10 @@ namespace Hydrosphere.GridSystem
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
         private readonly HashSet<Vector3Int> _waterBlockedCells = new HashSet<Vector3Int>(); // The cell a structure stands in (above its block), which water can't flow into.
 
-        // Raised for each column when a structure is placed on it or removed from it. WaterManager listens to it.
-        public event Action<Vector2Int> OccupancyChanged;
+        // Raised for a column after its cells changed: ground placed or dug (after RefreshColumn has
+        // re-read it), or a structure placed or removed. Listen to this instead of TileManager.ColumnChanged,
+        // so the cells are always up to date when you read them. WaterManager listens to it.
+        public event Action<Vector2Int> CellsChanged;
 
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
 
@@ -89,6 +91,8 @@ namespace Hydrosphere.GridSystem
                     RemoveCellIfEmpty(pos);
                 }
             }
+
+            CellsChanged?.Invoke(column);
         }
 
         public bool TryGetCell(Vector3Int pos, out GridCell cell)
@@ -262,7 +266,7 @@ namespace Hydrosphere.GridSystem
                     if (blocksWater)
                         _waterBlockedCells.Add(pos + TileDirection.UpDirection);
 
-                    OccupancyChanged?.Invoke(column);
+                    CellsChanged?.Invoke(column);
                 }
         }
 
@@ -283,7 +287,7 @@ namespace Hydrosphere.GridSystem
                         _placedObjects.Remove(pos);
                     }
 
-                    OccupancyChanged?.Invoke(column);
+                    CellsChanged?.Invoke(column);
                 }
         }
 

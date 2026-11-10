@@ -52,22 +52,22 @@ namespace Hydrosphere.Water
 
         // This class wakes the water itself whenever ground, structures or water change,
         // so other classes never have to remember to trigger the flow.
+        // Ground and structure changes come from GridManager.CellsChanged, which fires after GridManager
+        // has updated its cells, so this never depends on which listener runs first.
         private void OnEnable(){
-            if (TileManager != null) TileManager.ColumnChanged += HandleColumnChanged;
             SubscribeToGrid();
         }
 
         private void OnDisable(){
-            if (TileManager != null) TileManager.ColumnChanged -= HandleColumnChanged;
-            if (GridManager != null) GridManager.OccupancyChanged -= HandleColumnChanged;
+            if (GridManager != null) GridManager.CellsChanged -= HandleColumnChanged;
         }
 
         // GridManager may not be awake yet in OnEnable, so Start tries again. Removing first avoids subscribing twice.
         private void SubscribeToGrid(){
             if (GridManager == null) return;
 
-            GridManager.OccupancyChanged -= HandleColumnChanged;
-            GridManager.OccupancyChanged += HandleColumnChanged;
+            GridManager.CellsChanged -= HandleColumnChanged;
+            GridManager.CellsChanged += HandleColumnChanged;
         }
 
         // Ground or a structure changed in this column: wake the water in it and next to it at every level,
@@ -128,7 +128,6 @@ namespace Hydrosphere.Water
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){
             _waterGenerator.EnableWaterGenerate();
-            Debug.Log("Water flow success!");
         }
 
         // Puts the water at position and its neighbors back in the flow queue, so they react to a change there.
@@ -157,6 +156,15 @@ namespace Hydrosphere.Water
             {
                 WaterLimiter? limiter = _limiters.TryGetValue(cell.Position, out WaterLimiter found) ? found : (WaterLimiter?)null;
                 WaterFlow.CalculateOutflows(cell, GetFlowCell, limiter, _outflows);
+            }
+
+            // A WaterGate is one-way: water on its outflow side can't push back into it.
+            for (int i = _outflows.Count - 1; i >= 0; i--)
+            {
+                Outflow outflow = _outflows[i];
+                if (_limiters.TryGetValue(outflow.Target, out WaterLimiter gate)
+                    && outflow.Source == outflow.Target + gate.OutflowDirection)
+                    _outflows.RemoveAt(i);
             }
 
             // 2. A cell can't take in more than k_MaxInflowPerTick in one step; scale down everyone sending to it.
@@ -302,6 +310,9 @@ namespace Hydrosphere.Water
         // This one can fill a dry cell (not ground) and blends in the water quality.
         public float ReturnWater(Vector3Int position, float amountGained, float quality = 1f)
         {
+            if (!CanTakeWater(position))
+                return 0f;
+
             GridCell cell = GridManager.EnsureCell(position);
             if (!cell.CanHoldWater)
                 return 0f;
@@ -320,6 +331,10 @@ namespace Hydrosphere.Water
 
             return accepted;
         }
+
+        // Water can be put here: inside the map and not where a structure stands. Ground is checked separately.
+        public bool CanTakeWater(Vector3Int position)
+            => GridManager.IsInsideMap(new Vector2Int(position.x, position.y)) && !GridManager.BlocksWater(position);
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
         {

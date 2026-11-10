@@ -40,7 +40,6 @@ namespace Hydrosphere.Water
     // and returns where that water wants to go. WaterManager adds up and applies the result.
     public static class WaterFlow
     {
-        private const float k_MinFlowAmount = 0.0f;
         private const float k_HorizontalFlowRatio = 0.25f;  // Share of the level difference moved sideways per tick
         private const float k_VerticalFlowRatio = 0.9f;     // Share of the room below filled per tick
         private const float k_WaterLevelEpsilon = 0.01f;
@@ -55,7 +54,7 @@ namespace Hydrosphere.Water
                                              WaterLimiter? limiter, List<Outflow> result)
         {
             float water = cell.WaterAmount;
-            if (water <= k_MinFlowAmount) return;
+            if (water <= 0f) return;
 
             Vector3Int position = cell.Position;
             int firstOutflow = result.Count;
@@ -71,8 +70,7 @@ namespace Hydrosphere.Water
                 if (room > 0f)
                 {
                     float amount = Mathf.Min(water, room) * k_VerticalFlowRatio;
-                    if (amount >= k_MinFlowAmount)
-                        result.Add(new Outflow(position, belowPosition, amount));
+                    result.Add(new Outflow(position, belowPosition, amount));
                 }
             }
 
@@ -92,8 +90,8 @@ namespace Hydrosphere.Water
                     continue; // Level, or the neighbor is higher; then the neighbor pushes water to us instead
 
                 float amount = Mathf.Min(difference * k_HorizontalFlowRatio * flowRatio, water);
-                if (amount < k_MinFlowAmount)
-                    continue;
+                if (amount <= 0f)
+                    continue; // A closed WaterGate lets nothing through
 
                 result.Add(new Outflow(position, neighborPosition, amount));
             }

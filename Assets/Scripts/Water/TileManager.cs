@@ -19,7 +19,8 @@ namespace Hydrosphere.Tilemaps
         // Applies block edits only; the rules are in GridManager. All tile drawing and reading goes through the renderer.
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
-        // Raised whenever blocks are added to or removed from a column. WaterManager listens to it to restart the flow.
+        // Raised whenever blocks are added to or removed from a column. GridManager listens to it to re-read the column,
+        // then raises its own CellsChanged; other systems should listen to that one instead.
         public event Action<Vector2Int> ColumnChanged;
 
         // Single source of truth for elevation bounds — other scripts read these instead of keeping their own constants
