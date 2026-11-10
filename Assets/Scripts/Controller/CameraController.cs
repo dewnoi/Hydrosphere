@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Utility;
 
 namespace Hydrosphere.Controller
 {
@@ -102,6 +103,7 @@ namespace Hydrosphere.Controller
 
         private void Update()
         {
+            if (GameInput.IsBlocked) return;
             if (Mouse.current == null || _camera == null) return;
 
             HandleDrag();

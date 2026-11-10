@@ -7,7 +7,7 @@ using Hydrosphere.Utility;
 namespace Hydrosphere.Controller
 {
     // general-ish grid interaction controller, use bound, left and/or right click
-    public class TilePickerController : GridInteractionController
+    public class TilePickerController : GridInteractionController, IBackHandler
     {
         private const string k_CursorObjectName = "TilePickerController";
         [SerializeField] private float _cursorWidth = 0.03f;
@@ -18,7 +18,8 @@ namespace Hydrosphere.Controller
 
         public static bool IsInteractionBlocked
             => (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
-            || (Instance != null && Instance.IsPicking);
+            || (Instance != null && Instance.IsPicking)
+            || GameInput.IsBlocked;
 
         private IReadOnlyList<Vector3Int> _candidates;
         private Action<Vector3Int> _onLeftClicked;
@@ -36,7 +37,14 @@ namespace Hydrosphere.Controller
 
         private void OnDestroy()
         {
+            BackStack.Remove(this);
             if (Instance == this) Instance = null;
+        }
+
+        // Back to cancel picking.
+        public void HandleBack()
+        {
+            CancelPick();
         }
 
         public void BeginPick(IReadOnlyList<Vector3Int> candidates, Action<Vector3Int> onLeftClicked = null, Action<Vector3Int> onRightClicked = null, Func<Vector3Int, bool> isValid = null)
@@ -45,7 +53,7 @@ namespace Hydrosphere.Controller
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive) return;
             if (candidates == null || candidates.Count == 0)
             {
-                Debug.Log("[TilePickerController] BeginPick called with no candidates");
+                Debug.LogWarning("[TilePickerController] BeginPick called with no candidates");
                 return;
             }
 
@@ -55,10 +63,12 @@ namespace Hydrosphere.Controller
             _isValid = isValid;
             IsPicking = true;
             _cursor.SetVisible(true);
+            BackStack.Push(this);
         }
 
         public void CancelPick()
         {
+            BackStack.Remove(this);
             IsPicking = false;
             _candidates = null;
             _onLeftClicked = null;
@@ -84,14 +94,9 @@ namespace Hydrosphere.Controller
         private void Update()
         {
             if (!IsPicking) return;
+            if (GameInput.IsBlocked) return;
 
             if (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
-            {
-                CancelPick();
-                return;
-            }
-
-            if (Keyboard.current != null && Keyboard.current[Key.Escape].wasPressedThisFrame)
             {
                 CancelPick();
                 return;
@@ -113,15 +118,14 @@ namespace Hydrosphere.Controller
             {
                 Action<Vector3Int> onPicked = _onRightClicked;
                 CancelPick();
-                if(onPicked == null) return;
                 onPicked?.Invoke(hovered3D);
+                return;
             }
 
             if (Mouse.current.leftButton.wasPressedThisFrame && isValid)
             {
                 Action<Vector3Int> onPicked = _onLeftClicked;
                 CancelPick();
-                if (onPicked == null) return;
                 onPicked?.Invoke(hovered3D);
             }
         }

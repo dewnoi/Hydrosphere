@@ -1,0 +1,146 @@
+:root {
+    
+/* -- is like making a variable in uss syntax */
+
+    --hs-color-background: rgb(16, 42, 67);
+    --hs-color-overlay: rgba(16, 42, 67, 0.75);
+    --hs-color-accent: rgb(143, 221, 177);
+    /* --hs-color-accent: rgb(255, 0, 255); */
+    --hs-color-accent-hover: rgb(170, 234, 198);
+    --hs-color-accent-active: rgb(112, 196, 150);
+    --hs-color-border: rgb(155, 255, 231);
+    --hs-color-text: rgb(255, 255, 255);
+    --hs-color-text-on-accent: rgb(16, 42, 67);
+    --hs-color-disabled: rgb(96, 108, 118);
+    --hs-color-disabled-border: rgb(128, 140, 150);
+    --hs-color-text-disabled: rgb(195, 195, 195);
+
+    --hs-font-size-title: 56px;
+    --hs-font-size-heading: 32px;
+    --hs-font-size-body: 20px;
+
+    --hs-spacing-small: 8px;
+    --hs-spacing-medium: 16px;
+    --hs-spacing-large: 32px;
+
+    --hs-border-width: 2px;
+    --hs-border-radius: 20px;
+}
+
+/* Full-screen root of a menu screen. Font is inherited by everything inside. */
+.hs-screen {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    align-items: center;
+    justify-content: center;
+    padding: var(--hs-spacing-large);
+    background-color: var(--hs-color-background);
+    color: var(--hs-color-text);
+    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
+}
+
+/* See-through background for menus shown over the game. Must stay after .hs-screen to win. */
+.hs-overlay {
+    background-color: var(--hs-color-overlay);
+}
+
+.hs-title {
+    margin-bottom: var(--hs-spacing-large);
+    font-size: var(--hs-font-size-title);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--hs-color-text);
+}
+
+/* Smaller title for screens that need the height for their content. */
+.hs-heading {
+    margin-bottom: var(--hs-spacing-small);
+    font-size: var(--hs-font-size-heading);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--hs-color-text);
+}
+
+/* Fills the space between a heading and the Back button, keeping Back at the bottom. */
+.hs-screen-content {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-self: stretch;
+}
+
+/* Column of buttons, each stretched to match the widest one. */
+.hs-menu {
+    align-items: stretch;
+}
+
+/* No fixed width, so a button always grows to fit its text. */
+.hs-button {
+    margin: var(--hs-spacing-small);
+    padding: var(--hs-spacing-small) var(--hs-spacing-large);
+    border-width: var(--hs-border-width);
+    border-color: var(--hs-color-border);
+    border-radius: var(--hs-border-radius);
+    background-color: var(--hs-color-accent);
+    color: var(--hs-color-text-on-accent);
+    font-size: var(--hs-font-size-body);
+    -unity-font-style: bold;
+}
+
+/* :enabled is needed here to outrank the hover and active rules of the Unity default theme. */
+.hs-button:hover:enabled {
+    background-color: var(--hs-color-accent-hover);
+}
+
+.hs-button:active:enabled,
+.hs-button:hover:active:enabled {
+    background-color: var(--hs-color-accent-active);
+}
+
+/* Shared greyed style for disabled buttons such as locked levels. */
+.hs-button:disabled {
+    opacity: 1;
+    border-color: var(--hs-color-disabled-border);
+    background-color: var(--hs-color-disabled);
+    color: var(--hs-color-text-disabled);
+}
+
+/* Takes all height left between the heading and Back, so the grid shrinks instead of overflowing. */
+.hs-level-grid {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-self: stretch;
+}
+
+/* Equal share of the grid height for each row. */
+.hs-level-row {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    justify-content: center;
+}
+
+/* Percent width keeps 3 buttons on a row, long names wrap instead of widening it. */
+.hs-level-button {
+    width: 30%;
+    padding: var(--hs-spacing-small);
+    align-items: center;
+    justify-content: center;
+}
+
+/* Basis 0 gives the name its height first, the image takes what is left. */
+.hs-level-thumbnail {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-self: stretch;
+    margin-bottom: var(--hs-spacing-small);
+}
+
+.hs-level-name {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}

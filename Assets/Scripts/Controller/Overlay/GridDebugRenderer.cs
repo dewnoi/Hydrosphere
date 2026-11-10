@@ -35,13 +35,14 @@ namespace Hydrosphere.Controller
 
         private void Update()
         {
+            if (GameInput.IsBlocked) return;
             if (Keyboard.current != null && Keyboard.current[Keybinds.ToggleGridOverlay].wasPressedThisFrame)
                 _showGrid = !_showGrid;
         }
 
         private void OnGUI()
         {
-            if (!_showGrid || _gridManager == null) return;
+            if (!_showGrid || _gridManager == null || GameInput.IsBlocked) return;
 
             Camera camera = Camera.main;
             if (camera == null) return;
