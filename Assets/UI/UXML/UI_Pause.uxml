@@ -1,0 +1,14 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Pause" class="hs-screen hs-overlay">
+        <ui:Label name="Title" text="Paused" picking-mode="Ignore" class="hs-title"/>
+        <ui:VisualElement name="Menu" picking-mode="Ignore" class="hs-menu">
+            <ui:Button name="ResumeButton" text="Resume" class="hs-button"/>
+            <ui:Button name="RestartButton" text="Restart" class="hs-button"/>
+            <ui:Button name="SaveButton" text="Save" enabled="true" class="hs-button"/>
+            <ui:Button name="LoadButton" text="Load" enabled="true" class="hs-button"/>
+            <ui:Button name="SettingsButton" text="Settings" class="hs-button"/>
+            <ui:Button name="HomeButton" text="Home" class="hs-button"/>
+            <ui:Button name="QuitButton" text="Quit" class="hs-button"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

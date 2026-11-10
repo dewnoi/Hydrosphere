@@ -92,6 +92,7 @@ namespace Hydrosphere.Controller
         private void Update()
         {
             if (!_isActive) return;
+            if (GameInput.IsBlocked) return;
 
             HandleSelectionInput();
             HandleRotationInput();

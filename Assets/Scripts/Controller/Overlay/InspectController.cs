@@ -48,6 +48,7 @@ namespace Hydrosphere.Controller
 
         private void Update()
         {
+            if (GameInput.IsBlocked) return;
             if (Keyboard.current == null) return;
 
             // I toggles the overlay.
@@ -153,6 +154,7 @@ namespace Hydrosphere.Controller
 
         private void OnGUI()
         {
+            if (GameInput.IsBlocked) return;
             if (!_isActive || _gridManager == null || _camera == null || WaterManager.Instance == null) return;
 
             Vector2Int hoveredCell = GetMouseCell();

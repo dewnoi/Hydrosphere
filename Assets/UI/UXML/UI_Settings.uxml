@@ -1,0 +1,7 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Settings" picking-mode="Ignore" class="hs-screen">
+        <ui:Label name="Title" text="Settings" picking-mode="Ignore" class="hs-heading"/>
+        <ui:VisualElement name="Content" picking-mode="Ignore" class="hs-screen-content"/>
+        <ui:Button name="BackButton" text="Back" class="hs-button"/>
+    </ui:VisualElement>
+</ui:UXML>

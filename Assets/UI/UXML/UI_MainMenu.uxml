@@ -1,0 +1,12 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="MainMenu" picking-mode="Ignore" class="hs-screen" style="top: 2px; bottom: -2px; right: -4px; left: 5px;">
+        <ui:Label name="Title" text="Hydrosphere" picking-mode="Ignore" class="hs-title"/>
+        <ui:VisualElement name="Menu" picking-mode="Ignore" class="hs-menu">
+            <ui:Button name="PlayButton" text="Play" class="hs-button"/>
+            <ui:Button name="NewGameButton" text="New Game" enabled="true" class="hs-button"/>
+            <ui:Button name="ContinueButton" text="Continue" enabled="false" class="hs-button"/>
+            <ui:Button name="SettingsButton" text="Settings" enabled="true" class="hs-button"/>
+            <ui:Button name="QuitButton" text="Quit" class="hs-button"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

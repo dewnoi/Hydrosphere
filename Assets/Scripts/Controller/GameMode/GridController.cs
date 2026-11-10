@@ -32,6 +32,7 @@ namespace Hydrosphere.Controller
         private void Update()
         {
             if (!_isActive) return;
+            if (GameInput.IsBlocked) return;
             if (Mouse.current == null) return;
 
             Vector2Int column = GetMouseCell();
