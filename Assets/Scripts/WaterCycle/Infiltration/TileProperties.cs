@@ -85,12 +85,12 @@ namespace Hydrosphere.Infiltration
 
         private void Reset() => FillDefaults();
 
+        // For restore initialize properties.
         [ContextMenu("Fill Default Values")]
         private void FillDefaults()
         {
             _entries = new List<TileEntry>
             {
-                //   terrain             Io     Ic    k    n     Sr    sideRatio
                 Make(TerrainType.Sandy,    25f,  2.5f, 4f, 0.40f, 0.10f, 0.3f),
                 Make(TerrainType.Loam,      2f,  0.8f, 4f, 0.45f, 0.25f, 1.0f),
                 Make(TerrainType.Clay,    0.1f, 0.01f, 4f, 0.45f, 0.40f, 2.0f),

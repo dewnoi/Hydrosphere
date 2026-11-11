@@ -219,10 +219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Infiltration.InfiltrationManager
   _tileProperties: {fileID: 11400000, guid: 6b004614355b68647a404d95bef7002b, type: 2}
-  _rateMultiplier: 1
-  _seepageThreshold: 0.9
-  _minSeepageBatch: 0.01
-  _maxSeepageRegionSize: 16
+  _settings: {fileID: 11400000, guid: 3b01e096d2b7b234f8645c975c967278, type: 2}
   _fillMoistureAmount: 1
 --- !u!1 &5902242664097565776
 GameObject:

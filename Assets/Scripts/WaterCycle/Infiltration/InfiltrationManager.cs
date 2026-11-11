@@ -19,26 +19,13 @@ namespace Hydrosphere.Infiltration
         public float LastSeeped { get; private set; } // Tiles out of full blocks into a pit as new water
 
         [SerializeField] private TileProperties _tileProperties;
-
-        [Header("Speed")]
-        [Tooltip("Raise it to make everything soak faster, lower it to slow it down.")]
-        [Min(0f)] [SerializeField] private float _rateMultiplier = 1f;
-
-        [Header("Seepage into pits")]
-        [Tooltip("How full the drainable part of a block must be to count as full. A pit (empty cells at the same height) with full walls and a full floor seeps, and only the part above this level leaves.")]
-        [Range(0.5f, 1f)] [SerializeField] private float _seepageThreshold = 0.9f;
-
-        [Tooltip("Smallest amount (tiles) that is let out at once, so no tiny puddles are made.")]
-        [Min(0f)] [SerializeField] private float _minSeepageBatch = 0.01f;
-
-        [Tooltip("Most empty cells one pit can have.")]
-        [Range(1, 64)] [SerializeField] private int _maxSeepageRegionSize = 16;
+        [SerializeField] private InfiltrationConstants _settings;
 
         [Header("Debug fill")]
         [Tooltip("Moisture that 'Fill All Blocks Moisture' fills every block up to.")]
         [Min(0f)] [SerializeField] private float _fillMoistureAmount = 1f;
 
-        private InfiltrationSystem _infiltration;
+        private TileMoistureTransport _moistureTransport;
         private WaterReturnSource _waterReturnSource;
 
         private readonly List<Vector3Int> _waterBuffer = new List<Vector3Int>(); // Use in loop
@@ -50,7 +37,8 @@ namespace Hydrosphere.Infiltration
 
         private bool IsReady =>
             _tileProperties != null
-            && _infiltration != null
+            && _settings != null
+            && _moistureTransport != null
             && _waterReturnSource != null
             && WaterManager.Instance != null
             && GridManager.Instance != null
@@ -75,28 +63,6 @@ namespace Hydrosphere.Infiltration
 
         private void OnEnable() => TrySubscribe();
 
-        private void ApplySettings()
-        {
-            _infiltration.RateMultiplier = _rateMultiplier;
-            _waterReturnSource.RateMultiplier = _rateMultiplier;
-            _waterReturnSource.SeepageThreshold = _seepageThreshold;
-            _waterReturnSource.MinSeepageBatch = _minSeepageBatch;
-            _waterReturnSource.MaxRegionSize = _maxSeepageRegionSize;
-        }
-
-        [ContextMenu("Apply Settings Now")]
-        private void ApplySettingsNow()
-        {
-            if (!EnsureScripts())
-            {
-                Debug.LogWarning("[InfiltrationManager] Not ready.", this);
-                return;
-            }
-
-            ApplySettings();
-            Debug.Log($"[InfiltrationManager] Settings applied: rate {_rateMultiplier:F2}, seepage threshold {_seepageThreshold:F2}, min batch {_minSeepageBatch:F3}, max pit size {_maxSeepageRegionSize}.", this);
-        }
-
         private void OnDisable()
         {
             if (_subscribedGrid != null)
@@ -119,14 +85,21 @@ namespace Hydrosphere.Infiltration
                 return;
             }
 
+            if (_settings == null)
+            {
+                Debug.LogError("[InfiltrationManager] No InfiltrationSettings assigned, the infiltration system is off.", this);
+                enabled = false;
+                return;
+            }
+
             TrySubscribe(true);
         }
 
         private bool EnsureScripts()
         {
-            if (_tileProperties == null) return false;
-            if (_infiltration == null) _infiltration = new InfiltrationSystem(_tileProperties);
-            if (_waterReturnSource == null) _waterReturnSource = new WaterReturnSource(_tileProperties, _infiltration);
+            if (_tileProperties == null || _settings == null) return false;
+            if (_moistureTransport == null) _moistureTransport = new TileMoistureTransport(_tileProperties, _settings);
+            if (_waterReturnSource == null) _waterReturnSource = new WaterReturnSource(_tileProperties, _moistureTransport, _settings);
             return true;
         }
 
@@ -161,7 +134,6 @@ namespace Hydrosphere.Infiltration
         private void HandleHourChanged()
         {
             if (!EnsureScripts() || !IsReady) return;
-            ApplySettings();
 
             _waterReturnSource.BeginHour();
             _waterBuffer.Clear();
@@ -171,11 +143,11 @@ namespace Hydrosphere.Infiltration
             float absorbed = 0f;
             foreach (Vector3Int waterPos in _waterBuffer)
             {
-                absorbed += _infiltration.AbsorbFromSurface(waterPos);
+                absorbed += _moistureTransport.AbsorbFromSurface(waterPos);
                 absorbed += _waterReturnSource.ExchangeThroughSides(waterPos);
             }
 
-            _infiltration.MoveThroughSoil(out float movedDown, out float movedSideways);
+            _moistureTransport.MoveThroughCell(out float movedDown, out float movedSideways);
 
             // Moisture back to water tiles
             float seeped = _waterReturnSource.SeepIntoPits();
@@ -241,7 +213,7 @@ namespace Hydrosphere.Infiltration
         public float AddMoisture(GridCell cell, float amount, float quality = 1f)
         {
             if (!EnsureScripts()) return 0f;
-            return _infiltration.AddMoisture(cell, amount, quality);
+            return _moistureTransport.AddMoisture(cell, amount, quality);
         }
 
         // GridManager raises BlockRemoving then moisture goes back to the air.

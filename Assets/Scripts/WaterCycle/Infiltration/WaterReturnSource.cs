@@ -8,14 +8,11 @@ namespace Hydrosphere.Infiltration
 {
     public class WaterReturnSource
     {
-        public float RateMultiplier { get; set; } = 1f;
-        public float SeepageThreshold { get; set; } = 0.9f;
-        public float MinSeepageBatch { get; set; } = 0.01f;
-        public int MaxRegionSize { get; set; } = 16;
         public float ReturnedThisHour { get; private set; }
 
         private readonly TileProperties _tileProperties;
-        private readonly InfiltrationSystem _infiltration;
+        private readonly TileMoistureTransport _moistureTransport;
+        private readonly InfiltrationConstants _settings;
 
         private readonly List<GridCell> _seepBuffer = new List<GridCell>();   // SeepFromFaces adds cells while we loop
         private readonly HashSet<Vector3Int> _seepPits = new HashSet<Vector3Int>();
@@ -25,10 +22,11 @@ namespace Hydrosphere.Infiltration
         private readonly HashSet<Vector3Int> _regionSet = new HashSet<Vector3Int>();
         private readonly HashSet<Vector3Int> _wallSet = new HashSet<Vector3Int>();
 
-        public WaterReturnSource(TileProperties tileProperties, InfiltrationSystem infiltration)
+        public WaterReturnSource(TileProperties tileProperties, TileMoistureTransport moistureTransport, InfiltrationConstants settings)
         {
             _tileProperties = tileProperties;
-            _infiltration = infiltration;
+            _moistureTransport = moistureTransport;
+            _settings = settings;
         }
 
         public void BeginHour() => ReturnedThisHour = 0f;
@@ -64,7 +62,7 @@ namespace Hydrosphere.Infiltration
                 // Losing
                 float fillToRetention = Mathf.Max(0f, entry.SpecificRetention - tileCell.Moisture);
                 float toEqualLevel = (drainableSpace * waterLevel - drainable) / (1f + drainableSpace);
-                float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * waterLevel * RateMultiplier;
+                float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * waterLevel * _settings.RateMultiplier;
                 float room = entry.Capacity - tileCell.Moisture;
                 float wanted = Mathf.Min(Mathf.Min(water, rate), Mathf.Min(room, fillToRetention + toEqualLevel));
                 if (wanted <= 0f) return 0f;
@@ -73,7 +71,7 @@ namespace Hydrosphere.Infiltration
                 float removed = WaterManager.Instance.ConsumeWater(waterPos, wanted);
                 if (removed <= 0f) return 0f;
 
-                float added = _infiltration.AddMoisture(tileCell, removed, quality);
+                float added = _moistureTransport.AddMoisture(tileCell, removed, quality);
                 if (added < removed) WaterManager.Instance.ReturnWater(waterPos, removed - added, quality);
                 return added;
             }
@@ -82,7 +80,7 @@ namespace Hydrosphere.Infiltration
             {
                 // Gaining
                 float toEqualLevel = (drainable - drainableSpace * waterLevel) / (1f + drainableSpace);
-                float rate = TileProperties.LateralTilesPerHour(entry) * RateMultiplier * -difference;
+                float rate = TileProperties.LateralTilesPerHour(entry) * _settings.RateMultiplier * -difference;
                 float wanted = Mathf.Min(Mathf.Min(rate, toEqualLevel), Mathf.Min(drainable, 1f - water));
                 if (wanted <= 0f) return 0f;
 
@@ -91,7 +89,7 @@ namespace Hydrosphere.Infiltration
                 if (taken <= 0f) return 0f;
 
                 float accepted = WaterManager.Instance.ReturnWater(waterPos, taken, quality);
-                if (accepted < taken) _infiltration.AddMoisture(tileCell, taken - accepted, quality);
+                if (accepted < taken) _moistureTransport.AddMoisture(tileCell, taken - accepted, quality);
                 ReturnedThisHour += accepted;
             }
             return 0f;
@@ -147,7 +145,7 @@ namespace Hydrosphere.Infiltration
 
                     if (!grid.TryGetCell(next, out GridCell nextCell) || nextCell.IsEmpty)
                     {
-                        if (_regionCells.Count >= MaxRegionSize) { closed = false; continue; }   // too big to be a pit
+                        if (_regionCells.Count >= _settings.MaxRegionSize) { closed = false; continue; }   // too big to be a pit
                         _regionCells.Add(next);
                         _regionSet.Add(next);
                         _seepPits.Add(next);
@@ -183,8 +181,8 @@ namespace Hydrosphere.Infiltration
                     if (drainableSpace > 0f)
                     {
                         float drainable = wall.Moisture - entry.SpecificRetention;
-                        float excess = drainable - SeepageThreshold * drainableSpace;
-                        float rate = TileProperties.LateralTilesPerHour(entry) * RateMultiplier * (drainable / drainableSpace);
+                        float excess = drainable - _settings.SeepageThreshold * drainableSpace;
+                        float rate = TileProperties.LateralTilesPerHour(entry) * _settings.RateMultiplier * (drainable / drainableSpace);
                         amount = Mathf.Max(0f, Mathf.Min(excess, rate));
                     }
                 }
@@ -192,7 +190,7 @@ namespace Hydrosphere.Infiltration
                 planned += amount;
             }
             // Not seep if too small amount
-            if (planned < MinSeepageBatch) return 0f;
+            if (planned < _settings.MinSeepageBatch) return 0f;
 
             float taken = 0f;
             float qualitySum = 0f;
@@ -218,7 +216,7 @@ namespace Hydrosphere.Infiltration
             if (leftover > 0f)
             {
                 for (int i = 0; i < _pitSides.Count; i++)
-                    if (_pitAmounts[i] > 0f) _infiltration.AddMoisture(_pitSides[i], _pitAmounts[i] * leftover / taken, _pitSides[i].Quality);
+                    if (_pitAmounts[i] > 0f) _moistureTransport.AddMoisture(_pitSides[i], _pitAmounts[i] * leftover / taken, _pitSides[i].Quality);
             }
             return accepted;
         }
@@ -234,7 +232,7 @@ namespace Hydrosphere.Infiltration
             float drainableSpace = entry.Capacity - entry.SpecificRetention;
             if (drainableSpace <= 0f) return cell.Moisture >= entry.Capacity;
 
-            return (cell.Moisture - entry.SpecificRetention) / drainableSpace >= SeepageThreshold;
+            return (cell.Moisture - entry.SpecificRetention) / drainableSpace >= _settings.SeepageThreshold;
         }
     }
 }

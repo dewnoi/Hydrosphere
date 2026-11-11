@@ -6,12 +6,10 @@ using Hydrosphere.Water;
 
 namespace Hydrosphere.Infiltration
 {
-    public class InfiltrationSystem
+    public class TileMoistureTransport
     {
         // Limits lateral flow to prevent moisture swing between neighboring blocks.
         private const float k_LateralStabilityFactor = 0.25f;
-
-        public float RateMultiplier { get; set; } = 1f;
 
         private struct Flow
         {
@@ -25,13 +23,15 @@ namespace Hydrosphere.Infiltration
         }
 
         private readonly TileProperties _tileProperties;
+        private readonly InfiltrationConstants _settings;
         private readonly List<Flow> _flows = new List<Flow>();
         private readonly Dictionary<GridCell, float> _outTotal = new Dictionary<GridCell, float>();
         private readonly Dictionary<GridCell, float> _inTotal = new Dictionary<GridCell, float>();
 
-        public InfiltrationSystem(TileProperties tileProperties)
+        public TileMoistureTransport(TileProperties tileProperties, InfiltrationConstants settings)
         {
             _tileProperties = tileProperties;
+            _settings = settings;
         }
 
         // Adds moisture up to the block's capacity. Returns the amount really added.
@@ -55,7 +55,7 @@ namespace Hydrosphere.Infiltration
 
             if (!_tileProperties.TryGetEntry(tileCell.Terrain, out TileEntry entry)) return 0f;
 
-            float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * RateMultiplier;
+            float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * _settings.RateMultiplier;
             float wanted = Mathf.Min(available, Mathf.Min(rate, entry.Capacity - tileCell.Moisture));
             if (wanted <= 0f) return 0f;
 
@@ -70,7 +70,7 @@ namespace Hydrosphere.Infiltration
             return added;
         }
 
-        public void MoveThroughSoil(out float movedDown, out float movedSideways)
+        public void MoveThroughCell(out float movedDown, out float movedSideways)
         {
             _flows.Clear();
             foreach (GridCell cell in GridManager.Instance.GetAllCells())
@@ -93,7 +93,7 @@ namespace Hydrosphere.Infiltration
 
             if (!_tileProperties.TryGetEntry(below.Terrain, out TileEntry belowEntry)) return;
 
-            float rate = TileProperties.InfiltrationTilesPerHour(belowEntry, below.Moisture) * RateMultiplier;
+            float rate = TileProperties.InfiltrationTilesPerHour(belowEntry, below.Moisture) * _settings.RateMultiplier;
             AddFlow(flows, cell, below, belowEntry, Mathf.Min(excess, rate), true);
         }
 
@@ -114,7 +114,7 @@ namespace Hydrosphere.Infiltration
 
                 // The tighter of the two blocks sets the pace.
                 float conductivity = Mathf.Min(TileProperties.LateralTilesPerHour(entry), TileProperties.LateralTilesPerHour(neighbourEntry));
-                float amount = conductivity * RateMultiplier * difference;
+                float amount = conductivity * _settings.RateMultiplier * difference;
 
                 amount = Mathf.Min(amount, difference * Mathf.Min(entry.Capacity, neighbourEntry.Capacity) * k_LateralStabilityFactor);
                 AddFlow(flows, cell, neighbour, neighbourEntry, amount, false);
