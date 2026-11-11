@@ -17,7 +17,7 @@ namespace Hydrosphere.GridSystem
 
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
 
-        // Raised just before a block is taken out of a cell.
+        // Raised just before a block is taken out of a cell, or change type.
         public event System.Action<GridCell> BlockRemoving;
 
         public TileManager TileManager;
@@ -95,9 +95,12 @@ namespace Hydrosphere.GridSystem
                     continue;
                 }
 
-                // Keep the same cell when the terrain type changes.
+                // Remove moisture to air first and change type of that tile.
                 if (!existing.HasTerrain || existing.Terrain != terrain.Value)
+                {
+                    if (existing.HasTerrain) BlockRemoving?.Invoke(existing);
                     existing.SetTerrain(terrain.Value);
+                }     
             }
         }
 

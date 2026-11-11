@@ -6,11 +6,16 @@ using Hydrosphere.Water;
 
 namespace Hydrosphere.Infiltration
 {
-    public class WaterReturnSource : MonoBehaviour
+    public class WaterReturnSource
     {
+        public float RateMultiplier { get; set; } = 1f;
+        public float SeepageThreshold { get; set; } = 0.9f;
+        public float MinSeepageBatch { get; set; } = 0.01f;
+        public int MaxRegionSize { get; set; } = 16;
         public float ReturnedThisHour { get; private set; }
 
-        private Infiltration _infiltration;
+        private readonly TileProperties _tileProperties;
+        private readonly InfiltrationSystem _infiltration;
 
         private readonly List<GridCell> _seepBuffer = new List<GridCell>();   // SeepFromFaces adds cells while we loop
         private readonly HashSet<Vector3Int> _seepPits = new HashSet<Vector3Int>();
@@ -20,9 +25,10 @@ namespace Hydrosphere.Infiltration
         private readonly HashSet<Vector3Int> _regionSet = new HashSet<Vector3Int>();
         private readonly HashSet<Vector3Int> _wallSet = new HashSet<Vector3Int>();
 
-        private void Awake()
+        public WaterReturnSource(TileProperties tileProperties, InfiltrationSystem infiltration)
         {
-            _infiltration = GetComponent<Infiltration>();
+            _tileProperties = tileProperties;
+            _infiltration = infiltration;
         }
 
         public void BeginHour() => ReturnedThisHour = 0f;
@@ -42,8 +48,7 @@ namespace Hydrosphere.Infiltration
             if (waterCell == null) return 0f;
             if (!GridManager.Instance.TryGetCell(tilePos, out GridCell tileCell) || !tileCell.HasTerrain) return 0f;
 
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null || !props.TryGetEntry(tileCell.Terrain, out TileEntry entry)) return 0f;
+            if (!_tileProperties.TryGetEntry(tileCell.Terrain, out TileEntry entry)) return 0f;
 
             float drainableSpace = entry.Capacity - entry.SpecificRetention;   // Sy
             if (drainableSpace <= 0f) return 0f;
@@ -59,7 +64,7 @@ namespace Hydrosphere.Infiltration
                 // Losing
                 float fillToRetention = Mathf.Max(0f, entry.SpecificRetention - tileCell.Moisture);
                 float toEqualLevel = (drainableSpace * waterLevel - drainable) / (1f + drainableSpace);
-                float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * waterLevel * InfiltrationManager.Instance.RateMultiplier;
+                float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * waterLevel * RateMultiplier;
                 float room = entry.Capacity - tileCell.Moisture;
                 float wanted = Mathf.Min(Mathf.Min(water, rate), Mathf.Min(room, fillToRetention + toEqualLevel));
                 if (wanted <= 0f) return 0f;
@@ -77,7 +82,7 @@ namespace Hydrosphere.Infiltration
             {
                 // Gaining
                 float toEqualLevel = (drainable - drainableSpace * waterLevel) / (1f + drainableSpace);
-                float rate = TileProperties.LateralTilesPerHour(entry) * InfiltrationManager.Instance.RateMultiplier * -difference;
+                float rate = TileProperties.LateralTilesPerHour(entry) * RateMultiplier * -difference;
                 float wanted = Mathf.Min(Mathf.Min(rate, toEqualLevel), Mathf.Min(drainable, 1f - water));
                 if (wanted <= 0f) return 0f;
 
@@ -142,7 +147,7 @@ namespace Hydrosphere.Infiltration
 
                     if (!grid.TryGetCell(next, out GridCell nextCell) || nextCell.IsEmpty)
                     {
-                        if (_regionCells.Count >= InfiltrationManager.Instance.MaxSeepageRegionSize) { closed = false; continue; }   // too big to be a pit
+                        if (_regionCells.Count >= MaxRegionSize) { closed = false; continue; }   // too big to be a pit
                         _regionCells.Add(next);
                         _regionSet.Add(next);
                         _seepPits.Add(next);
@@ -164,8 +169,6 @@ namespace Hydrosphere.Infiltration
             foreach (Vector3Int cellPos in _regionCells)
                 if (!grid.TryGetCell(cellPos + TileDirection.DownDirection, out GridCell floor) || !IsFull(floor)) return 0f;
 
-            TileProperties props = InfiltrationManager.Instance.Properties;
-
             // Every wall must be full
             _pitAmounts.Clear();
             float planned = 0f;
@@ -174,14 +177,14 @@ namespace Hydrosphere.Infiltration
                 if (!IsFull(wall)) return 0f;
 
                 float amount = 0f;
-                if (props != null && props.TryGetEntry(wall.Terrain, out TileEntry entry))
+                if (_tileProperties.TryGetEntry(wall.Terrain, out TileEntry entry))
                 {
                     float drainableSpace = entry.Capacity - entry.SpecificRetention;
                     if (drainableSpace > 0f)
                     {
                         float drainable = wall.Moisture - entry.SpecificRetention;
-                        float excess = drainable - InfiltrationManager.Instance.SeepageThreshold * drainableSpace;
-                        float rate = TileProperties.LateralTilesPerHour(entry) * InfiltrationManager.Instance.RateMultiplier * (drainable / drainableSpace);
+                        float excess = drainable - SeepageThreshold * drainableSpace;
+                        float rate = TileProperties.LateralTilesPerHour(entry) * RateMultiplier * (drainable / drainableSpace);
                         amount = Mathf.Max(0f, Mathf.Min(excess, rate));
                     }
                 }
@@ -189,7 +192,7 @@ namespace Hydrosphere.Infiltration
                 planned += amount;
             }
             // Not seep if too small amount
-            if (planned < InfiltrationManager.Instance.MinSeepageBatch) return 0f;
+            if (planned < MinSeepageBatch) return 0f;
 
             float taken = 0f;
             float qualitySum = 0f;
@@ -224,16 +227,14 @@ namespace Hydrosphere.Infiltration
         private bool IsFull(GridCell cell)
         {
             if (!cell.HasTerrain) return false;
-            if (cell.Terrain == TerrainType.Bedrock) return true;
 
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null || !props.TryGetEntry(cell.Terrain, out TileEntry entry)) return false;
+            if (!_tileProperties.TryGetEntry(cell.Terrain, out TileEntry entry)) return true;
             if (entry.Capacity <= 0f) return true;
 
             float drainableSpace = entry.Capacity - entry.SpecificRetention;
             if (drainableSpace <= 0f) return cell.Moisture >= entry.Capacity;
 
-            return (cell.Moisture - entry.SpecificRetention) / drainableSpace >= InfiltrationManager.Instance.SeepageThreshold;
+            return (cell.Moisture - entry.SpecificRetention) / drainableSpace >= SeepageThreshold;
         }
     }
 }

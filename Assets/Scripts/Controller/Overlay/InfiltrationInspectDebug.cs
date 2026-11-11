@@ -9,9 +9,9 @@ using Hydrosphere.Weather;
 namespace Hydrosphere.Controller
 {
     // InspectController:
-    // Check: press P
-    // AddMoisture: press O
-    // ReduceWater: press K 
+    // Check infiltration per column: press O
+    // Add moisture mode (tile): press P
+    // Reduce water mode (water tile): press K
     public class InfiltrationInspectDebug
     {
         public enum Mode { Check, AddMoisture, ReduceWater }

@@ -6,8 +6,13 @@ using Hydrosphere.Water;
 
 namespace Hydrosphere.Infiltration
 {
-    public class Infiltration : MonoBehaviour
+    public class InfiltrationSystem
     {
+        // Limits lateral flow to prevent moisture swing between neighboring blocks.
+        private const float k_LateralStabilityFactor = 0.25f;
+
+        public float RateMultiplier { get; set; } = 1f;
+
         private struct Flow
         {
             public GridCell From;
@@ -19,16 +24,21 @@ namespace Hydrosphere.Infiltration
             public bool IsDown;
         }
 
+        private readonly TileProperties _tileProperties;
         private readonly List<Flow> _flows = new List<Flow>();
         private readonly Dictionary<GridCell, float> _outTotal = new Dictionary<GridCell, float>();
         private readonly Dictionary<GridCell, float> _inTotal = new Dictionary<GridCell, float>();
 
-        // Used this when not know that file not know capacity of tile and not want to reference to tile prpperties.
+        public InfiltrationSystem(TileProperties tileProperties)
+        {
+            _tileProperties = tileProperties;
+        }
+
+        // Adds moisture up to the block's capacity. Returns the amount really added.
         public float AddMoisture(GridCell cell, float amount, float quality = 1f)
         {
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null || !cell.HasTerrain) return 0f;
-            if (!props.TryGetEntry(cell.Terrain, out TileEntry entry)) return 0f;
+            if (!cell.HasTerrain) return 0f;
+            if (!_tileProperties.TryGetEntry(cell.Terrain, out TileEntry entry)) return 0f;
             return cell.AddMoisture(amount, quality, entry.Capacity);
         }
 
@@ -43,37 +53,29 @@ namespace Hydrosphere.Infiltration
             Vector3Int tilePos = waterPos + TileDirection.DownDirection;
             if (!GridManager.Instance.TryGetCell(tilePos, out GridCell tileCell) || !tileCell.HasTerrain) return 0f;
 
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null || !props.TryGetEntry(tileCell.Terrain, out TileEntry entry)) return 0f;
+            if (!_tileProperties.TryGetEntry(tileCell.Terrain, out TileEntry entry)) return 0f;
 
-            float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * InfiltrationManager.Instance.RateMultiplier;
+            float rate = TileProperties.InfiltrationTilesPerHour(entry, tileCell.Moisture) * RateMultiplier;
             float wanted = Mathf.Min(available, Mathf.Min(rate, entry.Capacity - tileCell.Moisture));
             if (wanted <= 0f) return 0f;
 
             float quality = waterCell.GetQuality();
 
-            // What ConsumeWater really removed is what the block receives.
+            // What ConsumeWater really removed goes into the block, what the block can't hold goes back to the water cell.
             float removed = WaterManager.Instance.ConsumeWater(waterPos, wanted);
             if (removed <= 0f) return 0f;
 
-            AddMoisture(tileCell, removed, quality);
-            return removed;
+            float added = AddMoisture(tileCell, removed, quality);
+            if (added < removed) WaterManager.Instance.ReturnWater(waterPos, removed - added, quality);
+            return added;
         }
 
         public void MoveThroughSoil(out float movedDown, out float movedSideways)
         {
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null)
-            {
-                movedDown = 0f;
-                movedSideways = 0f;
-                return;
-            }
-
             _flows.Clear();
             foreach (GridCell cell in GridManager.Instance.GetAllCells())
             {
-                if (cell.Moisture <= 0f || !cell.HasTerrain || !props.TryGetEntry(cell.Terrain, out TileEntry entry)) continue;
+                if (cell.Moisture <= 0f || !cell.HasTerrain || !_tileProperties.TryGetEntry(cell.Terrain, out TileEntry entry)) continue;
                 PlanDown(cell, entry, _flows);
                 PlanSideways(cell, entry, _flows);
             }
@@ -89,36 +91,32 @@ namespace Hydrosphere.Infiltration
             Vector3Int belowPos = cell.Position + TileDirection.DownDirection;
             if (!GridManager.Instance.TryGetCell(belowPos, out GridCell below) || !below.HasTerrain) return;
 
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null || !props.TryGetEntry(below.Terrain, out TileEntry belowEntry)) return;
+            if (!_tileProperties.TryGetEntry(below.Terrain, out TileEntry belowEntry)) return;
 
-            float rate = TileProperties.InfiltrationTilesPerHour(belowEntry, below.Moisture) * InfiltrationManager.Instance.RateMultiplier;
+            float rate = TileProperties.InfiltrationTilesPerHour(belowEntry, below.Moisture) * RateMultiplier;
             AddFlow(flows, cell, below, belowEntry, Mathf.Min(excess, rate), true);
         }
 
         // Sideways
         private void PlanSideways(GridCell cell, TileEntry entry, List<Flow> flows)
         {
-            if (entry.Porosity <= 0f) return;
-            float wetness = cell.Moisture / entry.Porosity;
-
-            TileProperties props = InfiltrationManager.Instance.Properties;
-            if (props == null) return;
+            if (entry.Capacity <= 0f) return;
+            float wetness = cell.Moisture / entry.Capacity;
 
             foreach (Vector3Int dir in TileDirection.HorizontalDirections)
             {
                 var neighbourPos = new Vector3Int(cell.Position.x + dir.x, cell.Position.y + dir.y, cell.Position.z);
                 if (!GridManager.Instance.TryGetCell(neighbourPos, out GridCell neighbour) || !neighbour.HasTerrain) continue;   // no block here, the water stays
-                if (!props.TryGetEntry(neighbour.Terrain, out TileEntry neighbourEntry) || neighbourEntry.Porosity <= 0f) continue;
+                if (!_tileProperties.TryGetEntry(neighbour.Terrain, out TileEntry neighbourEntry) || neighbourEntry.Capacity <= 0f) continue;
 
-                float difference = wetness - neighbour.Moisture / neighbourEntry.Porosity;
+                float difference = wetness - neighbour.Moisture / neighbourEntry.Capacity;
                 if (difference <= 0f) continue;
 
                 // The tighter of the two blocks sets the pace.
                 float conductivity = Mathf.Min(TileProperties.LateralTilesPerHour(entry), TileProperties.LateralTilesPerHour(neighbourEntry));
-                float amount = conductivity * InfiltrationManager.Instance.RateMultiplier * difference;
+                float amount = conductivity * RateMultiplier * difference;
 
-                amount = Mathf.Min(amount, difference * Mathf.Min(entry.Porosity, neighbourEntry.Porosity) * 0.25f);
+                amount = Mathf.Min(amount, difference * Mathf.Min(entry.Capacity, neighbourEntry.Capacity) * k_LateralStabilityFactor);
                 AddFlow(flows, cell, neighbour, neighbourEntry, amount, false);
             }
         }

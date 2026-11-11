@@ -13,15 +13,10 @@ namespace Hydrosphere.Infiltration
         // Debug purpose only
         public TileProperties Properties => _tileProperties;
         public float LastAbsorbed { get; private set; } // Water to tiles
-        public float LastMovedDown { get; private set; } // Tiels to tiles
-        public float LastMovedSideways { get; private set; } // Tiels to tiles
+        public float LastMovedDown { get; private set; } // Tiles to tiles
+        public float LastMovedSideways { get; private set; } // Tiles to tiles
         public float LastReturned { get; private set; } // Tiles back to water cells
         public float LastSeeped { get; private set; } // Tiles out of full blocks into a pit as new water
-
-        public float RateMultiplier => _rateMultiplier;
-        public float SeepageThreshold => _seepageThreshold;
-        public float MinSeepageBatch => _minSeepageBatch;
-        public int MaxSeepageRegionSize => _maxSeepageRegionSize;
 
         [SerializeField] private TileProperties _tileProperties;
 
@@ -43,9 +38,7 @@ namespace Hydrosphere.Infiltration
         [Tooltip("Moisture that 'Fill All Blocks Moisture' fills every block up to.")]
         [Min(0f)] [SerializeField] private float _fillMoistureAmount = 1f;
 
-        private const float k_TileVolumeCubicMeters = WaterManager.TileFootprintAreaSquareMeters * WaterManager.TileMaxDepthMeters;
-
-        private Infiltration _infiltration;
+        private InfiltrationSystem _infiltration;
         private WaterReturnSource _waterReturnSource;
 
         private readonly List<Vector3Int> _waterBuffer = new List<Vector3Int>(); // Use in loop
@@ -65,9 +58,14 @@ namespace Hydrosphere.Infiltration
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
             Instance = this;
-            _infiltration = GetComponent<Infiltration>();
-            _waterReturnSource = GetComponent<WaterReturnSource>();
+            EnsureScripts();
         }
 
         private void OnDestroy()
@@ -77,9 +75,34 @@ namespace Hydrosphere.Infiltration
 
         private void OnEnable() => TrySubscribe();
 
+        private void ApplySettings()
+        {
+            _infiltration.RateMultiplier = _rateMultiplier;
+            _waterReturnSource.RateMultiplier = _rateMultiplier;
+            _waterReturnSource.SeepageThreshold = _seepageThreshold;
+            _waterReturnSource.MinSeepageBatch = _minSeepageBatch;
+            _waterReturnSource.MaxRegionSize = _maxSeepageRegionSize;
+        }
+
+        [ContextMenu("Apply Settings Now")]
+        private void ApplySettingsNow()
+        {
+            if (!EnsureScripts())
+            {
+                Debug.LogWarning("[InfiltrationManager] Not ready.", this);
+                return;
+            }
+
+            ApplySettings();
+            Debug.Log($"[InfiltrationManager] Settings applied: rate {_rateMultiplier:F2}, seepage threshold {_seepageThreshold:F2}, min batch {_minSeepageBatch:F3}, max pit size {_maxSeepageRegionSize}.", this);
+        }
+
         private void OnDisable()
         {
-            if (_subscribedGrid != null) _subscribedGrid.BlockRemoving -= ReleaseMoisture;
+            if (_subscribedGrid != null)
+            {
+                _subscribedGrid.BlockRemoving -= ReleaseMoisture;
+            }
             _subscribedGrid = null;
 
             if (!_subscribed) return;
@@ -96,25 +119,49 @@ namespace Hydrosphere.Infiltration
                 return;
             }
 
-            TrySubscribe();
+            TrySubscribe(true);
         }
 
-        private void TrySubscribe()
+        private bool EnsureScripts()
         {
-            if (_subscribedGrid == null && GridManager.Instance != null)
+            if (_tileProperties == null) return false;
+            if (_infiltration == null) _infiltration = new InfiltrationSystem(_tileProperties);
+            if (_waterReturnSource == null) _waterReturnSource = new WaterReturnSource(_tileProperties, _infiltration);
+            return true;
+        }
+
+        private void TrySubscribe(bool warnIfMissing = false)
+        {
+            if (Instance != this) return;
+
+            if (_subscribedGrid == null)
             {
-                _subscribedGrid = GridManager.Instance;
-                _subscribedGrid.BlockRemoving += ReleaseMoisture;
+                if (GridManager.Instance != null)
+                {
+                    _subscribedGrid = GridManager.Instance;
+                    _subscribedGrid.BlockRemoving += ReleaseMoisture;
+                }
+                else if (warnIfMissing)
+                {
+                    Debug.LogWarning("[InfiltrationManager] No GridManager in scene.", this);
+                }
             }
 
-            if (_subscribed || TimeManager.Instance == null) return;
+            if (_subscribed) return;
+            if (TimeManager.Instance == null)
+            {
+                if (warnIfMissing) Debug.LogWarning("[InfiltrationManager] No TimeManager in scene.", this);
+                return;
+            }
+
             TimeManager.Instance.OnHourChanged += HandleHourChanged;
             _subscribed = true;
         }
 
         private void HandleHourChanged()
         {
-            if (!IsReady) return;
+            if (!EnsureScripts() || !IsReady) return;
+            ApplySettings();
 
             _waterReturnSource.BeginHour();
             _waterBuffer.Clear();
@@ -157,7 +204,7 @@ namespace Hydrosphere.Infiltration
         [ContextMenu("Fill All Blocks Moisture")]
         private void FillAllBlocksMoisture()
         {
-            if (_tileProperties == null || GridManager.Instance == null || _infiltration == null)
+            if (!EnsureScripts() || GridManager.Instance == null)
             {
                 Debug.LogWarning("[InfiltrationManager] Not ready", this);
                 return;
@@ -176,7 +223,7 @@ namespace Hydrosphere.Infiltration
                 added += amount;
             }
 
-            Debug.Log($"[InfiltrationManager] Filled {filled} blocks up to {_fillMoistureAmount:F3}, added {added:F3} tiles of water ({added * k_TileVolumeCubicMeters:F1} m3).", this);
+            Debug.Log($"[InfiltrationManager] Filled {filled} blocks up to {_fillMoistureAmount:F3}, added {added:F3} tiles of water ({added * WaterManager.TileVolumeCubicMeters:F1} m3).", this);
         }
 
         // Total water held in all blocks (m3) for debug.
@@ -187,27 +234,31 @@ namespace Hydrosphere.Infiltration
             float total = 0f;
             foreach (GridCell cell in GridManager.Instance.GetAllCells())
                 total += cell.Moisture;
-            return total * k_TileVolumeCubicMeters;
+            return total * WaterManager.TileVolumeCubicMeters;
         }
 
-        // Used this when not know that file not know capacity of tile and not want to reference to tile prpperties.
+        // For other caller to used
         public float AddMoisture(GridCell cell, float amount, float quality = 1f)
         {
-            if (_infiltration == null) return 0f;
+            if (!EnsureScripts()) return 0f;
             return _infiltration.AddMoisture(cell, amount, quality);
         }
 
         // GridManager raises BlockRemoving then moisture goes back to the air.
-        private void ReleaseMoisture(GridCell cell)
+        private void ReleaseMoisture(GridCell cell) => ReleaseToAir(cell.ReduceMoisture(cell.Moisture));
+
+        private void ReleaseToAir(float moisture)
         {
-            float moisture = cell.ReduceMoisture(cell.Moisture);
             if (moisture <= 0f) return;
 
-            if (MoistureReleased != null)
+            float volume = moisture * WaterManager.TileVolumeCubicMeters;
+            if (MoistureReleased == null)
             {
-                MoistureReleased(moisture * k_TileVolumeCubicMeters);
+                Debug.LogWarning($"[InfiltrationManager] Nothing is subscribed to MoistureReleased");
                 return;
             }
+
+            MoistureReleased(volume);
         }
     }
 }
