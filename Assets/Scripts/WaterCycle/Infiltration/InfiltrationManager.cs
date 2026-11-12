@@ -19,7 +19,7 @@ namespace Hydrosphere.Infiltration
         public float LastSeeped { get; private set; } // Tiles out of full blocks into a pit as new water
 
         [SerializeField] private TileProperties _tileProperties;
-        [SerializeField] private InfiltrationConstants _settings;
+        [SerializeField] private InfiltrationSettings _settings;
 
         [Header("Debug fill")]
         [Tooltip("Moisture that 'Fill All Blocks Moisture' fills every block up to.")]
@@ -147,7 +147,7 @@ namespace Hydrosphere.Infiltration
                 absorbed += _waterReturnSource.ExchangeThroughSides(waterPos);
             }
 
-            _moistureTransport.MoveThroughCell(out float movedDown, out float movedSideways);
+            _moistureTransport.MoveThroughSoil(out float movedDown, out float movedSideways);
 
             // Moisture back to water tiles
             float seeped = _waterReturnSource.SeepIntoPits();
@@ -209,7 +209,7 @@ namespace Hydrosphere.Infiltration
             return total * WaterManager.TileVolumeCubicMeters;
         }
 
-        // For other caller to used
+        // For other caller to add moisture to cell. Returns the amount really added.
         public float AddMoisture(GridCell cell, float amount, float quality = 1f)
         {
             if (!EnsureScripts()) return 0f;

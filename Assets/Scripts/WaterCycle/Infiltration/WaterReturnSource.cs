@@ -12,7 +12,7 @@ namespace Hydrosphere.Infiltration
 
         private readonly TileProperties _tileProperties;
         private readonly TileMoistureTransport _moistureTransport;
-        private readonly InfiltrationConstants _settings;
+        private readonly InfiltrationSettings _settings;
 
         private readonly List<GridCell> _seepBuffer = new List<GridCell>();   // SeepFromFaces adds cells while we loop
         private readonly HashSet<Vector3Int> _seepPits = new HashSet<Vector3Int>();
@@ -22,7 +22,7 @@ namespace Hydrosphere.Infiltration
         private readonly HashSet<Vector3Int> _regionSet = new HashSet<Vector3Int>();
         private readonly HashSet<Vector3Int> _wallSet = new HashSet<Vector3Int>();
 
-        public WaterReturnSource(TileProperties tileProperties, TileMoistureTransport moistureTransport, InfiltrationConstants settings)
+        public WaterReturnSource(TileProperties tileProperties, TileMoistureTransport moistureTransport, InfiltrationSettings settings)
         {
             _tileProperties = tileProperties;
             _moistureTransport = moistureTransport;

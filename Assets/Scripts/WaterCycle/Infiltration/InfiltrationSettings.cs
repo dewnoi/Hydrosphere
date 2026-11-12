@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Hydrosphere.Infiltration
 {
-    [CreateAssetMenu(menuName = "Hydrosphere/Infiltration Constants", fileName = "InfiltrationConstants")]
-    public class InfiltrationConstants : ScriptableObject
+    [CreateAssetMenu(menuName = "Hydrosphere/Infiltration Settings", fileName = "InfiltrationSettings")]
+    public class InfiltrationSettings : ScriptableObject
     {
         [Header("Rate Multiplier")]
         [Tooltip("Raise it to make everything infiltrate faster, lower it to slow it down.")]

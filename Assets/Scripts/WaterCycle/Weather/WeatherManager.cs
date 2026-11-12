@@ -221,6 +221,7 @@ namespace Hydrosphere.Weather
 
 
         // Water that comes back to the air.
+        // Noted: this AddAirMoisture() can add air moisture over max air capacity
         public void AddAirMoisture(float volume)
         {
             if (volume > 0f) _airMoisture += volume;

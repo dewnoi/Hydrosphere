@@ -23,12 +23,12 @@ namespace Hydrosphere.Infiltration
         }
 
         private readonly TileProperties _tileProperties;
-        private readonly InfiltrationConstants _settings;
+        private readonly InfiltrationSettings _settings;
         private readonly List<Flow> _flows = new List<Flow>();
         private readonly Dictionary<GridCell, float> _outTotal = new Dictionary<GridCell, float>();
         private readonly Dictionary<GridCell, float> _inTotal = new Dictionary<GridCell, float>();
 
-        public TileMoistureTransport(TileProperties tileProperties, InfiltrationConstants settings)
+        public TileMoistureTransport(TileProperties tileProperties, InfiltrationSettings settings)
         {
             _tileProperties = tileProperties;
             _settings = settings;
@@ -70,7 +70,7 @@ namespace Hydrosphere.Infiltration
             return added;
         }
 
-        public void MoveThroughCell(out float movedDown, out float movedSideways)
+        public void MoveThroughSoil(out float movedDown, out float movedSideways)
         {
             _flows.Clear();
             foreach (GridCell cell in GridManager.Instance.GetAllCells())
