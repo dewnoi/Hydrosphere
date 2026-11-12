@@ -15,6 +15,7 @@ namespace Hydrosphere.Water
 
         public const float TileFootprintAreaSquareMeters = 3f * 3f;
         public const float TileMaxDepthMeters = 3f;
+        public const float TileVolumeCubicMeters = TileFootprintAreaSquareMeters * TileMaxDepthMeters;
         
         public WaterGenerating WaterGenerator => _waterGenerator; 
         public TileManager TileManager; 
@@ -216,6 +217,9 @@ namespace Hydrosphere.Water
                 _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
             }
 
+            // Wake the neighbours in both cases, otherwise water next to a cell that just ran dry never refills it.
+            TriggerWaterFlow(position);
+
             return removed;
         }
 
@@ -249,7 +253,6 @@ namespace Hydrosphere.Water
             {
                 _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
                 TriggerWaterFlow(position);
-                
             }
 
             return accepted;

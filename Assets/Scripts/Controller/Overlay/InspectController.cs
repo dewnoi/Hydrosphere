@@ -15,15 +15,21 @@ namespace Hydrosphere.Controller
      *  overlay (no clicks consumed), so it can stay on in parallel with Build/GridTest/None :
      *  Water cell will show waterAmount
      *  Normal cell e.g. dirt, will show water and capacity, but we'll leave it for now.
-     *  After Implmenting Weather Controller or Manager, this will also show the temperature, water in air etc.
+     *  After Implementing Weather Controller or Manager, this will also show the temperature, water in air etc.
     */
     public class InspectController : GridInteractionController
     {
         private bool _isActive = false;
         private bool _showAll = false;
 
+        // Reusable hashset, used in showall mode.
+        private readonly HashSet<Vector3Int> _showAllPositionsBuffer = new HashSet<Vector3Int>();
+
         // Status panels shown in the bottom-left. add a new system in Awake by adding one line.
         private readonly List<IInspectPanel> _panels = new List<IInspectPanel>();
+
+        // Infiltration debug.
+        private readonly InfiltrationInspectDebug _infiltrationDebug = new InfiltrationInspectDebug();
 
         public static InspectController Instance { get; private set; }
         public static bool IsActive { get; private set; }
@@ -56,8 +62,12 @@ namespace Hydrosphere.Controller
             {
                 SetActive(!_isActive);
 
-                // Closing inspect hands time back to Build/Grid and the player.
-                if (!_isActive) ReleaseTimeOverride();
+                // Closing inspect hands time back to the player and stop infiltration debug.
+                if (!_isActive)
+                {
+                    ReleaseTimeOverride();
+                    _infiltrationDebug.Stop();
+                }
             }
 
             if (!_isActive) return;
@@ -66,6 +76,20 @@ namespace Hydrosphere.Controller
             if (Keyboard.current[Keybinds.ToggleShowAllCells].wasPressedThisFrame)
             {
                 _showAll = !_showAll;
+            }
+
+            // Infiltration column picking: O checks infiltrationa at column, P adds moisture to it, K reduce water to it. Press again to turn off.
+            if (Keyboard.current[Keybinds.ToggleCheckInfiltrationMode].wasPressedThisFrame)
+            {
+                _infiltrationDebug.Toggle(InfiltrationInspectDebug.Mode.Check);
+            }
+            if (Keyboard.current[Keybinds.ToggleAddMoistureMode].wasPressedThisFrame)
+            {
+                _infiltrationDebug.Toggle(InfiltrationInspectDebug.Mode.AddMoisture);
+            }
+            if (Keyboard.current[Keybinds.ToggleReduceWaterMode].wasPressedThisFrame)
+            {
+                _infiltrationDebug.Toggle(InfiltrationInspectDebug.Mode.ReduceWater);
             }
 
             // Space flips time whatever else is pausing it.
@@ -106,7 +130,6 @@ namespace Hydrosphere.Controller
         private float GetCellQuickInfo( Vector3Int position )
         {
             /* This method will get the interest data according to cell type.
-             * Water is checked first, since a cell can hold both ground and water.
              */
             WaterCell waterCell = WaterManager.Instance.GetWaterCell(position);
             if (waterCell != null) return waterCell.GetWaterAmount();

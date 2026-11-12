@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e01c36cf484954244bb9d80979feea58, type: 3}
+  m_Name: TileProperties
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Infiltration.TileProperties
+  _entries:
+  - Terrain: 2
+    InitialRate: 25
+    FinalRate: 2.5
+    DecayK: 4
+    Capacity: 0.4
+    SpecificRetention: 0.1
+    LateralRatio: 0.3
+  - Terrain: 1
+    InitialRate: 2
+    FinalRate: 0.8
+    DecayK: 4
+    Capacity: 0.45
+    SpecificRetention: 0.25
+    LateralRatio: 1
+  - Terrain: 0
+    InitialRate: 0.1
+    FinalRate: 0.01
+    DecayK: 4
+    Capacity: 0.45
+    SpecificRetention: 0.4
+    LateralRatio: 2
+  - Terrain: 4
+    InitialRate: 0
+    FinalRate: 0
+    DecayK: 0
+    Capacity: 0
+    SpecificRetention: 0
+    LateralRatio: 0
+  - Terrain: 5
+    InitialRate: 0
+    FinalRate: 0
+    DecayK: 0
+    Capacity: 0
+    SpecificRetention: 0
+    LateralRatio: 0
