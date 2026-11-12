@@ -52,9 +52,6 @@ namespace Hydrosphere.Water
             return true;
         }
 
-        // False when a structure has been built on the output tile since it was picked.
-        public bool IsOutputFree => OutputCell != null && IsAvailable(OutputCell.Value);
-
         public void ClearInputCell() => InputCell = null;
         public void ClearOutputCell() => OutputCell = null;
 
@@ -89,10 +86,9 @@ namespace Hydrosphere.Water
 
             while (remaining > 0f)
             {
-                // A structure on the output stops the water here, so it doesn't float on top of it
                 if (!WaterManager.Instance.CanTakeWater(cell))
                 {
-                    Debug.Log($"[WaterPort] Output at {cell} is blocked, lost {remaining}");
+                    Debug.Log($"[WaterPort] Output at {cell} is outside the map, lost {remaining}");
                     break;
                 }
 

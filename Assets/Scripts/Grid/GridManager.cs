@@ -15,7 +15,6 @@ namespace Hydrosphere.GridSystem
         private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
         private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
-        private readonly HashSet<Vector3Int> _waterBlockedCells = new HashSet<Vector3Int>(); // The cell a structure stands in (above its block), which water can't flow into.
 
         // Raised for a column after its cells changed: ground placed or dug (after RefreshColumn has
         // re-read it), or a structure placed or removed. Listen to this instead of TileManager.ColumnChanged,
@@ -167,9 +166,6 @@ namespace Hydrosphere.GridSystem
 
         public bool IsCellOccupied(Vector3Int position) => _occupiedCells.Contains(position);
 
-        // True if a structure stands in this cell, so water can't flow in.
-        public bool BlocksWater(Vector3Int position) => _waterBlockedCells.Contains(position);
-
         // All block edit rules live here; TileManager only applies the edit.
         // _cells is updated by RefreshColumn when TileManager raises ColumnChanged.
 
@@ -251,8 +247,7 @@ namespace Hydrosphere.GridSystem
             return true;
         }
 
-        // blocksWater: false for structures built on water (like WaterGate), so water keeps flowing through them.
-        public void Place(Vector2Int origin, Vector2Int size, GameObject placedObject, bool blocksWater = true)
+        public void Place(Vector2Int origin, Vector2Int size, GameObject placedObject)
         {
             for (int x = 0; x < size.x; x++)
                 for (int y = 0; y < size.y; y++)
@@ -262,10 +257,6 @@ namespace Hydrosphere.GridSystem
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                     _occupiedCells.Add(pos);
                     _placedObjects[pos] = placedObject;
-
-                    if (blocksWater)
-                        _waterBlockedCells.Add(pos + TileDirection.UpDirection);
-
                     CellsChanged?.Invoke(column);
                 }
         }
@@ -279,7 +270,6 @@ namespace Hydrosphere.GridSystem
                     int surfaceHeight = GetGroundHeight(column);
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                     _occupiedCells.Remove(pos);
-                    _waterBlockedCells.Remove(pos + TileDirection.UpDirection);
 
                     if (_placedObjects.TryGetValue(pos, out GameObject obj))
                     {

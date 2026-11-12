@@ -48,6 +48,7 @@ namespace Hydrosphere.Water
         // getFlowCell: the cell at a position if water can flow between it and us this tick
         //              (it has water, or it is in this tick's batch), otherwise null.
         // limiter is the WaterGate on this cell, if any.
+        // Gravity first: water falls before it spreads, and only what doesn't fall can go sideways.
         // Water going over a ledge moves into the air cell next to it, then falls one level per tick,
         // so it pours down the cliff like a waterfall.
         public static void CalculateOutflows(GridCell cell, Func<Vector3Int, GridCell> getFlowCell,
@@ -65,12 +66,12 @@ namespace Hydrosphere.Water
             GridCell below = getFlowCell(belowPosition);
             if (!limiter.HasValue && below != null)
             {
-                // Prefer gravity if there is room below.
                 float room = GridCell.FullWater - below.WaterAmount;
                 if (room > 0f)
                 {
                     float amount = Mathf.Min(water, room) * k_VerticalFlowRatio;
                     result.Add(new Outflow(position, belowPosition, amount));
+                    water -= amount; // Only the water that didn't fall is left to spread
                 }
             }
 
@@ -101,9 +102,9 @@ namespace Hydrosphere.Water
             for (int i = firstOutflow; i < result.Count; i++)
                 total += result[i].Amount;
 
-            if (total > water)
+            if (total > cell.WaterAmount)
             {
-                float scale = water / total;
+                float scale = cell.WaterAmount / total;
                 for (int i = firstOutflow; i < result.Count; i++)
                     result[i] = result[i].Scaled(scale);
             }

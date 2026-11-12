@@ -36,6 +36,8 @@ namespace Hydrosphere.Water
         private readonly List<Outflow> _outflows = new List<Outflow>();
         private readonly Dictionary<Vector3Int, float> _incoming = new Dictionary<Vector3Int, float>();
         private readonly Dictionary<Vector3Int, float> _delta = new Dictionary<Vector3Int, float>();
+        private readonly Dictionary<Vector3Int, float> _gained = new Dictionary<Vector3Int, float>();         // Water each cell takes in this tick
+        private readonly Dictionary<Vector3Int, float> _gainedQuality = new Dictionary<Vector3Int, float>();  // Sum of amount * quality of that water
 
         // Allow other object access the water simulation.
         public static WaterManager Instance { get; private set; }
@@ -142,6 +144,8 @@ namespace Hydrosphere.Water
             _outflows.Clear();
             _incoming.Clear();
             _delta.Clear();
+            _gained.Clear();
+            _gainedQuality.Clear();
 
             // Cells in the batch take part even when dry, so water can flow into them.
             foreach (Vector3Int pos in positions)
@@ -179,6 +183,11 @@ namespace Hydrosphere.Water
 
                 AddDelta(outflow.Source, -amount);
                 AddDelta(outflow.Target, amount);
+
+                // Remember what flows in and how clean it is, to mix the quality below
+                float sourceQuality = _batchCells[outflow.Source].WaterQuality;
+                AddTo(_gained, outflow.Target, amount);
+                AddTo(_gainedQuality, outflow.Target, amount * sourceQuality);
             }
 
             // 4. Apply. Cells that only receive water (like the bottom of a waterfall) can be outside the batch.
@@ -191,7 +200,9 @@ namespace Hydrosphere.Water
             {
                 GridCell cell = GridManager.EnsureCell(entry.Key);
                 float previousAmount = cell.WaterAmount;
+                float mixedQuality = MixQuality(cell, entry.Key, previousAmount + entry.Value);
                 cell.SetWaterAmount(previousAmount + entry.Value);
+                cell.SetWaterQuality(mixedQuality);
 
                 bool isChanged = !Mathf.Approximately(previousAmount, cell.WaterAmount);
                 if (!cell.HasWater)
@@ -208,8 +219,25 @@ namespace Hydrosphere.Water
             return stillWet;
         }
 
-        private void AddDelta(Vector3Int position, float amount)
-            => _delta[position] = (_delta.TryGetValue(position, out float current) ? current : 0f) + amount;
+        private void AddDelta(Vector3Int position, float amount) => AddTo(_delta, position, amount);
+
+        private static void AddTo(Dictionary<Vector3Int, float> map, Vector3Int position, float amount)
+            => map[position] = (map.TryGetValue(position, out float current) ? current : 0f) + amount;
+
+        // Quality after this tick: the cell's own water that stayed, mixed with what flowed in, by amount.
+        // Water that flows out leaves with the cell's quality, so it doesn't change what stays.
+        private float MixQuality(GridCell cell, Vector3Int position, float newAmount)
+        {
+            if (!_gained.TryGetValue(position, out float gained) || gained <= 0f)
+                return cell.WaterQuality;
+
+            float kept = Mathf.Max(0f, newAmount - gained);
+            float total = kept + gained;
+            if (total <= 0f)
+                return cell.WaterQuality;
+
+            return (kept * cell.WaterQuality + _gainedQuality[position]) / total;
+        }
 
         // Water can flow between two cells this tick if the other one has water or is in the batch.
         private GridCell GetFlowCell(Vector3Int position)
@@ -332,9 +360,9 @@ namespace Hydrosphere.Water
             return accepted;
         }
 
-        // Water can be put here: inside the map and not where a structure stands. Ground is checked separately.
+        // Water can be put here: inside the map. Ground is checked separately.
         public bool CanTakeWater(Vector3Int position)
-            => GridManager.IsInsideMap(new Vector2Int(position.x, position.y)) && !GridManager.BlocksWater(position);
+            => GridManager.IsInsideMap(new Vector2Int(position.x, position.y));
 
         public bool GetWaterAmount(Vector3Int position, out float amount)
         {

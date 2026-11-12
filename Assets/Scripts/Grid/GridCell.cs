@@ -72,8 +72,7 @@ namespace Hydrosphere.GridSystem
             return removed;
         }
 
-        // Used by the flow, which moves amounts without mixing quality.
-        // Tiny leftovers snap to zero, and a dry cell starts clean again.
+        // Used by the flow. Tiny leftovers snap to zero, and a dry cell starts clean again.
         public void SetWaterAmount(float amount)
         {
             _waterAmount = Mathf.Max(0f, amount);
@@ -83,6 +82,13 @@ namespace Hydrosphere.GridSystem
                 _waterAmount = 0f;
                 _waterQuality = k_CleanWater;
             }
+        }
+
+        // Used by the flow after it mixes the water that came in. Ignored while the cell is dry.
+        public void SetWaterQuality(float quality)
+        {
+            if (HasWater)
+                _waterQuality = Mathf.Clamp01(quality);
         }
     }
 }

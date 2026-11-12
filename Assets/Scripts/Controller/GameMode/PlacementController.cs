@@ -267,7 +267,7 @@ namespace Hydrosphere.Controller
             Structure structure = instance.GetComponent<Structure>();
             structure.Initialize(CurrentOption.data, cell);
 
-            _gridManager.Place(cell, CurrentOption.data.Size, instance, !CurrentOption.data.CanPlaceOnWater);
+            _gridManager.Place(cell, CurrentOption.data.Size, instance);
         }
 
         // right-click a placed PlayerStructure destroy it and refunds part of its cost.

@@ -213,9 +213,6 @@ public class WaterGenerating : MonoBehaviour {
         // Water stays inside the map; past the edge there is no ground, so it would fall and spread forever
         if (!GridManager.Instance.IsInsideMap(new Vector2Int(cell.x, cell.y))) return false;
 
-        // Structures keep water out of the cell they stand in (except ones built for water, like WaterGate)
-        if (GridManager.Instance.BlocksWater(cell)) return false;
-
         // Water only spreads into empty space, not into cells that already hold water or ground
         if (GridManager.Instance.TryGetCell(cell, out GridCell gridCell) && !gridCell.IsEmpty)
             return false;

@@ -51,7 +51,7 @@ namespace Hydrosphere.Structures
         {
             structure.transform.position = _gridManager.GetStructurePlacementPosition(cell);
             structure.Initialize(data, cell);
-            _gridManager.Place(cell, data.Size, structure.gameObject, !data.CanPlaceOnWater);
+            _gridManager.Place(cell, data.Size, structure.gameObject);
         }
 
         private void PlaceFromEntries()
