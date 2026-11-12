@@ -1,13 +1,12 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
-using Hydrosphere.Controller;
 using Hydrosphere.Water;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Structures
 {
-    public class WaterGateStructure : PlayerStructure, IProducer, IConsumer, IFlowConnector
+    public class WaterGateStructure : PlayerStructure, IProducer, IConsumer, IFlowConnector, IPopupTarget
     {
         // This special structure is allowed to be place on water.
         private ProducerConsumerStructureData WaterGateData => (ProducerConsumerStructureData)_data;
@@ -30,14 +29,13 @@ namespace Hydrosphere.Structures
 
         private Vector3Int CellPosition => new Vector3Int(GridPosition.x, GridPosition.y, 0);
 
-        private Action<int> _onFlowStepChanged;
-        private PopupMenuGate<WaterGateStructure> _popupGate;
+        private readonly WaterGatePopupViewModel _popupViewModel = new WaterGatePopupViewModel();
         private bool _isPreview;
 
         private void Awake()
         {
-            _onFlowStepChanged = OnFlowStepChanged;
-            _popupGate = new PopupMenuGate<WaterGateStructure>(() => WaterGateMenuUIS.Instance, UpdateMenu, toggleOnRightClick: true);
+            _popupViewModel.SetStep = OnFlowStepChanged;
+            _popupViewModel.MaxStep = k_FlowSteps;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -74,37 +72,35 @@ namespace Hydrosphere.Structures
 
         private void OnDestroy()
         {
+            PopupManager.Release(this);
+
             // If this only on preview, return
             if (_isPreview) return;
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition);
-
-            _popupGate.Close();
         }
 
-        private void OnMouseEnter() => _popupGate.OnMouseEnter();
-        private void OnMouseExit()  => _popupGate.OnMouseExit();
+        public Vector3 AnchorWorldPosition => transform.position;
 
-        // right-clicked toggles the flow-control panel
-        private void OnMouseOver()
-            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
-
-        private void Update()
-            => _popupGate.Update(TilePickerController.IsInteractionBlocked);
-
-        private void UpdateMenu()
+        public void FillTooltip(TooltipViewModel tooltip)
         {
-            int step = Mathf.RoundToInt(_flowMultiplier * k_FlowSteps);
-            WaterGateMenuUIS.Instance.ShowMenu(
-                ScreenPosition(),
-                _data.StructureName,
-                $"Flow: {_flowMultiplier * 100f:0}%",
-                "",
-                step, 0, k_FlowSteps,
-                _onFlowStepChanged);
+            tooltip.Head = _data.StructureName;
+            tooltip.AddLine(FlowText());
         }
 
-        private Vector2 ScreenPosition()
-            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
+        public bool HasPopup => true;
+
+        public PopupViewModel GetPopup()
+        {
+            _popupViewModel.ClearText();
+            _popupViewModel.Head = _data.StructureName;
+            _popupViewModel.AddLine(FlowText());
+            _popupViewModel.Step = Mathf.RoundToInt(_flowMultiplier * k_FlowSteps);
+            return _popupViewModel;
+        }
+
+        public void OnPopupHidden() { }
+
+        private string FlowText() => $"Flow: {_flowMultiplier * 100f:0}%";
     }
 }

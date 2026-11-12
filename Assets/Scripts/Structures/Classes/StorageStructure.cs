@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using UnityEngine;
 
 namespace Hydrosphere.Structures
 {
-    public class StorageStructure : PlayerStructure
+    public class StorageStructure : PlayerStructure, IPopupTarget
     {
         private StorageStructureData StorageData => (StorageStructureData)_data;
 
@@ -15,8 +16,44 @@ namespace Hydrosphere.Structures
         public IReadOnlyList<ResourceAmount> RequiredResource => StorageData.RequiredResource;
         public int CapacityPerSlot => StorageData.CapacityPerSlot;
 
+        private static readonly ResourceType[] k_TooltipTypes = { ResourceType.Wood, ResourceType.Stone };
+
         private void OnEnable() => _all.Add(this);
-        private void OnDisable() => _all.Remove(this);
+
+        private void OnDisable()
+        {
+            _all.Remove(this);
+            PopupManager.Release(this);
+        }
+
+        private void OnDestroy()
+        {
+            PopupManager.Release(this);
+        }
+
+        public override void Initialize(StructureData structureData, Vector2Int gridPosition)
+        {
+            base.Initialize(structureData, gridPosition);
+            FitCollider();
+        }
+
+        public Vector3 AnchorWorldPosition => transform.position;
+
+        public void FillTooltip(TooltipViewModel tooltip)
+        {
+            tooltip.Head = _data.StructureName;
+
+            for (int i = 0; i < k_TooltipTypes.Length; i++)
+            {
+                ResourceType type = k_TooltipTypes[i];
+                int stored = ResourceInventory.Instance != null ? ResourceInventory.Instance.Get(type) : 0;
+                tooltip.AddLine($"{type}: {stored}/{GetTotalCapacity(type)}");
+            }
+        }
+
+        public bool HasPopup => false;
+        public PopupViewModel GetPopup() => null;
+        public void OnPopupHidden() { }
 
         // sum CapacityPerSlot from every placed storage structure
         public static int GetTotalCapacity(ResourceType type)

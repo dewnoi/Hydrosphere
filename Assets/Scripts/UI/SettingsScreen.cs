@@ -11,7 +11,7 @@ namespace Hydrosphere.UI
 
         protected override void Bind()
         {
-            _backButton = RequireElement<Button>(k_BackButtonName);
+            _backButton = Require<Button>(k_BackButtonName);
 
             if (_backButton != null) _backButton.clicked += OnBackClicked;
         }

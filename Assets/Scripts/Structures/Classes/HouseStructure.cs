@@ -2,15 +2,15 @@ using Hydrosphere.Calendar;
 using Hydrosphere.Controller;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Labor;
+using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hydrosphere.Structures
 {
-    public class HouseStructure : PlayerStructure, IProducer
+    public class HouseStructure : PlayerStructure, IProducer, IPopupTarget
     {
         private BuildableStructureData BuildData => (BuildableStructureData)_data;
         private ProducerStructureData ProducerData => (ProducerStructureData)_data;
@@ -52,7 +52,7 @@ namespace Hydrosphere.Structures
                 TimeManager.Instance.OnDayChanged -= ConsumeDailyWater;
             _subscribedToTime = false;
 
-            _popupGate?.Close();
+            PopupManager.Release(this);
         }
 
         private void TrySubscribeToTime()
@@ -186,64 +186,70 @@ namespace Hydrosphere.Structures
             cursor.SetVisible(true);
         }
 
-        private Action _onPickInputClicked;
-        private Action _onPickOutputClicked;
-        private PopupMenuGate<HouseStructure> _popupGate;
+        private readonly WaterPortPopupViewModel _popupModel = new WaterPortPopupViewModel();
 
         private void Awake()
         {
-            _onPickInputClicked = OnPickInput;
-            _onPickOutputClicked = OnPickOutput;
-            _popupGate = new PopupMenuGate<HouseStructure>(() => HouseMenuUIS.Instance, UpdateMenu, UpdateTooltip, HideWaterCursors, true);
+            _popupModel.PickInput = OnPickInput;
+            _popupModel.PickOutput = OnPickOutput;
         }
 
         private void OnPickInput()
         {
-            _popupGate.Close();
             TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetInputCell(cell),
                 isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.OutputCell);
         }
 
         private void OnPickOutput()
         {
-            _popupGate.Close();
             TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetOutputCell(cell),
                 isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.InputCell);
         }
 
-        private void OnMouseEnter() => _popupGate.OnMouseEnter();
-        private void OnMouseExit()  => _popupGate.OnMouseExit();
-
-        private void OnMouseOver()
-            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
-
         private void Update()
         {
             TrySubscribeToTime();
-            _popupGate.Update(TilePickerController.IsInteractionBlocked);
         }
 
-        private void UpdateTooltip()
+        public Vector3 AnchorWorldPosition => transform.position;
+
+        public void FillTooltip(TooltipViewModel tooltip)
         {
             (string line1, bool isHouseEmpty, float avgHappiness) = BuildDisplayInfo();
 
-            HouseMenuUIS.Instance.ShowTooltip(
-                ScreenPosition(), _data.StructureName, line1, $"Water require: {_waterConsumePerOccupantPerDay * OccupantCount} m3",
-                avgHappiness, 0f, 1f, isHouseEmpty);
+            tooltip.Head = _data.StructureName;
+            tooltip.AddLine(line1);
+            if (!isHouseEmpty) tooltip.AddLine(HappinessText(avgHappiness));
+            tooltip.AddMinorLine(WaterRequireText());
 
-            _shouldDraw = true;
-            UpdateWaterCursors();
+            ShowWaterCursors();
         }
 
-        private void UpdateMenu()
+        public bool HasPopup => true;
+
+        public PopupViewModel GetPopup()
         {
             (string line1, bool isHouseEmpty, float avgHappiness) = BuildDisplayInfo();
 
-            HouseMenuUIS.Instance.ShowMenu(
-                ScreenPosition(), _data.StructureName, line1, $"Water require: {_waterConsumePerOccupantPerDay * OccupantCount} m3",
-                avgHappiness, 0f, 1f, isHouseEmpty,
-                _onPickInputClicked, _onPickOutputClicked);
+            _popupModel.ClearText();
+            _popupModel.Head = _data.StructureName;
+            _popupModel.AddLine(line1);
+            _popupModel.AddMinorLine(WaterRequireText());
+            _popupModel.HasProgress = !isHouseEmpty;
+            _popupModel.Progress = avgHappiness;
+            _popupModel.ProgressTitle = HappinessText(avgHappiness);
 
+            ShowWaterCursors();
+            return _popupModel;
+        }
+
+        public void OnPopupHidden() => HideWaterCursors();
+
+        private string WaterRequireText() => $"Water require: {_waterConsumePerOccupantPerDay * OccupantCount} m3";
+        private static string HappinessText(float happiness) => $"Happiness {Mathf.RoundToInt(happiness * 100f)}%";
+
+        private void ShowWaterCursors()
+        {
             _shouldDraw = true;
             UpdateWaterCursors();
         }
@@ -278,9 +284,6 @@ namespace Hydrosphere.Structures
 
             return names;
         }
-
-        private Vector2 ScreenPosition()
-            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // pull homeless labor from the pool, try with same species first.
         public void TryFillOccupant()
@@ -329,7 +332,7 @@ namespace Hydrosphere.Structures
             foreach (LaborUnit unit in _occupants.ToArray())
                 RemoveOccupant(unit);
 
-            _popupGate.Close();
+            PopupManager.Release(this);
         }
     }
 }

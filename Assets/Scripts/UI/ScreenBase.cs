@@ -45,26 +45,8 @@ namespace Hydrosphere.UI
         protected virtual void OnShow() { }
         protected virtual void OnHide() { }
 
-        // Since Q< > doesnt log back or report when it query nothing (after renamed visualelement in UXML for example)
-        protected T RequireElement<T>(string name, VisualElement parent = null) where T : VisualElement
-        {
-            VisualElement searchRoot = parent ?? Root;
-
-            if (searchRoot == null)
-            {
-                Debug.LogError($"[{GetType().Name}] rootVisualElement is null");
-                return null;
-            }
-
-            T element = searchRoot.Q<T>(name);
-            if (element == null)
-            {
-                Debug.LogError($"[{GetType().Name}] Missing UI element '{name}' of type {typeof(T).Name}");
-                return null;
-            }
-
-            return element;
-        }
+        protected T Require<T>(string name, VisualElement parent = null) where T : VisualElement
+            => UIQuery.Require<T>(parent ?? Root, name, GetType().Name);
 
         private void SetVisible(bool isVisible)
         {

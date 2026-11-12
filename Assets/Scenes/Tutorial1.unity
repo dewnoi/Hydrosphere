@@ -255,6 +255,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 142717173727181418, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 489733775762781051, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1287101605952519965, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.73375
@@ -295,12 +303,84 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2918182207794615684, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4543288185299849917, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Name
+      value: WaterPortPopUp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4543288185299849917, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5386987009638697771, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Name
+      value: GatherPopUp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5386987009638697771, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5505956106995137523, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Name
+      value: WaterGatePopUp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5505956106995137523, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5997872511215842339, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513580522002691334, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6866267987374233152, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
       propertyPath: m_Name
       value: UI PopUpWindow
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    - target: {fileID: 6866267987374233152, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7181287990141869726, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: sourceAsset
+      value: 
+      objectReference: {fileID: 9197481963319205126, guid: 3a68aeae68f36de47ab81e32fff02f9c, type: 3}
+    - target: {fileID: 7181287990141869726, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7892934893408170454, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: sourceAsset
+      value: 
+      objectReference: {fileID: 9197481963319205126, guid: 7d47a91d97cab7b4bb02dc656f98cfa2, type: 3}
+    - target: {fileID: 7892934893408170454, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8411504006256358497, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915936398494759269, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: sourceAsset
+      value: 
+      objectReference: {fileID: 9197481963319205126, guid: ceb5d059017666d4b9c4bd28f0ec0997, type: 3}
+    - target: {fileID: 8915936398494759269, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8411504006256358497, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+    - {fileID: 142717173727181418, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+    - {fileID: 6513580522002691334, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+    m_RemovedGameObjects:
+    - {fileID: 489733775762781051, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
@@ -355,6 +435,10 @@ PrefabInstance:
     - target: {fileID: 3503767413203707570, guid: 2a1c8ee05d0b7a243a17c205525f791d, type: 3}
       propertyPath: m_Name
       value: SP_Camp
+      objectReference: {fileID: 0}
+    - target: {fileID: 3503767413203707570, guid: 2a1c8ee05d0b7a243a17c205525f791d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

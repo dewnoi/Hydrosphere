@@ -1,0 +1,12 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Popup" class="hs-floating">
+        <ui:Label name="Head" picking-mode="Ignore" class="hs-info-head"/>
+        <!-- PopupView fills this with one Label per line. -->
+        <ui:VisualElement name="Lines" picking-mode="Ignore" class="hs-info-lines"/>
+        <ui:ProgressBar name="Progress" picking-mode="Ignore" class="hs-popup-progress"/>
+        <ui:VisualElement name="Buttons" picking-mode="Ignore" class="hs-popup-button-row">
+            <ui:Button name="InputButton" text="Set In" class="hs-button"/>
+            <ui:Button name="OutputButton" text="Set Out" class="hs-button"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Tooltip" picking-mode="Ignore" class="hs-floating hs-tooltip">
+        <ui:Label name="Head" picking-mode="Ignore" class="hs-info-head"/>
+        <!-- TextBlockView fills this with one Label per line. -->
+        <ui:VisualElement name="Lines" picking-mode="Ignore" class="hs-info-lines"/>
+    </ui:VisualElement>
+</ui:UXML>
