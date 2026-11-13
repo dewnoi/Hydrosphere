@@ -10,7 +10,7 @@ namespace Hydrosphere.Utility
     {
         public const string Default = "Default";
         public const string WaterLayer = "Water Layer";
-        public const string GridLayer = "Grid Layer";
+        public const string GameSpriteLayer = "Game Graphic Layer";
         public const string StructureLayer = "Structure Layer";
         public const string PreviewObjectLayer = "Preview Object Layer";
         public const string LaborLayer = "Labor Layer";
@@ -20,7 +20,7 @@ namespace Hydrosphere.Utility
         // Pre-cached IDs for efficient renderer assignment without string lookups
         public static readonly int DefaultId = SortingLayer.NameToID(Default);
         public static readonly int WaterLayerId = SortingLayer.NameToID(WaterLayer);
-        public static readonly int GridLayerId = SortingLayer.NameToID(GridLayer);
+        public static readonly int GameSpriteId = SortingLayer.NameToID(GameSpriteLayer);
         public static readonly int StructureLayerId = SortingLayer.NameToID(StructureLayer);
         public static readonly int PreviewObjectLayerId = SortingLayer.NameToID(PreviewObjectLayer);
         public static readonly int LaborLayerId = SortingLayer.NameToID(LaborLayer);

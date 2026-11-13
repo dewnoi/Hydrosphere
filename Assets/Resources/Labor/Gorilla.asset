@@ -15,7 +15,8 @@ MonoBehaviour:
   _species: 6
   _displayName: Gorilla
   _bodyColor: {r: 0.35, g: 0.35, b: 0.4, a: 1}
-  _sprite: {fileID: -4589246329914201413, guid: a159c1c13edf9274fa6a975359340ac8, type: 3}
+  _sprite: {fileID: 21300000, guid: 443d7ac208bb3dd0e882f9a3de514ed5, type: 3}
+  _sortingLayer: Labor Layer
   _stats:
   - _job: 1
     _value: 2

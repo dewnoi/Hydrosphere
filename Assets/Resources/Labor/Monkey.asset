@@ -15,7 +15,7 @@ MonoBehaviour:
   _species: 4
   _displayName: Monkey
   _bodyColor: {r: 0.85, g: 0.55, b: 0.3, a: 1}
-  _sprite: {fileID: 21300000, guid: 0c4053c657fca4a47a7de445f95dd488, type: 3}
+  _sprite: {fileID: 21300000, guid: 443d7ac208bb3dd0e882f9a3de514ed5, type: 3}
   _sortingLayer: Labor Layer
   _stats:
   - _job: 1

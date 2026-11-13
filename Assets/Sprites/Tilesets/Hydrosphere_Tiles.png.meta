@@ -125,7 +125,7 @@ TextureImporter:
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
     resizeAlgorithm: 0
-    textureFormat: -1
+    textureFormat: 4
     textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
@@ -154,10 +154,10 @@ TextureImporter:
       name: Grass
       rect:
         serializedVersion: 2
-        x: 38
-        y: 1012
-        width: 34
-        height: 34
+        x: 39
+        y: 1013
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -176,10 +176,10 @@ TextureImporter:
       name: Grass_2
       rect:
         serializedVersion: 2
-        x: 85
-        y: 1011
-        width: 34
-        height: 34
+        x: 86
+        y: 1012
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -198,10 +198,10 @@ TextureImporter:
       name: Grass_3
       rect:
         serializedVersion: 2
-        x: 131
-        y: 1009
-        width: 34
-        height: 34
+        x: 132
+        y: 1010
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -220,10 +220,10 @@ TextureImporter:
       name: Dirt_1
       rect:
         serializedVersion: 2
-        x: 178
-        y: 1007
-        width: 34
-        height: 34
+        x: 179
+        y: 1008
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -242,10 +242,10 @@ TextureImporter:
       name: Dirt_2
       rect:
         serializedVersion: 2
-        x: 230
-        y: 1004
-        width: 34
-        height: 34
+        x: 231
+        y: 1005
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -264,10 +264,10 @@ TextureImporter:
       name: Dirt_3
       rect:
         serializedVersion: 2
-        x: 272
-        y: 1005
-        width: 34
-        height: 34
+        x: 273
+        y: 1006
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -286,10 +286,10 @@ TextureImporter:
       name: Sand_1
       rect:
         serializedVersion: 2
-        x: 34
-        y: 928
-        width: 34
-        height: 34
+        x: 35
+        y: 929
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -308,10 +308,10 @@ TextureImporter:
       name: Sand_2
       rect:
         serializedVersion: 2
-        x: 88
-        y: 928
-        width: 34
-        height: 34
+        x: 89
+        y: 929
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -330,10 +330,10 @@ TextureImporter:
       name: Sand_3
       rect:
         serializedVersion: 2
-        x: 142
-        y: 925
-        width: 34
-        height: 34
+        x: 143
+        y: 926
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -352,10 +352,10 @@ TextureImporter:
       name: Concrete
       rect:
         serializedVersion: 2
-        x: 199
-        y: 926
-        width: 34
-        height: 34
+        x: 200
+        y: 927
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -374,10 +374,10 @@ TextureImporter:
       name: Concrete_2
       rect:
         serializedVersion: 2
-        x: 244
-        y: 927
-        width: 34
-        height: 34
+        x: 245
+        y: 928
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -396,10 +396,10 @@ TextureImporter:
       name: Concrete_3
       rect:
         serializedVersion: 2
-        x: 299
-        y: 927
-        width: 34
-        height: 34
+        x: 300
+        y: 928
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -418,10 +418,10 @@ TextureImporter:
       name: Water_5
       rect:
         serializedVersion: 2
-        x: 30
-        y: 850
-        width: 34
-        height: 34
+        x: 31
+        y: 851
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -441,9 +441,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 82
-        y: 846
-        width: 34
-        height: 34
+        y: 848
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -462,10 +462,10 @@ TextureImporter:
       name: Water_3
       rect:
         serializedVersion: 2
-        x: 129
-        y: 847
-        width: 34
-        height: 34
+        x: 130
+        y: 848
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -484,10 +484,10 @@ TextureImporter:
       name: Water_2
       rect:
         serializedVersion: 2
-        x: 174
-        y: 847
-        width: 34
-        height: 34
+        x: 175
+        y: 848
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -506,10 +506,10 @@ TextureImporter:
       name: Water_1
       rect:
         serializedVersion: 2
-        x: 228
+        x: 229
         y: 845
-        width: 34
-        height: 34
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -528,10 +528,10 @@ TextureImporter:
       name: Water_over
       rect:
         serializedVersion: 2
-        x: 276
+        x: 277
         y: 844
-        width: 34
-        height: 34
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

@@ -423,7 +423,8 @@ namespace Hydrosphere.Labor
             }
 
             _lastCellY = cellY;
-            _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
+            _spriteRenderer.sortingOrder = 0; 
+            //_spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
         }
 
         // Finds the column under the labor the first time. After that, keeps the labor on top of that

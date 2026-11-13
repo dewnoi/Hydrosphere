@@ -35,7 +35,7 @@ namespace Hydrosphere.Labor
         // Remove when have sprite
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private Sprite _sprite = null;
-        [SerializeField] private String _sortingLayer = SortingLayers.LaborLayer;
+        [SerializeField] private String _sortingLayer = SortingLayers.GameSpriteLayer;
 
         [Header("Stats")]
         [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
