@@ -16,6 +16,8 @@ namespace Hydrosphere.GridSystem
         private TerrainType _terrain = TerrainType.Empty;
         private float _waterAmount;                     // Surface water, 0 = dry, 1 = full block (can go a bit over while flowing)
         private float _waterQuality = k_CleanWater;     // 1 = clean, 0 = dirty
+        private float _moisture;                        // Water inside the ground block, same unit as WaterAmount
+        private float _quality = 1f;                    // Quality of that moisture, 1 = clean, 0 = dirty
 
         // Cell without ground, for water to fill.
         public GridCell(Vector3Int position) { _position = position; }
@@ -25,7 +27,7 @@ namespace Hydrosphere.GridSystem
         {
             SetTerrain(terrain);
         }
-
+        
         public Vector3Int Position => _position;
         public TerrainType Terrain => _terrain;
         public bool HasTerrain => _terrain != TerrainType.Empty;
@@ -33,6 +35,9 @@ namespace Hydrosphere.GridSystem
         public float WaterAmount => _waterAmount;
         public float WaterQuality => _waterQuality;
         public bool HasWater => _waterAmount > 0f;
+
+        public float Moisture => _moisture;
+        public float Quality => _quality;
 
         // Surface water only sits in cells without ground.
         public bool CanHoldWater => !HasTerrain;
@@ -89,6 +94,28 @@ namespace Hydrosphere.GridSystem
         {
             if (HasWater)
                 _waterQuality = Mathf.Clamp01(quality);
+        }
+
+        // Returns how much was really added.
+        public float AddMoisture(float amount, float quality, float capacity)
+        {
+            if (amount <= 0f || !HasTerrain || _moisture >= capacity) return 0f;
+
+            float added = Mathf.Min(amount, capacity - _moisture);
+            
+            _quality = (_moisture * _quality + added * Mathf.Clamp01(quality)) / (_moisture + added);
+            _moisture += added;
+            return added;
+        }
+
+        // Returns how much was really taken.
+        public float ReduceMoisture(float amount)
+        {
+            if (amount <= 0f || _moisture <= 0f) return 0f;
+
+            float taken = Mathf.Min(amount, _moisture);
+            _moisture -= taken;
+            return taken;
         }
     }
 }

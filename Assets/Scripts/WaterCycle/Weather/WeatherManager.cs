@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Water;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Infiltration;
+using Hydrosphere.Utility;
 using Hydrosphere.Calendar;
 
 namespace Hydrosphere.Weather
 {
     /* Track a MAP-WIDE of how much water is in the air (AirMoisture), and move water out of every WaterCell over time to store it.
-     * But Event such as Rain will be seperate feature which consume AirMoisture to trigger.
+     * But Event such as Rain will be separate feature which consume AirMoisture to trigger.
      *
      *
      * Reference
@@ -16,8 +18,8 @@ namespace Hydrosphere.Weather
      *
      * - E is Evaporation rate.
      *
-     * - k is Mass-transfer coefficient, which normally should be calculated using windspeed, but since we havent create dynamic one yet
-     *   so i keep it simple by _massTransferCoefficient = 0.02f
+     * - k is Mass-transfer coefficient, which normally should be calculated using windspeed, but since we haven't create dynamic one yet
+     *   so i keep it simple by _massTransferCoefficient = 0.002f
      *
      * - e_s is Saturation vapor pressure, we use Magnus/Tetens reference method via CalculateSaturationVaporPressure,
      *   to turn a temperature into e_s.
@@ -33,7 +35,7 @@ namespace Hydrosphere.Weather
      *   (RH), then apply the standard RH-to-vapor-pressure relationship, e_a = RH * e_s.
      *   comparing a liquid volume ratio to a pressure ratio which reproduces the one behavior : as AirMoisture
      *   climbs toward MaxAirCapacity, e_a climbs toward e_s, (e_s - e_a) shrinks, and
-     *   evaporation slows down in real Hydrology think it like simpliflying thing.
+     *   evaporation slows down in real Hydrology think it like simplifying thing.
      *
      *   I guess Dalton does not care how e_a was produced.
      *
@@ -58,6 +60,9 @@ namespace Hydrosphere.Weather
                  "tune it during until evaporation feels right.")]
         [SerializeField] private float _massTransferCoefficient = 0.002f;
 
+        [Tooltip("How fast bare ground dries compared with open water at the same weather. 1 = same, 0 = off.")]
+        [Min(0f)] [SerializeField] private float _groundEvaporationFactor = 1f;
+
         // Used when the map area cannot be read
         private const float k_FallbackMapAreaSquareMeters = 8100f;
 
@@ -70,13 +75,17 @@ namespace Hydrosphere.Weather
         private const float k_ReferencePrecipitableWaterMeters = 0.05f;
         private const float k_ReferenceTemperatureCelsius = 25f;
 
-        // How much water (m^3) is currently suspended in the air, map-wide. initialy 0.
+        // How much water (m^3) is currently suspended in the air, map-wide. initially 0.
         private float _airMoisture = 0f;
 
         // Set in Start, so OnEnable only subscribes after every Awake has run
         private bool _hasStarted = false;
 
         private readonly HashSet<Vector2Int> _surfaceColumns = new HashSet<Vector2Int>();
+
+        // Reused every tick by ground evaporation.
+        private readonly List<GridCell> _groundCells = new List<GridCell>();
+        private readonly List<float> _groundAmounts = new List<float>();
 
         public float AirMoisture => _airMoisture;
 
@@ -120,6 +129,9 @@ namespace Hydrosphere.Weather
         // depth (m) evaporated on the most recent tick. for observation.
         public float LastEvaporationDepthMeters { get; private set; }
 
+        // Soil moisture that left the ground on the most recent tick for debug.
+        public float LastGroundEvaporated { get; private set; }
+
         private void Awake()
         {
             // Removes the duplicate component
@@ -143,12 +155,14 @@ namespace Hydrosphere.Weather
             if (_hasStarted)
             {
                 SubscribeToTime();
+                SubscribeToInfiltration();
             }
         }
 
         private void OnDisable()
         {
             UnsubscribeFromTime();
+            UnsubscribeFromInfiltration();
         }
 
         // First attempt subscribe time manager
@@ -168,6 +182,7 @@ namespace Hydrosphere.Weather
 
             _hasStarted = true;
             SubscribeToTime();
+            SubscribeToInfiltration();
         }
 
         // Subscribe time manager method
@@ -187,6 +202,29 @@ namespace Hydrosphere.Weather
         {
             if (TimeManager.Instance != null)
                 TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
+        }
+
+        // Moisture that leaves the ground when a block is dug comes back here as vapour.
+        private void SubscribeToInfiltration()
+        {
+            if (InfiltrationManager.Instance == null) return;
+
+            InfiltrationManager.Instance.MoistureReleased -= AddAirMoisture;
+            InfiltrationManager.Instance.MoistureReleased += AddAirMoisture;
+        }
+
+        private void UnsubscribeFromInfiltration()
+        {
+            if (InfiltrationManager.Instance != null)
+                InfiltrationManager.Instance.MoistureReleased -= AddAirMoisture;
+        }
+
+
+        // Water that comes back to the air.
+        // Noted: this AddAirMoisture() can add air moisture over max air capacity
+        public void AddAirMoisture(float volume)
+        {
+            if (volume > 0f) _airMoisture += volume;
         }
 
         // Reduce AirMoisture to be rain
@@ -245,10 +283,11 @@ namespace Hydrosphere.Weather
 
             float evaporationDepthMeters = CalculateEvaporationDepthThisTick();
             LastEvaporationDepthMeters = evaporationDepthMeters;
+            LastGroundEvaporated = 0f;
 
             if (evaporationDepthMeters <= 0f) return;
 
-            EvaporateFromAllWaterCells(evaporationDepthMeters);
+            EvaporateFromSurfaces(evaporationDepthMeters);
         }
 
         // Dalton's Law E = k * (e_s - e_a)
@@ -274,14 +313,14 @@ namespace Hydrosphere.Weather
             return 0.6108f * Mathf.Exp((17.27f * temperatureCelsius) / (temperatureCelsius + 237.3f));
         }
 
-        /* Our own simpliflied way to find e_a, creates the feedback loop where evaporation slows as the air saturates.
-         */
+        // Our own simplified way to find e_a, creates the feedback loop where evaporation slows as the air saturates.
         private float CalculateActualVaporPressure(float saturationVaporPressure)
         {
             return RelativeHumidity * saturationVaporPressure;
         }
 
-        private void EvaporateFromAllWaterCells(float evaporationDepthMeters)
+        // Every water cell and every bare ground block gives water to the air.
+        private void EvaporateFromSurfaces(float evaporationDepthMeters)
         {
             /* Moisture in air is already full, return
              * since if not we end up need to convert the excessive moisture into water and put in back anyway.
@@ -290,7 +329,7 @@ namespace Hydrosphere.Weather
             float airMoistureHeadroom = MaxAirCapacity - _airMoisture;
             if (airMoistureHeadroom <= 0f) return;
 
-            // Copy data from dictionary first, since C# doesnot allow to edit dic while enumeration.
+            // Copy data from dictionary first, since C# does not allow to edit dic while enumeration.
             List<Vector3Int> positions = new List<Vector3Int>();
             foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
                 positions.Add(cell.Position);
@@ -312,11 +351,15 @@ namespace Hydrosphere.Weather
                 if (amountLost <= 0f) continue;
 
                 amountLostByCell[position] = amountLost;
-                uncappedTotalVolume += amountLost * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
+                uncappedTotalVolume += amountLost * WaterManager.TileVolumeCubicMeters;
             }
 
-            // 2 : If total will over AirMoisture, we have to scale everyone down together.
-            float scale = uncappedTotalVolume > airMoistureHeadroom ? airMoistureHeadroom / uncappedTotalVolume : 1f;
+            // Amounts are only planned.
+            float groundVolume = PlanGroundEvaporation(amountLostPerFullCell);
+            float allVolume = uncappedTotalVolume + groundVolume;
+
+            // Scale down in case it reaches max air capacity cap.
+            float scale = allVolume > airMoistureHeadroom ? airMoistureHeadroom / allVolume : 1f;
 
             float totalVolumeEvaporated = 0f;
 
@@ -324,10 +367,53 @@ namespace Hydrosphere.Weather
             {
                 float scaledAmountLost = entry.Value * scale;
                 float removedAmount = WaterManager.Instance.ConsumeWater(entry.Key, scaledAmountLost);
-                totalVolumeEvaporated += removedAmount * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
+                totalVolumeEvaporated += removedAmount * WaterManager.TileVolumeCubicMeters;
             }
 
-            _airMoisture += totalVolumeEvaporated;
+            // Soil loss moisture here.
+            float groundRemoved = 0f;
+            for (int i = 0; i < _groundCells.Count; i++)
+                groundRemoved += _groundCells[i].ReduceMoisture(_groundAmounts[i] * scale);
+
+            LastGroundEvaporated = groundRemoved;
+            _airMoisture += totalVolumeEvaporated + groundRemoved * WaterManager.TileVolumeCubicMeters;
+        }
+
+        // Plan for soil
+        private float PlanGroundEvaporation(float potentialTiles)
+        {
+            _groundCells.Clear();
+            _groundAmounts.Clear();
+
+            InfiltrationManager infiltration = InfiltrationManager.Instance;
+            if (infiltration == null || infiltration.Properties == null || GridManager.Instance == null) return 0f;
+            if (_groundEvaporationFactor <= 0f) return 0f;
+
+            potentialTiles *= _groundEvaporationFactor;
+
+            float totalVolume = 0f;
+            foreach (GridCell cell in GridManager.Instance.GetAllCells())
+            {
+                if (!cell.HasTerrain || cell.Moisture <= 0f || !IsGroundExposed(cell.Position)) continue;
+                if (!infiltration.Properties.TryGetEntry(cell.Terrain, out TileEntry entry) || entry.Capacity <= 0f) continue;
+
+                float amount = Mathf.Min(cell.Moisture, potentialTiles * (cell.Moisture / entry.Capacity));
+                if (amount <= 0f) continue;
+
+                _groundCells.Add(cell);
+                _groundAmounts.Add(amount);
+                totalVolume += amount * WaterManager.TileVolumeCubicMeters;
+            }
+
+            return totalVolume;
+        }
+
+        // Check if nothing above tiles.
+        private static bool IsGroundExposed(Vector3Int position)
+        {
+            GridManager grid = GridManager.Instance;
+            if (grid.TryGetCell(position + TileDirection.UpDirection, out GridCell above) && !above.IsEmpty) return false;
+            return !grid.IsCellOccupied(position);
         }
 
         /* Noted:
@@ -349,7 +435,7 @@ namespace Hydrosphere.Weather
             foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
             {
                 float accepted = WaterManager.Instance.SupplyWater(cell.Position, amountGained);
-                acceptedVolume += accepted * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
+                acceptedVolume += accepted * WaterManager.TileVolumeCubicMeters;
             }
 
             return acceptedVolume;
@@ -364,7 +450,7 @@ namespace Hydrosphere.Weather
 
             float total = 0f;
             foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
-                total += cell.WaterAmount * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters;
+                total += cell.WaterAmount * WaterManager.TileVolumeCubicMeters;
 
             return total;
         }
