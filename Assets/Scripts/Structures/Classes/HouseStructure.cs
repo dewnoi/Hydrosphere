@@ -90,19 +90,21 @@ namespace Hydrosphere.Structures
         private void ConsumeDailyWater()
         {
             if (_isPreview) return;
-            if (OccupantCount == 0 || _waterPort.InputCell == null)
+            if (OccupantCount == 0)
             {
-                Debug.Log($"[House] : Do not consume [OccupantCount : {OccupantCount}], [InputCell : {_waterPort.InputCell}]");
+                Debug.Log("[House] : Do not consume, house is empty");
                 return;
             }
 
             float totalWaterNeeded = _waterConsumePerOccupantPerDay * OccupantCount;
             float demand = _useAsActualAmount? totalWaterNeeded : totalWaterNeeded / (WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters);
 
+            // if no input cell, Consume returns 0.
             float actual = _waterPort.Consume(demand);
             if (_waterPort.OutputCell != null) _waterPort.Return(actual, _returnedWaterQuality);
 
-            float satisfactionRatio = Mathf.Clamp01(actual / demand);
+            // demand 0 means nothing is needed, so fully satisfied instead of 0/0.
+            float satisfactionRatio = demand > 0f ? Mathf.Clamp01(actual / demand) : 1f;
             float happinessProduce = ComputeHappinessProduce(satisfactionRatio);
             ApplyHappinessToOccupants(happinessProduce);
 
