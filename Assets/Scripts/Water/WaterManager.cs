@@ -22,7 +22,6 @@ namespace Hydrosphere.Water
 
         public WaterGenerating WaterGenerator => _waterGenerator;
         private static TileManager TileManager => TileManager.Instance;
-        public bool IsWaterFlow = false;
 
         // Positions of every cell with water, so AllWaterCells doesn't have to walk the whole grid.
         // Built from the grid the first time it is needed, then kept up to date by UpdateCellWater.
@@ -339,7 +338,7 @@ namespace Hydrosphere.Water
         // This one can fill a dry cell (not ground) and blends in the water quality.
         public float ReturnWater(Vector3Int position, float amountGained, float quality = 1f)
         {
-            if (!CanTakeWater(position))
+            if (!IsInsideMap(position))
                 return 0f;
 
             GridCell cell = GridManager.EnsureCell(position);
@@ -361,8 +360,8 @@ namespace Hydrosphere.Water
             return accepted;
         }
 
-        // Water can be put here: inside the map. Ground is checked separately.
-        public bool CanTakeWater(Vector3Int position)
+        // Water stays inside the map.
+        public bool IsInsideMap(Vector3Int position)
             => GridManager.IsInsideMap(new Vector2Int(position.x, position.y));
 
         public bool GetWaterAmount(Vector3Int position, out float amount)

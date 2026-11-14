@@ -62,16 +62,6 @@ namespace Hydrosphere.Labor
         // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
         private const float k_ProficiencyBaseline = 2f;
 
-        public int GetCellY(Vector2 position)
-        {
-            if (_grid == null)
-            {
-                return 0;
-            }
-
-            return _grid.WorldToCell(position).y;
-        }
-
         // Searches the whole labor pool for the best fit for this job.
         public LaborUnit FindBestWorker(JobType job)
         {
@@ -224,17 +214,45 @@ namespace Hydrosphere.Labor
                 return true;
             }
 
-            return IsCellWalkable(_grid.WorldToCell(position));
+            return _grid.TryGetStandingCell(position, out Vector2Int cell) && IsCellWalkable(cell);
         }
 
-        // Center of the nearest walkable cell around position, searching outward one ring at a time
-        // until the rings cover the whole map. False when the whole map is under water.
-        public bool TryFindNearestDryPosition(Vector2 position, out Vector2 dryPosition)
+        // A labor's position is only a point on screen, and the same point can be the top of a tall column
+        // or the ground behind it. So each labor keeps the column it stands on, and uses the methods below
+        // to find it once and then follow it from step to step.
+
+        // The column a labor at position stands on, and where it should stand.
+        // A position over the side of a column is moved onto the top of that column. False without a grid.
+        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector2 standPosition)
         {
-            dryPosition = position;
+            cell = default;
+            standPosition = position;
             if (_grid == null) return false;
 
-            Vector2Int start = _grid.WorldToCell(position);
+            if (_grid.TryGetStandingCell(position, out cell)) return true;
+
+            cell = _grid.WorldToCell(position);
+            standPosition = _grid.CellToWorld(cell);
+            return true;
+        }
+
+        // The column under position for a labor walking on ground of the given height.
+        public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCell(position, groundHeight);
+
+        public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
+
+        public Vector2 GetCellCenter(Vector2Int cell) => _grid.CellToWorld(cell);
+
+        // A labor can step into a walkable cell on the same level. It doesn't climb up or drop down a ledge.
+        public bool CanStepInto(Vector2Int cell, int groundHeight)
+            => IsCellWalkable(cell) && _grid.GetGroundHeight(cell) == groundHeight;
+
+        // The nearest walkable cell around start, searching outward one ring at a time
+        // until the rings cover the whole map. False when the whole map is under water.
+        public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
+        {
+            dryCell = start;
+            if (_grid == null) return false;
 
             // Far enough to reach every corner of the map from anywhere on it
             int maxRadius = Mathf.Max(_grid.MapArea.width, _grid.MapArea.height);
@@ -251,21 +269,13 @@ namespace Hydrosphere.Labor
                         var cell = new Vector2Int(start.x + dx, start.y + dy);
                         if (!IsCellWalkable(cell)) continue;
 
-                        dryPosition = _grid.CellToWorld(cell);
+                        dryCell = cell;
                         return true;
                     }
                 }
             }
 
             return false;
-        }
-
-        // True if water sits on top of the ground in the column under position.
-        public bool IsInWater(Vector2 position)
-        {
-            if (_grid == null) return false;
-
-            return _grid.GetColumnHeights(_grid.WorldToCell(position)).IsFlooded;
         }
 
         public bool IsCellWalkable(Vector2Int cell)
@@ -275,7 +285,8 @@ namespace Hydrosphere.Labor
                 return true;
             }
 
-            return _grid.HasTerrain(new Vector3Int(cell.x, cell.y, 0)) && _grid.CanPlace(cell, new Vector2Int(1, 1), false);
+            // Inside the map, on ground, not under water and no structure on it
+            return _grid.CanPlace(cell, Vector2Int.one, false);
         }
 
         private void Awake()

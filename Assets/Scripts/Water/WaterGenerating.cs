@@ -75,7 +75,6 @@ public class WaterGenerating : MonoBehaviour {
     {
         if (_isSpreading || _frontier.Count == 0) return;
 
-        WaterManager.IsWaterFlow = true;
         _minutesSinceSpread = 0;
         _isSpreading = true;
     }
@@ -121,9 +120,6 @@ public class WaterGenerating : MonoBehaviour {
 
     private void StopSpreading(){ 
         _isSpreading = false;
-        // WaterManager can be gone first when the scene unloads
-        if (WaterManager != null)
-            WaterManager.IsWaterFlow = false; 
     }
 
     // Called every game minute while enabled

@@ -311,16 +311,38 @@ namespace Hydrosphere.GridSystem
         {
             for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
             {
-                Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(h));
-                var column = new Vector2Int(candidate.x, candidate.y);
+                Vector2Int column = WorldToCell(worldPosition, h);
 
                 if (GetGroundHeight(column) >= h)
                     return column;
             }
 
             // Nothing hit: fall back to the floor's top face
-            Vector3Int floor = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(TileManager.MinElevation));
-            return new Vector2Int(floor.x, floor.y);
+            return WorldToCell(worldPosition, TileManager.MinElevation);
+        }
+
+        // The column under the position for something standing on ground of the given height.
+        // Unlike WorldToCell(position), a taller column in front of it is ignored.
+        public Vector2Int WorldToCell(Vector3 worldPosition, int groundHeight)
+        {
+            Vector3Int cell = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(groundHeight));
+            return new Vector2Int(cell.x, cell.y);
+        }
+
+        // The column whose top face the position is on, for placing something on the ground when its height
+        // isn't known yet. False when the position is only over the side of a column, or off the ground.
+        public bool TryGetStandingCell(Vector3 worldPosition, out Vector2Int column)
+        {
+            for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
+            {
+                column = WorldToCell(worldPosition, h);
+
+                if (GetGroundHeight(column) == h)
+                    return true;
+            }
+
+            column = default;
+            return false;
         }
 
         // Center of the column's top face. An empty column uses the floor height.

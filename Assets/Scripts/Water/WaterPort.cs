@@ -86,7 +86,7 @@ namespace Hydrosphere.Water
 
             while (remaining > 0f)
             {
-                if (!WaterManager.Instance.CanTakeWater(cell))
+                if (!WaterManager.Instance.IsInsideMap(cell))
                 {
                     Debug.Log($"[WaterPort] Output at {cell} is outside the map, lost {remaining}");
                     break;
