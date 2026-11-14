@@ -44,6 +44,11 @@ namespace Hydrosphere.Structures
         private bool _isPreview;
         private bool _subscribedToTime;
 
+        private const int k_MaxOccupants = 2;
+        private readonly List<LaborUnit> _occupants = new List<LaborUnit>(k_MaxOccupants);
+
+        private readonly WaterPortPopupViewModel _popupViewModel = new WaterPortPopupViewModel();
+
         private void OnEnable() => TrySubscribeToTime();
 
         private void OnDisable()
@@ -186,12 +191,10 @@ namespace Hydrosphere.Structures
             cursor.SetVisible(true);
         }
 
-        private readonly WaterPortPopupViewModel _popupModel = new WaterPortPopupViewModel();
-
         private void Awake()
         {
-            _popupModel.PickInput = OnPickInput;
-            _popupModel.PickOutput = OnPickOutput;
+            _popupViewModel.PickInput = OnPickInput;
+            _popupViewModel.PickOutput = OnPickOutput;
         }
 
         private void OnPickInput()
@@ -221,8 +224,6 @@ namespace Hydrosphere.Structures
             tooltip.AddLine(line1);
             if (!isHouseEmpty) tooltip.AddLine(HappinessText(avgHappiness));
             tooltip.AddMinorLine(WaterRequireText());
-
-            ShowWaterCursors();
         }
 
         public bool HasPopup => true;
@@ -231,18 +232,18 @@ namespace Hydrosphere.Structures
         {
             (string line1, bool isHouseEmpty, float avgHappiness) = BuildDisplayInfo();
 
-            _popupModel.ClearText();
-            _popupModel.Head = _data.StructureName;
-            _popupModel.AddLine(line1);
-            _popupModel.AddMinorLine(WaterRequireText());
-            _popupModel.HasProgress = !isHouseEmpty;
-            _popupModel.Progress = avgHappiness;
-            _popupModel.ProgressTitle = HappinessText(avgHappiness);
-
-            ShowWaterCursors();
-            return _popupModel;
+            _popupViewModel.ClearText();
+            _popupViewModel.Head = _data.StructureName;
+            _popupViewModel.AddLine(line1);
+            _popupViewModel.AddMinorLine(WaterRequireText());
+            _popupViewModel.HasProgress = !isHouseEmpty;
+            _popupViewModel.Progress = avgHappiness;
+            _popupViewModel.ProgressTitle = HappinessText(avgHappiness);
+            return _popupViewModel;
         }
 
+        // once per show.
+        public void OnPopupShown() => ShowWaterCursors();
         public void OnPopupHidden() => HideWaterCursors();
 
         private string WaterRequireText() => $"Water require: {_waterConsumePerOccupantPerDay * OccupantCount} m3";
@@ -298,10 +299,6 @@ namespace Hydrosphere.Structures
             }
         }
 
-        private const int k_MaxOccupants = 2;
-
-        private readonly List<LaborUnit> _occupants = new List<LaborUnit>(k_MaxOccupants);
-
         public IReadOnlyList<LaborUnit> Occupants => _occupants;
         public int OccupantCount => _occupants.Count;
         public bool HasOccupantSpace => _occupants.Count < k_MaxOccupants;
@@ -331,8 +328,6 @@ namespace Hydrosphere.Structures
         {
             foreach (LaborUnit unit in _occupants.ToArray())
                 RemoveOccupant(unit);
-
-            PopupManager.Release(this);
         }
     }
 }

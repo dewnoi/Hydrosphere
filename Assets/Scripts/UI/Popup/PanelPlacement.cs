@@ -3,7 +3,8 @@ using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
 {
-    // put above a screen point, translate -50% -100% to center
+    // Puts the box's top-left corner at a screen point,
+    // Then .hs-floating translates it -50% -100%, so the box ends up centred above that point.
     public static class PanelPlacement
     {
         public static void PlaceAbove(VisualElement box, Vector2 screenPosition, float gap)

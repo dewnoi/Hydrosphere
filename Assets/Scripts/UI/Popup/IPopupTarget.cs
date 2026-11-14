@@ -18,6 +18,9 @@ namespace Hydrosphere.UI
         // called every frame while the popup is open
         PopupViewModel GetPopup();
 
+        // called once when this target tooltip or popup first shows (not again on tooltip to popup)
+        void OnPopupShown();
+
         // called once when this target tooltip or popup goes away for cleanup
         void OnPopupHidden();
     }

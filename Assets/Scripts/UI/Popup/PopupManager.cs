@@ -165,7 +165,12 @@ namespace Hydrosphere.UI
             IPopupTarget previous = Target;
             State = state;
             Target = target;
-            if (previous != null && previous != Target) previous.OnPopupHidden();
+            // only when the target changes
+            if (previous != Target)
+            {
+                previous?.OnPopupHidden();
+                Target?.OnPopupShown();
+            }
 
             if (State == PopupState.Popup) BackStack.Push(this);
             else BackStack.Remove(this);

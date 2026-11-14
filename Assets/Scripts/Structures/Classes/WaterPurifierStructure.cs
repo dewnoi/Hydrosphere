@@ -43,11 +43,6 @@ namespace Hydrosphere.Structures
             PopupManager.Release(this);
         }
 
-        private void OnDestroy()
-        {
-            PopupManager.Release(this);
-        }
-
         private void TrySubscribeToTime()
         {
             if (_subscribedToTime || TimeManager.Instance == null) return;
@@ -131,7 +126,6 @@ namespace Hydrosphere.Structures
             tooltip.Head = _data.StructureName;
             tooltip.AddLine(FirstStatusLine());
             tooltip.AddMinorLine(SecondStatusLine());
-            ShowWaterCursors();
         }
 
         public bool HasPopup => true;
@@ -143,11 +137,11 @@ namespace Hydrosphere.Structures
             _popupViewModel.AddLine(FirstStatusLine());
             _popupViewModel.AddMinorLine(SecondStatusLine());
             _popupViewModel.HasProgress = false;
-
-            ShowWaterCursors();
             return _popupViewModel;
         }
 
+        // once per show.
+        public void OnPopupShown() => ShowWaterCursors();
         public void OnPopupHidden() => HideWaterCursors();
 
         private void ShowWaterCursors()

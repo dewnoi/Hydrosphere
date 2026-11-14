@@ -51,7 +51,7 @@ namespace Hydrosphere.UI
         {
             if (_tooltip == null)
             {
-                Debug.LogWarning($"[TooltipView] Unable to Show (Tooltip is missing)");
+                Debug.LogWarning("[TooltipView] Unable to Hide (Tooltip is missing)");
                 return;
             }
 

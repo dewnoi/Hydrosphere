@@ -14,15 +14,12 @@ namespace Hydrosphere.Structures
         private int _gatherAmount;
         private int _remainingGathers;
 
-        private GridManager _gridManager;
-
         private readonly GatherPopupViewModel _popupViewModel = new GatherPopupViewModel();
 
         private void Awake()
         {
-            _remainingGathers = Random.Range(GatherData.MinGathers, GatherData.MaxGathers);
-            _gatherAmount = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
-            _gridManager = FindFirstObjectByType<GridManager>();
+            _remainingGathers = Random.Range(GatherData.MinGathers, GatherData.MaxGathers + 1);
+            _gatherAmount = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount + 1);
 
             _popupViewModel.Gather = Gather;
         }
@@ -63,6 +60,7 @@ namespace Hydrosphere.Structures
             return _popupViewModel;
         }
 
+        public void OnPopupShown() { }
         public void OnPopupHidden() { }
 
         public ResourceType GatherType => GatherData.GatherType;
@@ -74,17 +72,24 @@ namespace Hydrosphere.Structures
             _remainingGathers--;
             if (_remainingGathers <= 0)
             {
-                _gridManager?.Remove(GridPosition, Size);
+                if (GridManager.Instance != null) GridManager.Instance.Remove(GridPosition, Size);
                 Destroy(gameObject);
             }
         }
 
         private void Gather()
         {
+            if (ResourceInventory.Instance == null)
+            {
+                Debug.LogError("[GatherableStructure] ResourceInventory is missing.");
+                return;
+            }
+
             LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
             if (worker == null || !HasStorageRoom()) return;
 
             int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
+            // excess resource gathered will be removed
             ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
 
             OnGathered();

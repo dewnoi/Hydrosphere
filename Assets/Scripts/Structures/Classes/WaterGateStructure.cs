@@ -99,6 +99,7 @@ namespace Hydrosphere.Structures
             return _popupViewModel;
         }
 
+        public void OnPopupShown() { }
         public void OnPopupHidden() { }
 
         private string FlowText() => $"Flow: {_flowMultiplier * 100f:0}%";

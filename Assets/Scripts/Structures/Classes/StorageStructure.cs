@@ -26,11 +26,6 @@ namespace Hydrosphere.Structures
             PopupManager.Release(this);
         }
 
-        private void OnDestroy()
-        {
-            PopupManager.Release(this);
-        }
-
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
         {
             base.Initialize(structureData, gridPosition);
@@ -53,6 +48,7 @@ namespace Hydrosphere.Structures
 
         public bool HasPopup => false;
         public PopupViewModel GetPopup() => null;
+        public void OnPopupShown() { }
         public void OnPopupHidden() { }
 
         // sum CapacityPerSlot from every placed storage structure

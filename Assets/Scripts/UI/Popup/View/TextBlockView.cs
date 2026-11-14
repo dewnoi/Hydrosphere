@@ -11,7 +11,6 @@ namespace Hydrosphere.UI
         private readonly Label _head;
         private readonly VisualElement _linesContainer;
 
-
         private readonly List<Label> _lineLabels = new List<Label>();
 
         public TextBlockView(Label head, VisualElement linesContainer)
@@ -32,7 +31,7 @@ namespace Hydrosphere.UI
             if (_linesContainer == null) return;
             IReadOnlyList<TextLine> lines = viewModel.Lines;
 
-            // Only add if not enought
+            // Only add if not enough
             while (_lineLabels.Count < lines.Count)
             {
                 Label label = new Label();
