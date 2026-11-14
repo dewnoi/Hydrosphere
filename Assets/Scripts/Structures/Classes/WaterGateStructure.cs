@@ -77,7 +77,11 @@ namespace Hydrosphere.Structures
             // If this only on preview, return
             if (_isPreview) return;
 
-            WaterManager.Instance?.SetWaterLimiter(CellPosition);
+            WaterManager water = WaterManager.Instance;
+            if (water == null) return;
+
+            water.SetWaterLimiter(CellPosition);
+            water.TriggerWaterFlow(CellPosition);
         }
 
         public Vector3 AnchorWorldPosition => transform.position;
