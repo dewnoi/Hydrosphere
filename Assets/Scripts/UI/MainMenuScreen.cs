@@ -25,12 +25,12 @@ namespace Hydrosphere.UI
 
         protected override void Bind()
         {
-            _playButton = RequireElement<Button>(k_PlayButtonName);
-            _settingsButton = RequireElement<Button>(k_SettingsButtonName);
-            _quitButton = RequireElement<Button>(k_QuitButtonName);
+            _playButton = Require<Button>(k_PlayButtonName);
+            _settingsButton = Require<Button>(k_SettingsButtonName);
+            _quitButton = Require<Button>(k_QuitButtonName);
             // What for actual free-play and saving exist.
-            _newGameButton = RequireElement<Button>(k_NewGameButton);
-            //_continueButton = RequireElement<Button>(k_ContinueButton);
+            _newGameButton = Require<Button>(k_NewGameButton);
+            //_continueButton = Require<Button>(k_ContinueButton);
 
             if (_playButton != null) _playButton.clicked += OnPlayClicked;
             if (_settingsButton != null) _settingsButton.clicked += OnSettingClicked;

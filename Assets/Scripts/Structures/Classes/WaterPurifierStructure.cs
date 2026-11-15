@@ -1,15 +1,15 @@
 using Hydrosphere.Calendar;
 using Hydrosphere.Controller;
 using Hydrosphere.GridSystem;
+using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hydrosphere.Structures
 {
-    public class WaterPurifierStructure : PlayerStructure
+    public class WaterPurifierStructure : PlayerStructure, IPopupTarget
     {
         private BuildableStructureData BuildData => (BuildableStructureData)_data;
         public IReadOnlyList<ResourceAmount> RequiredResource => BuildData.RequiredResource;
@@ -40,7 +40,7 @@ namespace Hydrosphere.Structures
                 TimeManager.Instance.OnDayChanged -= PurifyDailyWater;
             _subscribedToTime = false;
 
-            _popupGate?.Close();
+            PopupManager.Release(this);
         }
 
         private void TrySubscribeToTime()
@@ -90,15 +90,12 @@ namespace Hydrosphere.Structures
                 Debug.Log($"[WaterPurifier] : Purified {actual * WaterManager.TileMaxDepthMeters * WaterManager.TileFootprintAreaSquareMeters} / {_purifyAmountPerDay} m3");
         }
 
-        private Action _onPickInputClicked;
-        private Action _onPickOutputClicked;
-        private PopupMenuGate<WaterPurifierStructure> _popupGate;
+        private readonly WaterPortPopupViewModel _popupViewModel = new WaterPortPopupViewModel();
 
         private void Awake()
         {
-            _onPickInputClicked = OnPickInput;
-            _onPickOutputClicked = OnPickOutput;
-            _popupGate = new PopupMenuGate<WaterPurifierStructure>(() => WaterPurifierMenuUIS.Instance, UpdateMenu, UpdateTooltip, HideWaterCursors, toggleOnRightClick: true);
+            _popupViewModel.PickInput = OnPickInput;
+            _popupViewModel.PickOutput = OnPickOutput;
         }
 
         private void HideWaterCursors()
@@ -112,44 +109,49 @@ namespace Hydrosphere.Structures
 
         private void OnPickInput()
         {
-            _popupGate.Close();
             TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetInputCell(cell),
                 isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.OutputCell);
         }
 
         private void OnPickOutput()
         {
-            _popupGate.Close();
             TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetOutputCell(cell),
                 isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.InputCell);
         }
 
-        private void OnMouseEnter() => _popupGate.OnMouseEnter();
-        private void OnMouseExit()  => _popupGate.OnMouseExit();
+        public Vector3 AnchorWorldPosition => transform.position;
 
-        private void OnMouseOver()
-            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
-
-        private void UpdateTooltip()
+        public void FillTooltip(TooltipViewModel tooltip)
         {
-            WaterPurifierMenuUIS.Instance.ShowTooltip(ScreenPosition(), _data.StructureName, FirstStatusLine(), SecondStatusLine());
-            _shouldDraw = true;
-            UpdateWaterCursors();
+            tooltip.Head = _data.StructureName;
+            tooltip.AddLine(FirstStatusLine());
+            tooltip.AddMinorLine(SecondStatusLine());
         }
 
-        private void UpdateMenu()
+        public bool HasPopup => true;
+
+        public PopupViewModel GetPopup()
         {
-            WaterPurifierMenuUIS.Instance.ShowMenu(ScreenPosition(), _data.StructureName, FirstStatusLine(), SecondStatusLine(),
-                _onPickInputClicked, _onPickOutputClicked);
+            _popupViewModel.ClearText();
+            _popupViewModel.Head = _data.StructureName;
+            _popupViewModel.AddLine(FirstStatusLine());
+            _popupViewModel.AddMinorLine(SecondStatusLine());
+            _popupViewModel.HasProgress = false;
+            return _popupViewModel;
+        }
+
+        // once per show.
+        public void OnPopupShown() => ShowWaterCursors();
+        public void OnPopupHidden() => HideWaterCursors();
+
+        private void ShowWaterCursors()
+        {
             _shouldDraw = true;
             UpdateWaterCursors();
         }
 
         private string FirstStatusLine()  => $"Purify per day: {_purifyAmountPerDay}";
         private string SecondStatusLine() => $"In: {(_waterPort.InputCell == null ? "none" : "set")} Out: {(_waterPort.OutputCell == null ? "none" : "set")}";
-
-        private Vector2 ScreenPosition()
-            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // For debugging purpose
         private void OnDrawGizmos()
@@ -185,7 +187,6 @@ namespace Hydrosphere.Structures
         private void Update()
         {
             TrySubscribeToTime();
-            _popupGate.Update(TilePickerController.IsInteractionBlocked);
         }
 
         private void UpdateWaterCursors()

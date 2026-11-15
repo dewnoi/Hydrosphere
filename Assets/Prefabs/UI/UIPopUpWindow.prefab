@@ -1,73 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &489733775762781051
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4174751965003309301}
-  - component: {fileID: 2918182207794615684}
-  - component: {fileID: 5997872511215842339}
-  m_Layer: 0
-  m_Name: HouseUI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4174751965003309301
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 489733775762781051}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1287101605952519965}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2918182207794615684
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 489733775762781051}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 8117b40cf10fef4409cf2f91dbcbfffd, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: cafe97cf07df7dd4586eb4af48cbca4d, type: 3}
-  m_SortingOrder: 1
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &5997872511215842339
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 489733775762781051}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eb555a7596d3940488f1cf795378074a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.HousePopUpUIS
 --- !u!1 &4543288185299849917
 GameObject:
   m_ObjectHideFlags: 0
@@ -78,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 6451642333821705534}
   - component: {fileID: 7181287990141869726}
-  - component: {fileID: 142717173727181418}
+  - component: {fileID: 4881529262139897072}
   m_Layer: 0
-  m_Name: WaterPurifierUI
+  m_Name: WaterPortPopUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 8117b40cf10fef4409cf2f91dbcbfffd, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: cafe97cf07df7dd4586eb4af48cbca4d, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 3a68aeae68f36de47ab81e32fff02f9c, type: 3}
   m_SortingOrder: 1
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -124,7 +56,7 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &142717173727181418
+--- !u!114 &4881529262139897072
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -133,9 +65,62 @@ MonoBehaviour:
   m_GameObject: {fileID: 4543288185299849917}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b7710b92110237448b98e9ef0e4b1f3, type: 3}
+  m_Script: {fileID: 11500000, guid: 6a2c975cde1a9874f96c8cd023e24466, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.WaterPurifierMenuUIS
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.WaterPortPopupView
+  _gapAboveAnchor: 45
+--- !u!1 &4952945096462935382
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8957597737446837923}
+  - component: {fileID: 7669054776652294561}
+  m_Layer: 0
+  m_Name: PopUp Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8957597737446837923
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4952945096462935382}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 6.21298, y: 3.8695602, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1287101605952519965}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7669054776652294561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4952945096462935382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 125ae0bad8706214dbe68699f47583e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.PopupManager
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  _tooltipView: {fileID: 1771717599164426787}
+  _popupViews:
+  - {fileID: 2679617052522800582}
+  - {fileID: 4881529262139897072}
+  - {fileID: 6201484591843223328}
 --- !u!1 &5386987009638697771
 GameObject:
   m_ObjectHideFlags: 0
@@ -146,9 +131,9 @@ GameObject:
   m_Component:
   - component: {fileID: 3649827876167040970}
   - component: {fileID: 8915936398494759269}
-  - component: {fileID: 8411504006256358497}
+  - component: {fileID: 2679617052522800582}
   m_Layer: 0
-  m_Name: GatherUI
+  m_Name: GatherPopUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -183,7 +168,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 8117b40cf10fef4409cf2f91dbcbfffd, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 02f79c0062a91b24e9c4034c68c141ae, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: ceb5d059017666d4b9c4bd28f0ec0997, type: 3}
   m_SortingOrder: 1
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -192,7 +177,7 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &8411504006256358497
+--- !u!114 &2679617052522800582
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -201,9 +186,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 5386987009638697771}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 14a6961562cba7b4dbf5314527422146, type: 3}
+  m_Script: {fileID: 11500000, guid: 8db21b889fc4c184a8c58669f46352e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.GatherMenuUI
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.GatherPopupView
+  _gapAboveAnchor: 45
 --- !u!1 &5505956106995137523
 GameObject:
   m_ObjectHideFlags: 0
@@ -214,9 +200,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2800677817489807603}
   - component: {fileID: 7892934893408170454}
-  - component: {fileID: 6513580522002691334}
+  - component: {fileID: 6201484591843223328}
   m_Layer: 0
-  m_Name: WaterGateUI
+  m_Name: WaterGatePopUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -251,7 +237,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 8117b40cf10fef4409cf2f91dbcbfffd, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: f7875a54cb414824f8668ff3061313f7, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 7d47a91d97cab7b4bb02dc656f98cfa2, type: 3}
   m_SortingOrder: 1
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -260,7 +246,7 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &6513580522002691334
+--- !u!114 &6201484591843223328
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -269,9 +255,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 5505956106995137523}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbfd8391fca7d644aa74963712e90994, type: 3}
+  m_Script: {fileID: 11500000, guid: bb9dcb37c7676e8499d2fecf498364fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.WaterGateMenuUI
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.WaterGatePopupView
+  _gapAboveAnchor: 45
 --- !u!1 &6866267987374233152
 GameObject:
   m_ObjectHideFlags: 0
@@ -303,7 +290,77 @@ Transform:
   m_Children:
   - {fileID: 2800677817489807603}
   - {fileID: 3649827876167040970}
-  - {fileID: 4174751965003309301}
   - {fileID: 6451642333821705534}
+  - {fileID: 8957597737446837923}
+  - {fileID: 8314288286773687433}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6894930848750961619
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8314288286773687433}
+  - component: {fileID: 8602726445466002107}
+  - component: {fileID: 1771717599164426787}
+  m_Layer: 0
+  m_Name: Tooltip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8314288286773687433
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6894930848750961619}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1287101605952519965}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8602726445466002107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6894930848750961619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 8117b40cf10fef4409cf2f91dbcbfffd, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: eccfe9905a5856646be460badf0647b0, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &1771717599164426787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6894930848750961619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f5160c9dcfa167438c938da7fab0134, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TooltipView
+  _gapAboveAnchor: 45

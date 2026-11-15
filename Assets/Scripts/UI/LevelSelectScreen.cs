@@ -26,9 +26,9 @@ namespace Hydrosphere.UI
 
         protected override void Bind()
         {
-            _backButton = RequireElement<Button>(k_BackButtonName);
-            _topRow = RequireElement<VisualElement>(k_TopRowName);
-            _bottomRow = RequireElement<VisualElement>(k_BottomRowName);
+            _backButton = Require<Button>(k_BackButtonName);
+            _topRow = Require<VisualElement>(k_TopRowName);
+            _bottomRow = Require<VisualElement>(k_BottomRowName);
 
             if (_backButton != null) _backButton.clicked += OnBackClicked;
         }
@@ -93,12 +93,12 @@ namespace Hydrosphere.UI
         {
             VisualElement instance = _levelButtonTemplate.Instantiate();
 
-            Button button = RequireElement<Button>(k_LevelButtonName, instance);
+            Button button = Require<Button>(k_LevelButtonName, instance);
             
             if (button == null) return null;
 
-            Label nameLabel = RequireElement<Label>(k_LevelNameLabelName, button);
-            Image thumbnail = RequireElement<Image>(k_ThumbnailName, button);
+            Label nameLabel = Require<Label>(k_LevelNameLabelName, button);
+            Image thumbnail = Require<Image>(k_ThumbnailName, button);
             if (nameLabel == null || thumbnail == null) return null;
 
             nameLabel.text = isUnlocked ? level.DisplayName : UITexts.LockedLevelName;

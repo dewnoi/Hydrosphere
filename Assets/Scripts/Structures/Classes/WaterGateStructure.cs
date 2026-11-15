@@ -1,14 +1,13 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
-using Hydrosphere.Controller;
 using Hydrosphere.Water;
+using Hydrosphere.UI;
 using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Structures
 {
-    public class WaterGateStructure : PlayerStructure, IProducer, IConsumer, IFlowConnector
+    public class WaterGateStructure : PlayerStructure, IProducer, IConsumer, IFlowConnector, IPopupTarget
     {
         // This special structure is allowed to be place on water.
         private ProducerConsumerStructureData WaterGateData => (ProducerConsumerStructureData)_data;
@@ -33,14 +32,13 @@ namespace Hydrosphere.Structures
         // Set in Initialize, while GridManager still exists (it may be gone first when the scene unloads).
         private Vector3Int CellPosition { get; set; }
 
-        private Action<int> _onFlowStepChanged;
-        private PopupMenuGate<WaterGateStructure> _popupGate;
+        private readonly WaterGatePopupViewModel _popupViewModel = new WaterGatePopupViewModel();
         private bool _isPreview;
 
         private void Awake()
         {
-            _onFlowStepChanged = OnFlowStepChanged;
-            _popupGate = new PopupMenuGate<WaterGateStructure>(() => WaterGateMenuUIS.Instance, UpdateMenu, toggleOnRightClick: true);
+            _popupViewModel.SetStep = OnFlowStepChanged;
+            _popupViewModel.MaxStep = k_FlowSteps;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -74,39 +72,43 @@ namespace Hydrosphere.Structures
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
         }
 
+        // the rest in OnDestroy since ApplyFlow and SetFlow need somework after proper placing technique.
+        // NOTE : for now its complicate and far outside scope to implement symmetrical OnEnable/Disable (please remove this after done)
+        private void OnDisable()
+        {
+            PopupManager.Release(this);
+        }
+
         private void OnDestroy()
         {
             // If this only on preview, return
             if (_isPreview) return;
 
             WaterManager.Instance?.RemoveWaterLimiter(CellPosition);
-
-            _popupGate.Close();
         }
 
-        private void OnMouseEnter() => _popupGate.OnMouseEnter();
-        private void OnMouseExit()  => _popupGate.OnMouseExit();
+        public Vector3 AnchorWorldPosition => transform.position;
 
-        // right-clicked toggles the flow-control panel
-        private void OnMouseOver()
-            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
-
-        private void Update()
-            => _popupGate.Update(TilePickerController.IsInteractionBlocked);
-
-        private void UpdateMenu()
+        public void FillTooltip(TooltipViewModel tooltip)
         {
-            int step = Mathf.RoundToInt(_flowMultiplier * k_FlowSteps);
-            WaterGateMenuUIS.Instance.ShowMenu(
-                ScreenPosition(),
-                _data.StructureName,
-                $"Flow: {_flowMultiplier * 100f:0}%",
-                "",
-                step, 0, k_FlowSteps,
-                _onFlowStepChanged);
+            tooltip.Head = _data.StructureName;
+            tooltip.AddLine(FlowText());
         }
 
-        private Vector2 ScreenPosition()
-            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
+        public bool HasPopup => true;
+
+        public PopupViewModel GetPopup()
+        {
+            _popupViewModel.ClearText();
+            _popupViewModel.Head = _data.StructureName;
+            _popupViewModel.AddLine(FlowText());
+            _popupViewModel.Step = Mathf.RoundToInt(_flowMultiplier * k_FlowSteps);
+            return _popupViewModel;
+        }
+
+        public void OnPopupShown() { }
+        public void OnPopupHidden() { }
+
+        private string FlowText() => $"Flow: {_flowMultiplier * 100f:0}%";
     }
 }

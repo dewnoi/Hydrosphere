@@ -144,3 +144,64 @@
     white-space: normal;
     -unity-text-align: middle-center;
 }
+
+/* Box above a structure, base of tooltip and popups. left/top come from code, translate centres it above that point. */
+.hs-floating {
+    position: absolute;
+    translate: -50% -100%;
+    align-items: center;
+    padding: var(--hs-spacing-small) var(--hs-spacing-medium);
+    border-width: var(--hs-border-width);
+    border-color: var(--hs-color-border);
+    border-radius: var(--hs-border-radius);
+    background-color: var(--hs-color-background);
+    color: var(--hs-color-text);
+    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
+}
+
+/* Hover summary, see-through. picking-mode Ignore in UXML, or hovering it would hide it. Must stay after .hs-floating to win. */
+.hs-tooltip {
+    background-color: var(--hs-color-overlay);
+}
+
+/* Head and lines, shared by tooltip and popups through TextBlockView. */
+.hs-info-head {
+    font-size: var(--hs-font-size-body);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* Column of lines under the head, centred like the head. */
+.hs-info-lines {
+    align-items: center;
+}
+
+.hs-info-line {
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+}
+
+.hs-info-line-minor {
+    color: var(--hs-color-text-disabled);
+}
+
+/* Bar inside a popup. min-width so a short head doesn't squash it, the box still grows for long text. */
+.hs-popup-progress {
+    align-self: stretch;
+    min-width: 160px;
+    margin: var(--hs-spacing-small) 0;
+}
+
+/* Buttons side by side, each sized by its text. */
+.hs-popup-button-row {
+    flex-direction: row;
+    justify-content: center;
+}
+
+/* Slider inside a popup, same sizing as the progress bar. */
+.hs-popup-slider {
+    align-self: stretch;
+    min-width: 160px;
+    margin: var(--hs-spacing-small) 0;
+}

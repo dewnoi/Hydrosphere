@@ -30,13 +30,13 @@ namespace Hydrosphere.UI
 
         protected override void Bind()
         {
-            _resumeButton = RequireElement<Button>(k_ResumeButtonName);
-            _restartButton = RequireElement<Button>(k_RestartButtonName);
-            _saveButton = RequireElement<Button>(k_SaveButtonName);
-            _loadButton = RequireElement<Button>(k_LoadButtonName);
-            _settingsButton = RequireElement<Button>(k_SettingsButtonName);
-            _homeButton = RequireElement<Button>(k_HomeButtonName);
-            _quitButton = RequireElement<Button>(k_QuitButtonName);
+            _resumeButton = Require<Button>(k_ResumeButtonName);
+            _restartButton = Require<Button>(k_RestartButtonName);
+            _saveButton = Require<Button>(k_SaveButtonName);
+            _loadButton = Require<Button>(k_LoadButtonName);
+            _settingsButton = Require<Button>(k_SettingsButtonName);
+            _homeButton = Require<Button>(k_HomeButtonName);
+            _quitButton = Require<Button>(k_QuitButtonName);
 
             if (_resumeButton != null) _resumeButton.clicked += OnResumeClicked;
             if (_restartButton != null) _restartButton.clicked += OnRestartClicked;

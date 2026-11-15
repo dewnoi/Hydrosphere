@@ -1,13 +1,12 @@
-using System;
 using Hydrosphere.Labor;
-using Hydrosphere.Controller;
 using Hydrosphere.Utility;
 using UnityEngine;
 using Hydrosphere.GridSystem;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Structures
 {
-    public class GatherableStructure : WorldStructure, IGatherable
+    public class GatherableStructure : WorldStructure, IGatherable, IPopupTarget
     {
         // This will allow us to create multiple variant of tree in term of resource root.
         private GatherableStructureData GatherData => (GatherableStructureData)_data;
@@ -15,19 +14,14 @@ namespace Hydrosphere.Structures
         private int _gatherAmount;
         private int _remainingGathers;
 
-        private GridManager _gridManager;
-
-        // NOTE : even tho we pass as method, unity will somehow new Action(this.Gather)); behind our back so we store it as Action type.
-        private Action _gatherAction;
-        private PopupMenuGate<GatherableStructure> _popupGate;
+        private readonly GatherPopupViewModel _popupViewModel = new GatherPopupViewModel();
 
         private void Awake()
         {
-            _remainingGathers = UnityEngine.Random.Range(GatherData.MinGathers, GatherData.MaxGathers);
-            _gatherAmount     = UnityEngine.Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount);
-            _gridManager = FindFirstObjectByType<GridManager>();
-            _gatherAction = Gather;
-            _popupGate = new PopupMenuGate<GatherableStructure>(() => GatherMenuUIS.Instance, UpdateMenu, UpdateTooltip, toggleOnRightClick: true);
+            _remainingGathers = Random.Range(GatherData.MinGathers, GatherData.MaxGathers + 1);
+            _gatherAmount = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount + 1);
+
+            _popupViewModel.Gather = Gather;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -35,6 +29,39 @@ namespace Hydrosphere.Structures
             base.Initialize(structureData, gridPosition);
             FitCollider();
         }
+
+        private void OnDisable()
+        {
+            PopupManager.Release(this);
+        }
+
+        public Vector3 AnchorWorldPosition => transform.position;
+
+        public void FillTooltip(TooltipViewModel tooltip)
+        {
+            (string mainDetail, string extraDetail) = GetGatherStatusText();
+            tooltip.Head = GatherType.ToString();
+            tooltip.AddLine(mainDetail);
+            tooltip.AddMinorLine(extraDetail);
+        }
+
+        public bool HasPopup => true;
+
+        public PopupViewModel GetPopup()
+        {
+            (string mainDetail, string extraDetail) = GetGatherStatusText();
+            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
+
+            _popupViewModel.ClearText();
+            _popupViewModel.Head = GatherType.ToString();
+            _popupViewModel.AddLine(mainDetail);
+            _popupViewModel.AddMinorLine(extraDetail);
+            _popupViewModel.CanGather = worker != null && HasStorageRoom();
+            return _popupViewModel;
+        }
+
+        public void OnPopupShown() { }
+        public void OnPopupHidden() { }
 
         public ResourceType GatherType => GatherData.GatherType;
         public int GatherAmount        => _gatherAmount;
@@ -45,50 +72,28 @@ namespace Hydrosphere.Structures
             _remainingGathers--;
             if (_remainingGathers <= 0)
             {
-                _popupGate.Close();
-                _gridManager?.Remove(GridPosition, Size);
+                if (GridManager.Instance != null) GridManager.Instance.Remove(GridPosition, Size);
                 Destroy(gameObject);
             }
         }
 
-        private void OnMouseEnter() => _popupGate.OnMouseEnter();
-        private void OnMouseExit()  => _popupGate.OnMouseExit();
-
-        // right-clicked toggles the gather menu
-        private void OnMouseOver()
-            => _popupGate.OnMouseOver(TilePickerController.IsInteractionBlocked);
-
-        private void Update()
-            => _popupGate.Update(TilePickerController.IsInteractionBlocked);
-
-        private void UpdateTooltip()
-        {
-            (string mainDetail, string extraDetail) = GetGatherStatusText();
-            GatherMenuUIS.Instance.ShowTooltip(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail);
-        }
-
-        private void UpdateMenu()
-        {
-            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
-            bool canGather = worker != null && HasStorageRoom();
-
-            (string mainDetail, string extraDetail) = GetGatherStatusText();
-            GatherMenuUIS.Instance.ShowMenu(ScreenPosition(), GatherType.ToString(), mainDetail, extraDetail, canGather, _gatherAction);
-        }
-
         private void Gather()
         {
+            if (ResourceInventory.Instance == null)
+            {
+                Debug.LogError("[GatherableStructure] ResourceInventory is missing.");
+                return;
+            }
+
             LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
             if (worker == null || !HasStorageRoom()) return;
 
             int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
+            // excess resource gathered will be removed
             ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
 
             OnGathered();
         }
-
-        private Vector2 ScreenPosition()
-            => Camera.main != null ? Camera.main.WorldToScreenPoint(transform.position) : Vector2.zero;
 
         // Gathering is gated by storage.
         private bool HasStorageRoom()
