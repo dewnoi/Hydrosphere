@@ -3,6 +3,7 @@ using System.Text;
 using UnityEngine;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Infiltration;
+using Hydrosphere.Tilemaps;
 using Hydrosphere.Water;
 using Hydrosphere.Weather;
 
@@ -80,9 +81,9 @@ namespace Hydrosphere.Controller
         private void CollectColumns()
         {
             GridManager grid = GridManager.Instance;
-            if (grid == null || grid.TileManager == null) return;
+            if (grid == null || TileManager.Instance == null) return;
 
-            BoundsInt bounds = grid.TileManager.GridTilemapBounds();
+            BoundsInt bounds = TileManager.Instance.GridTilemapBounds();
             for (int x = bounds.xMin; x < bounds.xMax; x++)
                 for (int y = bounds.yMin; y < bounds.yMax; y++)
                     if (grid.IsInsideMap(new Vector2Int(x, y)))
@@ -114,10 +115,10 @@ namespace Hydrosphere.Controller
 
             int top = grid.GetColumnHeights(column).Top;
             var pos = new Vector3Int(column.x, column.y, top);
-            WaterCell waterCell = waterManager.GetWaterCell(pos);
+            GridCell waterCell = waterManager.GetWaterCell(pos);
             if (waterCell == null) return $"[InfiltrationDebug] ({column.x}, {column.y}) no water on top at z = {top}";
 
-            float removed = waterManager.ConsumeWater(pos, waterCell.GetWaterAmount() - k_ReduceTo);
+            float removed = waterManager.ConsumeWater(pos, waterCell.WaterAmount - k_ReduceTo);
             float left = waterManager.GetWaterAmount(pos, out float amount) ? amount : 0f;
             return $"[InfiltrationDebug] ({column.x}, {column.y}) z = {top} water removed {removed:F3}, water now {left:F3}";
         }
@@ -131,10 +132,10 @@ namespace Hydrosphere.Controller
             InfiltrationManager infiltration = InfiltrationManager.Instance;
             GridManager grid = GridManager.Instance;
             WaterManager waterManager = WaterManager.Instance;
-            if (infiltration == null || infiltration.Properties == null || grid == null || grid.TileManager == null || waterManager == null)
+            if (infiltration == null || infiltration.Properties == null || grid == null || TileManager.Instance == null || waterManager == null)
                 return "[InfiltrationDebug] Not ready: InfiltrationManager (with TileProperties), GridManager or WaterManager is missing.";
 
-            var tiles = grid.TileManager;
+            var tiles = TileManager.Instance;
             ColumnHeights surface = GridManager.Instance.GetColumnHeights(column);
 
             var layers = new StringBuilder();
@@ -145,8 +146,8 @@ namespace Hydrosphere.Controller
             {
                 var pos = new Vector3Int(column.x, column.y, z);
                 bool hasBlock = grid.TryGetCell(pos, out GridCell cell) && cell.HasTerrain;
-                WaterCell waterCell = waterManager.GetWaterCell(pos);
-                float water = waterCell != null ? waterCell.GetWaterAmount() : 0f;
+                GridCell waterCell = waterManager.GetWaterCell(pos);
+                float water = waterCell != null ? waterCell.WaterAmount : 0f;
                 bool hasWater = water > 0f;
                 if (!hasBlock && !hasWater) continue;
 
@@ -155,7 +156,7 @@ namespace Hydrosphere.Controller
                 if (hasWater)
                 {
                     waterTotal += water;
-                    layers.Append($" water = {water:F3} (q {waterCell.GetQuality():F2})  ");
+                    layers.Append($" water = {water:F3} (q {waterCell.WaterQuality:F2})  ");
                 }
 
                 if (hasBlock)

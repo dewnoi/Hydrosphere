@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Tilemaps;
@@ -15,12 +16,16 @@ namespace Hydrosphere.GridSystem
         private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
 
+        // Raised after a column's cells are up to date (ground or a structure changed).
+        // Listen to this instead of TileManager.ColumnChanged.
+        public event Action<Vector2Int> CellsChanged;
+
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
 
-        // Raised just before a block is taken out of a cell, or change type.
-        public event System.Action<GridCell> BlockRemoving;
+        private static TileManager TileManager => TileManager.Instance;
 
-        public TileManager TileManager;
+        // Raised just before a block is taken out of a cell, or changes type.
+        public event System.Action<GridCell> BlockRemoving;
         public static GridManager Instance { get; private set; }
 
         // Fixes the map border to the painted ground, lays bedrock under it,
@@ -36,6 +41,8 @@ namespace Hydrosphere.GridSystem
 
         // Anything outside the map border can't be placed, removed, or built on.
         public bool IsInsideMap(Vector2Int column) => _mapArea.Contains(column);
+
+        public RectInt MapArea => _mapArea;
 
         private void Awake()
         {
@@ -102,6 +109,8 @@ namespace Hydrosphere.GridSystem
                     existing.SetTerrain(terrain.Value);
                 }     
             }
+
+            CellsChanged?.Invoke(column);
         }
 
         public bool TryGetCell(Vector3Int pos, out GridCell cell)
@@ -195,11 +204,13 @@ namespace Hydrosphere.GridSystem
             return !heights.IsFlooded;
         }
 
-        // Every block can be removed except bedrock.
+        // Every block can be removed except bedrock, and not while water sits on top of it.
         public bool CanRemoveBlock(Vector2Int column)
         {
-            int height = GetGroundHeight(column);
-            return CanEditColumn(column, height) && height > TileManager.BedrockElevation;
+            ColumnHeights heights = GetColumnHeights(column);
+            if (!CanEditColumn(column, heights.Ground) || heights.Ground <= TileManager.BedrockElevation) return false;
+
+            return !heights.IsFlooded;
         }
 
         // Places a block on top of the column; an empty column gets its floor block at ground level.
@@ -264,6 +275,7 @@ namespace Hydrosphere.GridSystem
                     var pos = new Vector3Int(column.x, column.y, surfaceHeight);
                     _occupiedCells.Add(pos);
                     _placedObjects[pos] = placedObject;
+                    CellsChanged?.Invoke(column);
                 }
         }
 
@@ -282,6 +294,8 @@ namespace Hydrosphere.GridSystem
                         if (obj != null) Destroy(obj);
                         _placedObjects.Remove(pos);
                     }
+
+                    CellsChanged?.Invoke(column);
                 }
         }
 
@@ -294,16 +308,37 @@ namespace Hydrosphere.GridSystem
         {
             for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
             {
-                Vector3Int candidate = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(h));
-                var column = new Vector2Int(candidate.x, candidate.y);
+                Vector2Int column = WorldToCellAtHeight(worldPosition, h);
 
                 if (GetGroundHeight(column) >= h)
                     return column;
             }
 
             // Nothing hit: fall back to the floor's top face
-            Vector3Int floor = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(TileManager.MinElevation));
-            return new Vector2Int(floor.x, floor.y);
+            return WorldToCellAtHeight(worldPosition, TileManager.MinElevation);
+        }
+
+        // The column under the position for something standing on ground of the given height.
+        // Unlike WorldToCell, a taller column in front of it is ignored.
+        public Vector2Int WorldToCellAtHeight(Vector3 worldPosition, int groundHeight)
+        {
+            Vector3Int cell = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(groundHeight));
+            return new Vector2Int(cell.x, cell.y);
+        }
+
+        // The column whose top face the position is on. False over the side of a column, or off the ground.
+        public bool TryGetStandingCell(Vector3 worldPosition, out Vector2Int column)
+        {
+            for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
+            {
+                column = WorldToCellAtHeight(worldPosition, h);
+
+                if (GetGroundHeight(column) == h)
+                    return true;
+            }
+
+            column = default;
+            return false;
         }
 
         // Center of the column's top face. An empty column uses the floor height.

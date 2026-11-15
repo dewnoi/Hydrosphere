@@ -5,7 +5,7 @@ using Hydrosphere.Water;
 using Hydrosphere.Tilemaps;
 using Hydrosphere.Utility; 
 using Hydrosphere.Calendar;
-using Hydrosphere.Rendering;
+using Hydrosphere.GridSystem;
 
 public class WaterGenerating : MonoBehaviour {
     // Predefine values
@@ -16,14 +16,13 @@ public class WaterGenerating : MonoBehaviour {
     [Min(1)]
     [SerializeField] private int _spreadIntervalMinutes = k_DefaultSpreadIntervalMinutes; 
     [SerializeField] private int _maxSpreadPerTick = k_MaxSpread;
-    [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
     public int SpreadIntervalMinutes => _spreadIntervalMinutes; 
     public int MaxSpreadPerTick => _maxSpreadPerTick;
     [SerializeField] private int _subStepsPerTick = 1;
 
-    public WaterManager WaterManager; 
-    public TileManager TileManager; 
+    public WaterManager WaterManager;
+    private static TileManager TileManager => TileManager.Instance;
 
     private bool _isSpreading = false; 
     private int _minutesSinceSpread = 0; 
@@ -41,48 +40,45 @@ public class WaterGenerating : MonoBehaviour {
             _frontier.Enqueue(pos); 
     }
 
-    // **Functions**
-    // Run when object was created
+    // Queues the edge of every body of water and starts spreading.
+    // Only adds to the queue, never clears it, so the order things start in doesn't matter.
     public void EnableWaterGenerate() {
-        // get initialize bound tile
-        // for each new iteration/tick, we will get tiles from frontier which update constantly instead
-        
-        // Reset tile every time this was activate 
-        if(!WaterManager.IsWaterFlow){
-            InitializeWaterFrontier();
-            if (_frontier.Count == 0) return; 
+        foreach (Vector3Int pos in WaterManager.GetWaterBoundCells())
+            Requeue(pos);
 
-            WaterManager.IsWaterFlow = true; 
-            _minutesSinceSpread = 0; 
-            _isSpreading = true; 
-        }
+        StartSpreadingIfQueued();
     }
 
     public void DisableWaterGenerate(){
         if (_isSpreading) StopSpreading();
     }
 
-    // When we trigger EnableWaterGenerate via normal TriggerWaterFlow, it skip InitializeWaterFrontier when IsWaterFlow is currently true
-    // so this method requeue specific coordinate.
+    // Puts the water at position and the wet cells next to it back in the queue, and starts spreading again.
     public void RequeueCell(Vector3Int position)
     {
-        Requeue(position);
+        RequeueIfWet(position);
+
         foreach (Vector3Int dir in TileDirection.HorizontalDirections)
-            if (WaterManager.GetWaterCell(position + dir) != null)
-                Requeue(position + dir);
+            RequeueIfWet(position + dir);
 
-        Vector3Int above = position + TileDirection.UpDirection;
-        Vector3Int below = position + TileDirection.DownDirection;
+        RequeueIfWet(position + TileDirection.UpDirection);
+        RequeueIfWet(position + TileDirection.DownDirection);
 
-        if (WaterManager.GetWaterCell(above) != null) Requeue(above);
-        if (WaterManager.GetWaterCell(below) != null) Requeue(below);
+        StartSpreadingIfQueued();
+    }
 
-        if (!_isSpreading)
-        {
-            WaterManager.IsWaterFlow = true;
-            _minutesSinceSpread = 0;
-            _isSpreading = true;
-        }
+    private void StartSpreadingIfQueued()
+    {
+        if (_isSpreading || _frontier.Count == 0) return;
+
+        _minutesSinceSpread = 0;
+        _isSpreading = true;
+    }
+
+    private void RequeueIfWet(Vector3Int position)
+    {
+        if (WaterManager.GetWaterCell(position) != null)
+            Requeue(position);
     }
 
     // Re-subscribe time manager when enable
@@ -120,21 +116,6 @@ public class WaterGenerating : MonoBehaviour {
 
     private void StopSpreading(){ 
         _isSpreading = false;
-        // WaterManager can be gone first when the scene unloads
-        if (WaterManager != null)
-            WaterManager.IsWaterFlow = false; 
-    }
-
-    private void InitializeWaterFrontier() {
-        _frontier.Clear();
-        _queued.Clear();
-        
-        // Refresh bounds so existing tiles placed in the editor are found
-        foreach (Vector3Int pos in _worldTileRenderer.GetWaterBoundCells()){ 
-            _frontier.Enqueue(pos);
-            _queued.Add(pos);
-        }
-    
     }
 
     // Called every game minute while enabled
@@ -173,12 +154,6 @@ public class WaterGenerating : MonoBehaviour {
             batch.Add(current); 
             processedThisTick++; 
 
-            // Determine spreads
-            WaterCell currentCell = WaterManager.GetWaterCell(current);
-            bool hasEnoughToSpread = currentCell == null || currentCell.CanSpread();
-            if (!hasEnoughToSpread)
-                continue; 
-
             Vector3Int downCell = current + TileDirection.DownDirection; 
             if (CanSpreadTo(downCell)){ 
                 _visited.Add(downCell); 
@@ -198,7 +173,7 @@ public class WaterGenerating : MonoBehaviour {
         List<Vector3Int> stillWet = WaterManager.UpdateWaterTiles(batch);
         // Add back to check spread
         foreach(Vector3Int pos in stillWet){ 
-            WaterCell cell = WaterManager.GetWaterCell(pos);
+            GridCell cell = WaterManager.GetWaterCell(pos);
 
             if (cell == null) 
                 continue; 
@@ -219,7 +194,6 @@ public class WaterGenerating : MonoBehaviour {
 
             if (WaterManager.GetWaterCell(below) != null)
                 Requeue(below);
-
         }
     }
 
@@ -227,10 +201,13 @@ public class WaterGenerating : MonoBehaviour {
         // Water can't go below the ground level (into bedrock)
         if (cell.z < TileManager.GroundElevation) return false;
 
-        // Already water/grid exist
-        if (_worldTileRenderer.IsWaterAt(cell) || TileManager.HasGridTile(cell)) return false;
+        // Water stays inside the map; past the edge there is no ground, so it would fall and spread forever
+        if (!GridManager.Instance.IsInsideMap(new Vector2Int(cell.x, cell.y))) return false;
 
-        return true; 
+        // Water only spreads into empty space, not into cells that already hold water or ground
+        if (GridManager.Instance.TryGetCell(cell, out GridCell gridCell) && !gridCell.IsEmpty)
+            return false;
 
+        return true;
     }
 }

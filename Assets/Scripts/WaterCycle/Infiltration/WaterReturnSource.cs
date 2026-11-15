@@ -42,7 +42,7 @@ namespace Hydrosphere.Infiltration
         // Side of a water cell against the block beside it. Same level only exchange between water and tiles
         private float ExchangeThroughSide(Vector3Int waterPos, Vector3Int tilePos)
         {
-            WaterCell waterCell = WaterManager.Instance.GetWaterCell(waterPos);
+            GridCell waterCell = WaterManager.Instance.GetWaterCell(waterPos);
             if (waterCell == null) return 0f;
             if (!GridManager.Instance.TryGetCell(tilePos, out GridCell tileCell) || !tileCell.HasTerrain) return 0f;
 
@@ -51,7 +51,7 @@ namespace Hydrosphere.Infiltration
             float drainableSpace = entry.Capacity - entry.SpecificRetention;   // Sy
             if (drainableSpace <= 0f) return 0f;
 
-            float water = waterCell.GetWaterAmount();
+            float water = waterCell.WaterAmount;
             float waterLevel = Mathf.Min(water, 1f);
             float drainable = Mathf.Max(0f, tileCell.Moisture - entry.SpecificRetention);
             float soilLevel = Mathf.Clamp01(drainable / drainableSpace);
@@ -67,7 +67,7 @@ namespace Hydrosphere.Infiltration
                 float wanted = Mathf.Min(Mathf.Min(water, rate), Mathf.Min(room, fillToRetention + toEqualLevel));
                 if (wanted <= 0f) return 0f;
 
-                float quality = waterCell.GetQuality();   // read first, the water cell is deleted when it runs dry
+                float quality = waterCell.WaterQuality;   // read first, quality resets when the cell runs dry
                 float removed = WaterManager.Instance.ConsumeWater(waterPos, wanted);
                 if (removed <= 0f) return 0f;
 

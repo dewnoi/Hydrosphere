@@ -3,6 +3,7 @@ using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 using Hydrosphere.UI;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Structures
 {
@@ -27,7 +28,9 @@ namespace Hydrosphere.Structures
         [SerializeField] [Range(0f, 1f)] private float _flowMultiplier = 1f;
         public float FlowMultiplier => _flowMultiplier;
 
-        private Vector3Int CellPosition => new Vector3Int(GridPosition.x, GridPosition.y, 0);
+        // The water cell the gate controls: the one right above the ground at the gate's origin.
+        // Set in Initialize, while GridManager still exists (it may be gone first when the scene unloads).
+        private Vector3Int CellPosition { get; set; }
 
         private readonly WaterGatePopupViewModel _popupViewModel = new WaterGatePopupViewModel();
         private bool _isPreview;
@@ -41,6 +44,8 @@ namespace Hydrosphere.Structures
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
         {
             base.Initialize(structureData, gridPosition);
+            int groundHeight = GridManager.Instance != null ? GridManager.Instance.GetGroundHeight(gridPosition) : 0;
+            CellPosition = new Vector3Int(gridPosition.x, gridPosition.y, groundHeight + 1);
             FitCollider();
             _isPreview = GetComponent<PlacementPreview>() != null;
             ApplyFlowLimiter();
@@ -65,9 +70,6 @@ namespace Hydrosphere.Structures
             if (_isPreview) return;
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
-
-            // we have to re trigger waterflow just in case it settled.
-            WaterManager.Instance?.TriggerWaterFlow(CellPosition);
         }
 
         // the rest in OnDestroy since ApplyFlow and SetFlow need somework after proper placing technique.
@@ -82,11 +84,7 @@ namespace Hydrosphere.Structures
             // If this only on preview, return
             if (_isPreview) return;
 
-            WaterManager water = WaterManager.Instance;
-            if (water == null) return;
-
-            water.SetWaterLimiter(CellPosition);
-            water.TriggerWaterFlow(CellPosition);
+            WaterManager.Instance?.RemoveWaterLimiter(CellPosition);
         }
 
         public Vector3 AnchorWorldPosition => transform.position;

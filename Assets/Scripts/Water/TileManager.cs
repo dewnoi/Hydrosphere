@@ -4,10 +4,10 @@ using UnityEngine;
 using Hydrosphere.Utility;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Rendering;
-using Hydrosphere.Water;
 
 namespace Hydrosphere.Tilemaps
 {
+    [DefaultExecutionOrder(-100)]
     public class TileManager : MonoBehaviour
     {
         private const int k_BedrockElevation = -1; // Unremovable base layer, filled under the whole map at start
@@ -19,7 +19,8 @@ namespace Hydrosphere.Tilemaps
         // Applies block edits only; the rules are in GridManager. All tile drawing and reading goes through the renderer.
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
 
-        // Raised whenever blocks are added to or removed from a column. WaterManager listens to it to restart the flow.
+        // Raised whenever blocks are added to or removed from a column. GridManager listens to it to re-read the column,
+        // then raises its own CellsChanged; other systems should listen to that one instead.
         public event Action<Vector2Int> ColumnChanged;
 
         // Single source of truth for elevation bounds — other scripts read these instead of keeping their own constants
@@ -28,6 +29,24 @@ namespace Hydrosphere.Tilemaps
         public int BedrockElevation => k_BedrockElevation;
         public int GroundElevation => k_GroundElevation;
         public int NoSurface => k_NoSurface;
+
+        public static TileManager Instance { get; private set; }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
 
         private void RaiseColumnChanged(Vector3Int position)
             => ColumnChanged?.Invoke(new Vector2Int(position.x, position.y));
@@ -47,7 +66,7 @@ namespace Hydrosphere.Tilemaps
                 else if (_worldTileRenderer.IsWaterAt(position))
                 {
                     var cell = new GridCell(position);
-                    cell.SetWater(new WaterCell(position));
+                    cell.SetWaterAmount(GridCell.FullWater);
                     cellDicts[position] = cell;
                 }
             }

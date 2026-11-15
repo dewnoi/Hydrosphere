@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Calendar;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Tilemaps;
 using Hydrosphere.Water;
 
 namespace Hydrosphere.Infiltration
@@ -42,7 +43,7 @@ namespace Hydrosphere.Infiltration
             && _waterReturnSource != null
             && WaterManager.Instance != null
             && GridManager.Instance != null
-            && GridManager.Instance.TileManager != null; // Change when tile manager instance is available
+            && TileManager.Instance != null;
 
         private void Awake()
         {
@@ -137,8 +138,8 @@ namespace Hydrosphere.Infiltration
 
             _waterReturnSource.BeginHour();
             _waterBuffer.Clear();
-            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
-                _waterBuffer.Add(cell.GetPosition());
+            foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
+                _waterBuffer.Add(cell.Position);
 
             float absorbed = 0f;
             foreach (Vector3Int waterPos in _waterBuffer)

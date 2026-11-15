@@ -1,3 +1,4 @@
+using Hydrosphere.GridSystem;
 using Hydrosphere.Structures;
 using Hydrosphere.Utility;
 using UnityEngine;
@@ -62,6 +63,20 @@ namespace Hydrosphere.Labor
         private Vector2 _targetPosition;
 
         private float _pauseTimer;
+
+        // The column this labor stands on and the height of its ground. The position alone can't tell
+        // the ground from a taller column in front of it, so the labor follows its own column as it walks.
+        private Vector2Int _cell;
+        private int _groundHeight;
+        private bool _hasCell; // False until the first update, and always without a grid
+
+        // True while walking out of water that flowed onto this labor's cell
+        private bool _isEscapingWater;
+        private Vector2Int _escapeCell;
+
+        // When the whole map is under water, wait this many game minutes before searching it again
+        private const float k_DrySearchRetryMinutes = 10f;
+        private float _drySearchCooldown;
 
         // For other to read
         public static LaborUnit Selected => _selected;
@@ -185,7 +200,6 @@ namespace Hydrosphere.Labor
         private void Awake()
         {
             EnsureVisualsReady();
-            UpdateSortingOrder();
         }
 
         // Join the registry, the manager walk us every frame
@@ -207,6 +221,13 @@ namespace Hydrosphere.Labor
 
         public void UpdatePosition (float deltaTime)
         {
+            // Water can flow onto a labor's cell. It walks out first, since wandering refuses every step into water.
+            if (_isEscapingWater || (TryFollowCell(out ColumnHeights heights) && heights.IsFlooded))
+            {
+                EscapeWater(deltaTime);
+                return;
+            }
+
             if (_pauseTimer > 0f)
             {
                 _pauseTimer -= deltaTime;
@@ -367,32 +388,35 @@ namespace Hydrosphere.Labor
             _targetPosition = _homePosition + offset;
         }
 
-        // MoveTowards random point, stop when the next step leaves the map
+        // MoveTowards random point, stop when the next step leaves the map or the level it walks on
         private void StepTowardTarget(float deltaTime)
         {
             float step = _moveSpeed * deltaTime;
             Vector2 next = Vector2.MoveTowards(transform.position, _targetPosition, step);
 
-            if (LaborManager.Instance != null && !LaborManager.Instance.IsOnMap(next))
+            if (_hasCell)
             {
-                _targetPosition = transform.position;
-                return;
+                Vector2Int nextCell = LaborManager.Instance.GetCellAt(next, _groundHeight);
+
+                if (nextCell != _cell)
+                {
+                    if (!LaborManager.Instance.CanStepInto(nextCell, _groundHeight))
+                    {
+                        _targetPosition = transform.position;
+                        return;
+                    }
+
+                    _cell = nextCell;
+                }
             }
 
             transform.position = next;
 
-            UpdateSortingOrder();
+            UpdateSortingOrder(_cell.y);
         }
 
-        private void UpdateSortingOrder()
+        private void UpdateSortingOrder(int cellY)
         {
-            if (LaborManager.Instance == null)
-            {
-                return;
-            }
-
-            int cellY = LaborManager.Instance.GetCellY(transform.position);
-
             if (cellY == _lastCellY)
             {
                 return;
@@ -400,6 +424,85 @@ namespace Hydrosphere.Labor
 
             _lastCellY = cellY;
             _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
+        }
+
+        // Finds the column under the labor the first time. After that, keeps the labor on top of that
+        // column when the ground there is dug or built up. Gives the column's heights; false without a grid.
+        private bool TryFollowCell(out ColumnHeights heights)
+        {
+            heights = default;
+
+            LaborManager manager = LaborManager.Instance;
+            if (manager == null) return false;
+
+            if (!_hasCell)
+            {
+                if (!manager.TryPlaceOnGround(transform.position, out _cell, out Vector2 standPosition))
+                {
+                    return false;
+                }
+
+                _hasCell = true;
+                _groundHeight = manager.GetColumnHeights(_cell).Ground;
+                transform.position = standPosition;
+                UpdateSortingOrder(_cell.y);
+            }
+
+            heights = manager.GetColumnHeights(_cell);
+
+            if (heights.Ground != _groundHeight)
+            {
+                _groundHeight = heights.Ground;
+                transform.position = manager.GetCellCenter(_cell);
+                _targetPosition = transform.position;
+                _homePosition = transform.position; // Same reason as after escaping water
+            }
+
+            return true;
+        }
+
+        // Walks straight to the nearest dry cell, through the water, and stands on it when it arrives.
+        // If the whole map is under water it waits, and only searches again after a cooldown.
+        private void EscapeWater(float deltaTime)
+        {
+            LaborManager manager = LaborManager.Instance;
+
+            if (!_isEscapingWater)
+            {
+                if (_drySearchCooldown > 0f)
+                {
+                    _drySearchCooldown -= deltaTime;
+                    return;
+                }
+
+                if (!manager.TryFindNearestDryCell(_cell, out _escapeCell))
+                {
+                    _drySearchCooldown = k_DrySearchRetryMinutes;
+                    return;
+                }
+
+                _targetPosition = manager.GetCellCenter(_escapeCell);
+                _isEscapingWater = true;
+                _pauseTimer = 0f;
+            }
+
+            transform.position = Vector2.MoveTowards(transform.position, _targetPosition, _moveSpeed * deltaTime);
+
+            if (!HasArrived())
+            {
+                UpdateSortingOrder(manager.GetCellAt(transform.position, _groundHeight).y);
+                return;
+            }
+
+            // The dry cell can be on another level, so take its column and height from the cell itself
+            _cell = _escapeCell;
+            _groundHeight = manager.GetColumnHeights(_cell).Ground;
+            _isEscapingWater = false;
+
+            // Wander around here from now on. The old home can be on a level the labor can't walk back to,
+            // and it would keep heading for the ledge.
+            _homePosition = transform.position;
+            UpdateSortingOrder(_cell.y);
         }
 
         // Check distance

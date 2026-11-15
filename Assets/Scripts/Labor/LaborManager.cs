@@ -62,16 +62,6 @@ namespace Hydrosphere.Labor
         // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
         private const float k_ProficiencyBaseline = 2f;
 
-        public int GetCellY(Vector2 position)
-        {
-            if (_grid == null)
-            {
-                return 0;
-            }
-
-            return _grid.WorldToCell(position).y;
-        }
-
         // Searches the whole labor pool for the best fit for this job.
         public LaborUnit FindBestWorker(JobType job)
         {
@@ -224,7 +214,63 @@ namespace Hydrosphere.Labor
                 return true;
             }
 
-            return IsCellWalkable(_grid.WorldToCell(position));
+            return _grid.TryGetStandingCell(position, out Vector2Int cell) && IsCellWalkable(cell);
+        }
+
+        // A labor's position is a point on screen, which can be the top of a tall column or the ground behind it.
+        // So each labor keeps its own column; the methods below find it and follow it.
+
+        // The column a labor at position stands on. A position over the side of a column is moved onto its top.
+        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector2 standPosition)
+        {
+            cell = default;
+            standPosition = position;
+            if (_grid == null) return false;
+
+            if (_grid.TryGetStandingCell(position, out cell)) return true;
+
+            cell = _grid.WorldToCell(position);
+            standPosition = _grid.CellToWorld(cell);
+            return true;
+        }
+
+        public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCellAtHeight(position, groundHeight);
+
+        public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
+
+        public Vector2 GetCellCenter(Vector2Int cell) => _grid.CellToWorld(cell);
+
+        // Same level only: a labor doesn't climb up or drop down a ledge.
+        public bool CanStepInto(Vector2Int cell, int groundHeight)
+            => IsCellWalkable(cell) && _grid.GetGroundHeight(cell) == groundHeight;
+
+        // Searches outward one ring at a time. False when the whole map is under water.
+        public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
+        {
+            dryCell = start;
+            if (_grid == null) return false;
+
+            int maxRadius = Mathf.Max(_grid.MapArea.width, _grid.MapArea.height);
+
+            for (int radius = 1; radius <= maxRadius; radius++)
+            {
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    for (int dy = -radius; dy <= radius; dy++)
+                    {
+                        // Only the cells on this ring; the inner ones were checked already
+                        if (Mathf.Abs(dx) != radius && Mathf.Abs(dy) != radius) continue;
+
+                        var cell = new Vector2Int(start.x + dx, start.y + dy);
+                        if (!IsCellWalkable(cell)) continue;
+
+                        dryCell = cell;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         public bool IsCellWalkable(Vector2Int cell)
@@ -234,7 +280,8 @@ namespace Hydrosphere.Labor
                 return true;
             }
 
-            return _grid.HasTerrain(new Vector3Int(cell.x, cell.y, 0)) && _grid.CanPlace(cell, new Vector2Int(1, 1), false);
+            // Inside the map, on ground, not under water and no structure on it
+            return _grid.CanPlace(cell, Vector2Int.one, false);
         }
 
         private void Awake()

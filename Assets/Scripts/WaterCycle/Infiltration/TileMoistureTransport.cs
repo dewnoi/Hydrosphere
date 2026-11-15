@@ -45,9 +45,9 @@ namespace Hydrosphere.Infiltration
         // Water into the block under it.
         public float AbsorbFromSurface(Vector3Int waterPos)
         {
-            WaterCell waterCell = WaterManager.Instance.GetWaterCell(waterPos);
+            GridCell waterCell = WaterManager.Instance.GetWaterCell(waterPos);
             if (waterCell == null) return 0f;
-            float available = waterCell.GetWaterAmount();
+            float available = waterCell.WaterAmount;
             if (available <= 0f) return 0f;
 
             Vector3Int tilePos = waterPos + TileDirection.DownDirection;
@@ -59,7 +59,7 @@ namespace Hydrosphere.Infiltration
             float wanted = Mathf.Min(available, Mathf.Min(rate, entry.Capacity - tileCell.Moisture));
             if (wanted <= 0f) return 0f;
 
-            float quality = waterCell.GetQuality();
+            float quality = waterCell.WaterQuality;
 
             // What ConsumeWater really removed goes into the block, what the block can't hold goes back to the water cell.
             float removed = WaterManager.Instance.ConsumeWater(waterPos, wanted);

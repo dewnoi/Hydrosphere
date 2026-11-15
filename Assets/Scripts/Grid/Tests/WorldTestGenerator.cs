@@ -114,5 +114,71 @@ namespace Hydrosphere.GridSystem
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     #endif
         }
+
+        // Waterfall test: a high plateau with a pool on top, a middle step, then low ground,
+        // so water has to fall off two ledges. Heights are the top block's z.
+        private const int k_PlateauHeight = 3;
+        private const int k_PlateauWidth = 6;
+        private const int k_StepHeight = 1;
+        private const int k_StepWidth = 2;
+        private const int k_LowHeight = 0;
+
+        // Issue #31 check: one water cell boxed in by ground on the low side.
+        // Dig any block next to it and the water should flow out straight away.
+        private static readonly Vector2Int k_PitCenter = new Vector2Int(10, 1);
+
+        [Header("Waterfall Test (Edit Mode)")]
+        [SerializeField] private Vector2Int _waterfallSize = new Vector2Int(12, 8);
+        [SerializeField] private Vector2Int _poolOrigin = new Vector2Int(0, 2);
+        [SerializeField] private Vector2Int _poolSize = new Vector2Int(3, 4);
+
+        [ContextMenu("Build Waterfall Test (Edit Mode)")]
+        public void BuildWaterfallTestEditMode()
+        {
+            FindMissingReferences();
+            ClearAllTilesEditMode();
+
+            for (int x = 0; x < _waterfallSize.x; x++)
+            {
+                int height = x < k_PlateauWidth ? k_PlateauHeight
+                           : x < k_PlateauWidth + k_StepWidth ? k_StepHeight
+                           : k_LowHeight;
+
+                for (int y = 0; y < _waterfallSize.y; y++)
+                {
+                    bool isPitCenter = x == k_PitCenter.x && y == k_PitCenter.y;
+                    bool isPitWall = !isPitCenter && Mathf.Abs(x - k_PitCenter.x) <= 1 && Mathf.Abs(y - k_PitCenter.y) <= 1;
+
+                    BuildColumnTo(new Vector2Int(_editModeOrigin.x + x, _editModeOrigin.y + y), isPitWall ? k_StepHeight : height);
+                }
+            }
+
+            _worldTileRenderer.UpdateWaterTile(new Vector3Int(_editModeOrigin.x + k_PitCenter.x, _editModeOrigin.y + k_PitCenter.y, k_LowHeight + 1), 1f);
+
+            // Water sits in the empty cell right above the plateau's top block
+            for (int x = 0; x < _poolSize.x; x++)
+            {
+                for (int y = 0; y < _poolSize.y; y++)
+                {
+                    var position = new Vector3Int(_editModeOrigin.x + _poolOrigin.x + x, _editModeOrigin.y + _poolOrigin.y + y, k_PlateauHeight + 1);
+                    _worldTileRenderer.UpdateWaterTile(position, 1f);
+                }
+            }
+
+    #if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(_worldTileRenderer);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+    #endif
+        }
+
+        // Lets the generator be dropped into any scene without wiring it up by hand.
+        private void FindMissingReferences()
+        {
+            if (_tileManager == null)
+                _tileManager = FindFirstObjectByType<TileManager>();
+
+            if (_worldTileRenderer == null)
+                _worldTileRenderer = FindFirstObjectByType<WorldTileRenderer>();
+        }
     }
 }

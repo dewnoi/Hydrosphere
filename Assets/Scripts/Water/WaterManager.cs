@@ -7,19 +7,36 @@ using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Water
 {
+    // Owns the water simulation. The water itself (amount, quality) lives in GridManager's cells;
+    // this class moves it around, redraws it, and keeps a list of which cells are wet.
+    // Other systems should change water only through the methods here, so that list stays right.
     public class WaterManager: MonoBehaviour {
         [SerializeField] private WorldTileRenderer _worldTileRenderer;
-        [SerializeField] private WaterGenerating _waterGenerator; 
-        
+        [SerializeField] private WaterGenerating _waterGenerator;
+
         private const float k_MaxInflowPerTick = 1f;
 
         public const float TileFootprintAreaSquareMeters = 3f * 3f;
         public const float TileMaxDepthMeters = 3f;
         public const float TileVolumeCubicMeters = TileFootprintAreaSquareMeters * TileMaxDepthMeters;
-        
-        public WaterGenerating WaterGenerator => _waterGenerator; 
-        public TileManager TileManager; 
-        public bool IsWaterFlow = false;
+
+        public WaterGenerating WaterGenerator => _waterGenerator;
+        private static TileManager TileManager => TileManager.Instance;
+
+        // Positions of every cell with water, kept up to date by UpdateCellWater.
+        private readonly HashSet<Vector3Int> _waterPositions = new HashSet<Vector3Int>();
+        private bool _hasWaterIndex = false;
+
+        // WaterGates, by the cell they sit on. Kept here, not in the cell, since only a few cells have one.
+        private readonly Dictionary<Vector3Int, WaterLimiter> _limiters = new Dictionary<Vector3Int, WaterLimiter>();
+
+        // Reused every tick so the flow doesn't allocate new lists each time.
+        private readonly Dictionary<Vector3Int, GridCell> _batchCells = new Dictionary<Vector3Int, GridCell>();
+        private readonly List<Outflow> _outflows = new List<Outflow>();
+        private readonly Dictionary<Vector3Int, float> _incoming = new Dictionary<Vector3Int, float>();
+        private readonly Dictionary<Vector3Int, float> _delta = new Dictionary<Vector3Int, float>();
+        private readonly Dictionary<Vector3Int, float> _gained = new Dictionary<Vector3Int, float>();         // Water each cell takes in this tick
+        private readonly Dictionary<Vector3Int, float> _gainedQuality = new Dictionary<Vector3Int, float>();  // Sum of amount * quality of that water
 
         // Allow other object access the water simulation.
         public static WaterManager Instance { get; private set; }
@@ -28,242 +45,322 @@ namespace Hydrosphere.Water
             Instance = this;
         }
 
-        // In Start, not Awake, so WaterGenerating and the other systems are set up first.
+        // In Start, not Awake, so WaterGenerating, GridManager and the other systems are set up first.
         private void Start(){
             TriggerWaterFlow();
+            SubscribeToGrid();
         }
 
-        // Terrain changes can open new paths for water, so restart the flow whenever a column changes.
+        // Ground and structure changes come from GridManager.CellsChanged, which fires after GridManager
+        // has updated its cells, so this never depends on which listener runs first.
         private void OnEnable(){
-            if (TileManager != null) TileManager.ColumnChanged += HandleColumnChanged;
+            SubscribeToGrid();
         }
 
         private void OnDisable(){
-            if (TileManager != null) TileManager.ColumnChanged -= HandleColumnChanged;
+            if (GridManager != null) GridManager.CellsChanged -= HandleColumnChanged;
         }
 
-        private void HandleColumnChanged(Vector2Int column) => TriggerWaterFlow();
+        // GridManager may not be awake yet in OnEnable, so Start tries again. Removing first avoids subscribing twice.
+        private void SubscribeToGrid(){
+            if (GridManager == null) return;
+
+            GridManager.CellsChanged -= HandleColumnChanged;
+            GridManager.CellsChanged += HandleColumnChanged;
+        }
+
+        // Ground or a structure changed in this column: wake the water in it at every level.
+        private void HandleColumnChanged(Vector2Int column){
+            for (int z = TileManager.GroundElevation; z <= TileManager.MaxElevation; z++)
+                WakeWaterAround(new Vector3Int(column.x, column.y, z));
+        }
 
         private void OnDestroy(){
             if (Instance == this) Instance = null;
         }
 
-        // Water now lives in GridManager's cells; these three helpers are the only way this class touches it.
         private static GridManager GridManager => GridManager.Instance;
 
-        // The water at position, or null if the cell is dry ground, empty, or missing.
-        public WaterCell GetWaterCell(Vector3Int position)
+        // Null if the cell has no water.
+        public GridCell GetWaterCell(Vector3Int position)
         {
-            if (GridManager.TryGetCell(position, out GridCell cell))
-                return cell.Water;
+            if (GridManager.TryGetCell(position, out GridCell cell) && cell.HasWater)
+                return cell;
 
             return null;
         }
 
-        // Write path only: makes sure position has water to write into, adding an empty (0 amount) one if needed.
-        // Reads use GetWaterCell, which never adds cells.
-        private WaterCell EnsureWaterCell(Vector3Int position)
+        // The water list starts from whatever the grid loaded from the scene.
+        private void EnsureWaterIndex()
         {
-            GridCell cell = GridManager.EnsureCell(position);
-            if (!cell.HasWater)
-            {
-                cell.SetWater(new WaterCell(position, 0));
-            }
-            return cell.Water;
+            if (_hasWaterIndex || GridManager == null) return;
+
+            foreach (GridCell cell in GridManager.GetAllCells())
+                if (cell.HasWater)
+                    _waterPositions.Add(cell.Position);
+
+            _hasWaterIndex = true;
         }
 
-        // Removes the water at position and drops the cell if nothing is left in it.
-        private void RemoveWaterCell(Vector3Int position)
+        // Call after changing the water in a cell: updates the water list and the tile,
+        // and drops the cell once it holds neither ground nor water.
+        private void UpdateCellWater(GridCell cell)
         {
-            if (GridManager.TryGetCell(position, out GridCell cell))
+            EnsureWaterIndex();
+            Vector3Int position = cell.Position;
+
+            if (cell.HasWater)
             {
-                cell.ClearWater();
+                _waterPositions.Add(position);
+                _worldTileRenderer.UpdateWaterTile(position, cell.WaterAmount);
+            }
+            else
+            {
+                _waterPositions.Remove(position);
+                _worldTileRenderer.RemoveWaterTile(position);
                 GridManager.RemoveCellIfEmpty(position);
             }
-            _worldTileRenderer.RemoveWaterTile(position);
         }
 
         // Water flows
         [ContextMenu("Trigger Water Flow")]
         public void TriggerWaterFlow(){
             _waterGenerator.EnableWaterGenerate();
-            Debug.Log("Water flow success!");
         }
 
-        // Target only specific cell while other is continue doing its thing.
-        public void TriggerWaterFlow(Vector3Int position) => _waterGenerator.RequeueCell(position);
-        
-        public List<Vector3Int> UpdateWaterTiles(IEnumerable<Vector3Int> positions){
-            var touched = new List<WaterCell>();
+        // Puts the water at position and its neighbors back in the flow queue, so they react to a change there.
+        private void WakeWaterAround(Vector3Int position) => _waterGenerator.RequeueCell(position);
 
-            foreach (var pos in positions){
-                WaterCell cell = EnsureWaterCell(pos);
-                touched.Add(cell);
+        // Runs one flow step for the batch of positions WaterGenerating picked.
+        // Every cell first works out where its water goes, then all moves are applied at once,
+        // so the order of the batch doesn't matter. Returns the cells that still hold water and changed.
+        public List<Vector3Int> UpdateWaterTiles(IEnumerable<Vector3Int> positions){
+            EnsureWaterIndex();
+            _batchCells.Clear();
+            _outflows.Clear();
+            _incoming.Clear();
+            _delta.Clear();
+            _gained.Clear();
+            _gainedQuality.Clear();
+
+            // Cells in the batch take part even when dry, so water can flow into them.
+            foreach (Vector3Int pos in positions)
+            {
+                GridCell cell = GridManager.EnsureCell(pos);
+                if (cell.CanHoldWater)
+                    _batchCells[pos] = cell;
             }
 
-            foreach (var cell in touched)
-                cell.CalculateFlow(GridManager.Cells);
+            // 1. Where each cell's water wants to go.
+            foreach (GridCell cell in _batchCells.Values)
+            {
+                WaterLimiter? limiter = _limiters.TryGetValue(cell.Position, out WaterLimiter found) ? found : (WaterLimiter?)null;
+                WaterFlow.CalculateOutflows(cell, GetFlowCell, limiter, _outflows);
+            }
 
-            ReconcileInflows(touched); 
-            foreach (var cell in touched)
-                cell.ApplyFlow(GridManager.Cells);
+            // A WaterGate is one-way: water on its outflow side can't push back into it.
+            for (int i = _outflows.Count - 1; i >= 0; i--)
+            {
+                Outflow outflow = _outflows[i];
+                if (_limiters.TryGetValue(outflow.Target, out WaterLimiter gate)
+                    && outflow.Source == outflow.Target + gate.OutflowDirection)
+                    _outflows.RemoveAt(i);
+            }
+
+            // 2. A cell can't take in more than k_MaxInflowPerTick in one step; scale down everyone sending to it.
+            foreach (Outflow outflow in _outflows)
+                _incoming[outflow.Target] = (_incoming.TryGetValue(outflow.Target, out float sum) ? sum : 0f) + outflow.Amount;
+
+            // 3. Add up what each cell loses and gains.
+            foreach (Outflow outflow in _outflows)
+            {
+                float total = _incoming[outflow.Target];
+                float amount = total > k_MaxInflowPerTick ? outflow.Amount * (k_MaxInflowPerTick / total) : outflow.Amount;
+
+                AddDelta(outflow.Source, -amount);
+                AddDelta(outflow.Target, amount);
+
+                float sourceQuality = _batchCells[outflow.Source].WaterQuality;
+                AddTo(_gained, outflow.Target, amount);
+                AddTo(_gainedQuality, outflow.Target, amount * sourceQuality);
+            }
+
+            // 4. Apply. Cells that only receive water (like the bottom of a waterfall) can be outside the batch.
+            foreach (Vector3Int pos in _batchCells.Keys)
+                if (!_delta.ContainsKey(pos))
+                    _delta[pos] = 0f;
 
             var stillWet = new List<Vector3Int>();
-            foreach (var cell in touched){
-                bool isChanges = cell.CommitFlow();
+            foreach (KeyValuePair<Vector3Int, float> entry in _delta)
+            {
+                GridCell cell = GridManager.EnsureCell(entry.Key);
+                float previousAmount = cell.WaterAmount;
+                float mixedQuality = MixQuality(cell, entry.Key, previousAmount + entry.Value);
+                cell.SetWaterAmount(previousAmount + entry.Value);
+                cell.SetWaterQuality(mixedQuality);
 
-                if (cell.IsEmpty()){
-                    RemoveWaterCell(cell.GetPosition());
-                } 
-                else if (isChanges) {
-                    _worldTileRenderer.UpdateWaterTile(cell.GetPosition(), cell.GetWaterAmount());
-                    stillWet.Add(cell.GetPosition());
+                bool isChanged = !Mathf.Approximately(previousAmount, cell.WaterAmount);
+                if (!cell.HasWater)
+                {
+                    UpdateCellWater(cell); // Dry now: clears the tile and drops the cell if it's empty
+                }
+                else if (isChanged)
+                {
+                    UpdateCellWater(cell);
+                    stillWet.Add(entry.Key);
                 }
             }
 
             return stillWet;
         }
 
-        private void ReconcileInflows(List<WaterCell> touched)
+        private void AddDelta(Vector3Int position, float amount) => AddTo(_delta, position, amount);
+
+        private static void AddTo(Dictionary<Vector3Int, float> map, Vector3Int position, float amount)
+            => map[position] = (map.TryGetValue(position, out float current) ? current : 0f) + amount;
+
+        // Quality after this tick: the cell's own water that stayed, mixed with what flowed in, by amount.
+        // Water that flows out leaves with the cell's quality, so it doesn't change what stays.
+        private float MixQuality(GridCell cell, Vector3Int position, float newAmount)
         {
-            foreach (var cell in touched)
-            {
-                Vector3Int pos = cell.GetPosition();
-                float incomingTotal = 0f;
-                var contributors = new List<(WaterCell neighbor, Vector3Int towardUs)>();
+            if (!_gained.TryGetValue(position, out float gained) || gained <= 0f)
+                return cell.WaterQuality;
 
-                foreach (Vector3Int dir in TileDirection.HorizontalDirections)
-                {
-                    WaterCell neighbor = GetWaterCell(pos + dir);
-                    if (neighbor != null)
-                    {
-                        Vector3Int towardUs = -dir;
-                        float waterAmount = neighbor.GetOutflowTo(towardUs);
-                        if (waterAmount > 0f)
-                        {
-                            incomingTotal += waterAmount;
-                            contributors.Add((neighbor, towardUs));
-                        }
-                    }
-                }
+            float kept = Mathf.Max(0f, newAmount - gained);
+            float total = kept + gained;
+            if (total <= 0f)
+                return cell.WaterQuality;
 
-                Vector3Int upDir = TileDirection.UpDirection;
-                WaterCell above = GetWaterCell(pos + upDir);
-                if (above != null)
-                {
-                    Vector3Int towardUs = -upDir;
-                    float waterAmount = above.GetOutflowTo(towardUs);
-                    if (waterAmount > 0f)
-                    {
-                        incomingTotal += waterAmount;
-                        contributors.Add((above, towardUs));
-                    }
-                }
+            return (kept * cell.WaterQuality + _gainedQuality[position]) / total;
+        }
 
-                if (incomingTotal > k_MaxInflowPerTick && incomingTotal > 0f)
-                {
-                    float scale = k_MaxInflowPerTick / incomingTotal;
-                    foreach (var (neighbor, towardUs) in contributors)
-                        neighbor.ScaleOutflowTo(towardUs, scale);
-                }
-            }
+        // Water can flow between two cells this tick if the other one has water or is in the batch.
+        private GridCell GetFlowCell(Vector3Int position)
+        {
+            if (_batchCells.TryGetValue(position, out GridCell cell))
+                return cell;
+
+            return GetWaterCell(position);
         }
 
         // Outside usage
+        // A WaterGate makes water at position flow only in outflowDirection, at waterFlowRatio of the normal rate.
         public void SetWaterLimiter(Vector3Int position, float waterFlowRatio, Vector3Int outflowDirection){
-            WaterCell currentCell = GetWaterCell(position);
-            if (currentCell == null)
-                return ;
-
-            currentCell.SetLimitWaterFlow(waterFlowRatio, outflowDirection);    
+            _limiters[position] = new WaterLimiter(waterFlowRatio, outflowDirection);
+            WakeWaterAround(position);
         }
 
-        public void SetWaterLimiter(Vector3Int position){
-            WaterCell currentCell = GetWaterCell(position);
-            if (currentCell == null)
-                return ;
-
-            currentCell.RemoveLimitWaterFlow();    
+        public void RemoveWaterLimiter(Vector3Int position){
+            _limiters.Remove(position);
+            WakeWaterAround(position);
         }
 
-        // For all systems that require data of every existing water cell such as WeatherManager.
-        // Walks every grid cell and hands out the ones holding water, one at a time.
-        public IEnumerable<WaterCell> AllWaterCells
+        // Walks a copy of the list, so callers can add or remove water while looping.
+        public IEnumerable<GridCell> AllWaterCells
         {
             get
             {
-                foreach (GridCell cell in GridManager.GetAllCells())
-                    if (cell.HasWater)
-                        yield return cell.Water;
+                EnsureWaterIndex();
+
+                foreach (Vector3Int position in new List<Vector3Int>(_waterPositions))
+                {
+                    GridCell cell = GetWaterCell(position);
+                    if (cell != null)
+                        yield return cell;
+                }
             }
         }
 
-        // Remove wateramount from watercell directly.
+        // Water cells on the edge of a body of water: at least one horizontal neighbor has no water.
+        public HashSet<Vector3Int> GetWaterBoundCells()
+        {
+            var boundary = new HashSet<Vector3Int>();
+
+            foreach (GridCell water in AllWaterCells)
+            {
+                Vector3Int position = water.Position;
+
+                foreach (Vector3Int direction in TileDirection.HorizontalDirections)
+                {
+                    if (GetWaterCell(position + direction) == null)
+                    {
+                        boundary.Add(position);
+                        break; // One dry neighbor is enough
+                    }
+                }
+            }
+
+            return boundary;
+        }
+
+        // Returns how much was removed.
         public float ConsumeWater(Vector3Int position, float amountLost)
         {
-            WaterCell cell = GetWaterCell(position);
+            GridCell cell = GetWaterCell(position);
             if (cell == null) return 0f;
 
-            float removed = cell.ReduceWaterAmount(amountLost);
-            if (removed <= 0f) 
+            float removed = cell.RemoveWater(amountLost);
+            if (removed <= 0f)
                 return 0f;
 
-            if (cell.IsEmpty())
-            {
-                RemoveWaterCell(position);
-            }
-            else
-            {
-                _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
-            }
-
-            // Wake the neighbours in both cases, otherwise water next to a cell that just ran dry never refills it.
-            TriggerWaterFlow(position);
-
+            UpdateCellWater(cell);
+            WakeWaterAround(position); // So water next to it flows in to fill the gap
             return removed;
         }
 
-        // Add wateramount from watercell directly.
+        // Adds water to a cell that already has water. Returns how much was added.
         public float SupplyWater(Vector3Int position, float amountGained)
         {
-            WaterCell cell = GetWaterCell(position);
+            GridCell cell = GetWaterCell(position);
             if (cell == null)
                 return 0f;
 
-            float accepted = cell.AddWaterAmount(amountGained);
+            float accepted = cell.AddWater(amountGained);
 
             if (accepted > 0f)
             {
-                _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
-                TriggerWaterFlow(position);
+                UpdateCellWater(cell);
+                WakeWaterAround(position);
             }
 
             return accepted;
         }
 
         // Alt method, since SupplyWater WILL NOT create new water cells.
-        // and this method will add water quality to it.
+        // This one can fill a dry cell (not ground) and blends in the water quality.
         public float ReturnWater(Vector3Int position, float amountGained, float quality = 1f)
         {
-            WaterCell cell = EnsureWaterCell(position);
+            if (!IsInsideMap(position))
+                return 0f;
 
-            float accepted = cell.AddWaterAmount(amountGained, quality);
+            GridCell cell = GridManager.EnsureCell(position);
+            if (!cell.CanHoldWater)
+                return 0f;
+
+            float accepted = cell.AddWater(amountGained, quality);
 
             if (accepted > 0f)
             {
-                _worldTileRenderer.UpdateWaterTile(position, cell.GetWaterAmount());
-                TriggerWaterFlow(position);
+                UpdateCellWater(cell);
+                WakeWaterAround(position);
+            }
+            else
+            {
+                GridManager.RemoveCellIfEmpty(position);
             }
 
             return accepted;
         }
 
+        public bool IsInsideMap(Vector3Int position)
+            => GridManager.IsInsideMap(new Vector2Int(position.x, position.y));
+
         public bool GetWaterAmount(Vector3Int position, out float amount)
-        { 
-            WaterCell cell = GetWaterCell(position);
+        {
+            GridCell cell = GetWaterCell(position);
             if (cell != null)
             {
-                amount = cell.GetWaterAmount();
+                amount = cell.WaterAmount;
                 return true;
             }
 

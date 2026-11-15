@@ -252,9 +252,9 @@ namespace Hydrosphere.Weather
 
             if (WaterManager.Instance != null)
             {
-                foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
+                foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
                 {
-                    _surfaceColumns.Add(ToColumn(cell.GetPosition()));
+                    _surfaceColumns.Add(ToColumn(cell.Position));
                 }
             }
         }
@@ -331,8 +331,8 @@ namespace Hydrosphere.Weather
 
             // Copy data from dictionary first, since C# does not allow to edit dic while enumeration.
             List<Vector3Int> positions = new List<Vector3Int>();
-            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
-                positions.Add(cell.GetPosition());
+            foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
+                positions.Add(cell.Position);
 
             // Scale it back to 0-1
             float amountLostPerFullCell = evaporationDepthMeters / WaterManager.TileMaxDepthMeters;
@@ -343,11 +343,11 @@ namespace Hydrosphere.Weather
 
             foreach (Vector3Int position in positions)
             {
-                WaterCell cell = WaterManager.Instance.GetWaterCell(position);
+                GridCell cell = WaterManager.Instance.GetWaterCell(position);
                 if (cell == null) continue;
 
                 // Never evaporate more than the cell actually has.
-                float amountLost = Mathf.Min(amountLostPerFullCell, cell.GetWaterAmount());
+                float amountLost = Mathf.Min(amountLostPerFullCell, cell.WaterAmount);
                 if (amountLost <= 0f) continue;
 
                 amountLostByCell[position] = amountLost;
@@ -432,9 +432,9 @@ namespace Hydrosphere.Weather
 
             float acceptedVolume = 0f;
 
-            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
+            foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
             {
-                float accepted = WaterManager.Instance.SupplyWater(cell.GetPosition(), amountGained);
+                float accepted = WaterManager.Instance.SupplyWater(cell.Position, amountGained);
                 acceptedVolume += accepted * WaterManager.TileVolumeCubicMeters;
             }
 
@@ -449,8 +449,8 @@ namespace Hydrosphere.Weather
             if (WaterManager.Instance == null) return 0f;
 
             float total = 0f;
-            foreach (WaterCell cell in WaterManager.Instance.AllWaterCells)
-                total += cell.GetWaterAmount() * WaterManager.TileVolumeCubicMeters;
+            foreach (GridCell cell in WaterManager.Instance.AllWaterCells)
+                total += cell.WaterAmount * WaterManager.TileVolumeCubicMeters;
 
             return total;
         }
