@@ -70,10 +70,15 @@ namespace Hydrosphere.Structures
             WaterManager.Instance?.TriggerWaterFlow(CellPosition);
         }
 
-        private void OnDestroy()
+        // the rest in OnDestroy since ApplyFlow and SetFlow need somework after proper placing technique.
+        // NOTE : for now its complicate and far outside scope to implement symmetrical OnEnable/Disable (please remove this after done)
+        private void OnDisable()
         {
             PopupManager.Release(this);
+        }
 
+        private void OnDestroy()
+        {
             // If this only on preview, return
             if (_isPreview) return;
 

@@ -30,7 +30,7 @@ namespace Hydrosphere.Structures
             FitCollider();
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             PopupManager.Release(this);
         }
