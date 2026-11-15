@@ -80,7 +80,7 @@ namespace Hydrosphere.Structures
             // If this only on preview, return
             if (_isPreview) return;
 
-            WaterManager.Instance?.SetWaterLimiter(CellPosition);
+            WaterManager.Instance?.RemoveWaterLimiter(CellPosition);
 
             _popupGate.Close();
         }

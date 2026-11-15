@@ -311,19 +311,19 @@ namespace Hydrosphere.GridSystem
         {
             for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
             {
-                Vector2Int column = WorldToCell(worldPosition, h);
+                Vector2Int column = WorldToCellAtHeight(worldPosition, h);
 
                 if (GetGroundHeight(column) >= h)
                     return column;
             }
 
             // Nothing hit: fall back to the floor's top face
-            return WorldToCell(worldPosition, TileManager.MinElevation);
+            return WorldToCellAtHeight(worldPosition, TileManager.MinElevation);
         }
 
         // The column under the position for something standing on ground of the given height.
-        // Unlike WorldToCell(position), a taller column in front of it is ignored.
-        public Vector2Int WorldToCell(Vector3 worldPosition, int groundHeight)
+        // Unlike WorldToCell, a taller column in front of it is ignored.
+        public Vector2Int WorldToCellAtHeight(Vector3 worldPosition, int groundHeight)
         {
             Vector3Int cell = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(groundHeight));
             return new Vector2Int(cell.x, cell.y);
@@ -335,7 +335,7 @@ namespace Hydrosphere.GridSystem
         {
             for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
             {
-                column = WorldToCell(worldPosition, h);
+                column = WorldToCellAtHeight(worldPosition, h);
 
                 if (GetGroundHeight(column) == h)
                     return true;

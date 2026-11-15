@@ -237,7 +237,7 @@ namespace Hydrosphere.Labor
         }
 
         // The column under position for a labor walking on ground of the given height.
-        public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCell(position, groundHeight);
+        public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCellAtHeight(position, groundHeight);
 
         public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
 

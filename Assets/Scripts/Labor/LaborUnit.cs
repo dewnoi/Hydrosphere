@@ -456,6 +456,7 @@ namespace Hydrosphere.Labor
                 _groundHeight = heights.Ground;
                 transform.position = manager.GetCellCenter(_cell);
                 _targetPosition = transform.position;
+                _homePosition = transform.position; // Same reason as after escaping water
             }
 
             return true;
@@ -499,6 +500,10 @@ namespace Hydrosphere.Labor
             _cell = _escapeCell;
             _groundHeight = manager.GetColumnHeights(_cell).Ground;
             _isEscapingWater = false;
+
+            // Wander around here from now on. The old home can be on a level the labor can't walk back to,
+            // and it would keep heading for the ledge.
+            _homePosition = transform.position;
             UpdateSortingOrder(_cell.y);
         }
 

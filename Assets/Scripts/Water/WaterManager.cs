@@ -256,7 +256,7 @@ namespace Hydrosphere.Water
         }
 
         // Removes the WaterGate limit at position.
-        public void SetWaterLimiter(Vector3Int position){
+        public void RemoveWaterLimiter(Vector3Int position){
             _limiters.Remove(position);
             WakeWaterAround(position);
         }
