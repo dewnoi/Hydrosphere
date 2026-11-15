@@ -40,9 +40,8 @@ public class WaterGenerating : MonoBehaviour {
             _frontier.Enqueue(pos); 
     }
 
-    // Queues the edge of every body of water (the middle has nowhere new to flow) and starts spreading.
-    // It only adds to the queue, never clears it, so it is safe whatever ran first: water already queued
-    // by something earlier in the frame (like ScenePlacer placing a structure) keeps its place.
+    // Queues the edge of every body of water and starts spreading.
+    // Only adds to the queue, never clears it, so the order things start in doesn't matter.
     public void EnableWaterGenerate() {
         foreach (Vector3Int pos in WaterManager.GetWaterBoundCells())
             Requeue(pos);
@@ -54,9 +53,7 @@ public class WaterGenerating : MonoBehaviour {
         if (_isSpreading) StopSpreading();
     }
 
-    // Puts the water at position and every wet cell next to it (sides, above, below) back in the queue,
-    // and starts spreading again if it had stopped. WaterManager calls this whenever water, ground
-    // or a structure changes, so water that had settled notices the change.
+    // Puts the water at position and the wet cells next to it back in the queue, and starts spreading again.
     public void RequeueCell(Vector3Int position)
     {
         RequeueIfWet(position);
@@ -70,7 +67,6 @@ public class WaterGenerating : MonoBehaviour {
         StartSpreadingIfQueued();
     }
 
-    // Spreading runs only while there is something in the queue.
     private void StartSpreadingIfQueued()
     {
         if (_isSpreading || _frontier.Count == 0) return;
@@ -158,7 +154,6 @@ public class WaterGenerating : MonoBehaviour {
             batch.Add(current); 
             processedThisTick++; 
 
-            // Only wet cells are ever queued, so every cell here has water to spread
             Vector3Int downCell = current + TileDirection.DownDirection; 
             if (CanSpreadTo(downCell)){ 
                 _visited.Add(downCell); 

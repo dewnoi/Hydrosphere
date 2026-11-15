@@ -217,12 +217,10 @@ namespace Hydrosphere.Labor
             return _grid.TryGetStandingCell(position, out Vector2Int cell) && IsCellWalkable(cell);
         }
 
-        // A labor's position is only a point on screen, and the same point can be the top of a tall column
-        // or the ground behind it. So each labor keeps the column it stands on, and uses the methods below
-        // to find it once and then follow it from step to step.
+        // A labor's position is a point on screen, which can be the top of a tall column or the ground behind it.
+        // So each labor keeps its own column; the methods below find it and follow it.
 
-        // The column a labor at position stands on, and where it should stand.
-        // A position over the side of a column is moved onto the top of that column. False without a grid.
+        // The column a labor at position stands on. A position over the side of a column is moved onto its top.
         public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector2 standPosition)
         {
             cell = default;
@@ -236,25 +234,22 @@ namespace Hydrosphere.Labor
             return true;
         }
 
-        // The column under position for a labor walking on ground of the given height.
         public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCellAtHeight(position, groundHeight);
 
         public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
 
         public Vector2 GetCellCenter(Vector2Int cell) => _grid.CellToWorld(cell);
 
-        // A labor can step into a walkable cell on the same level. It doesn't climb up or drop down a ledge.
+        // Same level only: a labor doesn't climb up or drop down a ledge.
         public bool CanStepInto(Vector2Int cell, int groundHeight)
             => IsCellWalkable(cell) && _grid.GetGroundHeight(cell) == groundHeight;
 
-        // The nearest walkable cell around start, searching outward one ring at a time
-        // until the rings cover the whole map. False when the whole map is under water.
+        // Searches outward one ring at a time. False when the whole map is under water.
         public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
         {
             dryCell = start;
             if (_grid == null) return false;
 
-            // Far enough to reach every corner of the map from anywhere on it
             int maxRadius = Mathf.Max(_grid.MapArea.width, _grid.MapArea.height);
 
             for (int radius = 1; radius <= maxRadius; radius++)

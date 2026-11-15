@@ -30,7 +30,6 @@ namespace Hydrosphere.Tilemaps
         public int GroundElevation => k_GroundElevation;
         public int NoSurface => k_NoSurface;
 
-        // The one TileManager in the scene, so other scripts don't need a dragged-in reference
         public static TileManager Instance { get; private set; }
 
         private void Awake()

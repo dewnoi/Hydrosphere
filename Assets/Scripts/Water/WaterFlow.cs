@@ -44,13 +44,8 @@ namespace Hydrosphere.Water
         private const float k_VerticalFlowRatio = 0.9f;     // Share of the room below filled per tick
         private const float k_WaterLevelEpsilon = 0.01f;
 
-        // Works out the outflows of one cell and adds them to result.
-        // getFlowCell: the cell at a position if water can flow between it and us this tick
-        //              (it has water, or it is in this tick's batch), otherwise null.
-        // limiter is the WaterGate on this cell, if any.
+        // Adds the outflows of one cell to result. getFlowCell gives a cell water can flow to this tick, or null.
         // Gravity first: water falls before it spreads, and only what doesn't fall can go sideways.
-        // Water going over a ledge moves into the air cell next to it, then falls one level per tick,
-        // so it pours down the cliff like a waterfall.
         public static void CalculateOutflows(GridCell cell, Func<Vector3Int, GridCell> getFlowCell,
                                              WaterLimiter? limiter, List<Outflow> result)
         {
@@ -71,7 +66,7 @@ namespace Hydrosphere.Water
                 {
                     float amount = Mathf.Min(water, room) * k_VerticalFlowRatio;
                     result.Add(new Outflow(position, belowPosition, amount));
-                    water -= amount; // Only the water that didn't fall is left to spread
+                    water -= amount;
                 }
             }
 
@@ -88,7 +83,7 @@ namespace Hydrosphere.Water
 
                 float difference = water - neighbor.WaterAmount;
                 if (difference <= k_WaterLevelEpsilon)
-                    continue; // Level, or the neighbor is higher; then the neighbor pushes water to us instead
+                    continue; // Level, or the neighbor is higher
 
                 float amount = Mathf.Min(difference * k_HorizontalFlowRatio * flowRatio, water);
                 if (amount <= 0f)

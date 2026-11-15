@@ -16,9 +16,8 @@ namespace Hydrosphere.GridSystem
         private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
 
-        // Raised for a column after its cells changed: ground placed or dug (after RefreshColumn has
-        // re-read it), or a structure placed or removed. Listen to this instead of TileManager.ColumnChanged,
-        // so the cells are always up to date when you read them. WaterManager listens to it.
+        // Raised after a column's cells are up to date (ground or a structure changed).
+        // Listen to this instead of TileManager.ColumnChanged.
         public event Action<Vector2Int> CellsChanged;
 
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
@@ -43,7 +42,6 @@ namespace Hydrosphere.GridSystem
         // Anything outside the map border can't be placed, removed, or built on.
         public bool IsInsideMap(Vector2Int column) => _mapArea.Contains(column);
 
-        // Columns the player can interact with.
         public RectInt MapArea => _mapArea;
 
         private void Awake()
@@ -212,7 +210,6 @@ namespace Hydrosphere.GridSystem
             ColumnHeights heights = GetColumnHeights(column);
             if (!CanEditColumn(column, heights.Ground) || heights.Ground <= TileManager.BedrockElevation) return false;
 
-            // Same rule as placing: no digging out the ground under water
             return !heights.IsFlooded;
         }
 
@@ -329,8 +326,7 @@ namespace Hydrosphere.GridSystem
             return new Vector2Int(cell.x, cell.y);
         }
 
-        // The column whose top face the position is on, for placing something on the ground when its height
-        // isn't known yet. False when the position is only over the side of a column, or off the ground.
+        // The column whose top face the position is on. False over the side of a column, or off the ground.
         public bool TryGetStandingCell(Vector3 worldPosition, out Vector2Int column)
         {
             for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)

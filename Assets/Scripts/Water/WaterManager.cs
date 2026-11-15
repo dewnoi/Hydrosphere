@@ -23,8 +23,7 @@ namespace Hydrosphere.Water
         public WaterGenerating WaterGenerator => _waterGenerator;
         private static TileManager TileManager => TileManager.Instance;
 
-        // Positions of every cell with water, so AllWaterCells doesn't have to walk the whole grid.
-        // Built from the grid the first time it is needed, then kept up to date by UpdateCellWater.
+        // Positions of every cell with water, kept up to date by UpdateCellWater.
         private readonly HashSet<Vector3Int> _waterPositions = new HashSet<Vector3Int>();
         private bool _hasWaterIndex = false;
 
@@ -52,8 +51,6 @@ namespace Hydrosphere.Water
             SubscribeToGrid();
         }
 
-        // This class wakes the water itself whenever ground, structures or water change,
-        // so other classes never have to remember to trigger the flow.
         // Ground and structure changes come from GridManager.CellsChanged, which fires after GridManager
         // has updated its cells, so this never depends on which listener runs first.
         private void OnEnable(){
@@ -72,8 +69,7 @@ namespace Hydrosphere.Water
             GridManager.CellsChanged += HandleColumnChanged;
         }
 
-        // Ground or a structure changed in this column: wake the water in it and next to it at every level,
-        // since a hole may have opened or a wall gone. Water elsewhere keeps flowing as it was.
+        // Ground or a structure changed in this column: wake the water in it at every level.
         private void HandleColumnChanged(Vector2Int column){
             for (int z = TileManager.GroundElevation; z <= TileManager.MaxElevation; z++)
                 WakeWaterAround(new Vector3Int(column.x, column.y, z));
@@ -85,7 +81,7 @@ namespace Hydrosphere.Water
 
         private static GridManager GridManager => GridManager.Instance;
 
-        // The cell at position if it has water, or null if it is dry ground, empty, or missing.
+        // Null if the cell has no water.
         public GridCell GetWaterCell(Vector3Int position)
         {
             if (GridManager.TryGetCell(position, out GridCell cell) && cell.HasWater)
@@ -184,7 +180,6 @@ namespace Hydrosphere.Water
                 AddDelta(outflow.Source, -amount);
                 AddDelta(outflow.Target, amount);
 
-                // Remember what flows in and how clean it is, to mix the quality below
                 float sourceQuality = _batchCells[outflow.Source].WaterQuality;
                 AddTo(_gained, outflow.Target, amount);
                 AddTo(_gainedQuality, outflow.Target, amount * sourceQuality);
@@ -255,13 +250,11 @@ namespace Hydrosphere.Water
             WakeWaterAround(position);
         }
 
-        // Removes the WaterGate limit at position.
         public void RemoveWaterLimiter(Vector3Int position){
             _limiters.Remove(position);
             WakeWaterAround(position);
         }
 
-        // Every cell that holds water, for systems like WeatherManager.
         // Walks a copy of the list, so callers can add or remove water while looping.
         public IEnumerable<GridCell> AllWaterCells
         {
@@ -279,7 +272,6 @@ namespace Hydrosphere.Water
         }
 
         // Water cells on the edge of a body of water: at least one horizontal neighbor has no water.
-        // The flow starts from these, since water in the middle has nowhere new to go.
         public HashSet<Vector3Int> GetWaterBoundCells()
         {
             var boundary = new HashSet<Vector3Int>();
@@ -301,7 +293,7 @@ namespace Hydrosphere.Water
             return boundary;
         }
 
-        // Removes water from a cell directly. Returns how much was removed.
+        // Returns how much was removed.
         public float ConsumeWater(Vector3Int position, float amountLost)
         {
             GridCell cell = GetWaterCell(position);
@@ -360,7 +352,6 @@ namespace Hydrosphere.Water
             return accepted;
         }
 
-        // Water stays inside the map.
         public bool IsInsideMap(Vector3Int position)
             => GridManager.IsInsideMap(new Vector2Int(position.x, position.y));
 

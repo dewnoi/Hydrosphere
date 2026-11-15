@@ -5,16 +5,15 @@ namespace Hydrosphere.GridSystem
 {
     // Everything at one (x, y, z) position: the ground type and the surface water.
     // Z *is* the elevation — no separate elevation field.
-    // No Tilemap/visual logic here, and no flow logic (that is WaterFlow, run by WaterManager).
     public class GridCell
     {
-        public const float FullWater = 1f;              // One block full of water
+        public const float FullWater = 1f;
         private const float k_MinimumWater = 0.0001f;   // Less than this counts as dry
         private const float k_CleanWater = 1f;
 
         private readonly Vector3Int _position;
         private TerrainType _terrain = TerrainType.Empty;
-        private float _waterAmount;                     // Surface water, 0 = dry, 1 = full block (can go a bit over while flowing)
+        private float _waterAmount; // 0 = dry, 1 = full block
         private float _waterQuality = k_CleanWater;     // 1 = clean, 0 = dirty
         private float _moisture;                        // Water inside the ground block, same unit as WaterAmount
         private float _quality = 1f;                    // Quality of that moisture, 1 = clean, 0 = dirty
@@ -48,10 +47,9 @@ namespace Hydrosphere.GridSystem
         public void SetTerrain(TerrainType terrain) => _terrain = terrain;
 
         public void ClearTerrain() => _terrain = TerrainType.Empty;
-        // Water writes below should go through WaterManager, which also redraws the tile
-        // and keeps its list of wet cells up to date.
+        // Change water through WaterManager, which also redraws the tile.
 
-        // Adds water up to a full block and blends the quality. Returns how much was actually added.
+        // Returns how much was actually added.
         public float AddWater(float amount, float incomingQuality)
         {
             if (amount <= 0f) return 0f;
@@ -64,7 +62,6 @@ namespace Hydrosphere.GridSystem
             return accepted;
         }
 
-        // Adds water and keeps the current quality.
         public float AddWater(float amount) => AddWater(amount, _waterQuality);
 
         // Returns how much was actually removed.
@@ -77,7 +74,7 @@ namespace Hydrosphere.GridSystem
             return removed;
         }
 
-        // Used by the flow. Tiny leftovers snap to zero, and a dry cell starts clean again.
+        // Tiny leftovers snap to zero, and a dry cell starts clean again.
         public void SetWaterAmount(float amount)
         {
             _waterAmount = Mathf.Max(0f, amount);
@@ -89,7 +86,7 @@ namespace Hydrosphere.GridSystem
             }
         }
 
-        // Used by the flow after it mixes the water that came in. Ignored while the cell is dry.
+        // Ignored while the cell is dry.
         public void SetWaterQuality(float quality)
         {
             if (HasWater)

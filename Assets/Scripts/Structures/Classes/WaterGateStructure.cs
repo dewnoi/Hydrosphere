@@ -71,7 +71,6 @@ namespace Hydrosphere.Structures
             // If this only on preview, return
             if (_isPreview) return;
 
-            // WaterManager wakes the water here itself, so the new limit applies even if the water had settled.
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
         }
 

@@ -132,7 +132,6 @@ namespace Hydrosphere.GridSystem
         [SerializeField] private Vector2Int _poolOrigin = new Vector2Int(0, 2);
         [SerializeField] private Vector2Int _poolSize = new Vector2Int(3, 4);
 
-        // Clears the map, then builds the cliff and the pool from _editModeOrigin.
         [ContextMenu("Build Waterfall Test (Edit Mode)")]
         public void BuildWaterfallTestEditMode()
         {

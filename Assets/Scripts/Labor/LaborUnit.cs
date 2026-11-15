@@ -72,7 +72,7 @@ namespace Hydrosphere.Labor
 
         // True while walking out of water that flowed onto this labor's cell
         private bool _isEscapingWater;
-        private Vector2Int _escapeCell; // The dry cell it is walking to
+        private Vector2Int _escapeCell;
 
         // When the whole map is under water, wait this many game minutes before searching it again
         private const float k_DrySearchRetryMinutes = 10f;
@@ -221,8 +221,7 @@ namespace Hydrosphere.Labor
 
         public void UpdatePosition (float deltaTime)
         {
-            // Water can flow onto the cell a labor stands on. Then it walks out to dry ground first,
-            // since normal wandering refuses every step into water and the labor would be stuck.
+            // Water can flow onto a labor's cell. It walks out first, since wandering refuses every step into water.
             if (_isEscapingWater || (TryFollowCell(out ColumnHeights heights) && heights.IsFlooded))
             {
                 EscapeWater(deltaTime);
@@ -491,7 +490,6 @@ namespace Hydrosphere.Labor
 
             if (!HasArrived())
             {
-                // Still on the way: only the draw order follows the labor
                 UpdateSortingOrder(manager.GetCellAt(transform.position, _groundHeight).y);
                 return;
             }
