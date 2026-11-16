@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Level2
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Levels.LevelData
   Id: 2
-  DisplayName: Level 2
-  SceneName: Tutorial1
+  DisplayName: Test Dialogue
+  SceneName: Test Dialogue
   Thumbnail: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
   IsAvailable: 1
