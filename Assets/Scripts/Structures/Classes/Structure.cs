@@ -27,7 +27,7 @@ namespace Hydrosphere.Structures
             if (spriteRenderer != null)
             {
                 spriteRenderer.sprite = _data.Sprite;
-                spriteRenderer.sortingLayerID = SortingLayers.GameSpriteId;
+                spriteRenderer.sortingLayerID = SortingLayers.GameSpriteLayerId;
                 spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot; 
 
                 // Sort by the back edge of the footprint so the full sprite depth is accounted for.

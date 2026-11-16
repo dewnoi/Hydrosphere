@@ -164,6 +164,7 @@ namespace Hydrosphere.Controller
             _previewRenderer = _previewInstance.GetComponent<SpriteRenderer>();
 
             _previewRenderer.sprite = CurrentOption.data.Sprite;
+            _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
             _previewInstance.transform.localScale = new Vector3(CurrentOption.data.Size.x, CurrentOption.data.Size.y, 1f);
         }
 
@@ -200,8 +201,7 @@ namespace Hydrosphere.Controller
             renderer.sprite = sprite;
             renderer.color = _flowTileColor;
             renderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
-            renderer.sortingOrder = 1000 - cell.y * 10;
-            tile.transform.position = _gridManager.CellToWorld(cell);
+            tile.transform.position = _gridManager.GetStructurePlacementPosition(cell);
 
             _flowTileInstances.Add(tile);
         }

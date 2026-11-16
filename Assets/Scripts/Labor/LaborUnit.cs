@@ -200,6 +200,7 @@ namespace Hydrosphere.Labor
         private void Awake()
         {
             EnsureVisualsReady();
+            UpdateSortingOrder();
         }
 
         // Join the registry, the manager walk us every frame
@@ -305,7 +306,7 @@ namespace Hydrosphere.Labor
             if (_definition != null && _definition.Sprite != null)
             {
                 _spriteRenderer.sprite = _definition.Sprite;
-                _spriteRenderer.sortingLayerName = _definition.SortingLayer;
+                _spriteRenderer.sortingLayerName = SortingLayers.GameSpriteLayer;
             }
             else if (_spriteRenderer.sprite == null)
             {
@@ -412,7 +413,7 @@ namespace Hydrosphere.Labor
 
             transform.position = next;
 
-            UpdateSortingOrder(_cell.y);
+            // UpdateSortingOrder();
         }
 
         private void UpdateSortingOrder(int cellY)

@@ -12,7 +12,6 @@ namespace Hydrosphere.GridSystem
         [SerializeField] private int _mapSizeX = 20;
         [SerializeField] private int _mapSizeY = 20;
 
-        private const float k_StructureZPositionOffset = 0.01f; 
         private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
         private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
@@ -376,9 +375,7 @@ namespace Hydrosphere.GridSystem
         {
             int surfaceHeight = Mathf.Max(TileManager.GroundElevation, GetGroundHeight(origin));
             
-            // Prevent tile rendering bug
-            Vector3 PositionOffset = new Vector3(0, 0, k_StructureZPositionOffset);
-            return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight)) + PositionOffset;
+            return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight)) + SortingLayers.StructureOffset;
         }
     }
 }
