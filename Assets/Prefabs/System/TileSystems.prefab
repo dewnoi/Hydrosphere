@@ -95,10 +95,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterGenerating
   _spreadIntervalMinutes: 1
   _maxSpreadPerTick: 1028
-  _worldTileRenderer: {fileID: 5285944619352354728}
   _subStepsPerTick: 2
   WaterManager: {fileID: 7018373004478410389}
-  TileManager: {fileID: 3773570151672308376}
 --- !u!114 &7018373004478410389
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,8 +111,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Water.WaterManager
   _worldTileRenderer: {fileID: 5285944619352354728}
   _waterGenerator: {fileID: 3332335907305956941}
-  TileManager: {fileID: 3773570151672308376}
-  IsWaterFlow: 0
 --- !u!1 &1935510299630771828
 GameObject:
   m_ObjectHideFlags: 0
@@ -168,12 +164,12 @@ MonoBehaviour:
   _tilemap: {fileID: 0}
   _terrainPalette: {fileID: 0}
   _waterTiles:
-  - {fileID: 11400000, guid: 8a4cf51398a5ff0d48352ff8f63bb8cc, type: 2}
-  - {fileID: 11400000, guid: 5f4e50a51de88a9e1bdc77f9432678d0, type: 2}
-  - {fileID: 11400000, guid: f8332030646c5c7fc903f69ace66fe55, type: 2}
-  - {fileID: 11400000, guid: bc3e594cb0b23336f98affc4f3de79ec, type: 2}
-  - {fileID: 11400000, guid: f5650ba17f5db33e8b2a9c6b90393d2f, type: 2}
-  - {fileID: 11400000, guid: 0141c61db54050707aa66e75e7d3143c, type: 2}
+  - {fileID: 11400000, guid: 14c1ab1acbfce271aa4565db4d441a71, type: 2}
+  - {fileID: 11400000, guid: 811dde49f119b79e4aa8cd0cea40ed7c, type: 2}
+  - {fileID: 11400000, guid: ff2a21e3fca47345499c1573d08569f5, type: 2}
+  - {fileID: 11400000, guid: f63ca2dda3ead63dd9465517933793b2, type: 2}
+  - {fileID: 11400000, guid: 243a24c5a77647d87bbdee868d4489bc, type: 2}
+  - {fileID: 11400000, guid: d20bfde6c54f344c8bd7be6cc4f25f2b, type: 2}
 --- !u!1 &4816418375614432901
 GameObject:
   m_ObjectHideFlags: 0
@@ -387,7 +383,6 @@ MonoBehaviour:
   _unityGrid: {fileID: 0}
   _mapSizeX: 20
   _mapSizeY: 20
-  TileManager: {fileID: 3773570151672308376}
 --- !u!114 &8101950551164421124
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.ProducerConsumerStructureData
   StructureName: WaterGate
   Size: {x: 1, y: 1}
-  Sprite: {fileID: 4502117609417514759, guid: 85fa9229a7ff6484290975e068781f84, type: 3}
+  Sprite: {fileID: 21300000, guid: 4d07385b7bf862db8947f19458f9b9bb, type: 3}
   CanPlaceOnWater: 1
   RequiredResource:
   - Type: 1

@@ -221,16 +221,16 @@ namespace Hydrosphere.Labor
         // So each labor keeps its own column; the methods below find it and follow it.
 
         // The column a labor at position stands on. A position over the side of a column is moved onto its top.
-        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector2 standPosition)
+        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector3 standPosition)
         {
             cell = default;
-            standPosition = position;
+            standPosition = _grid.GetStructurePlacementPosition(cell);
+            
             if (_grid == null) return false;
 
             if (_grid.TryGetStandingCell(position, out cell)) return true;
 
-            cell = _grid.WorldToCell(position);
-            standPosition = _grid.CellToWorld(cell);
+            cell = _grid.WorldToCell(standPosition);
             return true;
         }
 
@@ -241,8 +241,11 @@ namespace Hydrosphere.Labor
         public Vector2 GetCellCenter(Vector2Int cell) => _grid.CellToWorld(cell);
 
         // Same level only: a labor doesn't climb up or drop down a ledge.
-        public bool CanStepInto(Vector2Int cell, int groundHeight)
-            => IsCellWalkable(cell) && _grid.GetGroundHeight(cell) == groundHeight;
+        public bool CanStepInto(Vector2Int cell, int groundHeight){
+            int heightDifferent = groundHeight - _grid.GetGroundHeight(cell); 
+
+            return IsCellWalkable(cell) && (heightDifferent <= 1 || heightDifferent >= -1);
+        }
 
         // Searches outward one ring at a time. False when the whole map is under water.
         public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
