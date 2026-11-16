@@ -200,7 +200,6 @@ namespace Hydrosphere.Labor
         private void Awake()
         {
             EnsureVisualsReady();
-            UpdateSortingOrder();
         }
 
         // Join the registry, the manager walk us every frame
@@ -306,7 +305,7 @@ namespace Hydrosphere.Labor
             if (_definition != null && _definition.Sprite != null)
             {
                 _spriteRenderer.sprite = _definition.Sprite;
-                _spriteRenderer.sortingLayerName = SortingLayers.GameSpriteLayer;
+                _spriteRenderer.sortingLayerID = SortingLayers.LaborLayerId;
             }
             else if (_spriteRenderer.sprite == null)
             {
@@ -413,7 +412,7 @@ namespace Hydrosphere.Labor
 
             transform.position = next;
 
-            // UpdateSortingOrder();
+            UpdateSortingOrder(_cell.y);
         }
 
         private void UpdateSortingOrder(int cellY)
@@ -424,8 +423,7 @@ namespace Hydrosphere.Labor
             }
 
             _lastCellY = cellY;
-            _spriteRenderer.sortingOrder = 0; 
-            //_spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
+            _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
         }
 
         // Finds the column under the labor the first time. After that, keeps the labor on top of that

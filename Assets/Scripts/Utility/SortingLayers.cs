@@ -14,6 +14,7 @@ namespace Hydrosphere.Utility
         public const string Default = "Default";
         public const string GameSpriteLayer = "Game Graphic Layer";
         public const string PreviewObjectLayer = "Preview Object Layer";
+        public const string LaborLayer = "Labor Layer"; 
         public const string WeatherLayer = "Weather Layer";
         public const string UILayer = "UI Layer";
 
@@ -21,6 +22,7 @@ namespace Hydrosphere.Utility
         public static readonly int DefaultId = SortingLayer.NameToID(Default);
         public static readonly int GameSpriteLayerId = SortingLayer.NameToID(GameSpriteLayer);
         public static readonly int PreviewObjectLayerId = SortingLayer.NameToID(PreviewObjectLayer);
+        public static readonly int LaborLayerId = SortingLayer.NameToID(LaborLayer);
         public static readonly int WeatherLayerId = SortingLayer.NameToID(WeatherLayer);
         public static readonly int UILayerId = SortingLayer.NameToID(UILayer);
     }

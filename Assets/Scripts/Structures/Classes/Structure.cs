@@ -29,17 +29,12 @@ namespace Hydrosphere.Structures
                 spriteRenderer.sprite = _data.Sprite;
                 spriteRenderer.sortingLayerID = SortingLayers.GameSpriteLayerId;
                 spriteRenderer.spriteSortPoint = SpriteSortPoint.Pivot; 
-
-                // Sort by the back edge of the footprint so the full sprite depth is accounted for.
-                // int backEdgeY = gridPosition.y + _data.Size.y - 1;
-                // spriteRenderer.sortingOrder = 1000 - backEdgeY * 10;
             }
 
             /*  Structure with 2x2, 3x3 etc grid, its be simplier if we just increase it resolution and use transform
                 instead of slicing it and iterate drawing
             */
             transform.localScale = new Vector3(_data.Size.x, _data.Size.y, 1f);
-        
         }
 
         protected void FitCollider()
