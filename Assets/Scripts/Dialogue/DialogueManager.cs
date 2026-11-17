@@ -8,8 +8,12 @@ using UnityEngine.InputSystem;
 
 namespace Hydrosphere.Dialogue
 {
+    // This make the script run after Inspect (for now, until we decide what to do with Inspect(Debug))
+    [DefaultExecutionOrder(100)]
     public class DialogueManager : MonoBehaviour
     {
+        private const string k_HiddenTag = "<alpha=#00>";
+
         public static DialogueManager Instance { get; private set; }
 
         [SerializeField] private DialogueView _view;
@@ -208,7 +212,7 @@ namespace Hydrosphere.Dialogue
         private string BuildTypedText(int count)
         {
             if (count >= _fullText.Length) return _fullText;
-            return _fullText.Substring(0, count);
+            return _fullText.Substring(0, count) + k_HiddenTag + _fullText.Substring(count);
         }
 
         private void End()
