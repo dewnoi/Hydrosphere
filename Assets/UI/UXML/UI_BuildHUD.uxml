@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="Panel" picking-mode="Ignore" style="position: absolute; top: 0; bottom: 0; left: 0; right: 0; justify-content: flex-end; align-items: center; padding-bottom: 110px;">
+        <ui:VisualElement name="BuildMenuRoot" style="width: 96%; max-width: 1840px; padding: 10px; background-color: rgb(65, 58, 42); border-color: rgb(130, 118, 90); border-width: 3px; border-radius: 10px; flex-direction: column;">
+            <ui:Button name="CloseBtn" text="X" style="position: absolute; top: -18px; right: 10px; width: 32px; height: 32px; background-color: rgb(65, 58, 42); border-color: rgb(130, 118, 90); border-width: 2px; border-radius: 6px; color: rgb(225, 100, 80); -unity-font-style: bold; font-size: 16px;" />
+            
+            <ui:ScrollView name="StructuresScrollView" mode="Horizontal" horizontal-scroller-visibility="Auto" vertical-scroller-visibility="Hidden" style="width: 100%; height: 195px; margin-bottom: 8px; background-color: rgb(38, 34, 25); border-radius: 8px; padding: 8px;">
+                <ui:VisualElement name="StructuresContainer" style="flex-direction: row; align-items: center; height: 100%;">
+                    <ui:Button name="SampleStructure1" style="width: 155px; height: 165px; margin-right: 10px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 6px; background-color: rgb(50, 45, 35); border-color: rgb(100, 90, 70); border-width: 2px; border-radius: 6px;">
+                        <ui:Image name="Icon" picking-mode="Ignore" style="width: 96px; height: 96px; background-color: rgba(255, 255, 255, 0.1);" />
+                        <ui:Label name="Name" text="House" picking-mode="Ignore" style="color: rgb(220, 210, 185); font-size: 15px; -unity-text-align: middle-center; white-space: normal;" />
+                    </ui:Button>
+                    <ui:Button name="SampleStructure2" style="width: 155px; height: 165px; margin-right: 10px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 6px; background-color: rgb(50, 45, 35); border-color: rgb(100, 90, 70); border-width: 2px; border-radius: 6px;">
+                        <ui:Image name="Icon" picking-mode="Ignore" style="width: 96px; height: 96px; background-color: rgba(255, 255, 255, 0.1);" />
+                        <ui:Label name="Name" text="Storage" picking-mode="Ignore" style="color: rgb(220, 210, 185); font-size: 15px; -unity-text-align: middle-center; white-space: normal;" />
+                    </ui:Button>
+                    <ui:Button name="SampleStructure3" style="width: 155px; height: 165px; margin-right: 10px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 6px; background-color: rgb(50, 45, 35); border-color: rgb(100, 90, 70); border-width: 2px; border-radius: 6px;">
+                        <ui:Image name="Icon" picking-mode="Ignore" style="width: 96px; height: 96px; background-color: rgba(255, 255, 255, 0.1);" />
+                        <ui:Label name="Name" text="Water Purifier" picking-mode="Ignore" style="color: rgb(220, 210, 185); font-size: 15px; -unity-text-align: middle-center; white-space: normal;" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+            <ui:ScrollView name="ResourcesScrollView" mode="Horizontal" horizontal-scroller-visibility="Auto" vertical-scroller-visibility="Hidden" style="width: 100%; height: 64px; background-color: rgb(32, 28, 20); border-radius: 8px; padding: 6px;">
+                <ui:VisualElement name="ResourcesContainer" style="flex-direction: row; align-items: center; height: 100%;">
+                    <ui:Button name="SampleResource1" style="min-width: 180px; height: 42px; margin-right: 8px; flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; padding: 0 12px; background-color: rgb(42, 38, 28); border-color: rgb(110, 100, 80); border-width: 2px; border-radius: 6px;">
+                        <ui:Image name="ResourceIcon" picking-mode="Ignore" style="width: 24px; height: 24px; margin-right: 8px; background-color: rgba(255, 255, 255, 0.15);" />
+                        <ui:Label name="ResourceName" text="Wood" picking-mode="Ignore" style="color: rgb(235, 225, 195); -unity-font-style: bold; font-size: 16px;" />
+                    </ui:Button>
+                    <ui:Button name="SampleResource2" style="min-width: 180px; height: 42px; margin-right: 8px; flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; padding: 0 12px; background-color: rgb(42, 38, 28); border-color: rgb(110, 100, 80); border-width: 2px; border-radius: 6px;">
+                        <ui:Image name="ResourceIcon" picking-mode="Ignore" style="width: 24px; height: 24px; margin-right: 8px; background-color: rgba(255, 255, 255, 0.15);" />
+                        <ui:Label name="ResourceName" text="Stone" picking-mode="Ignore" style="color: rgb(235, 225, 195); -unity-font-style: bold; font-size: 16px;" />
+                    </ui:Button>
+                    <ui:Button name="SampleResource3" style="min-width: 180px; height: 42px; margin-right: 8px; flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; padding: 0 12px; background-color: rgb(42, 38, 28); border-color: rgb(110, 100, 80); border-width: 2px; border-radius: 6px;">
+                        <ui:Image name="ResourceIcon" picking-mode="Ignore" style="width: 24px; height: 24px; margin-right: 8px; background-color: rgba(255, 255, 255, 0.15);" />
+                        <ui:Label name="ResourceName" text="Water" picking-mode="Ignore" style="color: rgb(235, 225, 195); -unity-font-style: bold; font-size: 16px;" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

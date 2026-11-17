@@ -185,6 +185,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &221248160 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+  m_PrefabInstance: {fileID: 4402816322044161894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &221248165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221248160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d04178dedcbb8474b81bd3574a50eacb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.ModeBar
+  _catalog: {fileID: 11400000, guid: ec76fdf48c0479947aad622bb4d71e6c, type: 2}
+  _buttonTemplate: {fileID: 9197481963319205126, guid: 1047cf6f91d403f409a3bec4995f3aba, type: 3}
 --- !u!1839735485 &231963169 stripped
 Tilemap:
   m_CorrespondingSourceObject: {fileID: 333041056997667190, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
@@ -1440,7 +1459,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 221248165}
   m_SourcePrefab: {fileID: 100100000, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
 --- !u!1001 &9060311125347312858
 PrefabInstance:

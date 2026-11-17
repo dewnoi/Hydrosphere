@@ -1,0 +1,6 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Button text="" picking-mode="Position" name="ModeButton" style="width: 80px; height: 80px; translate: 0 15px; margin-left: 8px; margin-right: 8px; align-items: center; background-color: rgb(122, 196, 150); border-left-color: rgb(123, 204, 185); border-right-color: rgb(123, 204, 185); border-top-color: rgb(123, 204, 185); border-bottom-color: rgb(123, 204, 185); border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; -unity-background-image-tint-color: rgb(184, 255, 209);">
+        <ui:Label text=" Name" name="ModeName" style="translate: 0 41px;"/>
+        <ui:Image name="Icon" style="translate: 0 -37px; width: 50px; height: 50px; align-self: center; flex-shrink: 0;"/>
+    </ui:Button>
+</ui:UXML>

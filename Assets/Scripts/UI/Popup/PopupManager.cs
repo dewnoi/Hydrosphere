@@ -41,8 +41,6 @@ namespace Hydrosphere.UI
         private readonly Collider2D[] _hits = new Collider2D[k_MaxHits];
         private ContactFilter2D _filter;
 
-        private readonly List<IPanel> _panels = new List<IPanel>();
-
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -73,8 +71,7 @@ namespace Hydrosphere.UI
 
             foreach (UIDocument document in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
             {
-                IPanel panel = document.rootVisualElement?.panel;
-                if (panel != null && !_panels.Contains(panel)) _panels.Add(panel);
+                UIPointer.Register(document.rootVisualElement);
             }
         }
 
@@ -110,7 +107,7 @@ namespace Hydrosphere.UI
             }
 
             Vector2 mousePosition = Mouse.current.position.ReadValue();
-            bool isOverUI = IsPointerOverUI(mousePosition);
+            bool isOverUI = UIPointer.IsOverUI(mousePosition);
 
             // check hitting
             IPopupTarget hovered = isOverUI ? null : FindTargetUnderMouse(mousePosition);
@@ -200,20 +197,6 @@ namespace Hydrosphere.UI
 
             Debug.LogError($"[PopupManager] No popup view registered for {viewModel.GetType().Name}.");
             return null;
-        }
-
-        // ret True if element is under pointer (pickingMode ignore and hidden screen will not be count)
-        private bool IsPointerOverUI(Vector2 screenPosition)
-        {
-            // Screen is bottom-left origin, panels are top-left.
-            Vector2 topLeftPosition = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
-
-            foreach (IPanel panel in _panels)
-            {
-                Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(panel, topLeftPosition);
-                if (panel.Pick(panelPosition) != null) return true;
-            }
-            return false;
         }
 
         // Find target with IPopupTarget
