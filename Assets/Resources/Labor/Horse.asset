@@ -15,7 +15,7 @@ MonoBehaviour:
   _species: 5
   _displayName: Horse
   _bodyColor: {r: 0.45, g: 0.55, b: 0.75, a: 1}
-  _sprite: {fileID: 21300000, guid: 7910f0b1be188c25283e7e88106f16e6, type: 3}
+  _sprite: {fileID: 21300000, guid: 15ceb3894bf2926c4a75598c5c7b581d, type: 3}
   _stats:
   - _job: 1
     _value: 3

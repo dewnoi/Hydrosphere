@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.StorageStructureData
   StructureName: Camp
   Size: {x: 1, y: 1}
-  Sprite: {fileID: 21300000, guid: a13e85bae1f3f30f880849301b86e479, type: 3}
+  Sprite: {fileID: 21300000, guid: de303dc71f9f14148840acf1419caeb6, type: 3}
   CanPlaceOnWater: 0
   RequiredResource: []
   CapacityPerSlot: 10
