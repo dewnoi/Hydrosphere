@@ -205,3 +205,200 @@
     min-width: 160px;
     margin: var(--hs-spacing-small) 0;
 }
+
+/* ---------- Dialogue ---------- */
+
+/* Full-screen and pickable, so clicks outside the box still never reach the world. Transparent. */
+.hs-dialogue-layer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: flex-end;
+    align-items: center;
+    padding: var(--hs-spacing-large);
+    color: var(--hs-color-text);
+    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
+}
+
+/* Portrait on the left, name and text on the right. Grows taller for long lines. */
+.hs-dialogue-box {
+    flex-direction: row;
+    width: 80%;
+    min-height: 30%;
+    padding: var(--hs-spacing-medium);
+    border-width: var(--hs-border-width);
+    border-color: var(--hs-color-border);
+    border-radius: var(--hs-border-radius);
+    background-color: var(--hs-color-overlay);
+}
+
+/* Left column: portrait with the name under it, split from the text by a divider line. */
+.hs-dialogue-speaker {
+    width: 346px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding-right: var(--hs-spacing-medium);
+    margin-right: var(--hs-spacing-medium);
+    border-right-width: var(--hs-border-width);
+    border-color: var(--hs-color-border);
+}
+
+.hs-dialogue-portrait {
+    width: 240px;
+    height: 240px;
+    flex-shrink: 0;
+}
+
+/* Basis 0 so long text wraps inside the box instead of widening it. */
+.hs-dialogue-body {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.hs-dialogue-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--hs-spacing-small);
+}
+
+.hs-dialogue-name {
+    font-size: var(--hs-font-size-heading);
+    -unity-font-style: bold;
+    color: var(--hs-color-accent);
+}
+
+/* After .hs-dialogue-name, so its font-size wins. */
+.hs-dialogue-speaker-name {
+    margin-top: var(--hs-spacing-small);
+    font-size: 30px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* Smaller than a menu button, it sits in a header row. */
+.hs-dialogue-small-button {
+    margin: 0;
+    padding: var(--hs-spacing-small) var(--hs-spacing-medium);
+}
+
+.hs-dialogue-text {
+    white-space: normal;
+    font-size: var(--hs-font-size-body);
+    color: var(--hs-color-text);
+}
+
+/* The main line only, bigger than log entries and the confirm text that share .hs-dialogue-text. */
+.hs-dialogue-line {
+    font-size: 46px;
+}
+
+/* Top-right of the box: Skip and Log side by side, each a star icon plus a text button. */
+.hs-dialogue-options {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-left: var(--hs-spacing-medium);
+}
+
+.hs-dialogue-option {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hs-dialogue-option-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    --unity-image: url("project://database/Assets/UI/Asset/PNG/PNG_Star.png?fileID=2800000&guid=94f8cf61db4adf5458888b815753e9c6&type=3#PNG_Star");
+}
+
+/* Text only: no background or border, accent color on hover. */
+.hs-text-button {
+    margin: 0;
+    padding: var(--hs-spacing-small);
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--hs-color-text);
+    font-size: var(--hs-font-size-body);
+    -unity-font-style: bold;
+}
+
+/* :enabled is needed here to outrank the hover and active rules of the Unity default theme. */
+.hs-text-button:hover:enabled,
+.hs-text-button:active:enabled,
+.hs-text-button:hover:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--hs-color-accent);
+}
+
+/* Covers the screen above the box, so clicks on it never reach the box. Hidden until Log is clicked. */
+.hs-dialogue-log {
+    position: absolute;
+    top: var(--hs-spacing-large);
+    right: 10%;
+    bottom: var(--hs-spacing-large);
+    left: 10%;
+    padding: var(--hs-spacing-medium);
+    border-width: var(--hs-border-width);
+    border-color: var(--hs-color-border);
+    border-radius: var(--hs-border-radius);
+    background-color: var(--hs-color-background);
+    display: none;
+}
+
+.hs-dialogue-log--open {
+    display: flex;
+}
+
+/* Dims the whole layer and catches every click, so nothing behind it can be pressed. Hidden until Skip is clicked. */
+.hs-dialogue-confirm {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--hs-color-overlay);
+    display: none;
+}
+
+.hs-dialogue-confirm--open {
+    display: flex;
+}
+
+.hs-dialogue-confirm-card {
+    align-items: center;
+    padding: var(--hs-spacing-large);
+    border-width: var(--hs-border-width);
+    border-color: var(--hs-color-border);
+    border-radius: var(--hs-border-radius);
+    background-color: var(--hs-color-background);
+}
+
+.hs-dialogue-confirm-buttons {
+    flex-direction: row;
+    margin-top: var(--hs-spacing-medium);
+}
+
+.hs-dialogue-confirm-buttons > .hs-button {
+    margin: 0 var(--hs-spacing-small);
+}
+
+.hs-dialogue-log-list {
+    flex-grow: 1;
+}
+
+.hs-dialogue-log-entry {
+    margin-bottom: var(--hs-spacing-medium);
+}
+
+.hs-dialogue-log-name {
+    -unity-font-style: bold;
+    font-size: var(--hs-font-size-body);
+    color: var(--hs-color-accent);
+}
