@@ -8,6 +8,7 @@ namespace Hydrosphere.Structures
     public class StructureData : ScriptableObject
     {
         public string StructureName;
+        [TextArea(1, 3)] public string Description;
         public Vector2Int Size = Vector2Int.one;
         public Sprite Sprite;
         public Sprite BackSprite;

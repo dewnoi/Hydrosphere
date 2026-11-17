@@ -125,11 +125,15 @@ namespace Hydrosphere.Controller
             HandleSelectionInput();
             HandleRotationInput();
 
-            // Pointer on UI freezes the preview and ignores clicks.
+            // Pointer on UI hides the preview and ignores clicks.
             bool isOverUI = UIPointer.IsOverUI(Mouse.current.position.ReadValue());
-            UpdatePreview(isOverUI);
+            if (isOverUI)
+            {
+                HidePreview();
+                return;
+            }
 
-            if (isOverUI) return;
+            UpdatePreview();
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
                 TryPlaceAtMouse();
@@ -149,12 +153,25 @@ namespace Hydrosphere.Controller
             IsPlacementValid = false;
             ApplyPreviewVisibility();
 
-            if (!active)
-            {
-                foreach (GameObject tile in _flowTileInstances)
-                    Destroy(tile);
-                _flowTileInstances.Clear();
-            }
+            if (!active) ClearFlowTiles();
+        }
+
+        private void HidePreview()
+        {
+            if (!_hasPreviewCell) return;
+
+            _hasPreviewCell = false;
+            _previewDirty = true;
+            IsPlacementValid = false;
+            ApplyPreviewVisibility();
+            ClearFlowTiles();
+        }
+
+        private void ClearFlowTiles()
+        {
+            foreach (GameObject tile in _flowTileInstances)
+                Destroy(tile);
+            _flowTileInstances.Clear();
         }
 
         private void HandleRotationInput()
@@ -232,11 +249,7 @@ namespace Hydrosphere.Controller
         private void UpdateFlowTiles(Structure structure)
         {
             // Clear old flowtile first
-            foreach (GameObject tile in _flowTileInstances)
-            {
-                Destroy(tile);
-            }
-            _flowTileInstances.Clear();
+            ClearFlowTiles();
 
             //Check whether its IFLOW if so draw flowtile
 
@@ -284,13 +297,11 @@ namespace Hydrosphere.Controller
             _previewInstance.SetActive(_isActive && _hasPreviewCell);
         }
 
-        private void UpdatePreview(bool freeze)
+        private void UpdatePreview()
         {
             // Update preview, if it placable the sprite will be mask with green. if not, red.
             // NOTE : Keep in mind tha this is STC due to i havent implemented depth and height yet.
-            if (freeze && !_hasPreviewCell) return;
-
-            Vector2Int cell = freeze ? _previewCell : GetMouseCell();
+            Vector2Int cell = GetMouseCell();
             _hasPreviewCell = true;
             ApplyPreviewVisibility();
 

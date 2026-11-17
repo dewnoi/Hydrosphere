@@ -1,3 +1,4 @@
+using System.Reflection;
 using UnityEngine.InputSystem;
 
 namespace Hydrosphere.Utility
@@ -28,5 +29,22 @@ namespace Hydrosphere.Utility
 
         // BackStack (cancel pick, leave mode, close menu, open pause)
         public const Key Back = Key.Escape;
+
+        // Finds a key by its name
+        public static bool TryGetKey(string name, out Key key)
+        {
+            FieldInfo field = string.IsNullOrEmpty(name)
+                ? null
+                : typeof(Keybinds).GetField(name, BindingFlags.Public | BindingFlags.Static);
+
+            if (field == null || field.FieldType != typeof(Key))
+            {
+                key = Key.None;
+                return false;
+            }
+
+            key = (Key)field.GetValue(null);
+            return true;
+        }
     }
 }

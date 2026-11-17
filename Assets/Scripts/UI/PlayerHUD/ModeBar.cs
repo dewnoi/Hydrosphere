@@ -1,5 +1,6 @@
 using Hydrosphere.Utility;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
@@ -14,7 +15,7 @@ namespace Hydrosphere.UI
         private const string k_IconName = "Icon";
 
         [SerializeField] private ModeCatalog _catalog;
-        [SerializeField] private VisualTreeAsset _buttonTemplate;
+        [SerializeField] private VisualTreeAsset _modeBox;
 
         private VisualElement _root;
         private VisualElement _container;
@@ -69,7 +70,7 @@ namespace Hydrosphere.UI
                 return;
             }
 
-            if (_buttonTemplate == null)
+            if (_modeBox == null)
             {
                 Debug.LogWarning("[PlayerHUD] Button template is not assigned.");
                 return;
@@ -81,7 +82,7 @@ namespace Hydrosphere.UI
 
                 GameMode mode = entry.Mode;
 
-                TemplateContainer item = _buttonTemplate.Instantiate();
+                TemplateContainer item = _modeBox.Instantiate();
 
                 Button button = Require<Button>(k_ButtonName, item);
                 Label nameLabel = Require<Label>(k_NameLabelName, item);
@@ -90,7 +91,7 @@ namespace Hydrosphere.UI
                 button.focusable = false;
                 button.clicked += () => OnModeClicked(mode);
 
-                nameLabel.text = entry.Label;
+                nameLabel.text = GetModeText(entry);
 
                 Image icon = Require<Image>(k_IconName, item);
                 if (icon != null)
@@ -105,6 +106,24 @@ namespace Hydrosphere.UI
 
         private T Require<T>(string name, VisualElement parent = null) where T : VisualElement
             => UIQuery.Require<T>(parent ?? _root, name, nameof(ModeBar));
+
+  
+        private static string GetModeText(ModeCatalog.Entry entry)
+        {
+            if (string.IsNullOrEmpty(entry.KeybindName))
+            {
+                Debug.LogWarning($"[PlayerHUD] '{entry.Label}' has no keybind name.");
+                return entry.Label;
+            }
+
+            if (!Keybinds.TryGetKey(entry.KeybindName, out Key key))
+            {
+                Debug.LogWarning($"[PlayerHUD] No keybind named '{entry.KeybindName}' for '{entry.Label}'.");
+                return entry.Label;
+            }
+
+            return $"{entry.Label} ({KeyLabel.Of(key)})";
+        }
 
         private void OnModeClicked(GameMode mode)
         {

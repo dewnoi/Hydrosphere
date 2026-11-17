@@ -13,13 +13,14 @@ namespace Hydrosphere.UI
         {
             public GameMode Mode;
             public string Label;
+            public string KeybindName;
             public Sprite Icon;
         }
 
         [SerializeField] private Entry[] _entries =
         {
-            new Entry { Mode = GameMode.Build, Label = "Build" },
-            new Entry { Mode = GameMode.Grid, Label = "Grid" }
+            new Entry { Mode = GameMode.Build, Label = "Build", KeybindName = "ToggleBuildMode" },
+            new Entry { Mode = GameMode.Grid, Label = "Grid", KeybindName = "ToggleGridMode" }
         };
 
         public Entry[] Entries => _entries;
