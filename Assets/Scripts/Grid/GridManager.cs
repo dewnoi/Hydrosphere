@@ -345,10 +345,22 @@ namespace Hydrosphere.GridSystem
         public Vector3 CellToWorld(Vector2Int cell)
         {
             int surfaceHeight = TileManager != null ? Mathf.Max(TileManager.MinElevation, GetGroundHeight(cell)) : 0;
+            return CellToWorldAtHeight(cell, surfaceHeight);
+        }
 
+        // Center of the top face of a block at the given height in the column.
+        public Vector3 CellToWorldAtHeight(Vector2Int cell, int height)
+        {
             Vector3 localCenter = _unityGrid.CellToLocalInterpolated(
                 new Vector3(cell.x + k_CellCenterOffset, cell.y + k_CellCenterOffset, 0f));
-            return _unityGrid.LocalToWorld(localCenter) + GetTopFaceShift(surfaceHeight);
+            return _unityGrid.LocalToWorld(localCenter) + GetTopFaceShift(height);
+        }
+
+        // Height of the column's surface: the water top if flooded, otherwise the ground.
+        public int GetSurfaceHeight(Vector2Int column)
+        {
+            int top = GetColumnHeights(column).Top;
+            return TileManager != null ? Mathf.Max(TileManager.MinElevation, top) : 0;
         }
 
         // Center of one block.
