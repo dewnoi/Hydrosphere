@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a6fcda6a95081a46ab9b2ca91f7cf69, type: 3}
   m_Name: InfiltrationSettings
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Infiltration.InfiltrationSettings
-  RateMultiplier: 60
+  RateMultiplier: 10000
   SeepageThreshold: 0.9
   MinSeepageBatch: 0.01
   MaxRegionSize: 16

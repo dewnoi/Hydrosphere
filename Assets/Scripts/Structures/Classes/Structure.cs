@@ -14,9 +14,14 @@ namespace Hydrosphere.Structures
         public Vector2Int GridPosition { get; protected set; }
 
         // => is somewhat like a @property in python
-        public Vector2Int Size => _data.Size;
+        public virtual Vector2Int Size => _data.Size;
+
+        protected virtual Sprite CurrentSprite => _data.Sprite;
+
+        protected virtual bool FlipX => false;
 
         public StructureData Data => _data;
+        public StructureType StructureType => _data.StructureType;
 
         public virtual void Initialize(StructureData structureData, Vector2Int gridPosition)
         {
@@ -26,17 +31,18 @@ namespace Hydrosphere.Structures
             SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null)
             {
-                spriteRenderer.sprite = _data.Sprite;
+                spriteRenderer.sprite = CurrentSprite;
+                spriteRenderer.flipX = FlipX;
                 spriteRenderer.sortingLayerID = SortingLayers.StructureLayerId;
                 // Sort by the back edge of the footprint so the full sprite depth is accounted for.
-                int backEdgeY = gridPosition.y + _data.Size.y - 1;
-                spriteRenderer.sortingOrder = 1000 - backEdgeY * 10;
+                int backEdgeY = gridPosition.y + Size.y - 1;
+                spriteRenderer.sortingOrder = SortingOrders.FromCellY(backEdgeY);
             }
 
             /*  Structure with 2x2, 3x3 etc grid, its be simplier if we just increase it resolution and use transform
                 instead of slicing it and iterate drawing
             */
-            transform.localScale = new Vector3(_data.Size.x, _data.Size.y, 1f);
+            transform.localScale = new Vector3(Size.x, Size.y, 1f);
         }
 
         protected void FitCollider()
