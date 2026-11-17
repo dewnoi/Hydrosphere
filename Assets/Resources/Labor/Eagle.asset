@@ -15,8 +15,7 @@ MonoBehaviour:
   _species: 2
   _displayName: Eagle
   _bodyColor: {r: 0.85, g: 0.72, b: 0.3, a: 1}
-  _sprite: {fileID: 21300000, guid: 6e0dbcf442d645fd891f84c1184ce716, type: 3}
-  _sortingLayer: Labor Layer
+  _sprite: {fileID: 21300000, guid: 1f505784398d7d54e9f6293c8a514b66, type: 3}
   _stats:
   - _job: 1
     _value: 5
