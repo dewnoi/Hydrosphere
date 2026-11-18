@@ -184,8 +184,10 @@ namespace Hydrosphere.Structures
             }
         }
 
-        private void Update()
+        // Change to make it work with update from base class
+        protected override void Update()
         {
+            base.Update();
             TrySubscribeToTime();
         }
 

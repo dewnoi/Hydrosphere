@@ -13,8 +13,13 @@ MonoBehaviour:
   m_Name: HouseData
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.ProducerStructureData
   StructureName: House
+  Description: 
   Size: {x: 2, y: 2}
+  Height: 2
   Sprite: {fileID: 3310002292416464744, guid: 5ffecc8dab7af6f48bf60658396a9fba, type: 3}
+  BackSprite: {fileID: 0}
+  StructureType: 0
+  CanPlaceOnWater: 0
   RequiredResource:
   - Type: 1
     Amount: 3

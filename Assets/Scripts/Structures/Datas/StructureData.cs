@@ -10,6 +10,7 @@ namespace Hydrosphere.Structures
         public string StructureName;
         [TextArea(1, 3)] public string Description;
         public Vector2Int Size = Vector2Int.one;
+        [Min(1)] public int Height = 1;
         public Sprite Sprite;
         public Sprite BackSprite;
         public StructureType StructureType = StructureType.Special;

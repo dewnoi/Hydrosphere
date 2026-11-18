@@ -45,6 +45,7 @@ namespace Hydrosphere.Structures
         private bool _subscribedToTime;
 
         private const int k_MaxOccupants = 2;
+        private const float k_FloodHappinessLossPerSecond = 0.01f;
         private readonly List<LaborUnit> _occupants = new List<LaborUnit>(k_MaxOccupants);
 
         private readonly WaterPortPopupViewModel _popupViewModel = new WaterPortPopupViewModel();
@@ -132,6 +133,18 @@ namespace Hydrosphere.Structures
                 _occupants[i].SetHappiness(_occupants[i].Happiness + delta);
         }
 
+        // Flood effect
+        protected override void ApplyFloodEffect()
+        {
+            ChangeOccupantsHappiness(-k_FloodHappinessLossPerSecond * FloodFraction * Time.deltaTime);
+        }
+
+        private void ChangeOccupantsHappiness(float delta)
+        {
+            for (int i = 0; i < _occupants.Count; i++)
+                _occupants[i].SetHappiness(_occupants[i].Happiness + delta);
+        }
+
         // For debugging purpose
         private void OnDrawGizmos()
         {
@@ -211,8 +224,10 @@ namespace Hydrosphere.Structures
                 isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.InputCell);
         }
 
-        private void Update()
+        // Change to make it work with update from base class
+        protected override void Update()
         {
+            base.Update();
             TrySubscribeToTime();
         }
 

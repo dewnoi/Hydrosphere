@@ -3,9 +3,9 @@ namespace Hydrosphere.Utility
     public enum StructureType
     {
         Housing,
-        Resources,
+        Storage,
         Production,
-        WaterManagement,
+        Water,
         Special
     }
 }
