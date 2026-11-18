@@ -8,7 +8,8 @@ using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
 {
-    //  Build HUD
+    // Build HUD
+    // Noted: This code is too long, will separated to based class for other HUD in future
     [RequireComponent(typeof(UIDocument))]
     public class BuildHud : MonoBehaviour
     {
@@ -27,10 +28,6 @@ namespace Hydrosphere.UI
         private const string k_InfoCostListName = "InfoCostList";
         private const string k_CostNameName = "CostName";
         private const string k_CostAmountName = "CostAmount";
-
-        private const string k_SelectedClass = "selected";
-        private const string k_ShortClass = "short";
-        private const string k_FreeText = "Free";
 
         [SerializeField] private VisualTreeAsset _itemBox;
         [SerializeField] private VisualTreeAsset _categoryBox;
@@ -95,7 +92,7 @@ namespace Hydrosphere.UI
             _infoDescription = Require<Label>(k_InfoDescriptionName);
             _infoCostList = Require<VisualElement>(k_InfoCostListName);
 
-            // Clsoe
+            // Close
             if (_closeButton != null)
             {
                 _closeButton.focusable = false;
@@ -207,18 +204,20 @@ namespace Hydrosphere.UI
 
                 button.focusable = false;
                 button.clicked += () => OnItemClicked(index);
-                button.RegisterCallback<PointerEnterEvent>(_ => ShowInfo(index, button));
+                button.RegisterCallback<PointerEnterEvent>(_ => ShowInfo(index));
                 button.RegisterCallback<PointerLeaveEvent>(_ => HideInfo());
 
                 nameLabel.text = data.StructureName;
                 icon.sprite = data.Sprite;
 
+                StructureType type = (data as BuildableStructureData)?.StructureType ?? StructureType.Special;
+
                 _itemsContainer.Add(element);
-                _items.Add(new Item { OptionIndex = index, Type = data.StructureType, Element = element, Button = button });
+                _items.Add(new Item { OptionIndex = index, Type = type, Element = element, Button = button });
             }
         }
 
-        // Build tructure type
+        // Build structure type
         private void BuildCategories()
         {
             if (_categoriesContainer == null) return;
@@ -270,9 +269,6 @@ namespace Hydrosphere.UI
             {
                 item.Element.style.display = item.Type == _category ? DisplayStyle.Flex : DisplayStyle.None;
             }
-
-            foreach (Category category in _categories)
-                category.Button.EnableInClassList(k_SelectedClass, category.Type == _category);
         }
 
         private void RefreshSelection()
@@ -282,10 +278,7 @@ namespace Hydrosphere.UI
             int selected = _placement.SelectedIndex;
             foreach (Item item in _items)
             {
-                bool isSelected = item.OptionIndex == selected;
-                item.Button.EnableInClassList(k_SelectedClass, isSelected);
-
-                if (isSelected && item.Type != _category)
+                if (item.OptionIndex == selected && item.Type != _category)
                 {
                     _category = item.Type;
                     ApplyFilter();
@@ -293,8 +286,8 @@ namespace Hydrosphere.UI
             }
         }
 
-        // Hover info of an item
-        private void ShowInfo(int index, VisualElement anchor)
+        // Hover info of an item (fixed position at left: 0)
+        private void ShowInfo(int index)
         {
             if (_infoPanel == null || _placement == null) return;
 
@@ -312,23 +305,7 @@ namespace Hydrosphere.UI
 
             _hoverIndex = index;
             _infoPanel.style.display = DisplayStyle.Flex;
-            PositionInfo(anchor);
             RefreshCosts();
-        }
-
-        // The panel sits above the hovered item
-        private void PositionInfo(VisualElement anchor)
-        {
-            if (_menu == null) return;
-
-            Rect menuBound = _menu.worldBound;
-            float left = anchor.worldBound.x - menuBound.x - _menu.resolvedStyle.borderLeftWidth;
-
-            float width = _infoPanel.resolvedStyle.width;
-            if (!float.IsNaN(width) && width > 0f)
-                left = Mathf.Min(left, menuBound.width - width);
-
-            _infoPanel.style.left = Mathf.Max(0f, left);
         }
 
         private void HideInfo()
@@ -350,11 +327,7 @@ namespace Hydrosphere.UI
                 return;
             }
 
-            if (costs == null || costs.Count == 0)
-            {
-                AddCostRow(k_FreeText);
-                return;
-            }
+            if (costs == null || costs.Count == 0) return;
 
             foreach (ResourceAmount cost in costs)
             {
@@ -393,7 +366,6 @@ namespace Hydrosphere.UI
 
                 row.ShownHave = have;
                 row.Amount.text = $"{have} / {row.Need}";
-                row.Amount.EnableInClassList(k_ShortClass, have < row.Need);
             }
         }
 
