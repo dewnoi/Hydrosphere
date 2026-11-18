@@ -352,7 +352,7 @@ namespace Hydrosphere.GridSystem
         }
 
         // Center of one block.
-        public Vector3 CellToWorld(Vector3Int cell3D) => _unityGrid.GetCellCenterWorld(cell3D);
+        public Vector3 CellToWorld(Vector3Int cell3D) => _unityGrid.CellToWorld(cell3D);
 
         // Screen-space (x, y) shift from the z=0 cell center to the top face of a block stacked at the given height.
         // With the tile anchor at (0.5, 0.5), the cell center at a level lines up with that block's top face.
@@ -371,11 +371,11 @@ namespace Hydrosphere.GridSystem
         public Vector3 CellSize => _unityGrid.cellSize;
 
         // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint).
-        public Vector3 GetStructurePlacementPosition(Vector2Int origin)
+        public Vector3 CellToWorldWithZ(Vector2Int origin)
         {
             int surfaceHeight = Mathf.Max(TileManager.GroundElevation, GetGroundHeight(origin));
             
-            return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight)) + SortingLayers.StructureOffset;
+            return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight));
         }
     }
 }
