@@ -8,21 +8,11 @@ using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
 {
-    /*  Build menu, shown while the Build mode is active. Items are the options of PlacementController,
-     *  filtered by the structure type (category). Item and category buttons are built from UXML templates,
-     *  all styling lives in UXML/USS, this script only fills in the content.
-     *
-     *  UI_BuildHUD.uxml:     VisualElement "BuildMenuRoot", Button "CloseBtn", VisualElement "ItemsContainer", VisualElement "CategoriesContainer"
-     *  Item template:        Button "ItemButton", Image "Icon", Label "ItemName"
-     *  Category template:    Button "CategoryButton"
-     *  Hover info (in BuildMenuRoot): VisualElement "InfoPanel", Label "InfoName", Label "InfoDescription", VisualElement "InfoCostList"
-     *  Cost row template:    Label "CostName", Label "CostAmount" (gets the class "short" while the player has less than needed)
-     *  The selected item and category get the USS class "selected".
-     *  Deliberately NOT a ScreenBase, screens block input and hard-pause the game.
-     */
+    //  Build HUD
     [RequireComponent(typeof(UIDocument))]
     public class BuildHud : MonoBehaviour
     {
+        // Name of element in uxml
         private const string k_MenuName = "BuildMenuRoot";
         private const string k_CloseButtonName = "CloseBtn";
         private const string k_ItemsName = "ItemsContainer";
@@ -105,7 +95,7 @@ namespace Hydrosphere.UI
             _infoDescription = Require<Label>(k_InfoDescriptionName);
             _infoCostList = Require<VisualElement>(k_InfoCostListName);
 
-            // Not focusable, otherwise Space / Enter would press the last clicked button.
+            // Clsoe
             if (_closeButton != null)
             {
                 _closeButton.focusable = false;
@@ -144,11 +134,11 @@ namespace Hydrosphere.UI
 
             if (_hoverIndex >= 0) RefreshCosts();
 
-            // Screens (pause, settings) block input, the HUD must not stay clickable behind them.
+            // Screens block input then HUD must not clickable
             _root.style.display = GameInput.IsBlocked ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        // GameModeManager / PlacementController may be created after this HUD, so bind when they exist.
+        // Try bind GameModeManager / PlacementController
         private void TryBind()
         {
             if (_modes == null && GameModeManager.Instance != null)
@@ -228,7 +218,7 @@ namespace Hydrosphere.UI
             }
         }
 
-        // One button per structure type, a type without any structure just shows an empty list.
+        // Build tructure type
         private void BuildCategories()
         {
             if (_categoriesContainer == null) return;
@@ -285,7 +275,6 @@ namespace Hydrosphere.UI
                 category.Button.EnableInClassList(k_SelectedClass, category.Type == _category);
         }
 
-        // Selected structure or its facing changed.
         private void RefreshSelection()
         {
             if (_placement == null) return;
@@ -296,7 +285,6 @@ namespace Hydrosphere.UI
                 bool isSelected = item.OptionIndex == selected;
                 item.Button.EnableInClassList(k_SelectedClass, isSelected);
 
-                // Follow the selection (keys 1 / 2), so the selected structure is always in the shown category.
                 if (isSelected && item.Type != _category)
                 {
                     _category = item.Type;
@@ -305,7 +293,7 @@ namespace Hydrosphere.UI
             }
         }
 
-        // Hover info of an item: name, short description and what it costs.
+        // Hover info of an item
         private void ShowInfo(int index, VisualElement anchor)
         {
             if (_infoPanel == null || _placement == null) return;
@@ -328,7 +316,7 @@ namespace Hydrosphere.UI
             RefreshCosts();
         }
 
-        // The panel sits above the hovered item with their left edges lined up, kept inside the menu.
+        // The panel sits above the hovered item
         private void PositionInfo(VisualElement anchor)
         {
             if (_menu == null) return;
@@ -394,7 +382,7 @@ namespace Hydrosphere.UI
             return new CostRow { Amount = amountLabel };
         }
 
-        // Owned resources change while the info is open.
+        // Owned resources change while the info is open
         private void RefreshCosts()
         {
             ResourceInventory inventory = ResourceInventory.Instance;

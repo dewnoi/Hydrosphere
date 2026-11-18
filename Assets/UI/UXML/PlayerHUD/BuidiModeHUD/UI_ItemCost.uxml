@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <ui:VisualElement name="CostRow" picking-mode="Ignore" style="flex-direction: row; justify-content: space-between;">
+    <ui:VisualElement name="CostRow" picking-mode="Ignore" style="flex-direction: row; justify-content: space-between; color: rgb(210, 240, 230); width: 225px;">
         <ui:Label name="CostName" text="Resource" picking-mode="Ignore" style="font-size: 12px;"/>
         <ui:Label name="CostAmount" text="0 / 0" picking-mode="Ignore" style="font-size: 12px;"/>
     </ui:VisualElement>

@@ -9,6 +9,7 @@ namespace Hydrosphere.UI
     [RequireComponent(typeof(UIDocument))]
     public class ModeBar : MonoBehaviour
     {
+        // Name of element in uxml
         private const string k_ContainerName = "BottomContainer";
         private const string k_ButtonName = "ModeButton";
         private const string k_NameLabelName = "ModeName";

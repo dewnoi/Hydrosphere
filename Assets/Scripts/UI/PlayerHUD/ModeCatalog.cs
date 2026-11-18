@@ -4,7 +4,7 @@ using Hydrosphere.Utility;
 
 namespace Hydrosphere.UI
 {
-    //  Modes the ModeBar shows.
+    //  Modes the ModeBar shows
     [CreateAssetMenu(fileName = "ModeCatalog", menuName = "Hydrosphere/UI/Mode Catalog")]
     public class ModeCatalog : ScriptableObject
     {

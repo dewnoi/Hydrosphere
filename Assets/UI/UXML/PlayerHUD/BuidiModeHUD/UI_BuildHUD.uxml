@@ -1,15 +1,15 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="Panel" picking-mode="Ignore" style="position: absolute; top: 0; bottom: 0; left: 0; right: 0; justify-content: flex-end; align-items: center; padding-bottom: 110px;">
-        <ui:VisualElement name="BuildMenuRoot" style="width: 70%; max-width: 1200px; padding: 8px; background-color: rgb(65, 58, 42); border-color: rgb(130, 118, 90); border-width: 3px; border-radius: 10px; flex-direction: column; bottom: 120px; translate: 0 0; position: absolute;">
-            <ui:Button name="CloseBtn" text="X" style="position: absolute; top: -18px; right: 10px; width: 26px; height: 26px; background-color: rgb(65, 58, 42); border-color: rgb(130, 118, 90); border-width: 2px; border-radius: 6px; color: rgb(225, 100, 80); -unity-font-style: bold; font-size: 14px; translate: 0 -27px;"/>
-            <ui:ScrollView name="ItemsScrollView" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" style="width: 100%; height: 138px; margin-bottom: 6px; background-color: rgb(38, 34, 25); border-radius: 8px; padding: 8px;">
-                <ui:VisualElement name="ItemsContainer" style="flex-direction: row; align-items: center; height: 100%; width: 1800px;"/>
+        <ui:VisualElement name="BuildMenuRoot" style="width: 70%; max-width: 1200px; padding: 8px; background-color: rgb(122, 196, 150); border-color: rgb(123, 204, 185); border-width: 2px; border-radius: 10px; flex-direction: column; bottom: 120px; translate: 0 0; position: absolute; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;">
+            <ui:Button name="CloseBtn" text="X" style="position: absolute; top: -18px; right: 10px; width: 26px; height: 26px; background-color: rgb(122, 196, 150); border-color: rgb(123, 204, 185); border-width: 2px; border-radius: 6px; color: rgb(255, 255, 255); -unity-font-style: bold; font-size: 14px; translate: 0 -15px; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;"/>
+            <ui:ScrollView name="ItemsScrollView" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" style="width: 100%; height: 138px; margin-bottom: 6px; border-radius: 8px; padding: 8px;">
+                <ui:VisualElement name="ItemsContainer" style="flex-direction: row; align-items: center; height: 100%; width: 1800px; background-color: rgb(189, 221, 201); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;"/>
             </ui:ScrollView>
             <ui:VisualElement name="CategoriesContainer" style="flex-direction: row; width: 100%; height: 30px; justify-content: flex-start;"/>
-            <ui:VisualElement name="InfoPanel" picking-mode="Ignore" style="position: absolute; left: 0; bottom: 100%; margin-bottom: 6px; width: 260px; padding: 8px; background-color: rgb(38, 34, 25); border-color: rgb(130, 118, 90); border-width: 2px; border-radius: 8px; color: rgb(220, 210, 185); display: none;">
-                <ui:Label name="InfoName" text="Name" picking-mode="Ignore" style="font-size: 14px; -unity-font-style: bold;"/>
-                <ui:Label name="InfoDescription" text="Description" picking-mode="Ignore" style="font-size: 12px; margin-top: 2px; white-space: normal;"/>
-                <ui:VisualElement name="InfoCostList" picking-mode="Ignore" style="flex-direction: column; margin-top: 6px;"/>
+            <ui:VisualElement name="InfoPanel" picking-mode="Ignore" enabled="true" style="position: absolute; left: 0; bottom: 100%; margin-bottom: 6px; width: 240px; padding: 8px; background-color: rgb(54, 181, 128); border-color: rgb(123, 204, 185); border-width: 2px; border-radius: 8px; color: rgb(225, 248, 240); display: none; border-left-color: rgb(43, 145, 102); border-right-color: rgb(43, 145, 102); border-top-color: rgb(43, 145, 102); border-bottom-color: rgb(43, 145, 102); background-size: 100% 100%;">
+                <ui:Label name="InfoName" text="Name" picking-mode="Ignore" style="font-size: 14px; -unity-font-style: bold; color: rgb(255, 255, 255);"/>
+                <ui:Label name="InfoDescription" text="Description" picking-mode="Ignore" style="font-size: 12px; margin-top: 2px; white-space: normal; color: rgb(255, 255, 255);"/>
+                <ui:VisualElement name="InfoCostList" picking-mode="Ignore" style="flex-direction: column; margin-top: 6px; color: rgb(255, 255, 255);"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
