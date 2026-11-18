@@ -50,7 +50,7 @@ namespace Hydrosphere.Structures
 
         private void Place( Structure structure, StructureData data, Vector2Int cell)
         {
-            structure.transform.position = _gridManager.CellToWorldWithZ(cell) + SortingLayers.StructureOffset;
+            structure.transform.position = _gridManager.CellToStructurePosition(cell);
             structure.Initialize(data, cell);
             _gridManager.Place(cell, data.Size, structure.gameObject);
         }
@@ -69,7 +69,7 @@ namespace Hydrosphere.Structures
                     continue;
                 }
 
-                Vector3 worldPos = _gridManager.CellToWorldWithZ(entry.position) + SortingLayers.StructureOffset;
+                Vector3 worldPos = _gridManager.CellToStructurePosition(entry.position);
                 GameObject instance = Instantiate(entry.prefab, worldPos, Quaternion.identity);
                 instance.name = entry.data.StructureName;
 

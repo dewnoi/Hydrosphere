@@ -79,13 +79,18 @@ namespace Hydrosphere.Controller
 
         private bool IsCandidate(Vector3Int cell)
         {
+            Vector2Int cell2D = VectorUtility.RemoveZ(cell); 
+
             bool inRange = false;
-            for (int i = 0; i < _candidates.Count; i++)
-                if (_candidates[i] == cell) 
+            for (int i = 0; i < _candidates.Count; i++){
+                Vector2Int candidate2D = VectorUtility.RemoveZ(_candidates[i]);
+
+                if (candidate2D == cell2D) 
                 { 
                     inRange = true;
                     break;
                 }
+            }
 
             // check _isValid function if any.
             return inRange && (_isValid == null || _isValid(cell));
@@ -109,7 +114,9 @@ namespace Hydrosphere.Controller
             }
 
             Vector2Int hovered = GetMouseCell();
-            Vector3Int hovered3D = new Vector3Int(hovered.x, hovered.y, 0);
+
+            int height = _gridManager.GetTopHeight(hovered);
+            Vector3Int hovered3D = VectorUtility.AddZ(hovered, height); 
             bool isValid = IsCandidate(hovered3D);
 
             _cursor.Show(_gridManager.CellToWorld(hovered), _gridManager.CellSize, isValid ? Color.green : Color.red);
