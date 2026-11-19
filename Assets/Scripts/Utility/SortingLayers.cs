@@ -8,8 +8,8 @@ namespace Hydrosphere.Utility
 {
     public static class SortingLayers
     {
-        public static Vector3 StructureOffset = new Vector3 (0, 0, 0.01f); 
-        public static Vector3 LaborOffset = new Vector3 (0, 0, 0.02f); 
+        public static readonly Vector3 StructureOffset = new Vector3 (0, 0, 0.01f); 
+        public static readonly Vector3 LaborOffset = new Vector3 (0, 0, 0.02f); 
 
         public const string Default = "Default";
         public const string GameSpriteLayer = "Game Graphic Layer";
