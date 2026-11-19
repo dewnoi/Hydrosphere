@@ -177,7 +177,6 @@ namespace Hydrosphere.Controller
         private void HandleRotationInput()
         {
             //Press R to rotate
-            //// NOTE: the Sprite have not implement rotate yet since it require drawing, you may test this using WaterGate object
             if (Keyboard.current[Keybinds.RotateStructure].wasPressedThisFrame)
             {
                 Debug.Log($"[PlacementController] option={CurrentOption.data.name}, hasPlayerStructure={_previewPlayerStructure != null}");
@@ -252,7 +251,7 @@ namespace Hydrosphere.Controller
             // Clear old flowtile first
             ClearFlowTiles();
 
-            //Check whether its IFLOW if so draw flowtile
+            // Check whether its IFLOW if so draw flowtile
 
             if (structure is IFlowConnector connector)
             {
@@ -272,6 +271,8 @@ namespace Hydrosphere.Controller
 
         private void SpawnFlowTile(Vector2Int cell, Sprite sprite, int level)
         {
+            if (_gridManager.GetSurfaceHeight(cell) < level) return;
+
             GameObject tile = new GameObject("FlowTile");
             SpriteRenderer renderer = tile.AddComponent<SpriteRenderer>();
 
