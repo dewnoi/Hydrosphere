@@ -9,13 +9,10 @@ using UnityEngine.UIElements;
 namespace Hydrosphere.UI
 {
     // Build HUD
-    // Noted: This code is too long, will separated to based class for other HUD in future
-    [RequireComponent(typeof(UIDocument))]
-    public class BuildHud : MonoBehaviour
+    public class BuildHUD : ModeHUD
     {
         // Name of element in uxml
         private const string k_MenuName = "BuildMenuRoot";
-        private const string k_CloseButtonName = "CloseBtn";
         private const string k_ItemsName = "ItemsContainer";
         private const string k_CategoriesName = "CategoriesContainer";
         private const string k_ItemButtonName = "ItemButton";
@@ -43,7 +40,7 @@ namespace Hydrosphere.UI
 
         private sealed class Category
         {
-            public StructureType Type;
+            public StructureType? Type;
             public Button Button;
         }
 
@@ -55,9 +52,6 @@ namespace Hydrosphere.UI
             public Label Amount;
         }
 
-        private VisualElement _root;
-        private VisualElement _menu;
-        private Button _closeButton;
         private VisualElement _itemsContainer;
         private VisualElement _categoriesContainer;
         private VisualElement _infoPanel;
@@ -69,110 +63,56 @@ namespace Hydrosphere.UI
         private readonly List<Category> _categories = new List<Category>();
         private readonly List<CostRow> _costRows = new List<CostRow>();
 
-        private GameModeManager _modes;
         private PlacementController _placement;
-        private StructureType _category;
+        private StructureType? _category;
         private int _hoverIndex = -1;
 
-        private void OnEnable()
-        {
-            _root = GetComponent<UIDocument>().rootVisualElement;
-            if (_root == null)
-            {
-                Debug.LogError("[BuildHud] rootVisualElement is null");
-                return;
-            }
+        protected override GameMode Mode => GameMode.Build;
+        protected override string MenuName => k_MenuName;
 
-            _menu = Require<VisualElement>(k_MenuName);
-            _closeButton = Require<Button>(k_CloseButtonName);
+        protected override void OnHudEnabled()
+        {
             _itemsContainer = Require<VisualElement>(k_ItemsName);
             _categoriesContainer = Require<VisualElement>(k_CategoriesName);
             _infoPanel = Require<VisualElement>(k_InfoPanelName);
             _infoName = Require<Label>(k_InfoNameName);
             _infoDescription = Require<Label>(k_InfoDescriptionName);
             _infoCostList = Require<VisualElement>(k_InfoCostListName);
-
-            // Close
-            if (_closeButton != null)
-            {
-                _closeButton.focusable = false;
-                _closeButton.clicked += OnCloseClicked;
-            }
-
-            ShowMenu(false);
-
-            UIPointer.Register(_root);
         }
 
-        private void OnDisable()
+        protected override void OnHudDisabled()
         {
-            if (_closeButton != null) _closeButton.clicked -= OnCloseClicked;
-
-            if (_modes != null) _modes.ModeChanged -= OnModeChanged;
-            if (_placement != null) _placement.SelectionChanged -= RefreshSelection;
-            _modes = null;
             _placement = null;
-
-            UIPointer.Unregister(_root);
 
             _items.Clear();
             _categories.Clear();
             _costRows.Clear();
             _hoverIndex = -1;
-            _category = default;
-            _root = null;
+            _category = null;
         }
 
-        private void Update()
+        protected override void OnHudUpdate()
         {
-            if (_root == null) return;
-
-            TryBind();
+            TryBindPlacement();
 
             if (_hoverIndex >= 0) RefreshCosts();
-
-            // Screens block input then HUD must not clickable
-            _root.style.display = GameInput.IsBlocked ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        // Try bind GameModeManager / PlacementController
-        private void TryBind()
+        protected override void OnMenuVisibilityChanged(bool isVisible)
         {
-            if (_modes == null && GameModeManager.Instance != null)
-            {
-                _modes = GameModeManager.Instance;
-                _modes.ModeChanged += OnModeChanged;
-                OnModeChanged(_modes.CurrentMode);
-            }
+            HideInfo();
+        }
 
+        // Try bind PlacementController
+        private void TryBindPlacement()
+        {
             if (_placement == null && PlacementController.Instance != null)
             {
                 _placement = PlacementController.Instance;
-                _placement.SelectionChanged += RefreshSelection;
                 BuildItems();
                 BuildCategories();
                 ApplyFilter();
-                RefreshSelection();
             }
-        }
-
-        private void OnCloseClicked()
-        {
-            if (_modes != null) _modes.SetMode(GameMode.None);
-        }
-
-        private void OnModeChanged(GameMode mode)
-        {
-            ShowMenu(mode == GameMode.Build);
-        }
-
-        private void ShowMenu(bool isBuilding)
-        {
-            HideInfo();
-
-            if (_menu != null) _menu.style.display = isBuilding ? DisplayStyle.Flex : DisplayStyle.None;
-
-            if (isBuilding) RefreshSelection();
         }
 
         private void BuildItems()
@@ -231,11 +171,13 @@ namespace Hydrosphere.UI
                 return;
             }
 
+            AddCategory(null, "All");
+
             foreach (StructureType type in Enum.GetValues(typeof(StructureType)))
                 AddCategory(type, type.ToString());
         }
 
-        private void AddCategory(StructureType type, string text)
+        private void AddCategory(StructureType? type, string text)
         {
             TemplateContainer element = _categoryBox.Instantiate();
 
@@ -255,7 +197,7 @@ namespace Hydrosphere.UI
             if (_placement != null) _placement.Select(index);
         }
 
-        private void OnCategoryClicked(StructureType type)
+        private void OnCategoryClicked(StructureType? type)
         {
             _category = type;
             ApplyFilter();
@@ -267,26 +209,11 @@ namespace Hydrosphere.UI
 
             foreach (Item item in _items)
             {
-                item.Element.style.display = item.Type == _category ? DisplayStyle.Flex : DisplayStyle.None;
+                item.Element.style.display = !_category.HasValue || item.Type == _category.Value ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
-        private void RefreshSelection()
-        {
-            if (_placement == null) return;
-
-            int selected = _placement.SelectedIndex;
-            foreach (Item item in _items)
-            {
-                if (item.OptionIndex == selected && item.Type != _category)
-                {
-                    _category = item.Type;
-                    ApplyFilter();
-                }
-            }
-        }
-
-        // Hover info of an item (fixed position at left: 0)
+        // Hover info of an item
         private void ShowInfo(int index)
         {
             if (_infoPanel == null || _placement == null) return;
@@ -368,8 +295,5 @@ namespace Hydrosphere.UI
                 row.Amount.text = $"{have} / {row.Need}";
             }
         }
-
-        private T Require<T>(string name, VisualElement parent = null) where T : VisualElement
-            => UIQuery.Require<T>(parent ?? _root, name, nameof(BuildHud));
     }
 }
