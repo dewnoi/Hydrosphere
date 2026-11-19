@@ -82,7 +82,8 @@ namespace Hydrosphere.Controller
             Vector2Int cell2D = VectorUtility.RemoveZ(cell); 
 
             bool inRange = false;
-            for (int i = 0; i < _candidates.Count; i++){
+            for (int i = 0; i < _candidates.Count; i++)
+            {
                 Vector2Int candidate2D = VectorUtility.RemoveZ(_candidates[i]);
 
                 if (candidate2D == cell2D) 

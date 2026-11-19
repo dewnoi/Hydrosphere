@@ -16,9 +16,10 @@ namespace Hydrosphere.Water
 
         public WaterPort(Vector2Int size, Vector2Int origin, int margin)
         {
+            _candidates = new List<Vector3Int>();
+
             if (GridManager.Instance == null) return; 
 
-            _candidates = new List<Vector3Int>();
             int height = GridManager.Instance.GetGroundHeight(origin);            
 
             foreach (Vector2Int cell in DirectionUtility.GetAreaCells(size, origin, margin))

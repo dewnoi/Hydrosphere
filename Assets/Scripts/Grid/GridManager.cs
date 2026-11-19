@@ -379,10 +379,7 @@ namespace Hydrosphere.GridSystem
             return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight));
         }
 
-        public Vector3 CellToStructurePosition(Vector2Int origin){ 
-                int surfaceHeight = Mathf.Max(TileManager.GroundElevation, GetGroundHeight(origin));
-            
-            return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight)) + SortingLayers.StructureOffset;
-        }
+        public Vector3 CellToStructurePosition(Vector2Int origin)
+            => CellToWorldWithZ(origin) + SortingLayers.StructureOffset; 
     }
 }
