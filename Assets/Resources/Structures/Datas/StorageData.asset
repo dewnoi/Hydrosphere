@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.StorageStructureData
   StructureName: Storage
   Size: {x: 2, y: 2}
-  Sprite: {fileID: -5798205672401209323, guid: 1e7890778262afa49bd77c68bd5d796b, type: 3}
+  Sprite: {fileID: 21300000, guid: 1e7890778262afa49bd77c68bd5d796b, type: 3}
+  CanPlaceOnWater: 0
   RequiredResource:
   - Type: 1
     Amount: 4

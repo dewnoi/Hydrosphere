@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Tilemaps.TerrainTilePalette
   _entries:
   - Type: 1
-    Surface: {fileID: 11400000, guid: bd0980b64909d404baaa89a1b526297a, type: 2}
-    Exposed: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
+    Surface: {fileID: 11400000, guid: 9e1e93ec79061df4c95bcb9124bf83f7, type: 2}
+    Exposed: {fileID: 11400000, guid: a5e6d862854fe8cde9dd5936a4983b5f, type: 2}
   - Type: 0
-    Surface: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
-    Exposed: {fileID: 11400000, guid: 92596df2ca0fb13778aad587de1b2a80, type: 2}
+    Surface: {fileID: 11400000, guid: b43915ad59922f0e2ba29c1a6d4c7757, type: 2}
+    Exposed: {fileID: 11400000, guid: b43915ad59922f0e2ba29c1a6d4c7757, type: 2}
   - Type: 2
-    Surface: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
-    Exposed: {fileID: 11400000, guid: c3cd08f1815b66be6abaf015dbfddcf5, type: 2}
+    Surface: {fileID: 11400000, guid: 65f44ba6c1181bb23b57348539735bb5, type: 2}
+    Exposed: {fileID: 11400000, guid: 5b105de2f4f6bdd88bab0f52be4a3470, type: 2}
   - Type: 4
-    Surface: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
-    Exposed: {fileID: 11400000, guid: 0f55fd5eef7af3b458a768a2171309d3, type: 2}
+    Surface: {fileID: 11400000, guid: 1333cb7394ec5c0e596d68a5ae72b1db, type: 2}
+    Exposed: {fileID: 11400000, guid: 1333cb7394ec5c0e596d68a5ae72b1db, type: 2}
   - Type: 5
-    Surface: {fileID: 11400000, guid: c43ed4353b6847a9ad9568af3b87c793, type: 2}
-    Exposed: {fileID: 11400000, guid: c43ed4353b6847a9ad9568af3b87c793, type: 2}
+    Surface: {fileID: 11400000, guid: b43915ad59922f0e2ba29c1a6d4c7757, type: 2}
+    Exposed: {fileID: 11400000, guid: b43915ad59922f0e2ba29c1a6d4c7757, type: 2}

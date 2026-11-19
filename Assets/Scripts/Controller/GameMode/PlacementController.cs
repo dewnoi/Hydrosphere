@@ -164,6 +164,7 @@ namespace Hydrosphere.Controller
             _previewRenderer = _previewInstance.GetComponent<SpriteRenderer>();
 
             _previewRenderer.sprite = CurrentOption.data.Sprite;
+            _previewRenderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
             _previewInstance.transform.localScale = new Vector3(CurrentOption.data.Size.x, CurrentOption.data.Size.y, 1f);
         }
 
@@ -200,8 +201,7 @@ namespace Hydrosphere.Controller
             renderer.sprite = sprite;
             renderer.color = _flowTileColor;
             renderer.sortingLayerID = SortingLayers.PreviewObjectLayerId;
-            renderer.sortingOrder = 1000 - cell.y * 10;
-            tile.transform.position = _gridManager.CellToWorld(cell);
+            tile.transform.position = _gridManager.CellToStructurePosition(cell);
 
             _flowTileInstances.Add(tile);
         }
@@ -218,7 +218,7 @@ namespace Hydrosphere.Controller
             // Update preview, if it placable the sprite will be mask with green. if not, red.
             // NOTE : Keep in mind tha this is STC due to i havent implemented depth and height yet.
             Vector2Int cell = GetMouseCell();
-            Vector3 worldPosition = _gridManager.GetStructurePlacementPosition(cell);
+            Vector3 worldPosition = _gridManager.CellToStructurePosition(cell);
 
             _previewInstance.transform.position = worldPosition;
 
@@ -251,7 +251,7 @@ namespace Hydrosphere.Controller
                 }
             }
 
-            GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.GetStructurePlacementPosition(cell), Quaternion.identity);
+            GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.CellToStructurePosition(cell), Quaternion.identity);
             instance.name = CurrentOption.data.StructureName;
 
             // this section will change facing direction of structure according to preview before placed.

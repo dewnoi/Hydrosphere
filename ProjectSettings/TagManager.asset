@@ -44,7 +44,7 @@ TagManager:
   - name: Water Layer
     uniqueID: 393507959
     locked: 0
-  - name: Grid Layer
+  - name: Game Graphic Layer
     uniqueID: 2747226267
     locked: 0
   - name: Structure Layer
