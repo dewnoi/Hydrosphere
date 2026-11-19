@@ -1,5 +1,6 @@
 using System.Reflection;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace Hydrosphere.Utility
 {
@@ -23,6 +24,10 @@ namespace Hydrosphere.Utility
         public const Key RotateStructure = Key.R;
         public const Key PreviousBuildOption = Key.Digit1;
         public const Key NextBuildOption = Key.Digit2;
+
+        // Mouse buttons
+        public const MouseButton PrimaryAction = MouseButton.Left;
+        public const MouseButton SecondaryAction = MouseButton.Right;
 
         // GridDebugRenderer
         public const Key ToggleGridOverlay = Key.G;

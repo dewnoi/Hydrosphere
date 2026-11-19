@@ -39,7 +39,7 @@ namespace Hydrosphere.UI
                 Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(panel, topLeftPosition);
                 if (panel.Pick(panelPosition) != null)
                 {
-                    Debug.Log("[UI]: Your mouse is under UI now.");
+                    // Debug.Log("[UI]: Your mouse is under UI now.");
                     return true;
                 }
             }

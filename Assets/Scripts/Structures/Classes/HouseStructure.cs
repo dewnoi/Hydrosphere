@@ -31,6 +31,8 @@ namespace Hydrosphere.Structures
         [Header("Happiness")]
         [SerializeField] private float _maxHappinessChangePerDay = 10f;
         [SerializeField] private float _neutralSatisfactionRatio = 0.7f;
+        // Percentage points lost every game hour at full flood, scaled by the flood fraction
+        [SerializeField] private float _maxFloodHappinessLossPerHour = 2f;
 
         // search area margin from edge of occupied.
         private const int k_WaterSearchAreaMargin = 3;
@@ -45,7 +47,6 @@ namespace Hydrosphere.Structures
         private bool _subscribedToTime;
 
         private const int k_MaxOccupants = 2;
-        private const float k_FloodHappinessLossPerSecond = 0.01f;
         private readonly List<LaborUnit> _occupants = new List<LaborUnit>(k_MaxOccupants);
 
         private readonly WaterPortPopupViewModel _popupViewModel = new WaterPortPopupViewModel();
@@ -55,7 +56,10 @@ namespace Hydrosphere.Structures
         private void OnDisable()
         {
             if (_subscribedToTime && TimeManager.Instance != null)
+            {
                 TimeManager.Instance.OnDayChanged -= ConsumeDailyWater;
+                TimeManager.Instance.OnHourChanged -= ApplyFloodLoss;
+            }
             _subscribedToTime = false;
 
             PopupManager.Release(this);
@@ -65,6 +69,7 @@ namespace Hydrosphere.Structures
         {
             if (_subscribedToTime || TimeManager.Instance == null) return;
             TimeManager.Instance.OnDayChanged += ConsumeDailyWater;
+            TimeManager.Instance.OnHourChanged += ApplyFloodLoss;
             _subscribedToTime = true;
         }
 
@@ -133,16 +138,12 @@ namespace Hydrosphere.Structures
                 _occupants[i].SetHappiness(_occupants[i].Happiness + delta);
         }
 
-        // Flood effect
-        protected override void ApplyFloodEffect()
+        // Flood effect every game hour
+        private void ApplyFloodLoss()
         {
-            ChangeOccupantsHappiness(-k_FloodHappinessLossPerSecond * FloodFraction * Time.deltaTime);
-        }
+            if (_isPreview || !IsFlooded) return;
 
-        private void ChangeOccupantsHappiness(float delta)
-        {
-            for (int i = 0; i < _occupants.Count; i++)
-                _occupants[i].SetHappiness(_occupants[i].Happiness + delta);
+            ApplyHappinessToOccupants(-_maxFloodHappinessLossPerHour * FloodFraction);
         }
 
         // For debugging purpose

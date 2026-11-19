@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/USS/BuildModeHUD/USS_BuildHUD.uss?fileID=7433441132597879392&amp;guid=1171ef7a752aedb478106c293dc81b46&amp;type=3#USS_BuildHUD"/>
+    <ui:Button name="CategoryButton" text="Category" class="category-button" style="margin-right: 6px; padding: 2px 14px; border-width: 2px; border-radius: 6px; color: rgb(225, 248, 240); font-size: 14px;"/>
+</ui:UXML>

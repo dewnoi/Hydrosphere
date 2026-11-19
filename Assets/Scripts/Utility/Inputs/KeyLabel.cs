@@ -1,4 +1,5 @@
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace Hydrosphere.Utility
 {
@@ -13,6 +14,16 @@ namespace Hydrosphere.Utility
                 default:
                     string name = key.ToString();
                     return name.StartsWith("Digit") ? name.Substring(5) : name;
+            }
+        }
+
+        public static string Of(MouseButton button)
+        {
+            switch (button)
+            {
+                case MouseButton.Left: return "LMB";
+                case MouseButton.Right: return "RMB";
+                default: return button.ToString();
             }
         }
     }

@@ -25,6 +25,14 @@ namespace Hydrosphere.UI
         private const string k_InfoCostListName = "InfoCostList";
         private const string k_CostNameName = "CostName";
         private const string k_CostAmountName = "CostAmount";
+        private const string k_NextPrevGuideName = "NextPrevStructure";
+        private const string k_RotateGuideName = "RotateStructure";
+        private const string k_PlaceGuideName = "PlaceStructure";
+        private const string k_RemoveGuideName = "RemoveStructure";
+        private const string k_ExitGuideName = "Exit";
+
+        // USS class of the selected
+        private const string k_SelectedClass = "selected";
 
         [SerializeField] private VisualTreeAsset _itemBox;
         [SerializeField] private VisualTreeAsset _categoryBox;
@@ -78,10 +86,13 @@ namespace Hydrosphere.UI
             _infoName = Require<Label>(k_InfoNameName);
             _infoDescription = Require<Label>(k_InfoDescriptionName);
             _infoCostList = Require<VisualElement>(k_InfoCostListName);
+
+            BuildKeybindGuide();
         }
 
         protected override void OnHudDisabled()
         {
+            if (_placement != null) _placement.SelectionChanged -= RefreshItemHighlight;
             _placement = null;
 
             _items.Clear();
@@ -109,10 +120,27 @@ namespace Hydrosphere.UI
             if (_placement == null && PlacementController.Instance != null)
             {
                 _placement = PlacementController.Instance;
+                _placement.SelectionChanged += RefreshItemHighlight;
                 BuildItems();
                 BuildCategories();
                 ApplyFilter();
+                RefreshItemHighlight();
             }
+        }
+
+        private void BuildKeybindGuide()
+        {
+            SetGuideText(k_NextPrevGuideName, $"[{KeyLabel.Of(Keybinds.PreviousBuildOption)} / {KeyLabel.Of(Keybinds.NextBuildOption)}] Select");
+            SetGuideText(k_RotateGuideName, $"[{KeyLabel.Of(Keybinds.RotateStructure)}] Rotate");
+            SetGuideText(k_PlaceGuideName, $"[{KeyLabel.Of(Keybinds.PrimaryAction)}] Place");
+            SetGuideText(k_RemoveGuideName, $"[{KeyLabel.Of(Keybinds.SecondaryAction)}] Remove");
+            SetGuideText(k_ExitGuideName, $"[{KeyLabel.Of(Keybinds.Back)}] Exit");
+        }
+
+        private void SetGuideText(string labelName, string text)
+        {
+            Label label = Require<Label>(labelName);
+            if (label != null) label.text = text;
         }
 
         private void BuildItems()
@@ -211,6 +239,22 @@ namespace Hydrosphere.UI
             {
                 item.Element.style.display = !_category.HasValue || item.Type == _category.Value ? DisplayStyle.Flex : DisplayStyle.None;
             }
+
+            RefreshCategoryHighlight();
+        }
+
+        private void RefreshItemHighlight()
+        {
+            if (_placement == null) return;
+
+            foreach (Item item in _items)
+                item.Button.EnableInClassList(k_SelectedClass, item.OptionIndex == _placement.SelectedIndex);
+        }
+
+        private void RefreshCategoryHighlight()
+        {
+            foreach (Category category in _categories)
+                category.Button.EnableInClassList(k_SelectedClass, category.Type == _category);
         }
 
         // Hover info of an item

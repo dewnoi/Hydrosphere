@@ -12,6 +12,7 @@ namespace Hydrosphere.Controller
     {
         /*  Now update to self Create, no need to create game object for this controller
          *  UNLESS you need to add other structure.
+         * 
          */
 
         // UI sprite path under any Resources folder
@@ -179,9 +180,7 @@ namespace Hydrosphere.Controller
             //Press R to rotate
             if (Keyboard.current[Keybinds.RotateStructure].wasPressedThisFrame)
             {
-                Debug.Log($"[PlacementController] option={CurrentOption.data.name}, hasPlayerStructure={_previewPlayerStructure != null}");
                 RotateCurrent();
-                Debug.Log($"[PlacementController]: Now structure face to {_facing}");
             }
         }
 
