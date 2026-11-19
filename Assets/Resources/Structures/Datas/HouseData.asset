@@ -16,7 +16,7 @@ MonoBehaviour:
   Description: For labor to rest inside (max 2 labors per house).
   Size: {x: 2, y: 2}
   Height: 2
-  Sprite: {fileID: 3310002292416464744, guid: 5ffecc8dab7af6f48bf60658396a9fba, type: 3}
+  Sprite: {fileID: 21300000, guid: 5ffecc8dab7af6f48bf60658396a9fba, type: 3}
   BackSprite: {fileID: 0}
   StructureType: 0
   CanPlaceOnWater: 0

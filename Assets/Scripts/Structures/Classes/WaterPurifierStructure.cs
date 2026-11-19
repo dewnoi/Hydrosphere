@@ -164,18 +164,20 @@ namespace Hydrosphere.Structures
 
             if (!_shouldDraw && !isPickingThis) return;
 
-            Gizmos.color = new Color(0.2f, 1f, 0.3f, 0.5f);
+            Gizmos.color = new Color(0f, 0f, 0f, 1f);
             Vector3 cellSize = GridManager.Instance.CellSize;
-            float halfX = cellSize.x * 0.5f;
-            float halfY = cellSize.y * 0.5f;
+            float halfWidth = cellSize.x * 0.5f;
+            float halfHeight = cellSize.y * 0.5f;
 
             foreach (Vector3Int cell in _waterPort.Candidates)
             {
-                Vector3 center = GridManager.Instance.CellToWorld(cell);
-                Vector3 top = center + new Vector3(0f, halfY);
-                Vector3 right = center + new Vector3(halfX, 0f);
-                Vector3 bottom = center + new Vector3(0f, -halfY);
-                Vector3 left = center + new Vector3(-halfX, 0f);
+                Vector3 bottom = GridManager.Instance.CellToWorld(cell);
+
+                Vector3 center = bottom + new Vector3(0f, halfHeight, 0f);
+
+                Vector3 top    = center + new Vector3(0f, halfHeight, 0f);
+                Vector3 right  = center + new Vector3(halfWidth, 0f, 0f);
+                Vector3 left   = center - new Vector3(halfWidth, 0f, 0f);
 
                 Gizmos.DrawLine(top, right);
                 Gizmos.DrawLine(right, bottom);

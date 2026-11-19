@@ -17,11 +17,17 @@ namespace Hydrosphere.Water
         public WaterPort(Vector2Int size, Vector2Int origin, int margin)
         {
             _candidates = new List<Vector3Int>();
+
+            if (GridManager.Instance == null) return; 
+
+            int height = GridManager.Instance.GetGroundHeight(origin);            
+
             foreach (Vector2Int cell in DirectionUtility.GetAreaCells(size, origin, margin))
             {
-                if (GridManager.Instance != null && !GridManager.Instance.IsInsideMap(cell)) continue;
-                _candidates.Add(new Vector3Int(cell.x, cell.y, 0));
+                if (!GridManager.Instance.IsInsideMap(cell)) continue;
+                _candidates.Add(new Vector3Int(cell.x, cell.y, height));
             }
+
         }
 
         // check whether the candidate is legit, instead of just keep the initially legit one.

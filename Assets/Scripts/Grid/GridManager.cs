@@ -166,6 +166,8 @@ namespace Hydrosphere.GridSystem
         // Highest ground block in the column, ignoring water. For callers that only need the ground.
         public int GetGroundHeight(Vector2Int column) => GetColumnHeights(column).Ground;
 
+        public int GetTopHeight(Vector2Int column) => GetColumnHeights(column).Top; 
+
         // Remove the cell once it holds neither ground nor water.
         public void RemoveCellIfEmpty(Vector3Int pos)
         {
@@ -363,8 +365,7 @@ namespace Hydrosphere.GridSystem
             return TileManager != null ? Mathf.Max(TileManager.MinElevation, top) : 0;
         }
 
-        // Center of one block.
-        public Vector3 CellToWorld(Vector3Int cell3D) => _unityGrid.GetCellCenterWorld(cell3D);
+        public Vector3 CellToWorld(Vector3Int cell3D) => _unityGrid.CellToWorld(cell3D);
 
         // Screen-space (x, y) shift from the z=0 cell center to the top face of a block stacked at the given height.
         // With the tile anchor at (0.5, 0.5), the cell center at a level lines up with that block's top face.
@@ -383,10 +384,14 @@ namespace Hydrosphere.GridSystem
         public Vector3 CellSize => _unityGrid.cellSize;
 
         // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint).
-        public Vector3 GetStructurePlacementPosition(Vector2Int origin)
+        public Vector3 CellToWorldWithZ(Vector2Int origin)
         {
             int surfaceHeight = Mathf.Max(TileManager.GroundElevation, GetGroundHeight(origin));
+            
             return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight));
         }
+
+        public Vector3 CellToStructurePosition(Vector2Int origin)
+            => CellToWorldWithZ(origin) + SortingLayers.StructureOffset; 
     }
 }

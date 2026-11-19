@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38228ec464a542045b43cd52dbfeb5f8, type: 3}
+  m_Name: Dialogue_Test
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Dialogue.DialogueData
+  Lines:
+  - Speaker: {fileID: 11400000, guid: d12faa9bf9b45214885b7e77be62e5af, type: 2}
+    Text: Sir!!!
+  - Speaker: {fileID: 11400000, guid: d12faa9bf9b45214885b7e77be62e5af, type: 2}
+    Text: Mayor, Sir!!!
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: What happened!?
+  - Speaker: {fileID: 11400000, guid: d12faa9bf9b45214885b7e77be62e5af, type: 2}
+    Text: There's some weird monkey!!
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: If you say to me, Socrates, this time we will not let you off, but we will
+      leave you alone, on this condition, however
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: ', that you are no longer to play this part as an investigator, and not
+      to philosophize, and if you are caught doing this again you will die;'
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: extra2
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: extra3
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: extra4
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: extra5
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: extra6
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: extra7
