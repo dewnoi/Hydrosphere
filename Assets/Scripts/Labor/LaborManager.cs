@@ -302,6 +302,16 @@ namespace Hydrosphere.Labor
                 _instance = null;
             }
         }
-    }
+        
+        public float GetAverageLaborHappiness()
+        { 
+            float sumHappiness = 0;
+            foreach(LaborUnit labor in _units)
+            {
+                sumHappiness += labor.Happiness; 
+            }
 
+            return sumHappiness / _units.Count; 
+        }
+    }
 }

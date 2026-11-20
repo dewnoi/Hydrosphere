@@ -1,12 +1,17 @@
 using UnityEngine;
 using System.Collections.Generic;
 using Hydrosphere.Calendar;
+using Hydrosphere.Labor; 
 
 namespace Hydrosphere.Levels{
     public  class WinningManager : MonoBehaviour {
         public static WinningManager Instance { get; private set; }
-        private int _currentLevelIndex = 1; 
-        private List<LevelData> _levelDetails; 
+        private int _currentLevelIndex = 0; 
+        private LevelData currentLevel;
+        [SerializeField] private List<LevelData> _levelDetails = new List<LevelData>(); 
+
+        private int _dateLeft;
+        private float _startHappiness; 
 
         private void Awake()
         {
@@ -23,22 +28,28 @@ namespace Hydrosphere.Levels{
             if (Instance == this) Instance = null; 
         }
 
-        private void private void OnDisable() {
+        private void OnDisable() {
             if (TimeManager.Instance != null)
                 {
                     TimeManager.Instance.OnDayChanged -= CheckWinning;
                 }
         }
+
         // Subscribe to time for check winning condition
-        private void OnEnable()
+        private void Start()
         {
             SetUpWinningCondition(); 
             SubscribeToTime(); 
         }
 
         private void SetUpWinningCondition(){ 
-            LevelData currentLevel = _levelDetails[_currentLevelIndex];
+            currentLevel = _levelDetails[_currentLevelIndex];
             
+            _dateLeft = currentLevel.DayRequired;
+
+            if (LaborManager.Instance == null) return; 
+
+            _startHappiness = LaborManager.Instance.GetAverageLaborHappiness(); 
         }
         private void SubscribeToTime()
         {
@@ -54,7 +65,32 @@ namespace Hydrosphere.Levels{
 
         private void CheckWinning()
         {
-            
+            Debug.Log("[WinningManager]: Check winning...");
+            _dateLeft -= 1; 
+
+            // Not reach deadline yet
+            if (_dateLeft != 0) return; 
+
+            // Check if fail any requirement
+            if (CheckRequirement())
+            {
+                Debug.Log("[WinningManager]: Level clear!");
+                // Unlock next level 
+                currentLevel.LevelClear(); 
+                    
+                // raise level complete window 
+            }
+            Debug.Log("[WinningManager]: fail ;(");
         }
+
+        private bool CheckRequirement(){
+            if (LaborManager.Instance != null && 
+                _startHappiness < LaborManager.Instance.GetAverageLaborHappiness()
+                )
+                return false; 
+
+            return true; 
+        }
+
     }
 }

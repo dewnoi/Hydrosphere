@@ -14,6 +14,13 @@ namespace Hydrosphere.Levels
         // Optional, the image is hidden when empty.
         public Sprite Thumbnail;
 
-        public bool IsAvailable = false;
+        // Difficulty and winning condition data 
+        public int DayRequired;
+        
+        public bool IsClear = false; 
+
+        public void LevelClear(){
+            IsClear = true; 
+        }
     }
 }
