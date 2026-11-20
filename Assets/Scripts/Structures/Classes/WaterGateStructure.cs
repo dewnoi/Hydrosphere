@@ -16,8 +16,9 @@ namespace Hydrosphere.Structures
         public IReadOnlyList<ResourceAmount> RequiredResource => WaterGateData.RequiredResource;
         public IReadOnlyList<ResourceAmount> Inputs => WaterGateData.Inputs;
 
-        public List<Vector2Int> OutflowCells => DirectionUtility.GetEdgeCells(Size, GridPosition, _facingDirection);
-        public List<Vector2Int> InflowCells => DirectionUtility.GetEdgeCells(Size, GridPosition, DirectionUtility.GetOppositeDirection(_facingDirection));
+        // Only cells level with the gate's surface or lower, ground higher than that blocks the cell.
+        public List<Vector2Int> OutflowCells => GetOpenCells(_facingDirection);
+        public List<Vector2Int> InflowCells => GetOpenCells(DirectionUtility.GetOppositeDirection(_facingDirection));
 
         public ResourceType OutputType => WaterGateData.OutputType;
 
@@ -70,6 +71,19 @@ namespace Hydrosphere.Structures
             if (_isPreview) return;
 
             WaterManager.Instance?.SetWaterLimiter(CellPosition, _flowMultiplier, _facingDirection.ToTileDirection());
+        }
+
+        private List<Vector2Int> GetOpenCells(CardinalDirection side)
+        {
+            List<Vector2Int> cells = new List<Vector2Int>(DirectionUtility.GetEdgeCells(Size, GridPosition, side));
+            cells.RemoveAll(IsFlowCellBlocked);
+            return cells;
+        }
+
+        private bool IsFlowCellBlocked(Vector2Int column)
+        {
+            GridManager grid = GridManager.Instance;
+            return grid != null && grid.GetGroundHeight(column) > grid.GetSurfaceHeight(GridPosition);
         }
 
         // the rest in OnDestroy since ApplyFlow and SetFlow need somework after proper placing technique.

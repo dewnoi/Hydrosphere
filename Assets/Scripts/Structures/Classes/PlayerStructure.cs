@@ -9,6 +9,12 @@ namespace Hydrosphere.Structures
 
         public CardinalDirection FacingDirection => _facingDirection;
 
+        public override Vector2Int Size => _data.GetSize(_facingDirection);
+
+        protected override Sprite CurrentSprite => _data.GetSprite(_facingDirection);
+
+        protected override bool FlipX => _data.IsFlipped(_facingDirection);
+
         // keep rotation data from preview by placementcontroller
         public void SetFacingDirection(CardinalDirection direction)
         {

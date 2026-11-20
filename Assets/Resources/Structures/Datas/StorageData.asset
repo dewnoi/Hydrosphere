@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: StorageData
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Structures.StorageStructureData
   StructureName: Storage
+  Description: For increase storage capacity.
   Size: {x: 2, y: 2}
+  Height: 2
   Sprite: {fileID: 21300000, guid: 1e7890778262afa49bd77c68bd5d796b, type: 3}
+  BackSprite: {fileID: 0}
+  StructureType: 1
   CanPlaceOnWater: 0
   RequiredResource:
   - Type: 1

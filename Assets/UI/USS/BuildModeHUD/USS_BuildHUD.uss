@@ -1,0 +1,24 @@
+.item-button,
+.category-button {
+    background-color: rgb(54, 182, 129);
+    border-color: rgb(123, 204, 185);
+}
+
+.item-button:hover:enabled,
+.category-button:hover:enabled {
+    background-color: rgb(84, 204, 155);
+}
+
+.item-button:active:enabled,
+.item-button:hover:active:enabled,
+.category-button:active:enabled,
+.category-button:hover:active:enabled,
+.item-button.selected,
+.item-button.selected:hover:enabled,
+.item-button.selected:active:enabled,
+.category-button.selected,
+.category-button.selected:hover:enabled,
+.category-button.selected:active:enabled {
+    background-color: rgb(13, 167, 103);
+    border-color: rgb(123, 204, 185);
+}

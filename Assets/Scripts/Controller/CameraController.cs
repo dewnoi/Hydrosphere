@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Hydrosphere.GridSystem;
+using Hydrosphere.UI;
 using Hydrosphere.Utility;
 
 namespace Hydrosphere.Controller
@@ -114,6 +115,9 @@ namespace Hydrosphere.Controller
         {
             if (Mouse.current.middleButton.wasPressedThisFrame)
             {
+                // A drag that starts on UI belongs to the UI.
+                if (UIPointer.IsOverUI(Mouse.current.position.ReadValue())) return;
+
                 _isDragging = true;
                 // keep start point
                 _dragOrigin = ScreenToWorld(Mouse.current.position.ReadValue());
@@ -141,6 +145,9 @@ namespace Hydrosphere.Controller
 
             float scroll = Mouse.current.scroll.ReadValue().y;
             if (Mathf.Approximately(scroll, 0f)) return;
+
+            // The wheel belongs to the UI (e.g. the build menu list) while the pointer is over it.
+            if (UIPointer.IsOverUI(Mouse.current.position.ReadValue())) return;
 
             Vector3 worldBefore = ScreenToWorld(Mouse.current.position.ReadValue());
 
