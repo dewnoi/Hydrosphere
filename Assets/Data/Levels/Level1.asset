@@ -16,4 +16,5 @@ MonoBehaviour:
   DisplayName: Level 1
   SceneName: Tutorial1
   Thumbnail: {fileID: -2276604081205237449, guid: de303dc71f9f14148840acf1419caeb6, type: 3}
-  IsAvailable: 1
+  DayRequired: 1
+  IsClear: 1

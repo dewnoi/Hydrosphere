@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 using Hydrosphere.Calendar;
 using Hydrosphere.Labor; 
@@ -36,8 +37,11 @@ namespace Hydrosphere.Levels{
         }
 
         // Subscribe to time for check winning condition
-        private void Start()
+        private IEnumerator Start()
         {
+            // Wait for labors to finish intialize
+            yield return new WaitUntil(() => LaborManager.Instance != null && LaborManager.Instance.IsStarted);
+
             SetUpWinningCondition(); 
             SubscribeToTime(); 
         }
@@ -47,7 +51,11 @@ namespace Hydrosphere.Levels{
             
             _dateLeft = currentLevel.DayRequired;
 
-            if (LaborManager.Instance == null) return; 
+            if (LaborManager.Instance == null)
+            {
+                Debug.LogError("[WinningManager]: LaborManager instance not found");
+                return;
+            } 
 
             _startHappiness = LaborManager.Instance.GetAverageLaborHappiness(); 
         }
@@ -55,7 +63,7 @@ namespace Hydrosphere.Levels{
         {
             if(TimeManager.Instance == null)
             {
-                Debug.LogError("[WinningManager]: TimeManager instance not found ");
+                Debug.LogError("[WinningManager]: TimeManager instance not found");
                 return; 
             }
 
@@ -80,15 +88,16 @@ namespace Hydrosphere.Levels{
                     
                 // raise level complete window 
             }
-            Debug.Log("[WinningManager]: fail ;(");
+            else
+                Debug.Log("[WinningManager]: fail ;(");
         }
 
         private bool CheckRequirement(){
-            if (LaborManager.Instance != null && 
-                _startHappiness < LaborManager.Instance.GetAverageLaborHappiness()
+            if (LaborManager.Instance != null &&
+                _startHappiness > LaborManager.Instance.GetAverageLaborHappiness()
                 )
                 return false; 
-
+                
             return true; 
         }
 
