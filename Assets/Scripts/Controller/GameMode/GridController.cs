@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Hydrosphere.GridSystem;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
 
@@ -7,7 +8,8 @@ namespace Hydrosphere.Controller
 {
     /// <summary>
     /// Terrain editing in Grid mode (T key): left click places a block on top of the column under the mouse,
-    /// right click removes the top block. The cursor is green when a block can be placed there.
+    /// or next to the block when the mouse is over its side. Right click removes the top block.
+    /// The cursor is green when a block can be placed there.
     /// </summary>
     public class GridController : ModeController
     {
@@ -35,16 +37,23 @@ namespace Hydrosphere.Controller
             if (GameInput.IsBlocked) return;
             if (Mouse.current == null) return;
 
-            Vector2Int column = GetMouseCell();
-            bool canPlace = _gridManager.CanPlaceBlock(column);
+            CellHit hit = GetMouseHit();
+            Vector2Int placeColumn = hit.PlaceColumn;
+            Color color = _gridManager.CanPlaceBlock(placeColumn) ? Color.green : Color.red;
 
-            _cursor.Show(_gridManager.CellToWorld(column), _gridManager.CellSize, canPlace ? Color.green : Color.red);
+            if (hit.IsSide)
+            {
+                _gridManager.GetFaceCorners(hit, out Vector3 topA, out Vector3 topB, out Vector3 bottomB, out Vector3 bottomA);
+                _cursor.ShowFace(topA, topB, bottomB, bottomA, color);
+            }
+            else
+                _cursor.Show(_gridManager.CellToWorld(hit.Column), _gridManager.CellSize, color);
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
-                _gridManager.PlaceBlock(column, _placeTerrain);
+                _gridManager.PlaceBlock(placeColumn, _placeTerrain);
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
-                _gridManager.RemoveBlock(column);
+                _gridManager.RemoveBlock(hit.Column);
         }
 
         protected override void SetActive(bool active)

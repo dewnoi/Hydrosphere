@@ -19,7 +19,10 @@ namespace Hydrosphere.Controller
         }
 
         // Mouse position on grid.
-        protected Vector2Int GetMouseCell()
+        protected Vector2Int GetMouseCell() => GetMouseHit().Column;
+
+        // Mouse position on grid
+        protected CellHit GetMouseHit()
         {
             Vector2 screenPosition = Mouse.current.position.ReadValue();
 
@@ -28,7 +31,7 @@ namespace Hydrosphere.Controller
             );
             worldPosition.z = 0f;
 
-            return _gridManager.WorldToCell(worldPosition);
+            return _gridManager.Pick(worldPosition);
         }
     }
 }

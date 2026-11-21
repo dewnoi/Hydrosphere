@@ -12,6 +12,9 @@ namespace Hydrosphere.GridSystem
         [SerializeField] private int _mapSizeX = 20;
         [SerializeField] private int _mapSizeY = 20;
 
+        // How many times per level the view ray is checked when picking a column with the mouse
+        [SerializeField, Min(1)] private int _pickStepsPerLevel = 4;
+
         private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
         private readonly HashSet<Vector3Int> _occupiedCells = new HashSet<Vector3Int>(); // Kept separate from GridCell because occupancy is placement state, while GridCell stores terrain-related data.
         private readonly Dictionary<Vector3Int, GameObject> _placedObjects = new Dictionary<Vector3Int, GameObject>(); // Stores a reference to the placed GameObject so it can be destroyed on removal.
@@ -302,30 +305,108 @@ namespace Hydrosphere.GridSystem
         }
 
         private const float k_CellCenterOffset = 0.5f;
+        private const float k_SideHitMargin = 0.0001f;
 
         // Screen/world position to the column the mouse is visually over (top face or side).
-        // Walks the view ray from the highest level down: at each level's top-face plane, the first column
-        // that is at least that tall is the one the ray hits. A tall column in front therefore wins over the ground behind it.
-        public Vector2Int WorldToCell(Vector3 worldPosition)
-        {
-            for (int h = TileManager.MaxElevation; h >= TileManager.MinElevation; h--)
-            {
-                Vector2Int column = WorldToCellAtHeight(worldPosition, h);
+        public Vector2Int WorldToCell(Vector3 worldPosition) => Pick(worldPosition).Column;
 
-                if (GetGroundHeight(column) >= h)
-                    return column;
+        public CellHit Pick(Vector3 worldPosition)
+        {
+            int steps = Mathf.Max(1, _pickStepsPerLevel);
+            int totalSteps = (TileManager.MaxElevation - TileManager.MinElevation) * steps;
+            Vector2Int previous = default;
+            float previousLevel = 0f;
+            bool hasPrevious = false;
+
+            for (int i = totalSteps; i >= 0; i--)
+            {
+                float level = TileManager.MinElevation + (float)i / steps;
+                Vector2Int column = WorldToCellAtLevel(worldPosition, level);
+
+                if (hasPrevious && column.x != previous.x && column.y != previous.y)
+                {
+                    Vector2 inCell = WorldToCellFloatAtLevel(worldPosition, previousLevel);
+                    bool crossesXFirst = inCell.x - Mathf.Floor(inCell.x) > inCell.y - Mathf.Floor(inCell.y);
+                    Vector2Int between = crossesXFirst
+                        ? new Vector2Int(previous.x + 1, previous.y)
+                        : new Vector2Int(previous.x, previous.y + 1);
+
+                    int betweenTop = GetTopHeight(between);
+                    if (betweenTop > level + k_SideHitMargin)
+                        return CreateSideHit(between, previous, betweenTop, level);
+
+                    previous = between;
+                }
+
+                int top = GetTopHeight(column);
+
+                if (top >= level)
+                {
+                    bool hitSide = top > level + k_SideHitMargin;
+
+                    if (!hitSide || !hasPrevious || previous == column)
+                        return new CellHit(column, CellFace.Z, top, column);
+
+                    return CreateSideHit(column, previous, top, level);
+                }
+
+                previous = column;
+                previousLevel = level;
+                hasPrevious = true;
             }
 
-            // Nothing hit: fall back to the floor's top face
-            return WorldToCellAtHeight(worldPosition, TileManager.MinElevation);
+            // Nothing hit
+            Vector2Int floor = WorldToCellAtLevel(worldPosition, TileManager.MinElevation);
+            return new CellHit(floor, CellFace.Z, TileManager.MinElevation, floor);
+        }
+
+        private CellHit CreateSideHit(Vector2Int column, Vector2Int from, int top, float level)
+        {
+            int hitLevel = Mathf.Min(top, Mathf.FloorToInt(level + k_SideHitMargin) + 1);
+            CellFace face = from.x < column.x ? CellFace.X : CellFace.Y;
+
+            return new CellHit(column, face, hitLevel, from);
+        }
+
+        // Corners of the side face that was hit,
+        public void GetFaceCorners(CellHit hit, out Vector3 topA, out Vector3 topB, out Vector3 bottomB, out Vector3 bottomA)
+        {
+            Vector2Int column = hit.Column;
+            bool faceX = hit.Face == CellFace.X;
+
+            int cornerAx = column.x;
+            int cornerAy = column.y;
+            int cornerBx = faceX ? column.x : column.x + 1;
+            int cornerBy = faceX ? column.y + 1 : column.y;
+
+            topA = CellCornerToWorld(cornerAx, cornerAy, hit.Level);
+            topB = CellCornerToWorld(cornerBx, cornerBy, hit.Level);
+            bottomB = CellCornerToWorld(cornerBx, cornerBy, hit.Level - 1);
+            bottomA = CellCornerToWorld(cornerAx, cornerAy, hit.Level - 1);
+        }
+
+        private Vector3 CellCornerToWorld(int cornerX, int cornerY, float level)
+        {
+            Vector3 localCorner = _unityGrid.CellToLocalInterpolated(new Vector3(cornerX, cornerY, 0f));
+            return _unityGrid.LocalToWorld(localCorner) + GetTopFaceShift(level);
         }
 
         // The column under the position for something standing on ground of the given height.
         // Unlike WorldToCell, a taller column in front of it is ignored.
         public Vector2Int WorldToCellAtHeight(Vector3 worldPosition, int groundHeight)
+            => WorldToCellAtLevel(worldPosition, groundHeight);
+
+        private Vector2Int WorldToCellAtLevel(Vector3 worldPosition, float level)
         {
-            Vector3Int cell = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(groundHeight));
+            Vector3Int cell = _unityGrid.WorldToCell(worldPosition - GetTopFaceShift(level));
             return new Vector2Int(cell.x, cell.y);
+        }
+
+        private Vector2 WorldToCellFloatAtLevel(Vector3 worldPosition, float level)
+        {
+            Vector3 local = _unityGrid.WorldToLocal(worldPosition - GetTopFaceShift(level));
+            Vector3 cell = _unityGrid.LocalToCellInterpolated(local);
+            return new Vector2(cell.x, cell.y);
         }
 
         // The column whose top face the position is on. False over the side of a column, or off the ground.
@@ -371,10 +452,10 @@ namespace Hydrosphere.GridSystem
         // With the tile anchor at (0.5, 0.5), the cell center at a level lines up with that block's top face.
         // Shared by WorldToCell and CellToWorld(Vector2Int), so the picked column always matches the cursor drawn on it.
         // The z part is dropped: with this layout, WorldToCell reads world z as height and would apply the shift a second time.
-        private Vector3 GetTopFaceShift(int height)
+        private Vector3 GetTopFaceShift(float height)
         {
-            Vector3 shift = _unityGrid.CellToWorld(new Vector3Int(0, 0, height)) - _unityGrid.CellToWorld(Vector3Int.zero);
-            return new Vector3(shift.x, shift.y, 0f);
+            Vector3 perLevel = _unityGrid.CellToWorld(new Vector3Int(0, 0, 1)) - _unityGrid.CellToWorld(Vector3Int.zero);
+            return new Vector3(perLevel.x * height, perLevel.y * height, 0f);
         }
 
         public int MapSizeX => _mapSizeX;
@@ -386,7 +467,7 @@ namespace Hydrosphere.GridSystem
         // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint).
         public Vector3 CellToWorldWithZ(Vector2Int origin)
         {
-            int surfaceHeight = Mathf.Max(TileManager.GroundElevation, GetGroundHeight(origin));
+            int surfaceHeight = Mathf.Max(TileManager.MinElevation, GetGroundHeight(origin));
             
             return _unityGrid.CellToWorld(new Vector3Int(origin.x, origin.y, surfaceHeight));
         }

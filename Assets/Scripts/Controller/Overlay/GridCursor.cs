@@ -42,5 +42,15 @@ namespace Hydrosphere.Controller
             _outline.SetPosition(3, center + new Vector3(-halfX, 0f));
             _outline.startColor = _outline.endColor = color;
         }
+
+        // Outlines one side face of a block
+        public void ShowFace(Vector3 topA, Vector3 topB, Vector3 bottomB, Vector3 bottomA, Color color)
+        {
+            _outline.SetPosition(0, topA);
+            _outline.SetPosition(1, topB);
+            _outline.SetPosition(2, bottomB);
+            _outline.SetPosition(3, bottomA);
+            _outline.startColor = _outline.endColor = color;
+        }
     }
 }
