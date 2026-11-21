@@ -3,16 +3,23 @@ using System.Collections;
 using System.Collections.Generic;
 using Hydrosphere.Calendar;
 using Hydrosphere.Labor; 
+using Hydrosphere.UI;
+using Unity.VisualScripting;
 
-namespace Hydrosphere.Levels{
+namespace Hydrosphere.Levels
+{
     public  class WinningManager : MonoBehaviour {
         public static WinningManager Instance { get; private set; }
         private int _currentLevelIndex = 0; 
-        private LevelData currentLevel;
+        private LevelData _currentLevel;
         [SerializeField] private List<LevelData> _levelDetails = new List<LevelData>(); 
 
         private int _dateLeft;
         private float _startHappiness; 
+
+        [SerializeField] private LevelCompleteWindow _levelCompleteWindow;
+        [SerializeField] private LevelFailWindow _levelFailWindow;
+        private const string k_MainMenuName = "MainMenu"; 
 
         private void Awake()
         {
@@ -42,14 +49,16 @@ namespace Hydrosphere.Levels{
             // Wait for labors to finish intialize
             yield return new WaitUntil(() => LaborManager.Instance != null && LaborManager.Instance.IsStarted);
 
+            _levelCompleteWindow.Close();
+            _levelFailWindow.Close();
             SetUpWinningCondition(); 
             SubscribeToTime(); 
         }
 
         private void SetUpWinningCondition(){ 
-            currentLevel = _levelDetails[_currentLevelIndex];
+            _currentLevel = _levelDetails[_currentLevelIndex];
             
-            _dateLeft = currentLevel.DayRequired;
+            _dateLeft = _currentLevel.DayRequired;
 
             if (LaborManager.Instance == null)
             {
@@ -71,6 +80,7 @@ namespace Hydrosphere.Levels{
             TimeManager.Instance.OnDayChanged += CheckWinning; 
         }
 
+        [ContextMenu("Trigger Check Winning")]
         private void CheckWinning()
         {
             Debug.Log("[WinningManager]: Check winning...");
@@ -79,17 +89,20 @@ namespace Hydrosphere.Levels{
             // Not reach deadline yet
             if (_dateLeft != 0) return; 
 
+            // Pause time for showing results
+            TimeManager.Instance.RequestPause(this); 
+
             // Check if fail any requirement
             if (CheckRequirement())
             {
-                Debug.Log("[WinningManager]: Level clear!");
                 // Unlock next level 
-                currentLevel.LevelClear(); 
-                    
+                _currentLevel.LevelClear(); 
                 // raise level complete window 
+                string sceneName = (_currentLevelIndex >= _levelDetails.Count) ? k_MainMenuName: _levelDetails[_currentLevelIndex + 1].SceneName;
+                _levelCompleteWindow.Show(new LevelCompleteData(_currentLevel.DisplayName, sceneName));
             }
             else
-                Debug.Log("[WinningManager]: fail ;(");
+                _levelFailWindow.Open();
         }
 
         private bool CheckRequirement(){
