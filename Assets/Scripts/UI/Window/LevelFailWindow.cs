@@ -3,11 +3,20 @@ using Hydrosphere.Utility;
 
 namespace Hydrosphere.UI
 {
-    public class LevelFailWindow : WindowUI
+    public readonly struct LevelFailData
+    {
+        public readonly string FailDescription;
+
+        public LevelFailData(string failDescription)
+        {
+            FailDescription = failDescription; 
+        }
+    }    public class LevelFailWindow : WindowUI<LevelFailData>
     {
 
         private const string k_TitleName = "Title"; 
         private const string k_TitleText = "You failed...";
+        private const string k_DescriptionName = "Description"; 
         private const string k_HomeButtonName = "HomeButton"; 
         private const string k_HomeButtonText = "To Main menu"; 
         private const string k_RestartButtonName = "RestartButton"; 
@@ -19,17 +28,17 @@ namespace Hydrosphere.UI
         protected override bool CanClose => false;
 
         private Label _title;
+        private Label _description; 
         private Button _HomeButton;
         private Button _RestartButton;
-
-        private string _nextSceneName; 
 
         protected override void OnWindowEnabled()
         {
             _title = Require<Label>(k_TitleName, Window);
+            _description = Require<Label>(k_DescriptionName, Window); 
             _HomeButton = Require<Button>(k_HomeButtonName, Window);
             _RestartButton = Require<Button>(k_RestartButtonName, Window);
-
+            
             _title.text = k_TitleText; 
             _HomeButton.text = k_HomeButtonText;
             _RestartButton.text = k_RestartButtonText;
@@ -48,6 +57,11 @@ namespace Hydrosphere.UI
             _HomeButton = null;
             _RestartButton = null;
         }
+
+        protected override void OnDataSet(LevelFailData d)
+        {
+            if (_description != null) _description.text = d.FailDescription;
+        }   
 
         private void OnQuit() 
         { 

@@ -18,8 +18,6 @@ namespace Hydrosphere.Levels
         private int _dateLeft;
         private float _startHappiness; 
 
-        [SerializeField] private LevelCompleteWindow _levelCompleteWindow;
-        [SerializeField] private LevelFailWindow _levelFailWindow;
         private const string k_MainMenuName = "MainMenu"; 
 
         private void Awake()
@@ -47,11 +45,9 @@ namespace Hydrosphere.Levels
         // Subscribe to time for check winning condition
         private IEnumerator Start()
         {
-            // Wait for labors to finish intialize
+            // Wait for labors to finish initialize
             yield return new WaitUntil(() => LaborManager.Instance != null && LaborManager.Instance.IsStarted);
 
-            _levelCompleteWindow.Close();
-            _levelFailWindow.Close();
             SetUpWinningCondition(); 
             SubscribeToTime(); 
         }
@@ -95,23 +91,30 @@ namespace Hydrosphere.Levels
             GameInput.Block(this); 
 
             // Check if fail any requirement
-            if (CheckRequirement())
+            if (CheckRequirement(out string failText))
             {
                 // Unlock next level 
                 _currentLevel.LevelClear(); 
                 // raise level complete window 
                 string sceneName = (_currentLevelIndex >= _levelDetails.Count) ? k_MainMenuName: _levelDetails[_currentLevelIndex + 1].SceneName;
-                _levelCompleteWindow.Show(new LevelCompleteData(_currentLevel.DisplayName, sceneName));
+                WindowManager.Instance?.ShowCompleteWindow(_currentLevel.DisplayName, sceneName); 
             }
             else
-                _levelFailWindow.Open();
+            {
+                WindowManager.Instance?.ShowFailWindow(failText);
+            }
         }
 
-        private bool CheckRequirement(){
+        private bool CheckRequirement(out string failText){
+            failText = "";
+
             if (LaborManager.Instance != null &&
                 _startHappiness > LaborManager.Instance.GetAverageLaborHappiness()
                 )
+            {   
+                failText = "The Animals happiness are not enough";
                 return false; 
+            }
                 
             return true; 
         }
