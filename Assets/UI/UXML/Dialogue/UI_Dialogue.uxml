@@ -1,6 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:VisualElement name="DialogueLayer" class="hs-dialogue-layer">
-        <ui:VisualElement name="DialogueBox" class="hs-dialogue-box" style="min-height: 30%; max-height: 0%;">
+        <ui:VisualElement name="DialogueBox" class="hs-dialogue-box" style="min-height: 30%; max-height: none;">
             <ui:VisualElement name="Speaker" picking-mode="Ignore" class="hs-dialogue-speaker">
                 <ui:Image name="Portrait" picking-mode="Ignore" class="hs-dialogue-portrait"/>
                 <ui:Label name="SpeakerName" text="Speaker" picking-mode="Ignore" class="hs-dialogue-name hs-dialogue-speaker-name"/>
