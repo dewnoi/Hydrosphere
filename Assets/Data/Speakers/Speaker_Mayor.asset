@@ -15,7 +15,8 @@ MonoBehaviour:
   DisplayName: Piccolo
   Portrait: {fileID: -8484840552167942596, guid: 4957bf02cc46a8246a1c3629322f556a, type: 3}
   Voice:
-    Clips: []
+    Clips:
+    - {fileID: 8300000, guid: ce8de3504b5c086b5ae4353b7ce1037d, type: 3}
     Pitch: 0.9
     PitchJitter: 0.04
     Volume: 0.55

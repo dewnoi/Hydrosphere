@@ -1,5 +1,3 @@
-using TMPro;
-using UnityEditor.Search;
 using UnityEngine;
 namespace Hydrosphere.UI
 {
