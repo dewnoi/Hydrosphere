@@ -14,5 +14,8 @@ namespace Hydrosphere.Structures
 
         public int MinGathers = 2;
         public int MaxGathers = 5;
+
+        [Tooltip("Game minutes one gather takes for an average (stat 2) labor. Better labor is faster.")]
+        public float GatherWorkMinutes = 30f;
     }
 }

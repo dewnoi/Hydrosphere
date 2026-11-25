@@ -14,6 +14,9 @@ namespace Hydrosphere.Structures
         private int _gatherAmount;
         private int _remainingGathers;
 
+        // One gather job at a time, null when none is queued or running
+        private LaborJob _job;
+
         private readonly GatherPopupViewModel _popupViewModel = new GatherPopupViewModel();
 
         private void Awake()
@@ -33,6 +36,11 @@ namespace Hydrosphere.Structures
         private void OnDisable()
         {
             PopupManager.Release(this);
+        }
+
+        private void OnDestroy()
+        {
+            if (_job != null) LaborManager.Instance?.Jobs?.Cancel(_job);
         }
 
         public Vector3 AnchorWorldPosition => transform.position;
@@ -56,7 +64,7 @@ namespace Hydrosphere.Structures
             _popupViewModel.Head = GatherType.ToString();
             _popupViewModel.AddLine(mainDetail);
             _popupViewModel.AddMinorLine(extraDetail);
-            _popupViewModel.CanGather = worker != null && HasStorageRoom();
+            _popupViewModel.CanGather = _job == null && worker != null && HasStorageRoom();
             return _popupViewModel;
         }
 
@@ -77,6 +85,7 @@ namespace Hydrosphere.Structures
             }
         }
 
+        // Queue a gather job, the best idle labor walks here
         private void Gather()
         {
             if (ResourceInventory.Instance == null)
@@ -85,12 +94,29 @@ namespace Hydrosphere.Structures
                 return;
             }
 
-            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
-            if (worker == null || !HasStorageRoom()) return;
+            LaborJobQueue jobs = LaborManager.Instance?.Jobs;
+            if (jobs == null || _job != null || !HasStorageRoom()) return;
 
-            int rawAmount = Mathf.RoundToInt(_gatherAmount * LaborManager.Instance.GetProficiencyMultiplier(RequiredJob));
+            _job = new LaborJob(RequiredJob, GridPosition, GatherData.GatherWorkMinutes)
+            {
+                IsValid = () => this != null,
+                OnCompleted = OnGatherCompleted,
+                OnCancelled = _ => _job = null
+            };
+
+            jobs.Enqueue(_job);
+        }
+
+        // Better labor gives more
+        private void OnGatherCompleted(LaborJob job, float multiplier)
+        {
+            _job = null;
+
+            if (ResourceInventory.Instance == null) return;
+
+            int amount = Mathf.RoundToInt(_gatherAmount * multiplier);
             // excess resource gathered will be removed
-            ResourceInventory.Instance.AddCapped(GatherType, rawAmount);
+            ResourceInventory.Instance.AddCapped(GatherType, amount);
 
             OnGathered();
         }
@@ -112,6 +138,9 @@ namespace Hydrosphere.Structures
             if (capacity <= 0)
                 return ("No storage built", null);
 
+            if (_job != null)
+                return GetJobStatusText();
+
             if (stored >= capacity)
                 return ("Storage full", $"({stored}/{capacity})");
 
@@ -125,6 +154,22 @@ namespace Hydrosphere.Structures
             }
 
             return ($"{_gatherAmount}", $"Require {Jobs.GetName(RequiredJob)}");
+        }
+
+        // NOTE : Might change
+        private (string mainDetail, string extraDetail) GetJobStatusText()
+        {
+            string workerName = _job.Worker != null ? _job.Worker.DisplayName : null;
+
+            switch (_job.State)
+            {
+                case LaborJobState.Walking:
+                    return ($"Walking: {workerName}", null);
+                case LaborJobState.Working:
+                    return ($"Gathering: {workerName} {_job.Progress * 100f:0}%", null);
+                default:
+                    return ("Queued", "Waiting for a free labor");
+            }
         }
     }
 }

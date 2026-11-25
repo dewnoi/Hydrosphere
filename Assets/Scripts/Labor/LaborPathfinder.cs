@@ -55,7 +55,7 @@ namespace Hydrosphere.Labor
 
                 int nextCost = _costSoFar[current] + 1;
 
-                foreach (Vector2Int direction in LaborNavigation.k_Directions)
+                foreach (Vector2Int direction in LaborNavigation.PlaneDirection)
                 {
                     Vector2Int next = current + direction;
 
@@ -82,7 +82,7 @@ namespace Hydrosphere.Labor
         private static int Heuristic(Vector2Int a, Vector2Int b)
             => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
 
-        // Walk back from the end the flip
+        // Walk back from the end then flip
         private void BuildPath(Vector2Int start, Vector2Int end, List<Vector2Int> path)
         {
             Vector2Int cell = end;

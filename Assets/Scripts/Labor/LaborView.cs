@@ -1,12 +1,16 @@
 using Hydrosphere.Utility;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Hydrosphere.Labor
 {
-    [RequireComponent(typeof(SpriteRenderer))]
-    [RequireComponent(typeof(BoxCollider2D))]
+    // Root sorts as one item from its position (front corner of a cell, set by LaborMovement).
+    // The sprite and collider sit on a child: feet on the top-face center, plus the walk offset from LaborMovement
+    [RequireComponent(typeof(SortingGroup))]
     public class LaborView : MonoBehaviour
     {
+        private const string k_SpriteObjectName = "Sprite";
+
         // For debug
         private const int k_SquareTextureSize = 32;
         private const float k_HoverBrightness = 1.35f;
@@ -15,7 +19,11 @@ namespace Hydrosphere.Labor
 
         private LaborUnit _unit;
         private SpriteRenderer _spriteRenderer;
-        private int _lastCellY = int.MinValue;
+        private BoxCollider2D _collider;
+        private Transform _spriteTransform;
+
+        // Visual offset used while walking to other cells
+        private Vector2 _visualOffset;
 
         private LaborUnit Unit
         {
@@ -42,51 +50,66 @@ namespace Hydrosphere.Labor
             EnsureVisualsReady(definition);
         }
 
-        // Lower row draws in front
-        public void SetRow(int cellY)
+        // Hover bar, called by LaborSpriteMouse on the child
+        // LaborMovement keeps the root on the sort cell and moves the drawing with this
+        public void SetVisualOffset(Vector2 offset)
         {
-            if (cellY == _lastCellY || _spriteRenderer == null)
-            {
-                return;
-            }
-
-            _lastCellY = cellY;
-            _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
+            _visualOffset = offset;
+            UpdateSpriteOffset();
         }
 
-        // Hover bar
-        private void OnMouseEnter()
+        public void HandleMouseEnter()
         {
             LaborSelection.SetHovered(Unit);
             ApplyBodyColor();
         }
 
-        private void OnMouseExit()
+        public void HandleMouseExit()
         {
             LaborSelection.ClearHovered(Unit);
             ApplyBodyColor();
         }
 
         // Click to select labor
-        private void OnMouseDown()
+        public void HandleMouseDown()
         {
             if (GameInput.IsBlocked) return;
 
             LaborSelection.ToggleSelected(Unit);
         }
 
+        private void SetUpSpriteObject()
+        {
+            if (_spriteTransform != null) return;
+
+            var spriteObject = new GameObject(k_SpriteObjectName);
+            _spriteTransform = spriteObject.transform;
+            _spriteTransform.SetParent(transform, false);
+
+            _spriteRenderer = spriteObject.AddComponent<SpriteRenderer>();
+            _collider = spriteObject.AddComponent<BoxCollider2D>();
+            spriteObject.AddComponent<LaborSpriteMouse>().Bind(this);
+
+            SortingGroup group = GetComponent<SortingGroup>();
+            group.sortingLayerID = SortingLayers.GameSpriteLayerId;
+        }
+
+        // Update visual offset
+        private void UpdateSpriteOffset()
+        {
+            if (_spriteTransform == null) return;
+
+            LaborManager manager = LaborManager.Instance;
+            Vector2 toCenter = manager.Navigation.SpriteOffset;
+            float feetLift = _spriteRenderer.sprite != null ? -_spriteRenderer.sprite.bounds.min.y : 0f;
+
+            _spriteTransform.localPosition = toCenter + new Vector2(0f, feetLift) + _visualOffset;
+        }
+
         // Check visual
         private void EnsureVisualsReady(LaborDefinition definition)
         {
-            if (_spriteRenderer == null)
-            {
-                _spriteRenderer = GetComponent<SpriteRenderer>();
-            }
-
-            if (_spriteRenderer == null)
-            {
-                return;
-            }
+            SetUpSpriteObject();
 
             if (definition != null && definition.Sprite != null)
             {
@@ -97,8 +120,9 @@ namespace Hydrosphere.Labor
                 _spriteRenderer.sprite = GetSharedSquareSprite();
             }
 
-            _spriteRenderer.sortingLayerID = SortingLayers.LaborLayerId;
+            _spriteRenderer.sortingLayerID = SortingLayers.GameSpriteLayerId;
 
+            UpdateSpriteOffset();
             ApplyBodyColor();
             FitColliderToSprite();
         }
@@ -154,13 +178,8 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            BoxCollider2D boxCollider = GetComponent<BoxCollider2D>();
-
-            if (boxCollider != null)
-            {
-                boxCollider.size = _spriteRenderer.sprite.bounds.size;
-                boxCollider.offset = _spriteRenderer.sprite.bounds.center;
-            }
+            _collider.size = _spriteRenderer.sprite.bounds.size;
+            _collider.offset = _spriteRenderer.sprite.bounds.center;
         }
     }
 }

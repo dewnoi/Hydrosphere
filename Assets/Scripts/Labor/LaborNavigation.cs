@@ -1,7 +1,9 @@
 using Hydrosphere.GridSystem;
 using Hydrosphere.Structures;
 using Hydrosphere.Tilemaps;
+using Hydrosphere.Utility;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Hydrosphere.Labor
 {
@@ -9,7 +11,7 @@ namespace Hydrosphere.Labor
     {
         public const int k_MaxStepHeight = 1;
 
-        public static readonly Vector2Int[] k_Directions =
+        public static readonly Vector2Int[] PlaneDirection =
         {
             Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left
         };
@@ -58,24 +60,47 @@ namespace Hydrosphere.Labor
             return _grid.TryGetStandingCell(position, out Vector2Int cell) && IsWalkable(cell);
         }
 
-        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector2 standPosition)
+        // The column a labor at position stands on
+        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell)
         {
             cell = default;
-            standPosition = position;
             if (_grid == null) return false;
 
-            if (_grid.TryGetStandingCell(position, out cell)) return true;
-
-            cell = _grid.WorldToCell(position);
-            standPosition = _grid.CellToWorld(cell);
+            if (!_grid.TryGetStandingCell(position, out cell))
+                cell = _grid.WorldToCell(position);
             return true;
         }
 
-        public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCellAtHeight(position, groundHeight);
+        public Vector2Int GetCellAt(Vector2 standPoint, int groundHeight)
+            => _grid.WorldToCellAtHeight(standPoint + SpriteOffset, groundHeight);
 
         public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
 
-        public Vector2 GetCellCenter(Vector2Int cell) => _grid.CellToWorld(cell);
+        // For rendering
+        public Vector3 GetStandPosition(Vector2Int cell) => _grid.CellToWorldWithZ(cell) + SortingLayers.LaborOffset;
+
+        // For moving
+        public Vector2 GetStandPoint(Vector2Int cell) => GetStandPosition(cell);
+
+        // Mid-step rendering
+        public Vector2Int FrontMost(Vector2Int a, Vector2Int b)
+        {
+            Vector3 axis = GraphicsSettings.transparencySortAxis;
+            return Vector3.Dot(GetStandPosition(b), axis) < Vector3.Dot(GetStandPosition(a), axis) ? b : a;
+        }
+
+        // Shift offset from Actual anchor and where it should stand
+        public Vector2 SpriteOffset
+        {
+            get
+            {
+                if (_grid == null) return Vector2.zero;
+
+                Vector2 center = _grid.CellToWorldAtHeight(Vector2Int.zero, 0);
+                Vector2 corner = _grid.UnityGrid.CellToWorld(Vector3Int.zero);
+                return center - corner;
+            }
+        }
 
         public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
         {

@@ -33,6 +33,9 @@ namespace Hydrosphere.Labor
         private LaborView _view;
         private LaborUnit _unit;
 
+        // LaborView moves the sprite by the difference
+        private Vector2 _visual;
+
         // The column this labor stands on and the height of its ground. The position alone can't tell
         // the ground from a taller column in front of it, so the labor follows its own column as it walks.
         private Vector2Int _cell;
@@ -45,7 +48,6 @@ namespace Hydrosphere.Labor
         // _pathIndex is the cell it is walking into
         private readonly List<Vector2Int> _path = new List<Vector2Int>();
         private int _pathIndex;
-        private Vector2 _stepStart;
 
         private float _pauseTimer;
 
@@ -88,6 +90,15 @@ namespace Hydrosphere.Labor
             }
         }
 
+        private LaborView View
+        {
+            get
+            {
+                if (_view == null) _view = GetComponent<LaborView>();
+                return _view;
+            }
+        }
+
         private static LaborNavigation Navigation => LaborManager.Instance.Navigation;
 
         private static LaborPathfinder Pathfinder => LaborManager.Instance.Pathfinder;
@@ -100,11 +111,6 @@ namespace Hydrosphere.Labor
                 HouseStructure home = Unit != null ? Unit.AssignedHome : null;
                 return home != null ? home.GridPosition : _spawnCell;
             }
-        }
-
-        private void Awake()
-        {
-            _view = GetComponent<LaborView>();
         }
 
         // Walk to goal and stay there. stopNextToGoal for goals that can't be stood on
@@ -206,8 +212,6 @@ namespace Hydrosphere.Labor
                 return false;
             }
 
-            _stepStart = transform.position;
-
             // Already at the goal
             if (_path.Count == 0) OnPathFinished();
 
@@ -224,19 +228,17 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            Vector2 target = Navigation.GetCellCenter(next);
-            transform.position = Vector2.MoveTowards(transform.position, target, _moveSpeed * deltaTime);
+            Vector2 target = Navigation.GetStandPoint(next);
+            Vector2 position = Vector2.MoveTowards(_visual, target, _moveSpeed * deltaTime);
 
-            float stepLength = Vector2.Distance(_stepStart, target);
-            bool pastHalf = Vector2.Distance(transform.position, target) <= stepLength * 0.5f;
-            _view.SetRow(pastHalf ? next.y : _cell.y);
+            // Mid-step
+            SetPosition(position, Navigation.FrontMost(_cell, next));
 
-            if (!IsAt(target)) return;
+            if (!IsAt(target, position)) return;
 
-            transform.position = target;
+            SetPosition(target, next);
             _cell = next;
             _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
-            _stepStart = target;
             _pathIndex++;
 
             if (!IsWalking) OnPathFinished();
@@ -298,12 +300,10 @@ namespace Hydrosphere.Labor
             _pathIndex = 0;
         }
 
-        // Back to the center of its own cell, when a step is cancelled halfway
+        // Back onto its own cell, when a step is cancelled halfway
         private void SnapToCell()
         {
-            transform.position = Navigation.GetCellCenter(_cell);
-            _stepStart = transform.position;
-            _view.SetRow(_cell.y);
+            SetPosition(Navigation.GetStandPoint(_cell), _cell);
         }
 
         // Finds the column under the labor the first time. After that, keeps the labor on top of that
@@ -316,7 +316,7 @@ namespace Hydrosphere.Labor
 
             if (!_hasCell)
             {
-                if (!Navigation.TryPlaceOnGround(transform.position, out _cell, out Vector2 standPosition))
+                if (!Navigation.TryPlaceOnGround(transform.position, out _cell))
                 {
                     return false;
                 }
@@ -324,9 +324,7 @@ namespace Hydrosphere.Labor
                 _hasCell = true;
                 _spawnCell = _cell;
                 _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
-                transform.position = standPosition;
-                _stepStart = standPosition;
-                _view.SetRow(_cell.y);
+                SetPosition(Navigation.GetStandPoint(_cell), _cell);
             }
 
             heights = Navigation.GetColumnHeights(_cell);
@@ -362,16 +360,16 @@ namespace Hydrosphere.Labor
                 }
 
                 ClearPath();
-                _escapeTarget = Navigation.GetCellCenter(_escapeCell);
+                _escapeTarget = Navigation.GetStandPoint(_escapeCell);
                 _isEscapingWater = true;
                 _pauseTimer = 0f;
             }
 
-            transform.position = Vector2.MoveTowards(transform.position, _escapeTarget, _moveSpeed * deltaTime);
+            Vector2 position = Vector2.MoveTowards(_visual, _escapeTarget, _moveSpeed * deltaTime);
 
-            if (!IsAt(_escapeTarget))
+            if (!IsAt(_escapeTarget, position))
             {
-                _view.SetRow(Navigation.GetCellAt(transform.position, _groundHeight).y);
+                SetPosition(position, Navigation.GetCellAt(position, _groundHeight));
                 return;
             }
 
@@ -379,8 +377,7 @@ namespace Hydrosphere.Labor
             _cell = _escapeCell;
             _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
             _isEscapingWater = false;
-            _stepStart = transform.position;
-            _view.SetRow(_cell.y);
+            SetPosition(Navigation.GetStandPoint(_cell), _cell);
 
             // Carry on with the command from the dry cell, it may have been pushed off its goal
             if (_hasCommand)
@@ -395,9 +392,18 @@ namespace Hydrosphere.Labor
             }
         }
 
-        private bool IsAt(Vector2 target)
+        private bool IsAt(Vector2 target, Vector2 position)
         {
-            return Vector2.Distance(transform.position, target) <= k_ArrivalDistance;
+            return Vector2.Distance(position, target) <= k_ArrivalDistance;
+        }
+
+        private void SetPosition(Vector2 visual, Vector2Int sortCell)
+        {
+            _visual = visual;
+
+            Vector3 root = Navigation.GetStandPosition(sortCell);
+            transform.position = root;
+            View.SetVisualOffset(visual - (Vector2)root);
         }
     }
 }

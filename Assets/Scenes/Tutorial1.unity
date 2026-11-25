@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborPopulation
   _prefab: {fileID: 0}
-  _spawnCount: 6
+  _spawnCount: 2
   _spawnAreaSize: {x: 0, y: 0}
   _spawnOnStart: 1
   _randomizeMeters: 1
@@ -170,6 +170,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborManager
   _grid: {fileID: 1302159096}
+  _drawPathPreview: 1
 --- !u!4 &138378571
 Transform:
   m_ObjectHideFlags: 0

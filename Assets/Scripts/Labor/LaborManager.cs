@@ -35,8 +35,12 @@ namespace Hydrosphere.Labor
 
         public LaborPathfinder Pathfinder => _pathfinder;
 
+        // Jobs waiting for or being done by labor
+        public LaborJobQueue Jobs => _jobs;
+
         private LaborNavigation _navigation;
         private LaborPathfinder _pathfinder;
+        private LaborJobQueue _jobs;
 
         private void Start()
         {
@@ -62,6 +66,8 @@ namespace Hydrosphere.Labor
             {
                 _units[i].Movement.UpdatePosition(deltaGameMinutes);
             }
+
+            _jobs.UpdateJobs(deltaGameMinutes);
         }
 
         // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
@@ -85,6 +91,20 @@ namespace Hydrosphere.Labor
             }
 
             return best;
+        }
+
+        public static float GetMultiplier(LaborUnit unit, JobType job)
+            => unit == null ? 0f : unit.GetStat(job) / k_ProficiencyBaseline;
+
+        // Idle labor that can do the job (stat > 0)
+        public void GetIdleWorkers(JobType job, List<LaborUnit> result)
+        {
+            result.Clear();
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].IsIdle && _units[i].GetStat(job) > 0) result.Add(_units[i]);
+            }
         }
 
         // this get the multiplier, stats/baseline(2)
@@ -189,6 +209,7 @@ namespace Hydrosphere.Labor
             }
 
             _units.Remove(unit);
+            _jobs?.OnWorkerRemoved(unit);
         }
 
         public void AssignJob(LaborUnit unit, JobType job)
@@ -234,6 +255,7 @@ namespace Hydrosphere.Labor
 
             _navigation = new LaborNavigation(_grid);
             _pathfinder = new LaborPathfinder(_navigation);
+            _jobs = new LaborJobQueue(this);
         }
  
         // Debug only: path from the selected labor to the cell under the mouse, red cross when there is none
