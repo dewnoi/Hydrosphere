@@ -1,7 +1,11 @@
 using UnityEngine;
+using Hydrosphere.Utility;
+using Hydrosphere.Calendar;
+
 namespace Hydrosphere.UI
 {
-    public class WindowManager : MonoBehaviour {
+    public class WindowManager : MonoBehaviour, IBackHandler
+    {
         public static WindowManager Instance {get; private set; }
         [SerializeField] private LevelCompleteWindow _levelCompleteWindow;
         [SerializeField] private LevelFailWindow _levelFailWindow;
@@ -34,7 +38,7 @@ namespace Hydrosphere.UI
         {
             if (_isDisplay) return; 
 
-            setWindowData(_levelCompleteWindow); 
+            setWindow(_levelCompleteWindow); 
             _levelCompleteWindow.Show(new LevelCompleteData(title, sceneName));
         }
     
@@ -42,22 +46,33 @@ namespace Hydrosphere.UI
         {
             if (_isDisplay) return; 
 
-            setWindowData(_levelFailWindow); 
+            setWindow(_levelFailWindow); 
             _levelFailWindow.Show(new LevelFailData(failDescription));
         }
 
-        private void setWindowData(WindowUI window)
+        private void setWindow(WindowUI window)
         {
             _isDisplay = true; 
-            _currentWindow = window; 
+            _currentWindow = window;  
+
+            BackStack.Push(this); 
+        }
+
+        public void HandleBack()
+        {
+            CloseWindow(); 
         }
 
         public void CloseWindow()
         {
             if (_isDisplay) return; 
-
+            
             _isDisplay = false; 
             _currentWindow.Close(); 
+            _currentWindow = null; 
+
+            BackStack.Remove(this); 
+
         }
     }
 }

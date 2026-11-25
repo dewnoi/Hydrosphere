@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Hydrosphere.Calendar;
 using Hydrosphere.Labor; 
 using Hydrosphere.UI;
-using Hydrosphere.Utility;
 
 namespace Hydrosphere.Levels
 {
@@ -84,10 +83,6 @@ namespace Hydrosphere.Levels
 
             // Not reach deadline yet
             if (_dateLeft != 0) return; 
-
-            // Pause time and input for showing results
-            TimeManager.Instance.RequestPause(this); 
-            GameInput.Block(this); 
 
             // Check if fail any requirement
             if (CheckRequirement(out string failText))

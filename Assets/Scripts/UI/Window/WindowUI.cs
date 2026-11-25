@@ -1,4 +1,5 @@
 using System;
+using Hydrosphere.Calendar;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -90,6 +91,10 @@ namespace Hydrosphere.UI
             OnWindowOpened();
             SetVisible(true);
             Opened?.Invoke();
+
+            // Block input and times
+            TimeManager.Instance.RequestPause(this); 
+            GameInput.Block(this);
         }
 
         public void Close()
@@ -101,6 +106,9 @@ namespace Hydrosphere.UI
             SetVisible(false);
             OnWindowClosed();
             Closed?.Invoke();
+
+            TimeManager.Instance.ReleasePause(this); 
+            GameInput.Unblock(this); 
         }
 
         private void OnCloseClicked()

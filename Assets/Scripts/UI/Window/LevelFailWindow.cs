@@ -71,7 +71,7 @@ namespace Hydrosphere.UI
 
         private void OnRestart() 
         { 
-            Close(); 
+            Close();
             SceneLoader.TryReload();
         }
     }

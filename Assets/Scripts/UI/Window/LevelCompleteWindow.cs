@@ -54,7 +54,7 @@ namespace Hydrosphere.UI
 
         private void OnNext() 
         { 
-            Close(); 
+            Close();
             SceneLoader.TryLoad(_nextSceneName);
         }
     }
