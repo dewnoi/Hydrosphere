@@ -12,7 +12,7 @@ namespace Hydrosphere.GridSystem
         [SerializeField] private int _mapSizeX = 20;
         [SerializeField] private int _mapSizeY = 20;
 
-        // How many times per level the view ray is checked when picking a column with the mouse
+        // How many times per level the view ray is checked when picking a column with the mouse.
         [SerializeField, Min(1)] private int _pickStepsPerLevel = 4;
 
         private Dictionary<Vector3Int, GridCell> _cells = new Dictionary<Vector3Int, GridCell>();  // All cells occupied by the same structure reference the same GameObject
@@ -368,29 +368,6 @@ namespace Hydrosphere.GridSystem
             return new CellHit(column, face, hitLevel, from);
         }
 
-        // Corners of the side face that was hit,
-        public void GetFaceCorners(CellHit hit, out Vector3 topA, out Vector3 topB, out Vector3 bottomB, out Vector3 bottomA)
-        {
-            Vector2Int column = hit.Column;
-            bool faceX = hit.Face == CellFace.X;
-
-            int cornerAx = column.x;
-            int cornerAy = column.y;
-            int cornerBx = faceX ? column.x : column.x + 1;
-            int cornerBy = faceX ? column.y + 1 : column.y;
-
-            topA = CellCornerToWorld(cornerAx, cornerAy, hit.Level);
-            topB = CellCornerToWorld(cornerBx, cornerBy, hit.Level);
-            bottomB = CellCornerToWorld(cornerBx, cornerBy, hit.Level - 1);
-            bottomA = CellCornerToWorld(cornerAx, cornerAy, hit.Level - 1);
-        }
-
-        private Vector3 CellCornerToWorld(int cornerX, int cornerY, float level)
-        {
-            Vector3 localCorner = _unityGrid.CellToLocalInterpolated(new Vector3(cornerX, cornerY, 0f));
-            return _unityGrid.LocalToWorld(localCorner) + GetTopFaceShift(level);
-        }
-
         // The column under the position for something standing on ground of the given height.
         // Unlike WorldToCell, a taller column in front of it is ignored.
         public Vector2Int WorldToCellAtHeight(Vector3 worldPosition, int groundHeight)
@@ -452,6 +429,7 @@ namespace Hydrosphere.GridSystem
         // With the tile anchor at (0.5, 0.5), the cell center at a level lines up with that block's top face.
         // Shared by WorldToCell and CellToWorld(Vector2Int), so the picked column always matches the cursor drawn on it.
         // The z part is dropped: with this layout, WorldToCell reads world z as height and would apply the shift a second time.
+        // Float so the picking ray can be checked between two levels, the shift is linear in height.
         private Vector3 GetTopFaceShift(float height)
         {
             Vector3 perLevel = _unityGrid.CellToWorld(new Vector3Int(0, 0, 1)) - _unityGrid.CellToWorld(Vector3Int.zero);

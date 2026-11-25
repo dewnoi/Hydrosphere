@@ -301,7 +301,7 @@ namespace Hydrosphere.Controller
         {
             // Update preview, if it placable the sprite will be mask with green. if not, red.
             // NOTE : Keep in mind tha this is STC due to i havent implemented depth and height yet.
-            Vector2Int cell = GetMouseCell();
+            Vector2Int cell = GetMouseHit().Column;
             _hasPreviewCell = true;
             ApplyPreviewVisibility();
 
@@ -327,7 +327,7 @@ namespace Hydrosphere.Controller
 
         private void TryPlaceAtMouse()
         {
-            Vector2Int cell = GetMouseCell();
+            Vector2Int cell = GetMouseHit().Column;
 
             if (!_gridManager.CanPlace(cell, _previewStructure.Size, CurrentOption.data.CanPlaceOnWater))
             {
@@ -365,7 +365,7 @@ namespace Hydrosphere.Controller
         // right-click a placed PlayerStructure destroy it and refunds part of its cost.
         private void TryDestroyAtMouse()
         {
-            Vector2Int cell = GetMouseCell();
+            Vector2Int cell = GetMouseHit().Column;
             int surfaceHeight = _gridManager.GetGroundHeight(cell);
             Vector3Int cell3D = new Vector3Int(cell.x, cell.y, surfaceHeight);
 

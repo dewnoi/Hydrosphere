@@ -43,8 +43,7 @@ namespace Hydrosphere.Controller
 
             if (hit.IsSide)
             {
-                _gridManager.GetFaceCorners(hit, out Vector3 topA, out Vector3 topB, out Vector3 bottomB, out Vector3 bottomA);
-                _cursor.ShowFace(topA, topB, bottomB, bottomA, color);
+                _cursor.ShowFace(_gridManager.CellToWorldAtHeight(hit.Column, hit.Level), _gridManager.CellSize, hit.Face, color);
             }
             else
                 _cursor.Show(_gridManager.CellToWorld(hit.Column), _gridManager.CellSize, color);

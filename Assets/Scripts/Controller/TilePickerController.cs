@@ -114,7 +114,7 @@ namespace Hydrosphere.Controller
                 return;
             }
 
-            Vector2Int hovered = GetMouseCell();
+            Vector2Int hovered = GetMouseHit().Column;
 
             int height = _gridManager.GetTopHeight(hovered);
             Vector3Int hovered3D = VectorUtility.AddZ(hovered, height); 

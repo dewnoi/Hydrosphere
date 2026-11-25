@@ -15,18 +15,18 @@ namespace Hydrosphere.GridSystem
         public readonly Vector2Int Column;
         public readonly CellFace Face;
         public readonly int Level;
-        public readonly Vector2Int Neighbor;
+        public readonly Vector2Int NeighborColumn;
 
-        public CellHit(Vector2Int column, CellFace face, int level, Vector2Int neighbor)
+        public CellHit(Vector2Int column, CellFace face, int level, Vector2Int neighborColumn)
         {
             Column = column;
             Face = face;
             Level = level;
-            Neighbor = neighbor;
+            NeighborColumn = neighborColumn;
         }
 
         public bool IsSide => Face != CellFace.Z;
 
-        public Vector2Int PlaceColumn => IsSide ? Neighbor : Column;
+        public Vector2Int PlaceColumn => IsSide ? NeighborColumn : Column;
     }
 }

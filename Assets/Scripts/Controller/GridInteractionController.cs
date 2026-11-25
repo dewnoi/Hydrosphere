@@ -18,9 +18,6 @@ namespace Hydrosphere.Controller
             if (_camera == null) _camera = Camera.main;
         }
 
-        // Mouse position on grid.
-        protected Vector2Int GetMouseCell() => GetMouseHit().Column;
-
         // Mouse position on grid
         protected CellHit GetMouseHit()
         {
