@@ -4,13 +4,9 @@ namespace Hydrosphere.Utility
     public enum JobType
     {
         None = 0,
-        Survey = 1,
-        Farm = 2,
+        Build = 1,
+        Dig = 2,
         Gather = 3,
-        ChopWood = 4,
-        Dig = 5,
-        Construct = 6,
-        Craft = 7,
-        Maintain = 8
+        UseStructure = 4
     }
 }

@@ -16,7 +16,7 @@ MonoBehaviour:
   Size: {x: 1, y: 1}
   Sprite: {fileID: -1939442247273237440, guid: 89adf9d7ae518da41a88dfabd9c7d218, type: 3}
   GatherType: 1
-  RequiredJob: 4
+  RequiredJob: 3
   MinGatherAmount: 3
   MaxGatherAmount: 6
   MinGathers: 1

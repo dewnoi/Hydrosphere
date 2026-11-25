@@ -3,6 +3,7 @@ using Hydrosphere.Utility;
 using Hydrosphere.Calendar;
 using System.Collections.Generic;
 using Hydrosphere.GridSystem;
+using UnityEngine.InputSystem;
 
 namespace Hydrosphere.Labor
 {
@@ -10,6 +11,12 @@ namespace Hydrosphere.Labor
     {
         // Drag GridManager here
         [SerializeField] private GridManager _grid;
+
+        [Header("Debug")]
+        [Tooltip("Draw the path from the selected labor to the mouse. Turn Gizmos on in the Game view.")]
+        [SerializeField] private bool _drawPathPreview = true;
+
+        private readonly List<Vector2Int> _previewPath = new List<Vector2Int>();
 
         private static LaborManager _instance;
 
@@ -23,18 +30,16 @@ namespace Hydrosphere.Labor
 
         public IReadOnlyList<LaborUnit> AllUnits => _units;
 
+        // Walk rules and path search, shared by every labor
+        public LaborNavigation Navigation => _navigation;
+
+        public LaborPathfinder Pathfinder => _pathfinder;
+
+        private LaborNavigation _navigation;
+        private LaborPathfinder _pathfinder;
+
         private void Start()
         {
-            if (_grid == null)
-            {
-                _grid = FindFirstObjectByType<GridManager>();
-
-                if (_grid != null)
-                {
-                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
-                }
-            }
-
             if (_grid == null)
             {
                 Debug.LogWarning("[LaborManager] no GridManager, labor can walk anywhere", this);
@@ -55,7 +60,7 @@ namespace Hydrosphere.Labor
 
             for (int i = 0; i < _units.Count; i++)
             {
-                _units[i].UpdatePosition(deltaGameMinutes);
+                _units[i].Movement.UpdatePosition(deltaGameMinutes);
             }
         }
 
@@ -206,84 +211,6 @@ namespace Hydrosphere.Labor
             unit.ClearAssignedJob();
         }
 
-        // Code temporal remove in future
-        public bool IsOnMap(Vector2 position)
-        {
-            if (_grid == null)
-            {
-                return true;
-            }
-
-            return _grid.TryGetStandingCell(position, out Vector2Int cell) && IsCellWalkable(cell);
-        }
-
-        // A labor's position is a point on screen, which can be the top of a tall column or the ground behind it.
-        // So each labor keeps its own column; the methods below find it and follow it.
-
-        // The column a labor at position stands on. A position over the side of a column is moved onto its top.
-        public bool TryPlaceOnGround(Vector2 position, out Vector2Int cell, out Vector2 standPosition)
-        {
-            cell = default;
-            standPosition = position;
-            if (_grid == null) return false;
-
-            if (_grid.TryGetStandingCell(position, out cell)) return true;
-
-            cell = _grid.WorldToCell(position);
-            standPosition = _grid.CellToWorld(cell);
-            return true;
-        }
-
-        public Vector2Int GetCellAt(Vector2 position, int groundHeight) => _grid.WorldToCellAtHeight(position, groundHeight);
-
-        public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
-
-        public Vector2 GetCellCenter(Vector2Int cell) => _grid.CellToWorld(cell);
-
-        // Same level only: a labor doesn't climb up or drop down a ledge.
-        public bool CanStepInto(Vector2Int cell, int groundHeight)
-            => IsCellWalkable(cell) && _grid.GetGroundHeight(cell) == groundHeight;
-
-        // Searches outward one ring at a time. False when the whole map is under water.
-        public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
-        {
-            dryCell = start;
-            if (_grid == null) return false;
-
-            int maxRadius = Mathf.Max(_grid.MapArea.width, _grid.MapArea.height);
-
-            for (int radius = 1; radius <= maxRadius; radius++)
-            {
-                for (int dx = -radius; dx <= radius; dx++)
-                {
-                    for (int dy = -radius; dy <= radius; dy++)
-                    {
-                        // Only the cells on this ring; the inner ones were checked already
-                        if (Mathf.Abs(dx) != radius && Mathf.Abs(dy) != radius) continue;
-
-                        var cell = new Vector2Int(start.x + dx, start.y + dy);
-                        if (!IsCellWalkable(cell)) continue;
-
-                        dryCell = cell;
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        public bool IsCellWalkable(Vector2Int cell)
-        {
-            if (_grid == null)
-            {
-                return true;
-            }
-
-            // Inside the map, on ground, not under water and no structure on it
-            return _grid.CanPlace(cell, Vector2Int.one, false);
-        }
-
         private void Awake()
         {
             if (_instance != null && _instance != this)
@@ -293,8 +220,59 @@ namespace Hydrosphere.Labor
             }
  
             _instance = this;
+
+            // In Awake so other scripts can use Navigation in their Start
+            if (_grid == null)
+            {
+                _grid = FindFirstObjectByType<GridManager>();
+
+                if (_grid != null)
+                {
+                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
+                }
+            }
+
+            _navigation = new LaborNavigation(_grid);
+            _pathfinder = new LaborPathfinder(_navigation);
         }
  
+        // Debug only: path from the selected labor to the cell under the mouse, red cross when there is none
+        private void OnDrawGizmos()
+        {
+            if (!_drawPathPreview || !Application.isPlaying || _grid == null || _pathfinder == null) return;
+
+            LaborUnit selected = LaborSelection.Selected;
+            if (selected == null || !selected.Movement.HasCell) return;
+            if (Mouse.current == null || Camera.main == null) return;
+
+            // Same as GridInteractionController.GetMouseCell: the grid reads world z as height
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            mouseWorld.z = 0f;
+
+            Vector2Int start = selected.Movement.Cell;
+            Vector2Int goal = _grid.WorldToCell(mouseWorld);
+
+            if (!_pathfinder.TryFindPath(start, goal, _previewPath))
+            {
+                Gizmos.color = Color.red;
+                Vector3 center = _grid.CellToWorld(goal);
+                Vector3 size = _grid.CellSize * 0.25f;
+                Gizmos.DrawLine(center - size, center + size);
+                Gizmos.DrawLine(center + new Vector3(-size.x, size.y), center + new Vector3(size.x, -size.y));
+                return;
+            }
+
+            Gizmos.color = Color.green;
+            Vector3 previous = _grid.CellToWorld(start);
+
+            for (int i = 0; i < _previewPath.Count; i++)
+            {
+                Vector3 point = _grid.CellToWorld(_previewPath[i]);
+                Gizmos.DrawLine(previous, point);
+                previous = point;
+            }
+        }
+
         private void OnDestroy()
         {
             if (_instance == this)

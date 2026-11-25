@@ -122,8 +122,6 @@ namespace Hydrosphere.Labor
             if (_randomizeMeters)
             {
                 labor.SetHappiness(GetRandomMeter());
-                labor.SetFood(GetRandomMeter());
-                labor.SetEnvironment(GetRandomMeter());
             }
 
             return labor;
@@ -156,7 +154,7 @@ namespace Hydrosphere.Labor
                     return candidate;
                 }
 
-                if (LaborManager.Instance.IsOnMap(candidate))
+                if (LaborManager.Instance.Navigation.IsOnMap(candidate))
                 {
                     return candidate;
                 }

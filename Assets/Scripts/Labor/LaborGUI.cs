@@ -64,8 +64,8 @@ namespace Hydrosphere.Labor
         {
             if (GameInput.IsBlocked) return;
 
-            LaborUnit hovered = LaborUnit.Hovered;
-            LaborUnit selected = LaborUnit.Selected;
+            LaborUnit hovered = LaborSelection.Hovered;
+            LaborUnit selected = LaborSelection.Selected;
 
             // Skip hover panel if already in detail panel
             bool showHoverPanel = hovered != null && hovered != selected;
@@ -119,7 +119,7 @@ namespace Hydrosphere.Labor
 
             if (GUILayout.Button("Close"))
             {
-                LaborUnit.ClearSelection();
+                LaborSelection.ClearSelection();
             }
 
             GUILayout.EndArea();
@@ -131,8 +131,6 @@ namespace Hydrosphere.Labor
             GUILayout.Label($"<b>{labor.DisplayName}</b>", GetTitleStyle());
 
             DrawRow("Happiness", FormatMeter(labor.Happiness));
-            DrawRow("Food", FormatMeter(labor.Food));
-            DrawRow("Environment", FormatMeter(labor.Environment));
         }
 
         // Job and stat

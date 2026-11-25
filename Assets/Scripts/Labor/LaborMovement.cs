@@ -1,0 +1,403 @@
+using System.Collections.Generic;
+using Hydrosphere.GridSystem;
+using Hydrosphere.Structures;
+using UnityEngine;
+
+namespace Hydrosphere.Labor
+{
+    // Walks cell by cell along paths.
+    [RequireComponent(typeof(LaborView))]
+    public class LaborMovement : MonoBehaviour
+    {
+        private const float k_ArrivalDistance = 0.05f;
+
+        // When the whole map is under water, wait this many game minutes before searching it again
+        private const float k_DrySearchRetryMinutes = 10f;
+
+        // A blocked MoveTo looks for a new path this often, in game minutes
+        private const float k_RepathRetryMinutes = 2f;
+
+        // Random cells tried per wander before resting
+        private const int k_WanderTries = 6;
+
+        // Movement runs on TimeManager's game minutes
+        [Tooltip("World units per game minute.")]
+        [SerializeField] private float _moveSpeed = 0.5f;
+        [Tooltip("How far from its house (or spawn cell) it wanders, in cells.")]
+        [SerializeField] private int _wanderRadius = 3;
+        [Tooltip("Shortest rest between walks, in game minutes.")]
+        [SerializeField] private float _minPauseTime = 2.5f;
+        [Tooltip("Longest rest between walks, in game minutes.")]
+        [SerializeField] private float _maxPauseTime = 3f;
+
+        private LaborView _view;
+        private LaborUnit _unit;
+
+        // The column this labor stands on and the height of its ground. The position alone can't tell
+        // the ground from a taller column in front of it, so the labor follows its own column as it walks.
+        private Vector2Int _cell;
+        private int _groundHeight;
+        private bool _hasCell; // False until the first update, and always without a grid
+
+        // Where a homeless labor wanders around
+        private Vector2Int _spawnCell;
+
+        // _pathIndex is the cell it is walking into
+        private readonly List<Vector2Int> _path = new List<Vector2Int>();
+        private int _pathIndex;
+        private Vector2 _stepStart;
+
+        private float _pauseTimer;
+
+        // MoveTo command
+        private bool _hasCommand;
+        private Vector2Int _commandGoal;
+        private bool _commandStopNextToGoal;
+        private bool _arrived;
+        private bool _isBlocked;
+        private float _repathTimer;
+
+        // True while walking out of water that flowed onto this labor's cell
+        private bool _isEscapingWater;
+        private Vector2Int _escapeCell;
+        private Vector2 _escapeTarget;
+        private float _drySearchCooldown;
+
+        public Vector2Int Cell => _cell;
+
+        public bool HasCell => _hasCell;
+
+        public bool IsWalking => _pathIndex < _path.Count;
+
+        // MoveTo was called and Stop wasn't yet
+        public bool HasCommand => _hasCommand;
+
+        // Standing at the MoveTo goal
+        public bool HasArrived => _hasCommand && _arrived;
+
+        // MoveTo goal can't be reached right now, it keeps retrying
+        public bool IsBlocked => _hasCommand && _isBlocked;
+
+        // LaborUnit adds this before itself, so look it up when needed
+        private LaborUnit Unit
+        {
+            get
+            {
+                if (_unit == null) _unit = GetComponent<LaborUnit>();
+                return _unit;
+            }
+        }
+
+        private static LaborNavigation Navigation => LaborManager.Instance.Navigation;
+
+        private static LaborPathfinder Pathfinder => LaborManager.Instance.Pathfinder;
+
+        // Wander center: the house when it has one
+        private Vector2Int Anchor
+        {
+            get
+            {
+                HouseStructure home = Unit != null ? Unit.AssignedHome : null;
+                return home != null ? home.GridPosition : _spawnCell;
+            }
+        }
+
+        private void Awake()
+        {
+            _view = GetComponent<LaborView>();
+        }
+
+        // Walk to goal and stay there. stopNextToGoal for goals that can't be stood on
+        // False when there is no path, the labor goes back to wandering
+        public bool MoveTo(Vector2Int goal, bool stopNextToGoal = false)
+        {
+            if (!_hasCell || LaborManager.Instance == null) return false;
+
+            _hasCommand = true;
+            _commandGoal = goal;
+            _commandStopNextToGoal = stopNextToGoal;
+            _arrived = false;
+            _isBlocked = false;
+            _pauseTimer = 0f;
+
+            // Paths from the dry cell once it gets out
+            if (_isEscapingWater) return true;
+
+            if (!TryStartPath(goal, stopNextToGoal))
+            {
+                Stop();
+                return false;
+            }
+
+            return true;
+        }
+
+        // Drop the command and go back to wandering
+        public void Stop()
+        {
+            _hasCommand = false;
+            _arrived = false;
+            _isBlocked = false;
+            ClearPath();
+            _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
+        }
+
+        public void UpdatePosition(float deltaTime)
+        {
+            if (!TryFollowCell(out ColumnHeights heights)) return;
+
+            // Water can flow onto a labor's cell. It walks out first, since no path starts in water.
+            if (_isEscapingWater || heights.IsFlooded)
+            {
+                EscapeWater(deltaTime);
+                return;
+            }
+
+            if (IsWalking)
+            {
+                WalkPath(deltaTime);
+                return;
+            }
+
+            if (_hasCommand)
+            {
+                UpdateBlockedCommand(deltaTime);
+                return;
+            }
+
+            if (_pauseTimer > 0f)
+            {
+                _pauseTimer -= deltaTime;
+                return;
+            }
+
+            if (!TryStartWander())
+            {
+                _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
+            }
+        }
+
+        // Random reachable cell near the anchor
+        private bool TryStartWander()
+        {
+            Vector2Int anchor = Anchor;
+
+            for (int i = 0; i < k_WanderTries; i++)
+            {
+                var target = new Vector2Int(
+                    anchor.x + Random.Range(-_wanderRadius, _wanderRadius + 1),
+                    anchor.y + Random.Range(-_wanderRadius, _wanderRadius + 1));
+
+                if (target == _cell || !Navigation.IsWalkable(target)) continue;
+
+                if (TryStartPath(target, false)) return true;
+            }
+
+            return false;
+        }
+
+        private bool TryStartPath(Vector2Int goal, bool stopNextToGoal)
+        {
+            ClearPath();
+
+            if (!Pathfinder.TryFindPath(_cell, goal, _path, stopNextToGoal))
+            {
+                _path.Clear();
+                return false;
+            }
+
+            _stepStart = transform.position;
+
+            // Already at the goal
+            if (_path.Count == 0) OnPathFinished();
+
+            return true;
+        }
+
+        private void WalkPath(float deltaTime)
+        {
+            Vector2Int next = _path[_pathIndex];
+
+            if (!Navigation.CanStep(_cell, next))
+            {
+                OnPathBroken();
+                return;
+            }
+
+            Vector2 target = Navigation.GetCellCenter(next);
+            transform.position = Vector2.MoveTowards(transform.position, target, _moveSpeed * deltaTime);
+
+            float stepLength = Vector2.Distance(_stepStart, target);
+            bool pastHalf = Vector2.Distance(transform.position, target) <= stepLength * 0.5f;
+            _view.SetRow(pastHalf ? next.y : _cell.y);
+
+            if (!IsAt(target)) return;
+
+            transform.position = target;
+            _cell = next;
+            _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
+            _stepStart = target;
+            _pathIndex++;
+
+            if (!IsWalking) OnPathFinished();
+        }
+
+        private void OnPathFinished()
+        {
+            ClearPath();
+
+            if (_hasCommand)
+            {
+                _arrived = true;
+                return;
+            }
+
+            _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
+        }
+
+        // Step ahead got blocked. A command finds a new way, wandering just rests
+        private void OnPathBroken()
+        {
+            ClearPath();
+            SnapToCell();
+
+            if (!_hasCommand)
+            {
+                _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
+                return;
+            }
+
+            if (!TryStartPath(_commandGoal, _commandStopNextToGoal))
+            {
+                _isBlocked = true;
+                _repathTimer = k_RepathRetryMinutes;
+            }
+        }
+
+        // Standing still under a command: arrived, or blocked and retrying
+        private void UpdateBlockedCommand(float deltaTime)
+        {
+            if (!_isBlocked) return;
+
+            _repathTimer -= deltaTime;
+            if (_repathTimer > 0f) return;
+
+            if (TryStartPath(_commandGoal, _commandStopNextToGoal))
+            {
+                _isBlocked = false;
+            }
+            else
+            {
+                _repathTimer = k_RepathRetryMinutes;
+            }
+        }
+
+        private void ClearPath()
+        {
+            _path.Clear();
+            _pathIndex = 0;
+        }
+
+        // Back to the center of its own cell, when a step is cancelled halfway
+        private void SnapToCell()
+        {
+            transform.position = Navigation.GetCellCenter(_cell);
+            _stepStart = transform.position;
+            _view.SetRow(_cell.y);
+        }
+
+        // Finds the column under the labor the first time. After that, keeps the labor on top of that
+        // column when the ground there is dug or built up. Gives the column's heights; false without a grid.
+        private bool TryFollowCell(out ColumnHeights heights)
+        {
+            heights = default;
+
+            if (LaborManager.Instance == null || !Navigation.HasGrid) return false;
+
+            if (!_hasCell)
+            {
+                if (!Navigation.TryPlaceOnGround(transform.position, out _cell, out Vector2 standPosition))
+                {
+                    return false;
+                }
+
+                _hasCell = true;
+                _spawnCell = _cell;
+                _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
+                transform.position = standPosition;
+                _stepStart = standPosition;
+                _view.SetRow(_cell.y);
+            }
+
+            heights = Navigation.GetColumnHeights(_cell);
+
+            if (heights.Ground != _groundHeight && !_isEscapingWater)
+            {
+                _groundHeight = heights.Ground;
+
+                // Stand on the new top, and plan again from here if it was walking
+                if (IsWalking) OnPathBroken();
+                else SnapToCell();
+            }
+
+            return true;
+        }
+
+        // Walks straight to the nearest dry cell, through the water, and stands on it when it arrives.
+        // If the whole map is under water it waits, and only searches again after a cooldown.
+        private void EscapeWater(float deltaTime)
+        {
+            if (!_isEscapingWater)
+            {
+                if (_drySearchCooldown > 0f)
+                {
+                    _drySearchCooldown -= deltaTime;
+                    return;
+                }
+
+                if (!Navigation.TryFindNearestDryCell(_cell, out _escapeCell))
+                {
+                    _drySearchCooldown = k_DrySearchRetryMinutes;
+                    return;
+                }
+
+                ClearPath();
+                _escapeTarget = Navigation.GetCellCenter(_escapeCell);
+                _isEscapingWater = true;
+                _pauseTimer = 0f;
+            }
+
+            transform.position = Vector2.MoveTowards(transform.position, _escapeTarget, _moveSpeed * deltaTime);
+
+            if (!IsAt(_escapeTarget))
+            {
+                _view.SetRow(Navigation.GetCellAt(transform.position, _groundHeight).y);
+                return;
+            }
+
+            // The dry cell can be on another level, so take its column and height from the cell itself
+            _cell = _escapeCell;
+            _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
+            _isEscapingWater = false;
+            _stepStart = transform.position;
+            _view.SetRow(_cell.y);
+
+            // Carry on with the command from the dry cell, it may have been pushed off its goal
+            if (_hasCommand)
+            {
+                _arrived = false;
+
+                if (!TryStartPath(_commandGoal, _commandStopNextToGoal))
+                {
+                    _isBlocked = true;
+                    _repathTimer = k_RepathRetryMinutes;
+                }
+            }
+        }
+
+        private bool IsAt(Vector2 target)
+        {
+            return Vector2.Distance(transform.position, target) <= k_ArrivalDistance;
+        }
+    }
+}
