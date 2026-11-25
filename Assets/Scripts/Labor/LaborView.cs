@@ -91,18 +91,13 @@ namespace Hydrosphere.Labor
             if (definition != null && definition.Sprite != null)
             {
                 _spriteRenderer.sprite = definition.Sprite;
-                _spriteRenderer.sortingLayerName = definition.SortingLayer;
             }
-            else
+            else if (_spriteRenderer.sprite == null)
             {
-                if (_spriteRenderer.sprite == null)
-                {
-                    _spriteRenderer.sprite = GetSharedSquareSprite();
-                }
-
-                // For Debug
-                _spriteRenderer.sortingLayerName = SortingLayers.LaborLayer;
+                _spriteRenderer.sprite = GetSharedSquareSprite();
             }
+
+            _spriteRenderer.sortingLayerID = SortingLayers.LaborLayerId;
 
             ApplyBodyColor();
             FitColliderToSprite();

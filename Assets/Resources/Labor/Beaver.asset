@@ -15,7 +15,7 @@ MonoBehaviour:
   _species: 3
   _displayName: Beaver
   _bodyColor: {r: 0.55, g: 0.38, b: 0.26, a: 1}
-  _sprite: {fileID: 1751314037236353543, guid: b138f7bfbda41694e91be3d01900206b, type: 3}
+  _sprite: {fileID: 21300000, guid: 9a1f196f8e7067a378fd6f46043d2d96, type: 3}
   _stats:
   - _job: 1
     _value: 2

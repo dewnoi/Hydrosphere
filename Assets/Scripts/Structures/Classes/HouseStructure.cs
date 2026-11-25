@@ -31,6 +31,8 @@ namespace Hydrosphere.Structures
         [Header("Happiness")]
         [SerializeField] private float _maxHappinessChangePerDay = 10f;
         [SerializeField] private float _neutralSatisfactionRatio = 0.7f;
+        // Percentage points lost every game hour at full flood, scaled by the flood fraction
+        [SerializeField] private float _maxFloodHappinessLossPerHour = 2f;
 
         // search area margin from edge of occupied.
         private const int k_WaterSearchAreaMargin = 3;
@@ -54,7 +56,10 @@ namespace Hydrosphere.Structures
         private void OnDisable()
         {
             if (_subscribedToTime && TimeManager.Instance != null)
+            {
                 TimeManager.Instance.OnDayChanged -= ConsumeDailyWater;
+                TimeManager.Instance.OnHourChanged -= ApplyFloodLoss;
+            }
             _subscribedToTime = false;
 
             PopupManager.Release(this);
@@ -64,6 +69,7 @@ namespace Hydrosphere.Structures
         {
             if (_subscribedToTime || TimeManager.Instance == null) return;
             TimeManager.Instance.OnDayChanged += ConsumeDailyWater;
+            TimeManager.Instance.OnHourChanged += ApplyFloodLoss;
             _subscribedToTime = true;
         }
 
@@ -132,6 +138,14 @@ namespace Hydrosphere.Structures
                 _occupants[i].SetHappiness(_occupants[i].Happiness + delta);
         }
 
+        // Flood effect every game hour
+        private void ApplyFloodLoss()
+        {
+            if (_isPreview || !IsFlooded) return;
+
+            ApplyHappinessToOccupants(-_maxFloodHappinessLossPerHour * FloodFraction);
+        }
+
         // For debugging purpose
         private void OnDrawGizmos()
         {
@@ -143,18 +157,20 @@ namespace Hydrosphere.Structures
 
             if (!_shouldDraw && !isPickingThis) return;
 
-            Gizmos.color = new Color(0.2f, 0.6f, 1f, 0.5f);
+            Gizmos.color = new Color(0f, 0f, 0f, 1f);
             Vector3 cellSize = GridManager.Instance.CellSize;
-            float halfX = cellSize.x * 0.5f;
-            float halfY = cellSize.y * 0.5f;
+            float halfWidth = cellSize.x * 0.5f;
+            float halfHeight = cellSize.y * 0.5f;
 
             foreach (Vector3Int cell in _waterPort.Candidates)
             {
-                Vector3 center = GridManager.Instance.CellToWorld(cell);
-                Vector3 top = center + new Vector3(0f, halfY);
-                Vector3 right = center + new Vector3(halfX, 0f);
-                Vector3 bottom = center + new Vector3(0f, -halfY);
-                Vector3 left = center + new Vector3(-halfX, 0f);
+                Vector3 bottom = GridManager.Instance.CellToWorld(cell);
+
+                Vector3 center = bottom + new Vector3(0f, halfHeight, 0f);
+
+                Vector3 top    = center + new Vector3(0f, halfHeight, 0f);
+                Vector3 right  = center + new Vector3(halfWidth, 0f, 0f);
+                Vector3 left   = center - new Vector3(halfWidth, 0f, 0f);
 
                 Gizmos.DrawLine(top, right);
                 Gizmos.DrawLine(right, bottom);
@@ -211,8 +227,10 @@ namespace Hydrosphere.Structures
                 isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.InputCell);
         }
 
-        private void Update()
+        // Change to make it work with update from base class
+        protected override void Update()
         {
+            base.Update();
             TrySubscribeToTime();
         }
 

@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: WaterPurifierData
   m_EditorClassIdentifier: Assembly-CSharp::WaterCity.Structures.ProducerStructureData
   StructureName: WaterPurifier
+  Description: For purified water to good quality.
   Size: {x: 1, y: 1}
+  Height: 3
   Sprite: {fileID: -2372433599143105839, guid: c14b85396a55f0b4aa1433bcb76a5ec2, type: 3}
+  BackSprite: {fileID: 0}
+  StructureType: 3
   CanPlaceOnWater: 0
   RequiredResource:
   - Type: 1

@@ -15,7 +15,8 @@ MonoBehaviour:
   _species: 1
   _displayName: Sheep
   _bodyColor: {r: 0.9, g: 0.9, b: 0.86, a: 1}
-  _sprite: {fileID: -8636221404721523813, guid: 528efd5855d09c04d9410187228e0114, type: 3}
+  _sprite: {fileID: 21300000, guid: 6e0dbcf442d645fd891f84c1184ce716, type: 3}
+  _sortingLayer: Labor Layer
   _stats:
   - _job: 1
     _value: 3
