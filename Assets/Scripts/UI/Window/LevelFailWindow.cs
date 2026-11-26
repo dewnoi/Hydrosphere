@@ -65,13 +65,13 @@ namespace Hydrosphere.UI
 
         private void OnQuit() 
         { 
-            Close(); 
+            DisableWindow();
             SceneLoader.TryLoad(k_MainMenuName);
         }
 
         private void OnRestart() 
         { 
-            Close();
+            DisableWindow();
             SceneLoader.TryReload();
         }
     }

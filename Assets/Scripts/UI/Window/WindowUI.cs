@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Hydrosphere.UI
 {
     [RequireComponent(typeof(UIDocument))]
-    public abstract class WindowUI : MonoBehaviour
+    public abstract class WindowUI : MonoBehaviour, IBackHandler
     {
         private const string k_CloseButtonName = "CloseBtn";
 
@@ -74,6 +74,7 @@ namespace Hydrosphere.UI
             Window = null;
             _closeButton = null;
             Root = null;
+
         }
 
         protected virtual void Update()
@@ -97,6 +98,11 @@ namespace Hydrosphere.UI
             GameInput.Block(this);
         }
 
+        public void HandleBack()
+        {
+            Close(); 
+        }
+
         public void Close()
         {
             if (Root == null || !IsOpen) return;
@@ -109,6 +115,12 @@ namespace Hydrosphere.UI
 
             TimeManager.Instance.ReleasePause(this); 
             GameInput.Unblock(this); 
+        }
+
+        protected void DisableWindow()
+        {
+            Close(); 
+            BackStack.Remove(this); 
         }
 
         private void OnCloseClicked()
@@ -124,6 +136,7 @@ namespace Hydrosphere.UI
 
         protected T Require<T>(string name, VisualElement parent = null) where T : VisualElement
             => UIQuery.Require<T>(parent ?? Root, name, GetType().Name);
+
     }
 
     //  Window which is filled with data before showing.

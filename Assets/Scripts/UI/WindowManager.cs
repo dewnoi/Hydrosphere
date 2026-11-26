@@ -1,10 +1,9 @@
 using UnityEngine;
 using Hydrosphere.Utility;
-using Hydrosphere.Calendar;
 
 namespace Hydrosphere.UI
 {
-    public class WindowManager : MonoBehaviour, IBackHandler
+    public class WindowManager : MonoBehaviour
     {
         public static WindowManager Instance {get; private set; }
         [SerializeField] private LevelCompleteWindow _levelCompleteWindow;
@@ -54,13 +53,7 @@ namespace Hydrosphere.UI
         {
             _isDisplay = true; 
             _currentWindow = window;  
-
-            BackStack.Push(this); 
-        }
-
-        public void HandleBack()
-        {
-            CloseWindow(); 
+            BackStack.Push(_currentWindow);
         }
 
         public void CloseWindow()
@@ -70,9 +63,7 @@ namespace Hydrosphere.UI
             _isDisplay = false; 
             _currentWindow.Close(); 
             _currentWindow = null; 
-
-            BackStack.Remove(this); 
-
+            BackStack.Remove(_currentWindow);
         }
     }
 }
