@@ -39,6 +39,8 @@ namespace Hydrosphere.UI
         private PopupView _activeView;
 
         private readonly Collider2D[] _hits = new Collider2D[k_MaxHits];
+
+        private readonly List<IPopupStatusSource> _statusSources = new List<IPopupStatusSource>();
         private ContactFilter2D _filter;
 
         private void Awake()
@@ -147,12 +149,26 @@ namespace Hydrosphere.UI
             {
                 _tooltipViewModel.ClearText();
                 Target.FillTooltip(_tooltipViewModel);
+                AddStatusLines(Target, _tooltipViewModel);
                 _tooltipView.Show(_tooltipViewModel, screenPosition);
             }
             else if (State == PopupState.Popup && _activeView != null)
             {
-                _activeView.Show(Target.GetPopup(), screenPosition);
+                PopupViewModel viewModel = Target.GetPopup();
+                AddStatusLines(Target, viewModel);
+                _activeView.Show(viewModel, screenPosition);
             }
+        }
+
+        // Lines from other components on the same GameObject
+        private void AddStatusLines(IPopupTarget target, TextBlockViewModel viewModel)
+        {
+            if (viewModel == null || !(target is Component component) || component == null) return;
+
+            component.GetComponents(_statusSources);
+
+            for (int i = 0; i < _statusSources.Count; i++)
+                _statusSources[i].AddStatusLines(viewModel);
         }
 
         private void SetState(PopupState state, IPopupTarget target)

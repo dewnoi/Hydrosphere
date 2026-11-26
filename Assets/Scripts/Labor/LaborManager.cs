@@ -9,8 +9,16 @@ namespace Hydrosphere.Labor
 {
     public class LaborManager : MonoBehaviour
     {
+        public const float k_DefaultOverworkThresholdFraction = 0.3f;
+
         // Drag GridManager here
         [SerializeField] private GridManager _grid;
+
+        [Header("Energy")]
+        [Tooltip("Share of a labor's max energy (set per species in LaborDefinition). At or below it the labor is Overworked: it still works but loses happiness.")]
+        [SerializeField] [Range(0f, 1f)] private float _overworkThresholdFraction = k_DefaultOverworkThresholdFraction;
+        [Tooltip("Happiness points (0-100) lost per game hour of work while Overworked.")]
+        [SerializeField] [Min(0f)] private float _overworkHappinessLossPerHour = 5f;
 
         [Header("Debug")]
         [Tooltip("Draw the path from the selected labor to the mouse. Turn Gizmos on in the Game view.")]
@@ -27,6 +35,10 @@ namespace Hydrosphere.Labor
         public static LaborManager Instance => _instance;
 
         public int Count => _units.Count;
+
+        public float OverworkThresholdFraction => _overworkThresholdFraction;
+
+        public float OverworkHappinessLossPerHour => _overworkHappinessLossPerHour;
 
         public IReadOnlyList<LaborUnit> AllUnits => _units;
 
@@ -96,15 +108,53 @@ namespace Hydrosphere.Labor
         public static float GetMultiplier(LaborUnit unit, JobType job)
             => unit == null ? 0f : unit.GetStat(job) / k_ProficiencyBaseline;
 
-        // Idle labor that can do the job (stat > 0)
+        // Normal before Overworked, best stat first in each
         public void GetIdleWorkers(JobType job, List<LaborUnit> result)
         {
             result.Clear();
 
             for (int i = 0; i < _units.Count; i++)
             {
-                if (_units[i].IsIdle && _units[i].GetStat(job) > 0) result.Add(_units[i]);
+                LaborUnit unit = _units[i];
+                if (unit.IsIdle && unit.CanWork && unit.GetStat(job) > 0) result.Add(unit);
             }
+
+            result.Sort((a, b) =>
+            {
+                int byZone = a.EnergyZone.CompareTo(b.EnergyZone);
+                return byZone != 0 ? byZone : b.GetStat(job).CompareTo(a.GetStat(job));
+            });
+        }
+
+        public LaborUnit FindBestAvailableWorker(JobType job)
+        {
+            GetIdleWorkers(job, _availableBuffer);
+            return _availableBuffer.Count > 0 ? _availableBuffer[0] : null;
+        }
+
+        private readonly List<LaborUnit> _availableBuffer = new List<LaborUnit>();
+
+        // For the HUD bar.
+        public void GetColonyEnergy(out float average, out int overworked, out int exhausted)
+        {
+            average = 0f;
+            overworked = 0;
+            exhausted = 0;
+
+            if (_units.Count == 0) return;
+
+            float sum = 0f;
+
+            for (int i = 0; i < _units.Count; i++)
+            {
+                LaborUnit unit = _units[i];
+                sum += unit.EnergyFraction;
+
+                if (unit.EnergyZone == LaborEnergyZone.Overworked) overworked++;
+                else if (unit.EnergyZone == LaborEnergyZone.Exhausted) exhausted++;
+            }
+
+            average = sum / _units.Count;
         }
 
         // this get the multiplier, stats/baseline(2)

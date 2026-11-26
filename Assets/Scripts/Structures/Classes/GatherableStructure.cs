@@ -97,7 +97,7 @@ namespace Hydrosphere.Structures
             LaborJobQueue jobs = LaborManager.Instance?.Jobs;
             if (jobs == null || _job != null || !HasStorageRoom()) return;
 
-            _job = new LaborJob(RequiredJob, GridPosition, GatherData.GatherWorkMinutes)
+            _job = new LaborJob(RequiredJob, GridPosition, GatherData.GatherWorkMinutes, GatherData.GatherEnergyCost)
             {
                 IsValid = () => this != null,
                 OnCompleted = OnGatherCompleted,
@@ -107,16 +107,15 @@ namespace Hydrosphere.Structures
             jobs.Enqueue(_job);
         }
 
-        // Better labor gives more
+        // Output is fixed but better labor is faster and spends less energy
         private void OnGatherCompleted(LaborJob job, float multiplier)
         {
             _job = null;
 
             if (ResourceInventory.Instance == null) return;
 
-            int amount = Mathf.RoundToInt(_gatherAmount * multiplier);
             // excess resource gathered will be removed
-            ResourceInventory.Instance.AddCapped(GatherType, amount);
+            ResourceInventory.Instance.AddCapped(GatherType, _gatherAmount);
 
             OnGathered();
         }
@@ -144,16 +143,17 @@ namespace Hydrosphere.Structures
             if (stored >= capacity)
                 return ("Storage full", $"({stored}/{capacity})");
 
-            LaborUnit worker = LaborManager.Instance?.FindBestWorker(RequiredJob);
+            LaborManager manager = LaborManager.Instance;
+            if (manager == null || manager.FindBestWorker(RequiredJob) == null)
+                return ($"{_gatherAmount}", $"Require {Jobs.GetName(RequiredJob)}");
 
-            if (worker != null)
-            {
-                float multiplier = LaborManager.Instance.GetProficiencyMultiplier(RequiredJob);
-                int finalAmount = Mathf.RoundToInt(_gatherAmount * multiplier);
-                return ($"{finalAmount}", $"via {worker.DisplayName} (x{multiplier:0.00})");
-            }
+            LaborUnit worker = manager.FindBestAvailableWorker(RequiredJob);
+            if (worker == null)
+                return ($"{_gatherAmount}", "Everyone able is busy or exhausted");
 
-            return ($"{_gatherAmount}", $"Require {Jobs.GetName(RequiredJob)}");
+            float cost = GatherData.GatherEnergyCost / LaborManager.GetMultiplier(worker, RequiredJob);
+            string overworked = worker.EnergyZone == LaborEnergyZone.Overworked ? " · overworked!" : "";
+            return ($"{_gatherAmount}", $"{worker.DisplayName}: {cost:0} energy{overworked}");
         }
 
         // NOTE : Might change

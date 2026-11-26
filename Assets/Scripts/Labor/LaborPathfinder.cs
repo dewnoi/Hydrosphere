@@ -22,11 +22,15 @@ namespace Hydrosphere.Labor
 
         public bool TryFindPath(Vector2Int start, Vector2Int goal, List<Vector2Int> path,
             bool stopNextToGoal = false, int searchLimit = k_DefaultSearchLimit)
+            => TryFindPathToArea(start, new RectInt(goal, Vector2Int.one), path, stopNextToGoal, searchLimit);
+
+        public bool TryFindPathToArea(Vector2Int start, RectInt area, List<Vector2Int> path,
+            bool stopNextToArea, int searchLimit = k_DefaultSearchLimit)
         {
             path.Clear();
 
-            if (IsGoal(start, goal, stopNextToGoal)) return true;
-            if (!stopNextToGoal && !_navigation.IsWalkable(goal)) return false;
+            if (IsGoal(start, area, stopNextToArea)) return true;
+            if (!stopNextToArea && area.width * area.height == 1 && !_navigation.IsWalkable(area.position)) return false;
 
             _cameFrom.Clear();
             _costSoFar.Clear();
@@ -34,7 +38,7 @@ namespace Hydrosphere.Labor
             _open.Clear();
 
             _costSoFar[start] = 0;
-            _open.Push(start, Heuristic(start, goal));
+            _open.Push(start, Heuristic(start, area));
 
             int searched = 0;
 
@@ -45,7 +49,7 @@ namespace Hydrosphere.Labor
                 // Same cell can be in the heap twice, only the cheapest one counts
                 if (!_closed.Add(current)) continue;
 
-                if (IsGoal(current, goal, stopNextToGoal))
+                if (IsGoal(current, area, stopNextToArea))
                 {
                     BuildPath(start, current, path);
                     return true;
@@ -64,23 +68,34 @@ namespace Hydrosphere.Labor
 
                     _costSoFar[next] = nextCost;
                     _cameFrom[next] = current;
-                    _open.Push(next, nextCost + Heuristic(next, goal));
+                    _open.Push(next, nextCost + Heuristic(next, area));
                 }
             }
 
             return false;
         }
 
-        private static bool IsGoal(Vector2Int cell, Vector2Int goal, bool stopNextToGoal)
+        private bool IsGoal(Vector2Int cell, RectInt area, bool stopNextToArea)
         {
-            if (!stopNextToGoal) return cell == goal;
+            int distance = Heuristic(cell, area);
+            if (!stopNextToArea) return distance == 0;
+            if (distance != 1) return false;
 
-            return Heuristic(cell, goal) == 1;
+            // The one area cell this cell touches
+            var touching = new Vector2Int(
+                Mathf.Clamp(cell.x, area.xMin, area.xMax - 1),
+                Mathf.Clamp(cell.y, area.yMin, area.yMax - 1));
+
+            return _navigation.IsWithinStepHeight(cell, touching);
         }
 
-        // Manhattan distance
-        private static int Heuristic(Vector2Int a, Vector2Int b)
-            => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+        // Manhattan distance to the nearest cell of the area, 0 inside it
+        private static int Heuristic(Vector2Int cell, RectInt area)
+        {
+            int dx = Mathf.Max(area.xMin - cell.x, 0, cell.x - (area.xMax - 1));
+            int dy = Mathf.Max(area.yMin - cell.y, 0, cell.y - (area.yMax - 1));
+            return dx + dy;
+        }
 
         // Walk back from the end then flip
         private void BuildPath(Vector2Int start, Vector2Int end, List<Vector2Int> path)

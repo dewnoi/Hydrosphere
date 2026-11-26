@@ -170,6 +170,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborManager
   _grid: {fileID: 1302159096}
+  _overworkThresholdFraction: 0.3
+  _overworkHappinessLossPerHour: 5
   _drawPathPreview: 1
 --- !u!4 &138378571
 Transform:
@@ -446,6 +448,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2a1c8ee05d0b7a243a17c205525f791d, type: 3}
+--- !u!1 &759667006 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+  m_PrefabInstance: {fileID: 4402816322044161894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &759667012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23cbbe2791ee0034dbb5c83e4ad1680a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.ColonyEnergyBarUIS
+  _normalColor: {r: 0.36, g: 0.75, b: 0.43, a: 1}
+  _overworkedColor: {r: 0.91, g: 0.67, b: 0.24, a: 1}
+  _exhaustedColor: {r: 0.84, g: 0.31, b: 0.27, a: 1}
 --- !u!1 &803030998
 GameObject:
   m_ObjectHideFlags: 0
@@ -1465,7 +1487,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667012}
   m_SourcePrefab: {fileID: 100100000, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
 --- !u!1001 &9060311125347312858
 PrefabInstance:
@@ -1518,6 +1543,10 @@ PrefabInstance:
     - target: {fileID: 7895822132019203961, guid: a56421df12d42d842aa5646c46e27645, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895822132019203964, guid: a56421df12d42d842aa5646c46e27645, type: 3}
+      propertyPath: _devMode
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

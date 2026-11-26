@@ -53,7 +53,7 @@ namespace Hydrosphere.Labor
 
         // MoveTo command
         private bool _hasCommand;
-        private Vector2Int _commandGoal;
+        private RectInt _commandArea;
         private bool _commandStopNextToGoal;
         private bool _arrived;
         private bool _isBlocked;
@@ -116,12 +116,16 @@ namespace Hydrosphere.Labor
         // Walk to goal and stay there. stopNextToGoal for goals that can't be stood on
         // False when there is no path, the labor goes back to wandering
         public bool MoveTo(Vector2Int goal, bool stopNextToGoal = false)
+            => MoveToArea(new RectInt(goal, Vector2Int.one), stopNextToGoal);
+
+        // Same, for an area such as a building footprint: any walkable cell touching it when stopNextToArea
+        public bool MoveToArea(RectInt area, bool stopNextToArea)
         {
             if (!_hasCell || LaborManager.Instance == null) return false;
 
             _hasCommand = true;
-            _commandGoal = goal;
-            _commandStopNextToGoal = stopNextToGoal;
+            _commandArea = area;
+            _commandStopNextToGoal = stopNextToArea;
             _arrived = false;
             _isBlocked = false;
             _pauseTimer = 0f;
@@ -129,7 +133,7 @@ namespace Hydrosphere.Labor
             // Paths from the dry cell once it gets out
             if (_isEscapingWater) return true;
 
-            if (!TryStartPath(goal, stopNextToGoal))
+            if (!TryStartPath(area, stopNextToArea))
             {
                 Stop();
                 return false;
@@ -196,17 +200,17 @@ namespace Hydrosphere.Labor
 
                 if (target == _cell || !Navigation.IsWalkable(target)) continue;
 
-                if (TryStartPath(target, false)) return true;
+                if (TryStartPath(new RectInt(target, Vector2Int.one), false)) return true;
             }
 
             return false;
         }
 
-        private bool TryStartPath(Vector2Int goal, bool stopNextToGoal)
+        private bool TryStartPath(RectInt area, bool stopNextToArea)
         {
             ClearPath();
 
-            if (!Pathfinder.TryFindPath(_cell, goal, _path, stopNextToGoal))
+            if (!Pathfinder.TryFindPathToArea(_cell, area, _path, stopNextToArea))
             {
                 _path.Clear();
                 return false;
@@ -269,7 +273,7 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            if (!TryStartPath(_commandGoal, _commandStopNextToGoal))
+            if (!TryStartPath(_commandArea, _commandStopNextToGoal))
             {
                 _isBlocked = true;
                 _repathTimer = k_RepathRetryMinutes;
@@ -284,7 +288,7 @@ namespace Hydrosphere.Labor
             _repathTimer -= deltaTime;
             if (_repathTimer > 0f) return;
 
-            if (TryStartPath(_commandGoal, _commandStopNextToGoal))
+            if (TryStartPath(_commandArea, _commandStopNextToGoal))
             {
                 _isBlocked = false;
             }
@@ -384,7 +388,7 @@ namespace Hydrosphere.Labor
             {
                 _arrived = false;
 
-                if (!TryStartPath(_commandGoal, _commandStopNextToGoal))
+                if (!TryStartPath(_commandArea, _commandStopNextToGoal))
                 {
                     _isBlocked = true;
                     _repathTimer = k_RepathRetryMinutes;

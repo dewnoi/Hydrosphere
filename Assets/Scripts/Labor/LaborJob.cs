@@ -20,11 +20,17 @@ namespace Hydrosphere.Labor
 
         public Vector2Int TargetCell { get; }
 
+        // Cells the labor walks to. One cell for gather, the whole footprint for a building
+        public RectInt TargetArea { get; }
+
         // For cell that cannot stand on
         public bool StopNextToTarget { get; }
 
         // Game minutes for an average (stat 2)
         public float WorkAmount { get; }
+
+        // Energy an average (stat 2)
+        public float EnergyCost { get; }
 
         public LaborJobState State { get; private set; } = LaborJobState.Queued;
 
@@ -45,12 +51,25 @@ namespace Hydrosphere.Labor
 
         public Action<LaborJob> OnCancelled { get; set; }
 
-        public LaborJob(JobType type, Vector2Int targetCell, float workAmount, bool stopNextToTarget = false)
+        public LaborJob(JobType type, Vector2Int targetCell, float workAmount, float energyCost, bool stopNextToTarget = false)
         {
             Type = type;
             TargetCell = targetCell;
+            TargetArea = new RectInt(targetCell, Vector2Int.one);
             WorkAmount = workAmount;
+            EnergyCost = energyCost;
             StopNextToTarget = stopNextToTarget;
+        }
+
+        // For a target that covers several cells and can't be stood on (construction site, house): stand next to it
+        public LaborJob(JobType type, RectInt targetArea, float workAmount, float energyCost)
+        {
+            Type = type;
+            TargetCell = targetArea.position;
+            TargetArea = targetArea;
+            WorkAmount = workAmount;
+            EnergyCost = energyCost;
+            StopNextToTarget = true;
         }
 
         public bool CheckValid() => IsValid == null || IsValid();

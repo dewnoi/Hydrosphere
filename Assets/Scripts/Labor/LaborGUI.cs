@@ -131,6 +131,7 @@ namespace Hydrosphere.Labor
             GUILayout.Label($"<b>{labor.DisplayName}</b>", GetTitleStyle());
 
             DrawRow("Happiness", FormatMeter(labor.Happiness));
+            DrawRow("Energy", $"{FormatMeter(labor.EnergyFraction)} ({labor.EnergyZone})");
         }
 
         // Job and stat

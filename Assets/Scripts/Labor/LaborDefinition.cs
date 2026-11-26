@@ -36,6 +36,10 @@ namespace Hydrosphere.Labor
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private Sprite _sprite = null;
 
+        [Header("Energy")]
+        [Tooltip("Full energy bar of this species.")]
+        [SerializeField] [Min(1f)] private float _maxEnergy = 100f;
+
         [Header("Stats")]
         [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
 
@@ -50,6 +54,8 @@ namespace Hydrosphere.Labor
         public Color BodyColor => _bodyColor;
 
         public Sprite Sprite => _sprite;
+
+        public float MaxEnergy => _maxEnergy;
 
         // Ask stat by job name
         public int GetStat(JobType job)

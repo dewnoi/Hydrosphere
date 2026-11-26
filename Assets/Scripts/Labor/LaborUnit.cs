@@ -4,6 +4,14 @@ using UnityEngine;
 
 namespace Hydrosphere.Labor
 {
+    // Normal: works freely. Overworked: still works but loses happiness. Exhausted: cannot work until recharged
+    public enum LaborEnergyZone
+    {
+        Normal,
+        Overworked,
+        Exhausted
+    }
+
     [RequireComponent(typeof(LaborView))]
     [RequireComponent(typeof(LaborMovement))]
     public class LaborUnit : MonoBehaviour
@@ -11,6 +19,7 @@ namespace Hydrosphere.Labor
         // Limit to be removed in the future when labor meter is implemented
         public const float k_MeterMin = 0f;
         public const float k_MeterMax = 1f;
+        public const float k_DefaultMaxEnergy = 100f;
 
         // Returned when this labor has no value for that job
         private const int k_MissingStat = 0;
@@ -24,6 +33,10 @@ namespace Hydrosphere.Labor
 
         [Header("Meters")]
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _happiness = 1f;
+
+        [SerializeField] private float _energy = 0;
+
+        private bool _isExhausted;
 
         private LaborDefinition _definition;
         private LaborView _view;
@@ -43,6 +56,25 @@ namespace Hydrosphere.Labor
         public string DisplayName => _displayName;
 
         public float Happiness => _happiness;
+
+        public float Energy => _energy;
+
+        public float EnergyFraction => MaxEnergy > 0f ? _energy / MaxEnergy : 0f;
+
+        public LaborEnergyZone EnergyZone
+        {
+            get
+            {
+                if (_isExhausted) return LaborEnergyZone.Exhausted;
+                return _energy <= OverworkThreshold ? LaborEnergyZone.Overworked : LaborEnergyZone.Normal;
+            }
+        }
+
+        public bool CanWork => !_isExhausted;
+
+        public float MaxEnergy => _definition != null ? _definition.MaxEnergy : k_DefaultMaxEnergy;
+
+        private float OverworkThreshold => MaxEnergy * LaborManager.Instance.OverworkThresholdFraction;
 
         public LaborView View => _view;
 
@@ -75,6 +107,8 @@ namespace Hydrosphere.Labor
             _definition = source;
             _species = source.Species;
             _displayName = source.DisplayName;
+            _energy = MaxEnergy;
+            _isExhausted = false;
 
             _view.Apply(source);
         }
@@ -83,6 +117,22 @@ namespace Hydrosphere.Labor
         public void SetHappiness(float value)
         {
             _happiness = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
+        }
+
+        public void SpendEnergy(float amount)
+        {
+            if (amount <= 0f) return;
+
+            _energy = Mathf.Max(0f, _energy - amount);
+            if (_energy <= 0f) _isExhausted = true;
+        }
+
+        public void AddEnergy(float amount)
+        {
+            if (amount <= 0f) return;
+
+            _energy = Mathf.Min(MaxEnergy, _energy + amount);
+            if (_isExhausted && _energy > OverworkThreshold) _isExhausted = false;
         }
 
         public void SetAssignedJob(JobType job)

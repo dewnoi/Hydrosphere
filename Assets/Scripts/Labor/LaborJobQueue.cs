@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Hydrosphere.Labor
 {
@@ -118,14 +119,34 @@ namespace Hydrosphere.Labor
                 job.StartWorking();
             }
 
-            job.AddWork(deltaTime * LaborManager.GetMultiplier(worker, job.Type));
-
-            if (job.WorkDone < job.WorkAmount) return;
-
+            // Higher stat: faster work and less energy.
             float multiplier = LaborManager.GetMultiplier(worker, job.Type);
-            ReleaseWorker(job);
-            job.Finish();
-            job.OnCompleted?.Invoke(job, multiplier);
+            float work = Mathf.Min(deltaTime * multiplier, job.WorkAmount - job.WorkDone);
+            float workShare = job.WorkAmount > 0f ? work / job.WorkAmount : 1f;
+
+            job.AddWork(work);
+            worker.SpendEnergy(workShare * job.EnergyCost / multiplier);
+
+            if (worker.EnergyZone == LaborEnergyZone.Overworked)
+            {
+                float loss = _manager.OverworkHappinessLossPerHour / 100f * deltaTime / 60f;
+                worker.SetHappiness(worker.Happiness - loss);
+            }
+
+            if (job.WorkDone >= job.WorkAmount)
+            {
+                ReleaseWorker(job);
+                job.Finish();
+                job.OnCompleted?.Invoke(job, multiplier);
+                return;
+            }
+
+            // Out of energy before the end
+            if (!worker.CanWork)
+            {
+                ReleaseWorker(job);
+                job.Unassign();
+            }
         }
 
         // Best idle labor first
@@ -137,15 +158,14 @@ namespace Hydrosphere.Labor
                 return;
             }
 
+            // no Exhausted, Normal before Overworked, best stat first
             _manager.GetIdleWorkers(job.Type, _candidates);
-
-            _candidates.Sort((a, b) => b.GetStat(job.Type).CompareTo(a.GetStat(job.Type)));
 
             for (int i = 0; i < _candidates.Count; i++)
             {
                 LaborUnit unit = _candidates[i];
 
-                if (!unit.Movement.MoveTo(job.TargetCell, job.StopNextToTarget)) continue;
+                if (!unit.Movement.MoveToArea(job.TargetArea, job.StopNextToTarget)) continue;
 
                 unit.SetAssignedJob(job.Type);
                 job.Assign(unit);

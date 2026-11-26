@@ -46,9 +46,15 @@ namespace Hydrosphere.Labor
         public bool CanStep(Vector2Int from, Vector2Int to)
         {
             if (!IsWalkable(to)) return false;
+
+            return IsWithinStepHeight(from, to);
+        }
+
+        public bool IsWithinStepHeight(Vector2Int a, Vector2Int b)
+        {
             if (_grid == null) return true;
 
-            int climb = _grid.GetGroundHeight(to) - _grid.GetGroundHeight(from);
+            int climb = _grid.GetGroundHeight(b) - _grid.GetGroundHeight(a);
             return Mathf.Abs(climb) <= k_MaxStepHeight;
         }
 

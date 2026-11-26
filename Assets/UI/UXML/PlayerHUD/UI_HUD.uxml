@@ -8,6 +8,11 @@
                 <ui:Label text="Wood : 0/0" name="Wood" picking-mode="Ignore" class="text" style="position: absolute; top: -2px; left: 8px; width: 108px; height: 48px; -unity-text-align: middle-center; color: rgb(255, 255, 255); -unity-font-style: bold;"/>
                 <ui:Label text="Stone : 0/0" name="Stone" picking-mode="Ignore" class="text" style="position: absolute; top: -2px; left: 125px; width: 108px; height: 48px; -unity-text-align: middle-center; color: rgb(255, 255, 255); -unity-font-style: bold;"/>
             </ui:VisualElement>
+            <ui:VisualElement name="ColonyEnergy" picking-mode="Ignore" style="position: absolute; top: 69px; left: 2px; width: 197px; height: 35px; flex-direction: row; align-items: center; align-self: flex-end;">
+                <ui:VisualElement name="ColonyEnergyTrack" picking-mode="Ignore" style="flex-grow: 1; height: 12px; background-color: rgba(0, 0, 0, 0.45); border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; overflow: hidden;">
+                    <ui:VisualElement name="ColonyEnergyFill" picking-mode="Ignore" style="width: 100%; height: 100%; background-color: rgb(92, 190, 110);"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="TopRightContainer" picking-mode="Ignore" style="position: absolute; top: -79px; right: 550px; width: 486px; height: 292px;">
             <elements:SpinningImage name="TimeBg" picking-mode="Ignore" rotation-speed="-10" source="project://database/Assets/UI/Asset/PNG/PNG_TimeBg.png?fileID=2800000&amp;guid=4d52477ef275bec4ebd2557b951f5918&amp;type=3#PNG_TimeBg" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;"/>
