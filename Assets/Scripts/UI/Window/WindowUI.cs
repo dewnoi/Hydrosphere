@@ -98,10 +98,7 @@ namespace Hydrosphere.UI
             GameInput.Block(this);
         }
 
-        public void HandleBack()
-        {
-            Close(); 
-        }
+        public void HandleBack(){}
 
         public void Close()
         {
