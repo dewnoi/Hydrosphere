@@ -314,6 +314,8 @@ namespace Hydrosphere.GridSystem
         {
             int steps = Mathf.Max(1, _pickStepsPerLevel);
             int totalSteps = (TileManager.MaxElevation - TileManager.MinElevation) * steps;
+
+            // Previous cell for place on side (cell's side = previous cell)
             Vector2Int previous = default;
             float previousLevel = 0f;
             bool hasPrevious = false;
@@ -323,6 +325,7 @@ namespace Hydrosphere.GridSystem
                 float level = TileManager.MinElevation + (float)i / steps;
                 Vector2Int column = WorldToCellAtLevel(worldPosition, level);
 
+                // Change column case
                 if (hasPrevious && column.x != previous.x && column.y != previous.y)
                 {
                     Vector2 inCell = WorldToCellFloatAtLevel(worldPosition, previousLevel);
@@ -340,6 +343,7 @@ namespace Hydrosphere.GridSystem
 
                 int top = GetTopHeight(column);
 
+                // Top/Side cell case
                 if (top >= level)
                 {
                     bool hitSide = top > level + k_SideHitMargin;
@@ -355,7 +359,7 @@ namespace Hydrosphere.GridSystem
                 hasPrevious = true;
             }
 
-            // Nothing hit
+            // Nothing hit case
             Vector2Int floor = WorldToCellAtLevel(worldPosition, TileManager.MinElevation);
             return new CellHit(floor, CellFace.Z, TileManager.MinElevation, floor);
         }
@@ -429,7 +433,6 @@ namespace Hydrosphere.GridSystem
         // With the tile anchor at (0.5, 0.5), the cell center at a level lines up with that block's top face.
         // Shared by WorldToCell and CellToWorld(Vector2Int), so the picked column always matches the cursor drawn on it.
         // The z part is dropped: with this layout, WorldToCell reads world z as height and would apply the shift a second time.
-        // Float so the picking ray can be checked between two levels, the shift is linear in height.
         private Vector3 GetTopFaceShift(float height)
         {
             Vector3 perLevel = _unityGrid.CellToWorld(new Vector3Int(0, 0, 1)) - _unityGrid.CellToWorld(Vector3Int.zero);
@@ -442,7 +445,7 @@ namespace Hydrosphere.GridSystem
 
         public Vector3 CellSize => _unityGrid.cellSize;
 
-        // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint).
+        // Structure anchor on top of the column's surface (CanPlace guarantees a flat footprint) and now work on bedrock.
         public Vector3 CellToWorldWithZ(Vector2Int origin)
         {
             int surfaceHeight = Mathf.Max(TileManager.MinElevation, GetGroundHeight(origin));

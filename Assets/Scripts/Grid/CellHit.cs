@@ -22,7 +22,7 @@ namespace Hydrosphere.GridSystem
             Column = column;
             Face = face;
             Level = level;
-            NeighborColumn = neighborColumn;
+            NeighborColumn = neighborColumn; // Self column incase pick top cell
         }
 
         public bool IsSide => Face != CellFace.Z;
