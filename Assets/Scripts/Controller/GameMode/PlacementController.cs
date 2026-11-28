@@ -301,7 +301,7 @@ namespace Hydrosphere.Controller
         {
             // Update preview, if it placable the sprite will be mask with green. if not, red.
             // NOTE : Keep in mind tha this is STC due to i havent implemented depth and height yet.
-            Vector2Int cell = GetMouseHit().Column;
+            Vector2Int cell = GetMouseHit().PlaceColumn;
             _hasPreviewCell = true;
             ApplyPreviewVisibility();
 
@@ -327,7 +327,7 @@ namespace Hydrosphere.Controller
 
         private void TryPlaceAtMouse()
         {
-            Vector2Int cell = GetMouseHit().Column;
+            Vector2Int cell = GetMouseHit().PlaceColumn;
 
             if (!_gridManager.CanPlace(cell, _previewStructure.Size, CurrentOption.data.CanPlaceOnWater))
             {

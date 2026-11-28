@@ -38,8 +38,7 @@ namespace Hydrosphere.Controller
             if (Mouse.current == null) return;
 
             CellHit hit = GetMouseHit();
-            Vector2Int placeColumn = hit.PlaceColumn;
-            Color color = _gridManager.CanPlaceBlock(placeColumn) ? Color.green : Color.red;
+            Color color = _gridManager.CanPlaceBlock(hit) ? Color.green : Color.red;
 
             if (hit.IsSide)
             {
@@ -49,7 +48,7 @@ namespace Hydrosphere.Controller
                 _cursor.Show(_gridManager.CellToWorld(hit.Column), _gridManager.CellSize, color);
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
-                _gridManager.PlaceBlock(placeColumn, _placeTerrain);
+                _gridManager.PlaceBlock(hit, _placeTerrain);
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
                 _gridManager.RemoveBlock(hit.Column);
