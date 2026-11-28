@@ -25,14 +25,16 @@ namespace Hydrosphere.Labor
 
         public bool HasGrid => _grid != null;
 
-        public bool IsWalkable(Vector2Int cell)
+        // allowWater: count flooded cells as walkable, only while escaping water
+        public bool IsWalkable(Vector2Int cell, bool allowWater = false)
         {
             if (_grid == null) return true;
             if (!_grid.IsInsideMap(cell)) return false;
 
             ColumnHeights heights = _grid.GetColumnHeights(cell);
 
-            if (heights.Ground < GroundElevation || heights.IsFlooded) return false;
+            if (heights.Ground < GroundElevation) return false;
+            if (heights.IsFlooded && !allowWater) return false;
 
             var surface = new Vector3Int(cell.x, cell.y, heights.Ground);
 
@@ -43,9 +45,10 @@ namespace Hydrosphere.Labor
                 && placed.GetComponent<IGatherable>() != null;
         }
 
-        public bool CanStep(Vector2Int from, Vector2Int to)
+        // allowWater only for escaping water
+        public bool CanStep(Vector2Int from, Vector2Int to, bool allowWater = false)
         {
-            if (!IsWalkable(to)) return false;
+            if (!IsWalkable(to, allowWater)) return false;
 
             return IsWithinStepHeight(from, to);
         }
@@ -77,9 +80,6 @@ namespace Hydrosphere.Labor
             return true;
         }
 
-        public Vector2Int GetCellAt(Vector2 standPoint, int groundHeight)
-            => _grid.WorldToCellAtHeight(standPoint + SpriteOffset, groundHeight);
-
         public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
 
         // For rendering
@@ -106,33 +106,6 @@ namespace Hydrosphere.Labor
                 Vector2 corner = _grid.UnityGrid.CellToWorld(Vector3Int.zero);
                 return center - corner;
             }
-        }
-
-        public bool TryFindNearestDryCell(Vector2Int start, out Vector2Int dryCell)
-        {
-            dryCell = start;
-            if (_grid == null) return false;
-
-            int maxRadius = Mathf.Max(_grid.MapArea.width, _grid.MapArea.height);
-
-            for (int radius = 1; radius <= maxRadius; radius++)
-            {
-                for (int dx = -radius; dx <= radius; dx++)
-                {
-                    for (int dy = -radius; dy <= radius; dy++)
-                    {
-                        if (Mathf.Abs(dx) != radius && Mathf.Abs(dy) != radius) continue;
-
-                        var cell = new Vector2Int(start.x + dx, start.y + dy);
-                        if (!IsWalkable(cell)) continue;
-
-                        dryCell = cell;
-                        return true;
-                    }
-                }
-            }
-
-            return false;
         }
 
         private static int GroundElevation => TileManager.Instance != null ? TileManager.Instance.GroundElevation : 0;

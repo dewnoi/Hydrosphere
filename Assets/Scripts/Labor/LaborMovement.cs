@@ -61,8 +61,6 @@ namespace Hydrosphere.Labor
 
         // True while walking out of water that flowed onto this labor's cell
         private bool _isEscapingWater;
-        private Vector2Int _escapeCell;
-        private Vector2 _escapeTarget;
         private float _drySearchCooldown;
 
         public Vector2Int Cell => _cell;
@@ -226,7 +224,7 @@ namespace Hydrosphere.Labor
         {
             Vector2Int next = _path[_pathIndex];
 
-            if (!Navigation.CanStep(_cell, next))
+            if (!Navigation.CanStep(_cell, next, _isEscapingWater))
             {
                 OnPathBroken();
                 return;
@@ -245,7 +243,10 @@ namespace Hydrosphere.Labor
             _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
             _pathIndex++;
 
-            if (!IsWalking) OnPathFinished();
+            if (IsWalking) return;
+
+            if (_isEscapingWater) FinishEscape();
+            else OnPathFinished();
         }
 
         private void OnPathFinished()
@@ -266,6 +267,13 @@ namespace Hydrosphere.Labor
         {
             ClearPath();
             SnapToCell();
+
+            // still in water, next frame searches a new way out
+            if (_isEscapingWater)
+            {
+                _isEscapingWater = false;
+                return;
+            }
 
             if (!_hasCommand)
             {
@@ -345,8 +353,8 @@ namespace Hydrosphere.Labor
             return true;
         }
 
-        // Walks straight to the nearest dry cell, through the water, and stands on it when it arrives.
-        // If the whole map is under water it waits, and only searches again after a cooldown.
+        // Walks out of water along a path to the nearest dry cell: cell by cell, 4 directions, ±1 block, like normal walking,
+        // but wading through flooded cells. If no dry cell is in reach it waits, and only searches again after a cooldown.
         private void EscapeWater(float deltaTime)
         {
             if (!_isEscapingWater)
@@ -357,42 +365,39 @@ namespace Hydrosphere.Labor
                     return;
                 }
 
-                if (!Navigation.TryFindNearestDryCell(_cell, out _escapeCell))
+                ClearPath();
+
+                if (!Pathfinder.TryFindPathToDryCell(_cell, _path))
                 {
+                    _path.Clear();
                     _drySearchCooldown = k_DrySearchRetryMinutes;
                     return;
                 }
 
-                ClearPath();
-                _escapeTarget = Navigation.GetStandPoint(_escapeCell);
                 _isEscapingWater = true;
                 _pauseTimer = 0f;
             }
 
-            Vector2 position = Vector2.MoveTowards(_visual, _escapeTarget, _moveSpeed * deltaTime);
+            WalkPath(deltaTime);
+        }
 
-            if (!IsAt(_escapeTarget, position))
+        private void FinishEscape()
+        {
+            ClearPath();
+            _isEscapingWater = false;
+
+            if (!_hasCommand)
             {
-                SetPosition(position, Navigation.GetCellAt(position, _groundHeight));
+                _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
                 return;
             }
 
-            // The dry cell can be on another level, so take its column and height from the cell itself
-            _cell = _escapeCell;
-            _groundHeight = Navigation.GetColumnHeights(_cell).Ground;
-            _isEscapingWater = false;
-            SetPosition(Navigation.GetStandPoint(_cell), _cell);
+            _arrived = false;
 
-            // Carry on with the command from the dry cell, it may have been pushed off its goal
-            if (_hasCommand)
+            if (!TryStartPath(_commandArea, _commandStopNextToGoal))
             {
-                _arrived = false;
-
-                if (!TryStartPath(_commandArea, _commandStopNextToGoal))
-                {
-                    _isBlocked = true;
-                    _repathTimer = k_RepathRetryMinutes;
-                }
+                _isBlocked = true;
+                _repathTimer = k_RepathRetryMinutes;
             }
         }
 

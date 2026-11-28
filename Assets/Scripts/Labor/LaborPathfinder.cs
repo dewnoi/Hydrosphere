@@ -75,6 +75,54 @@ namespace Hydrosphere.Labor
             return false;
         }
 
+        // for a labor standing in water
+        // the nearest dry walkable cell by walking distance.
+        public bool TryFindPathToDryCell(Vector2Int start, List<Vector2Int> path, int searchLimit = k_DefaultSearchLimit)
+        {
+            path.Clear();
+
+            _cameFrom.Clear();
+            _costSoFar.Clear();
+            _closed.Clear();
+            _open.Clear();
+
+            _costSoFar[start] = 0;
+            _open.Push(start, 0);
+
+            int searched = 0;
+
+            while (_open.Count > 0)
+            {
+                Vector2Int current = _open.Pop();
+
+                if (!_closed.Add(current)) continue;
+
+                if (current != start && _navigation.IsWalkable(current))
+                {
+                    BuildPath(start, current, path);
+                    return true;
+                }
+
+                if (++searched > searchLimit) return false;
+
+                int nextCost = _costSoFar[current] + 1;
+
+                foreach (Vector2Int direction in LaborNavigation.PlaneDirection)
+                {
+                    Vector2Int next = current + direction;
+
+                    if (!_navigation.CanStep(current, next, allowWater: true)) continue;
+                    if (_costSoFar.TryGetValue(next, out int known) && known <= nextCost) continue;
+
+                    _costSoFar[next] = nextCost;
+                    _cameFrom[next] = current;
+                    _open.Push(next, nextCost);
+                }
+            }
+
+            return false;
+        }
+
         private bool IsGoal(Vector2Int cell, RectInt area, bool stopNextToArea)
         {
             int distance = Heuristic(cell, area);
