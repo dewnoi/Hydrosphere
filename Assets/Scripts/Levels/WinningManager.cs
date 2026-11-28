@@ -90,7 +90,7 @@ namespace Hydrosphere.Levels
                 // Unlock next level 
                 _currentLevel.LevelClear(); 
                 // raise level complete window 
-                string sceneName = (_currentLevelIndex >= _levelDetails.Count) ? k_MainMenuName: _levelDetails[_currentLevelIndex + 1].SceneName;
+                string sceneName = (_currentLevelIndex >= _levelDetails.Count - 1) ? k_MainMenuName: _levelDetails[_currentLevelIndex + 1].SceneName;
                 WindowManager.Instance?.ShowCompleteWindow(_currentLevel.DisplayName, sceneName); 
             }
             else

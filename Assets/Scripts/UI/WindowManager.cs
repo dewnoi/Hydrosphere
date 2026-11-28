@@ -58,7 +58,7 @@ namespace Hydrosphere.UI
 
         public void CloseWindow()
         {
-            if (_isDisplay) return; 
+            if (!_isDisplay) return; 
             
             _isDisplay = false; 
             _currentWindow.Close(); 
