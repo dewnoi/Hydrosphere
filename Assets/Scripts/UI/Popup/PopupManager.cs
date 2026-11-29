@@ -4,6 +4,7 @@ using Hydrosphere.Controller;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
@@ -224,12 +225,60 @@ namespace Hydrosphere.UI
             Vector2 worldPoint = camera.ScreenToWorldPoint(screenPosition);
             int count = Physics2D.OverlapPoint(worldPoint, _filter, _hits);
 
+            // Overlapping hits: take the one drawn in front
+            IPopupTarget best = null;
+            DrawKey bestKey = default;
+
             for (int i = 0; i < count; i++)
             {
                 IPopupTarget target = _hits[i].GetComponentInParent<IPopupTarget>();
-                if (target != null) return target;
+                if (target == null) continue;
+
+                DrawKey key = GetDrawKey(_hits[i]);
+                if (best == null || key.IsInFrontOf(bestKey))
+                {
+                    best = target;
+                    bestKey = key;
+                }
             }
-            return null;
+            return best;
         }
+
+        private readonly struct DrawKey
+        {
+            private readonly int _layer;
+            private readonly int _order;
+            private readonly float _depth;
+
+            public DrawKey(int layer, int order, float depth)
+            {
+                _layer = layer;
+                _order = order;
+                _depth = depth;
+            }
+
+            public bool IsInFrontOf(DrawKey other)
+            {
+                if (_layer != other._layer) return _layer > other._layer;
+                if (_order != other._order) return _order > other._order;
+                return _depth < other._depth;
+            }
+        }
+
+        private static DrawKey GetDrawKey(Collider2D hit)
+        {
+            // Labor sorts as a group from its root, structures from their own renderer pivot
+            SortingGroup group = hit.GetComponentInParent<SortingGroup>();
+            if (group != null)
+                return new DrawKey(SortingLayer.GetLayerValueFromID(group.sortingLayerID), group.sortingOrder, SortDepth(group.transform.position));
+
+            Renderer renderer = hit.GetComponentInParent<Renderer>();
+            if (renderer != null)
+                return new DrawKey(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), renderer.sortingOrder, SortDepth(renderer.transform.position));
+
+            return new DrawKey(0, 0, SortDepth(hit.transform.position));
+        }
+
+        private static float SortDepth(Vector3 position) => Vector3.Dot(position, GraphicsSettings.transparencySortAxis);
     }
 }

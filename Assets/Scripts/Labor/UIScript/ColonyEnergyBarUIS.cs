@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using Hydrosphere.UI;
+using Hydrosphere.Utility;
 
 namespace Hydrosphere.Labor
 {
@@ -8,6 +9,7 @@ namespace Hydrosphere.Labor
     public class ColonyEnergyBarUIS : MonoBehaviour
     {
         private const string k_FillName = "ColonyEnergyFill";
+        private const string k_NightShiftLabelName = "NightShiftLabel";
 
         private const float k_RefreshSeconds = 0.25f;
 
@@ -17,6 +19,7 @@ namespace Hydrosphere.Labor
 
         private UIDocument _document;
         private VisualElement _fill;
+        private Label _nightShiftLabel;
         private float _refreshTimer;
 
         private VisualElement _root;
@@ -33,6 +36,8 @@ namespace Hydrosphere.Labor
             
             _fill = Require<VisualElement>(k_FillName);
             if (_fill == null) return;
+
+            _nightShiftLabel = _root.Q<Label>(k_NightShiftLabelName);
 
             Refresh();
         }
@@ -58,6 +63,21 @@ namespace Hydrosphere.Labor
 
             _fill.style.width = Length.Percent(average * 100f);
             _fill.style.backgroundColor = GetColor(average, manager.OverworkThresholdFraction);
+
+            RefreshNightShiftLabel(manager);
+        }
+
+        private void RefreshNightShiftLabel(LaborManager manager)
+        {
+            if (_nightShiftLabel == null) return;
+
+            bool show = manager.NightShift || manager.IsNight;
+            _nightShiftLabel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return;
+
+            _nightShiftLabel.text = manager.NightShift
+                ? $"Night shift: ON ({Keybinds.ToggleNightShift})"
+                : $"Night shift: OFF ({Keybinds.ToggleNightShift})";
         }
 
         // Same zones as one labor, applied to the average

@@ -4,6 +4,7 @@ using Hydrosphere.Calendar;
 using System.Collections.Generic;
 using Hydrosphere.GridSystem;
 using UnityEngine.InputSystem;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Labor
 {
@@ -19,6 +20,31 @@ namespace Hydrosphere.Labor
         [SerializeField] [Range(0f, 1f)] private float _overworkThresholdFraction = k_DefaultOverworkThresholdFraction;
         [Tooltip("Happiness points (0-100) lost per game hour of work while Overworked.")]
         [SerializeField] [Min(0f)] private float _overworkHappinessLossPerHour = 5f;
+
+        [Header("Night")]
+        [SerializeField] [Range(0, 23)] private int _nightStartHour = 21;
+        [SerializeField] [Range(0, 23)] private int _nightEndHour = 5;
+        [Tooltip("Energy per game hour while sleeping inside its house.")]
+        [SerializeField] [Min(0f)] private float _homeRechargePerHour = 12f;
+        [Tooltip("Energy per game hour while sleeping outside (homeless, or house out of reach).")]
+        [SerializeField] [Min(0f)] private float _homelessRechargePerHour = 4f;
+
+        [Header("Night shift")]
+        [Tooltip("Labor keep taking jobs at night. Toggle in play with Keybinds.ToggleNightShift.")]
+        [SerializeField] private bool _nightShift = false;
+        [Tooltip("Energy cost multiplier for work done at night.")]
+        [SerializeField] [Min(1f)] private float _nightEnergyMultiplier = 1.5f;
+        [Tooltip("Happiness points (0-100) lost per game hour of work at night.")]
+        [SerializeField] [Min(0f)] private float _nightShiftHappinessLossPerHour = 5f;
+
+        [Header("Happiness")]
+        [Tooltip("Work speed multiplier by happiness (0-1). Default: x0.5 at 0%, x1 from 50%. Energy cost is not affected.")]
+        [SerializeField] private AnimationCurve _happinessSpeedCurve = new AnimationCurve(
+            new Keyframe(0f, 0.5f), new Keyframe(0.5f, 1f), new Keyframe(1f, 1f));
+
+        [Header("Leaving")]
+        [Tooltip("Game days in a row at 0 happiness before a labor turns wild. Permanent labor never leaves.")]
+        [SerializeField] [Min(1)] private int _unhappyDaysBeforeLeaving = 5;
 
         [Header("Debug")]
         [Tooltip("Draw the path from the selected labor to the mouse. Turn Gizmos on in the Game view.")]
@@ -38,7 +64,56 @@ namespace Hydrosphere.Labor
 
         public float OverworkThresholdFraction => _overworkThresholdFraction;
 
+        public int UnhappyDaysBeforeLeaving => _unhappyDaysBeforeLeaving;
+
+        // Hook for later events (rebel, notifications): a labor turned wild and why
+        public event System.Action<LaborUnit, LaborLeaveReason> OnLaborLeft;
+
+        // 1 = full speed
+        public float GetHappinessMultiplier(LaborUnit unit)
+        {
+            if (unit == null || _happinessSpeedCurve == null || _happinessSpeedCurve.length == 0) return 1f;
+            return Mathf.Max(0.01f, _happinessSpeedCurve.Evaluate(unit.Happiness));
+        }
+
+        // Added to job status lines
+        public static string GetSlowedText(LaborUnit unit)
+        {
+            if (unit == null || Instance == null) return null;
+            return Instance.GetHappinessMultiplier(unit) < 0.999f ? " (slowed: unhappy)" : null;
+        }
+
+        internal void RaiseLaborLeft(LaborUnit unit, LaborLeaveReason reason) => OnLaborLeft?.Invoke(unit, reason);
+
         public float OverworkHappinessLossPerHour => _overworkHappinessLossPerHour;
+
+        public int NightStartHour => _nightStartHour;
+
+        public int NightEndHour => _nightEndHour;
+
+        public float HomeRechargePerHour => _homeRechargePerHour;
+
+        public float HomelessRechargePerHour => _homelessRechargePerHour;
+
+        public float NightEnergyMultiplier => _nightEnergyMultiplier;
+
+        public float NightShiftHappinessLossPerHour => _nightShiftHappinessLossPerHour;
+
+        public bool NightShift => _nightShift;
+
+        public bool IsNight => _schedule != null && _schedule.IsNight;
+
+        public bool IsAsleepForJobs => IsNight && !_nightShift;
+
+        public string WaitingForMorningText => IsAsleepForJobs ? $"Labor are asleep · starts at {_nightEndHour:00}:00" : null;
+
+        public LaborSchedule Schedule => _schedule;
+
+        public void SetNightShift(bool on)
+        {
+            _nightShift = on;
+            Debug.Log($"[LaborManager] Night shift {(on ? "ON" : "OFF")}");
+        }
 
         public IReadOnlyList<LaborUnit> AllUnits => _units;
 
@@ -53,6 +128,8 @@ namespace Hydrosphere.Labor
         private LaborNavigation _navigation;
         private LaborPathfinder _pathfinder;
         private LaborJobQueue _jobs;
+        private LaborSchedule _schedule;
+        private bool _subscribedToDay;
 
         private void Start()
         {
@@ -74,12 +151,18 @@ namespace Hydrosphere.Labor
             // Log on start
             float deltaGameMinutes = TimeManager.Instance != null ? TimeManager.Instance.DeltaGameMinutes : Time.deltaTime;
 
+            TrySubscribeToDay();
+
+            if (!GameInput.IsBlocked && Keyboard.current != null && Keyboard.current[Keybinds.ToggleNightShift].wasPressedThisFrame)
+                SetNightShift(!_nightShift);
+
             for (int i = 0; i < _units.Count; i++)
             {
                 _units[i].Movement.UpdatePosition(deltaGameMinutes);
             }
 
             _jobs.UpdateJobs(deltaGameMinutes);
+            _schedule.Update(deltaGameMinutes, _units, _jobs);
         }
 
         // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
@@ -93,6 +176,8 @@ namespace Hydrosphere.Labor
 
             for (int i = 0; i < _units.Count; i++)
             {
+                if (!_units[i].IsLabor) continue;
+
                 int stat = _units[i].GetStat(job);
 
                 if (stat > bestStat)
@@ -116,7 +201,7 @@ namespace Hydrosphere.Labor
             for (int i = 0; i < _units.Count; i++)
             {
                 LaborUnit unit = _units[i];
-                if (unit.IsIdle && unit.CanWork && unit.GetStat(job) > 0) result.Add(unit);
+                if (unit.IsLabor && unit.IsIdle && unit.CanWork && unit.GetStat(job) > 0) result.Add(unit);
             }
 
             result.Sort((a, b) =>
@@ -141,20 +226,23 @@ namespace Hydrosphere.Labor
             overworked = 0;
             exhausted = 0;
 
-            if (_units.Count == 0) return;
-
             float sum = 0f;
+            int laborCount = 0;
 
+            // Wild animals have no energy
             for (int i = 0; i < _units.Count; i++)
             {
                 LaborUnit unit = _units[i];
+                if (!unit.IsLabor) continue;
+
+                laborCount++;
                 sum += unit.EnergyFraction;
 
                 if (unit.EnergyZone == LaborEnergyZone.Overworked) overworked++;
                 else if (unit.EnergyZone == LaborEnergyZone.Exhausted) exhausted++;
             }
 
-            average = sum / _units.Count;
+            if (laborCount > 0) average = sum / laborCount;
         }
 
         // this get the multiplier, stats/baseline(2)
@@ -201,7 +289,7 @@ namespace Hydrosphere.Labor
  
             for (int i = 0; i < _units.Count; i++)
             {
-                if (_units[i].IsIdle)
+                if (_units[i].IsLabor && _units[i].IsIdle)
                 {
                     count++;
                 }
@@ -216,7 +304,7 @@ namespace Hydrosphere.Labor
 
             for (int i = 0; i < _units.Count; i++)
             {
-                if (_units[i].HasHome) continue;
+                if (!_units[i].IsLabor || _units[i].HasHome) continue;
 
                 if (preferredSpecies == null || _units[i].Species == preferredSpecies)
                     return _units[i];
@@ -232,7 +320,7 @@ namespace Hydrosphere.Labor
         {
             for (int i = 0; i < _units.Count; i++)
             {
-                if (_units[i].IsIdle)
+                if (_units[i].IsLabor && _units[i].IsIdle)
                 {
                     return _units[i];
                 }
@@ -306,14 +394,15 @@ namespace Hydrosphere.Labor
             _navigation = new LaborNavigation(_grid);
             _pathfinder = new LaborPathfinder(_navigation);
             _jobs = new LaborJobQueue(this);
+            _schedule = new LaborSchedule(this);
         }
  
-        // Debug only: path from the selected labor to the cell under the mouse, red cross when there is none
+        // Debug only: path from the labor whose popup is open to the cell under the mouse, red cross when there is none
         private void OnDrawGizmos()
         {
             if (!_drawPathPreview || !Application.isPlaying || _grid == null || _pathfinder == null) return;
 
-            LaborUnit selected = LaborSelection.Selected;
+            LaborUnit selected = GetOpenPopupUnit();
             if (selected == null || !selected.Movement.HasCell) return;
             if (Mouse.current == null || Camera.main == null) return;
 
@@ -345,8 +434,36 @@ namespace Hydrosphere.Labor
             }
         }
 
+        private static LaborUnit GetOpenPopupUnit()
+        {
+            PopupManager popups = PopupManager.Instance;
+            if (popups == null || popups.State != PopupState.Popup) return null;
+
+            LaborPopupTarget target = popups.Target as LaborPopupTarget;
+            return target != null ? target.Unit : null;
+        }
+
+        // TimeManager may start after us
+        private void TrySubscribeToDay()
+        {
+            if (_subscribedToDay || TimeManager.Instance == null) return;
+
+            TimeManager.Instance.OnDayChanged += OnNewDay;
+            _subscribedToDay = true;
+        }
+
+        // Unhappy for too many days: turns wild
+        private void OnNewDay()
+        {
+            for (int i = _units.Count - 1; i >= 0; i--)
+                _units[i].CountUnhappyDay(_unhappyDaysBeforeLeaving);
+        }
+
         private void OnDestroy()
         {
+            if (_subscribedToDay && TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= OnNewDay;
+            _subscribedToDay = false;
+
             if (_instance == this)
             {
                 _instance = null;

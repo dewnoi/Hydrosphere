@@ -166,9 +166,9 @@ namespace Hydrosphere.Structures
                 case LaborJobState.Walking:
                     return ($"Walking: {workerName}", null);
                 case LaborJobState.Working:
-                    return ($"Gathering: {workerName} {_job.Progress * 100f:0}%", null);
+                    return ($"Gathering: {workerName} {_job.Progress * 100f:0}%{LaborManager.GetSlowedText(_job.Worker)}", null);
                 default:
-                    return ("Queued", "Waiting for a free labor");
+                    return ("Queued", LaborManager.Instance?.WaitingForMorningText ?? "Waiting for a free labor");
             }
         }
     }

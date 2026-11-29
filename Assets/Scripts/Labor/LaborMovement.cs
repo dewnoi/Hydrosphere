@@ -51,6 +51,8 @@ namespace Hydrosphere.Labor
 
         private float _pauseTimer;
 
+        private bool _isSleeping;
+
         // MoveTo command
         private bool _hasCommand;
         private RectInt _commandArea;
@@ -68,6 +70,17 @@ namespace Hydrosphere.Labor
         public bool HasCell => _hasCell;
 
         public bool IsWalking => _pathIndex < _path.Count;
+
+        public bool IsSleeping => _isSleeping;
+
+        public bool IsEscapingWater => _isEscapingWater;
+
+        public void SetSleeping(bool sleeping)
+        {
+            _isSleeping = sleeping;
+
+            if (sleeping && !_isEscapingWater) ClearPath();
+        }
 
         // MoveTo was called and Stop wasn't yet
         public bool HasCommand => _hasCommand;
@@ -146,7 +159,9 @@ namespace Hydrosphere.Labor
             _hasCommand = false;
             _arrived = false;
             _isBlocked = false;
-            ClearPath();
+
+            if (!_isEscapingWater) ClearPath();
+
             _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
         }
 
@@ -160,6 +175,8 @@ namespace Hydrosphere.Labor
                 EscapeWater(deltaTime);
                 return;
             }
+
+            if (_isSleeping) return;
 
             if (IsWalking)
             {
@@ -201,6 +218,20 @@ namespace Hydrosphere.Labor
                 if (TryStartPath(new RectInt(target, Vector2Int.one), false)) return true;
             }
 
+            // Nothing reachable around the house (or it's far away): wander where it stands instead of freezing
+            if (anchor == _cell) return false;
+
+            for (int i = 0; i < k_WanderTries; i++)
+            {
+                var target = new Vector2Int(
+                    _cell.x + Random.Range(-_wanderRadius, _wanderRadius + 1),
+                    _cell.y + Random.Range(-_wanderRadius, _wanderRadius + 1));
+
+                if (target == _cell || !Navigation.IsWalkable(target)) continue;
+
+                if (TryStartPath(new RectInt(target, Vector2Int.one), false)) return true;
+            }
+
             return false;
         }
 
@@ -222,6 +253,8 @@ namespace Hydrosphere.Labor
 
         private void WalkPath(float deltaTime)
         {
+            if (!IsWalking) return;
+
             Vector2Int next = _path[_pathIndex];
 
             if (!Navigation.CanStep(_cell, next, _isEscapingWater))
@@ -376,6 +409,12 @@ namespace Hydrosphere.Labor
 
                 _isEscapingWater = true;
                 _pauseTimer = 0f;
+            }
+
+            if (!IsWalking)
+            {
+                _isEscapingWater = false;
+                return;
             }
 
             WalkPath(deltaTime);

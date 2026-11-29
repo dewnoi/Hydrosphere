@@ -118,9 +118,10 @@ namespace Hydrosphere.Structures
                 case LaborJobState.Walking:
                     return $"Walking: {workerName} · {progress}";
                 case LaborJobState.Working:
-                    return $"Building: {workerName} {progress}";
+                    return $"Building: {workerName} {progress}{LaborManager.GetSlowedText(_job.Worker)}";
                 default:
-                    return _job.WorkDone > 0f ? $"Waiting for a builder · {progress}" : "Waiting for a builder";
+                    string waiting = LaborManager.Instance?.WaitingForMorningText ?? "Waiting for a builder";
+                    return _job.WorkDone > 0f ? $"{waiting} · {progress}" : waiting;
             }
         }
     }

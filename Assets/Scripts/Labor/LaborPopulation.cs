@@ -16,6 +16,8 @@ namespace Hydrosphere.Labor
         [SerializeField] private int _spawnCount = 12;
         [SerializeField] private Vector2 _spawnAreaSize = new Vector2(0, 0);
         [SerializeField] private bool _spawnOnStart = true;
+        // Number of labor start as Labor instead of Wild
+        [SerializeField] [Min(0)] private int _startingLaborCount = 1;
         
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
@@ -118,6 +120,7 @@ namespace Hydrosphere.Labor
 
             labor.gameObject.name = k_SpawnedObjectPrefix + index + "_" + definition.DisplayName;
             labor.Initialize(definition);
+            labor.SetType(index < _startingLaborCount ? LaborType.Labor : LaborType.Wild);
 
             if (_randomizeMeters)
             {

@@ -150,9 +150,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborPopulation
   _prefab: {fileID: 0}
-  _spawnCount: 2
+  _spawnCount: 4
   _spawnAreaSize: {x: 0, y: 0}
   _spawnOnStart: 1
+  _startingLaborCount: 0
   _randomizeMeters: 1
   _maxSpawnTry: 20
   _minRandomMeter: 0.35
@@ -172,6 +173,47 @@ MonoBehaviour:
   _grid: {fileID: 1302159096}
   _overworkThresholdFraction: 0.3
   _overworkHappinessLossPerHour: 5
+  _nightStartHour: 20
+  _nightEndHour: 6
+  _homeRechargePerHour: 12
+  _homelessRechargePerHour: 4
+  _nightShift: 0
+  _nightEnergyMultiplier: 1.5
+  _nightShiftHappinessLossPerHour: 5
+  _happinessSpeedCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _unhappyDaysBeforeLeaving: 5
   _drawPathPreview: 1
 --- !u!4 &138378571
 Transform:
@@ -1174,7 +1216,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: _startHour
-      value: 0
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: m_Name
@@ -1280,6 +1322,10 @@ PrefabInstance:
     - target: {fileID: 4745322206640509739, guid: e38fc1ea95afed747916d8e142c432da, type: 3}
       propertyPath: m_Name
       value: SP_House
+      objectReference: {fileID: 0}
+    - target: {fileID: 6952023582673487474, guid: e38fc1ea95afed747916d8e142c432da, type: 3}
+      propertyPath: _maxOccupants
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6952023582673487474, guid: e38fc1ea95afed747916d8e142c432da, type: 3}
       propertyPath: _waterConsumePerOccupantPerDay

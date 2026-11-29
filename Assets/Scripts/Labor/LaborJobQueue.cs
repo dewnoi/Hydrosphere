@@ -59,6 +59,8 @@ namespace Hydrosphere.Labor
             job.Unassign();
         }
 
+        public void RequeueJobOf(LaborUnit unit) => OnWorkerRemoved(unit);
+
         public void UpdateJobs(float deltaGameMinutes)
         {
             int count = _jobs.Count;
@@ -120,16 +122,25 @@ namespace Hydrosphere.Labor
             }
 
             // Higher stat: faster work and less energy.
+            // Unhappy: slower only, same total energy
             float multiplier = LaborManager.GetMultiplier(worker, job.Type);
-            float work = Mathf.Min(deltaTime * multiplier, job.WorkAmount - job.WorkDone);
+            float speed = multiplier * _manager.GetHappinessMultiplier(worker);
+            float work = Mathf.Min(deltaTime * speed, job.WorkAmount - job.WorkDone);
             float workShare = job.WorkAmount > 0f ? work / job.WorkAmount : 1f;
 
-            job.AddWork(work);
-            worker.SpendEnergy(workShare * job.EnergyCost / multiplier);
+            bool atNight = _manager.IsNight;
+            float energyMultiplier = atNight ? _manager.NightEnergyMultiplier : 1f;
 
-            if (worker.EnergyZone == LaborEnergyZone.Overworked)
+            job.AddWork(work);
+            worker.SpendEnergy(workShare * job.EnergyCost / multiplier * energyMultiplier);
+
+            float happinessLossPerHour = 0f;
+            if (worker.EnergyZone == LaborEnergyZone.Overworked) happinessLossPerHour += _manager.OverworkHappinessLossPerHour;
+            if (atNight) happinessLossPerHour += _manager.NightShiftHappinessLossPerHour;
+
+            if (happinessLossPerHour > 0f)
             {
-                float loss = _manager.OverworkHappinessLossPerHour / 100f * deltaTime / 60f;
+                float loss = happinessLossPerHour / 100f * deltaTime / 60f;
                 worker.SetHappiness(worker.Happiness - loss);
             }
 
@@ -152,6 +163,8 @@ namespace Hydrosphere.Labor
         // Best idle labor first
         private void TryAssign(LaborJob job, float deltaTime)
         {
+            if (_manager.IsAsleepForJobs) return;
+
             if (_retryTimers.TryGetValue(job, out float timer) && timer > 0f)
             {
                 _retryTimers[job] = timer - deltaTime;
@@ -167,6 +180,7 @@ namespace Hydrosphere.Labor
 
                 if (!unit.Movement.MoveToArea(job.TargetArea, job.StopNextToTarget)) continue;
 
+                _manager.Schedule.Wake(unit);
                 unit.SetAssignedJob(job.Type);
                 job.Assign(unit);
                 _retryTimers.Remove(job);

@@ -21,6 +21,7 @@ namespace Hydrosphere.Labor
         private SpriteRenderer _spriteRenderer;
         private BoxCollider2D _collider;
         private Transform _spriteTransform;
+        private bool _isHighlighted;
 
         // Visual offset used while walking to other cells
         private Vector2 _visualOffset;
@@ -50,32 +51,26 @@ namespace Hydrosphere.Labor
             EnsureVisualsReady(definition);
         }
 
-        // Hover bar, called by LaborSpriteMouse on the child
+        // Inside its house at night: not draw and not clickable
+        public void SetHidden(bool hidden)
+        {
+            SetUpSpriteObject();
+            _spriteRenderer.enabled = !hidden;
+            _collider.enabled = !hidden;
+        }
+
+        // LaborPopupTarget: while its tooltip or popup shows
+        public void SetHighlighted(bool highlighted)
+        {
+            _isHighlighted = highlighted;
+            ApplyBodyColor();
+        }
+
         // LaborMovement keeps the root on the sort cell and moves the drawing with this
         public void SetVisualOffset(Vector2 offset)
         {
             _visualOffset = offset;
             UpdateSpriteOffset();
-        }
-
-        public void HandleMouseEnter()
-        {
-            LaborSelection.SetHovered(Unit);
-            ApplyBodyColor();
-        }
-
-        public void HandleMouseExit()
-        {
-            LaborSelection.ClearHovered(Unit);
-            ApplyBodyColor();
-        }
-
-        // Click to select labor
-        public void HandleMouseDown()
-        {
-            if (GameInput.IsBlocked) return;
-
-            LaborSelection.ToggleSelected(Unit);
         }
 
         private void SetUpSpriteObject()
@@ -88,7 +83,6 @@ namespace Hydrosphere.Labor
 
             _spriteRenderer = spriteObject.AddComponent<SpriteRenderer>();
             _collider = spriteObject.AddComponent<BoxCollider2D>();
-            spriteObject.AddComponent<LaborSpriteMouse>().Bind(this);
 
             SortingGroup group = GetComponent<SortingGroup>();
             group.sortingLayerID = SortingLayers.GameSpriteLayerId;
@@ -136,7 +130,7 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            _spriteRenderer.color = LaborSelection.IsHovered(Unit) ? _bodyColor * k_HoverBrightness : _bodyColor;
+            _spriteRenderer.color = _isHighlighted ? _bodyColor * k_HoverBrightness : _bodyColor;
         }
 
         // Make white square, remove when have sprite

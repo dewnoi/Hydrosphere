@@ -46,8 +46,9 @@ namespace Hydrosphere.Structures
         private bool _isPreview;
         private bool _subscribedToTime;
 
-        private const int k_MaxOccupants = 2;
-        private readonly List<LaborUnit> _occupants = new List<LaborUnit>(k_MaxOccupants);
+        [Header("Occupants")]
+        [SerializeField] [Min(1)] private int _maxOccupants = 2;
+        private readonly List<LaborUnit> _occupants = new List<LaborUnit>();
 
         private readonly WaterPortPopupViewModel _popupViewModel = new WaterPortPopupViewModel();
 
@@ -87,7 +88,40 @@ namespace Hydrosphere.Structures
                 _outputCursor = new GridCursor($"{name}_WaterOutputCursor", _waterCursorWidth, transform);
             }
 
-            TryFillOccupant();
+            if (!_isPreview)
+            {
+                IsPlaced = true;
+                ClaimSceneOccupants();
+            }
+        }
+
+        public bool IsPlaced { get; private set; }
+
+        // Level start: labor whose Assigned Home was set to this house in the scene
+        private void ClaimSceneOccupants()
+        {
+            LaborManager manager = LaborManager.Instance;
+            if (manager == null) return;
+
+            IReadOnlyList<LaborUnit> units = manager.AllUnits;
+            for (int i = 0; i < units.Count; i++)
+                if (units[i] != null && units[i].IsLabor && units[i].AssignedHome == this) ClaimOccupant(units[i]);
+        }
+
+        public void ClaimOccupant(LaborUnit unit)
+        {
+            if (unit == null || _occupants.Contains(unit)) return;
+
+            if (!HasOccupantSpace)
+            {
+                Debug.LogWarning($"[House] {name} is full, {unit.name} stays homeless");
+                unit.ClearAssignedHome();
+                return;
+            }
+
+            _occupants.Add(unit);
+            unit.SetAssignedHome(this);
+            Debug.Log($"[House] {unit.DisplayName} starts in {name}");
         }
 
         [ContextMenu("ConsumeDailyWater")]
@@ -321,7 +355,11 @@ namespace Hydrosphere.Structures
 
         public IReadOnlyList<LaborUnit> Occupants => _occupants;
         public int OccupantCount => _occupants.Count;
-        public bool HasOccupantSpace => _occupants.Count < k_MaxOccupants;
+        public int MaxOccupants => _maxOccupants;
+        public bool HasOccupantSpace => _occupants.Count < _maxOccupants;
+
+        // Real house (not the placement preview) with a free slot
+        public bool CanTakeOccupant => !_isPreview && HasOccupantSpace;
 
         // Add occupant or move into house.
         public bool AddOccupant(LaborUnit unit)
@@ -346,8 +384,15 @@ namespace Hydrosphere.Structures
 
         private void OnDestroy()
         {
-            foreach (LaborUnit unit in _occupants.ToArray())
+            LaborUnit[] occupants = _occupants.ToArray();
+            foreach (LaborUnit unit in occupants)
                 RemoveOccupant(unit);
+
+            // Scene closing or play stopping: not a real house loss
+            if (_isPreview || !Application.isPlaying || !gameObject.scene.isLoaded) return;
+
+            foreach (LaborUnit unit in occupants)
+                if (unit != null) unit.OnHouseLost(this);
         }
     }
 }

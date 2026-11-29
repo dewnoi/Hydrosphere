@@ -29,6 +29,9 @@ namespace Hydrosphere.Utility
         public const MouseButton PrimaryAction = MouseButton.Left;
         public const MouseButton SecondaryAction = MouseButton.Right;
 
+        // LaborManager
+        public const Key ToggleNightShift = Key.N;
+
         // GridDebugRenderer
         public const Key ToggleGridOverlay = Key.G;
 
