@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 138a83a2f9a448443b4f7e3d77459fb3, type: 3}
+  m_Name: Speaker_Monkey
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Dialogue.SpeakerData
+  DisplayName: Monkey
+  Portrait: {fileID: -7713146758328275296, guid: 1912e2308be4ee870908781ec971b138, type: 3}
+  Voice:
+    Clips:
+    - {fileID: 8300000, guid: 67a2f10cfe86a40ea8b1c0569890b4c3, type: 3}
+    Pitch: 1
+    PitchJitter: 0.05
+    Volume: 0.5
+    MinLettersPerBlip: 2
+    MaxLettersPerBlip: 3
