@@ -82,7 +82,7 @@ namespace Hydrosphere.Levels
             _dateLeft -= 1; 
 
             // Not reach deadline yet
-            if (_dateLeft != 0) return; 
+            if (_dateLeft > 0) return; 
 
             // Check if fail any requirement
             if (CheckRequirement(out string failText))
