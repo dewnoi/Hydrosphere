@@ -17,4 +17,3 @@ MonoBehaviour:
   SceneName: Test Dialogue
   Thumbnail: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
   DayRequired: 1
-  IsClear: 0

@@ -17,10 +17,12 @@ namespace Hydrosphere.Levels
         // Difficulty and winning condition data 
         public int DayRequired;
         
-        public bool IsClear = false; 
+        // Read from saved progress, not stored in this asset
+        public bool IsClear => LevelProgress.IsClear(Id);
 
-        public void LevelClear(){
-            IsClear = true; 
-        }
+        public void LevelClear() => LevelProgress.MarkClear(Id);
+
+        [ContextMenu("Reset Clear Progress")]
+        private void ResetClear() => LevelProgress.Reset(Id);
     }
 }

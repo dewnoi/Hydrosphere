@@ -17,4 +17,3 @@ MonoBehaviour:
   SceneName: Tutorial1
   Thumbnail: {fileID: 21300000, guid: 9a1f196f8e7067a378fd6f46043d2d96, type: 3}
   DayRequired: 1
-  IsClear: 0
