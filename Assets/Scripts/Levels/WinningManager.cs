@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
 using Hydrosphere.Calendar;
@@ -9,7 +10,7 @@ namespace Hydrosphere.Levels
 {
     public  class WinningManager : MonoBehaviour {
         public static WinningManager Instance { get; private set; }
-        private int _currentLevelIndex = 0; 
+        private int _currentLevelIndex; 
         private LevelData _currentLevel;
         [SerializeField] private List<LevelData> _levelDetails = new List<LevelData>(); 
 
@@ -46,11 +47,19 @@ namespace Hydrosphere.Levels
             // Wait for labors to finish initialize
             yield return new WaitUntil(() => LaborManager.Instance != null && LaborManager.Instance.IsStarted);
 
-            SetUpWinningCondition(); 
+            if (!SetUpWinningCondition()) yield break;
             SubscribeToTime(); 
         }
 
-        private void SetUpWinningCondition(){ 
+        // Returns false when this scene can't be played as a level
+        private bool SetUpWinningCondition(){ 
+            _currentLevelIndex = FindCurrentLevelIndex();
+            if (_currentLevelIndex < 0)
+            {
+                Debug.LogError($"[WinningManager]: Scene '{SceneManager.GetActiveScene().name}' is not in level details");
+                return false;
+            }
+
             _currentLevel = _levelDetails[_currentLevelIndex];
             
             _dateLeft = _currentLevel.DayRequired;
@@ -58,11 +67,35 @@ namespace Hydrosphere.Levels
             if (LaborManager.Instance == null)
             {
                 Debug.LogError("[WinningManager]: LaborManager instance not found");
-                return;
+                return false;
             } 
 
             _startHappiness = LaborManager.Instance.GetAverageLaborHappiness(); 
+            return true;
         }
+
+        // Use the level picked in level select. If none (e.g. pressing Play in this scene),
+        // fall back to matching the open scene with SceneName. -1 if not found
+        private int FindCurrentLevelIndex()
+        {
+            string sceneName = SceneManager.GetActiveScene().name;
+
+            LevelData selected = LevelSession.Current;
+            if (selected != null && selected.SceneName == sceneName)
+            {
+                int selectedIndex = _levelDetails.IndexOf(selected);
+                if (selectedIndex >= 0) return selectedIndex;
+            }
+
+            for (int i = 0; i < _levelDetails.Count; i++)
+            {
+                if (_levelDetails[i] == null) continue;
+                if (_levelDetails[i].SceneName == sceneName) return i;
+            }
+
+            return -1;
+        }
+
         private void SubscribeToTime()
         {
             if(TimeManager.Instance == null)
@@ -90,13 +123,29 @@ namespace Hydrosphere.Levels
                 // Unlock next level 
                 _currentLevel.LevelClear(); 
                 // raise level complete window 
-                string sceneName = (_currentLevelIndex >= _levelDetails.Count - 1) ? k_MainMenuName: _levelDetails[_currentLevelIndex + 1].SceneName;
+                string sceneName = SelectNextLevel();
                 WindowManager.Instance?.ShowCompleteWindow(_currentLevel.DisplayName, sceneName); 
             }
             else
             {
                 WindowManager.Instance?.ShowFailWindow(failText);
             }
+        }
+
+        // Select the next level so the next scene knows which level it is.
+        // Returns the scene to load, main menu when this is the last level
+        private string SelectNextLevel()
+        {
+            bool isLastLevel = _currentLevelIndex >= _levelDetails.Count - 1;
+            if (isLastLevel)
+            {
+                LevelSession.Clear();
+                return k_MainMenuName;
+            }
+
+            LevelData nextLevel = _levelDetails[_currentLevelIndex + 1];
+            LevelSession.Select(nextLevel);
+            return nextLevel.SceneName;
         }
 
         private bool CheckRequirement(out string failText){
