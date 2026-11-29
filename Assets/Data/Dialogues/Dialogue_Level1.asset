@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38228ec464a542045b43cd52dbfeb5f8, type: 3}
+  m_Name: Dialogue_Level1
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Dialogue.DialogueData
+  Lines:
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: Hey you!
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: Huh?
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: Yes. You there.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: ...
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: Water are *scarce* here. Do you know anyway to fix that?
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: I know a thing or two. Want me to help?
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: ...
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: That could help us a lot.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: 'There things you need to return for me though. '
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: Be my labor! AHAHHA!
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: 'Sure. We really need water. '
+  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: But if you can't help us, don't hope we will stick with you.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: Hmph. No need to worry.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: Let start with having your own water source.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: I saw a lake nearby, we might be able to use that as our resource.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: It not really far from us. So I think making a water route to here shouldn't
+      take too much time.

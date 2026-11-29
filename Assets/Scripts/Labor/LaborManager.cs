@@ -22,7 +22,9 @@ namespace Hydrosphere.Labor
         public int Count => _units.Count;
 
         public IReadOnlyList<LaborUnit> AllUnits => _units;
-
+        
+        public bool IsStarted { get; private set; }
+        
         private void Start()
         {
             if (_grid == null)
@@ -44,6 +46,8 @@ namespace Hydrosphere.Labor
             {
                 Debug.LogWarning("[LaborManager] no TimeManager, labor walks on real seconds instead of game minutes", this);
             }
+            
+            IsStarted = true; 
         }
 
         // Walk every unit here instead 
@@ -302,6 +306,18 @@ namespace Hydrosphere.Labor
                 _instance = null;
             }
         }
-    }
+        
+        public float GetAverageLaborHappiness()
+        { 
+            if (Count == 0) return 0; 
 
+            float sumHappiness = 0;
+            foreach(LaborUnit labor in _units)
+            {
+                sumHappiness += labor.Happiness; 
+            }
+
+            return sumHappiness / Count; 
+        }
+    }
 }

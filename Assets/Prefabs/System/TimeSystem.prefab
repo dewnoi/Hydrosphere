@@ -81,4 +81,4 @@ MonoBehaviour:
   _startMinute: 0
   _fastForwardMultiplier: 4
   _superFastForwardMultiplier: 20
-  _gameMinuteInWorldSecond: 5
+  _gameMinuteInWorldSecond: 30
