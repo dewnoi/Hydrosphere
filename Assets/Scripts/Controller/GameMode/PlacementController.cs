@@ -4,7 +4,6 @@ using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 namespace Hydrosphere.Controller
 {

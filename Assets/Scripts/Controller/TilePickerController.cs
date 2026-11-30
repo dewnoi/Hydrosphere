@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Hydrosphere.GridSystem;
 using Hydrosphere.Utility;
 
 namespace Hydrosphere.Controller
@@ -111,16 +110,13 @@ namespace Hydrosphere.Controller
                 return;
             }
 
-            CellHit hit = GetMouseHit();
-            Vector3Int hovered3D = VectorUtility.AddZ(hit.PlaceColumn, hit.Level);
-            bool isValid = IsCandidate(hovered3D);
-            Color color = isValid ? Color.green : Color.red;
+            Vector2Int hovered = GetMouseHit().Column;
 
-            Vector3 pointedTop = _gridManager.CellToWorldAtHeight(hit.Column, hit.Level);
-            if (hit.IsSide)
-                _cursor.ShowFace(pointedTop, _gridManager.CellSize, hit.Face, color);
-            else
-                _cursor.Show(pointedTop, _gridManager.CellSize, color);
+            int height = _gridManager.GetTopHeight(hovered);
+            Vector3Int hovered3D = VectorUtility.AddZ(hovered, height); 
+            bool isValid = IsCandidate(hovered3D);
+
+            _cursor.Show(_gridManager.CellToWorldAtHeight(hovered, height), _gridManager.CellSize, isValid ? Color.green : Color.red);
 
             if (Mouse.current.rightButton.wasPressedThisFrame && isValid)
             {
