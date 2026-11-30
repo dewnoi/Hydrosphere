@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using Hydrosphere.GridSystem;
 using UnityEngine.InputSystem;
 using Hydrosphere.UI;
+using Hydrosphere.Structures;
+using UnityEngine.Serialization;
 
 namespace Hydrosphere.Labor
 {
@@ -26,8 +28,8 @@ namespace Hydrosphere.Labor
         [SerializeField] [Range(0, 23)] private int _nightEndHour = 5;
         [Tooltip("Energy per game hour while sleeping inside its house.")]
         [SerializeField] [Min(0f)] private float _homeRechargePerHour = 12f;
-        [Tooltip("Energy per game hour while sleeping outside (homeless, or house out of reach).")]
-        [SerializeField] [Min(0f)] private float _homelessRechargePerHour = 4f;
+        [Tooltip("Energy per game hour while sleeping outside: house flooded or out of reach")]
+        [SerializeField] [Min(0f)] private float _outsideRechargePerHour = 4f;
 
         [Header("Night shift")]
         [Tooltip("Labor keep taking jobs at night. Toggle in play with Keybinds.ToggleNightShift.")]
@@ -41,6 +43,8 @@ namespace Hydrosphere.Labor
         [Tooltip("Work speed multiplier by happiness (0-1). Default: x0.5 at 0%, x1 from 50%. Energy cost is not affected.")]
         [SerializeField] private AnimationCurve _happinessSpeedCurve = new AnimationCurve(
             new Keyframe(0f, 0.5f), new Keyframe(0.5f, 1f), new Keyframe(1f, 1f));
+
+        [SerializeField] private bool _assignHomelessAtStart = true;
 
         [Header("Leaving")]
         [Tooltip("Game days in a row at 0 happiness before a labor turns wild. Permanent labor never leaves.")]
@@ -93,7 +97,7 @@ namespace Hydrosphere.Labor
 
         public float HomeRechargePerHour => _homeRechargePerHour;
 
-        public float HomelessRechargePerHour => _homelessRechargePerHour;
+        public float OutsideRechargePerHour => _outsideRechargePerHour;
 
         public float NightEnergyMultiplier => _nightEnergyMultiplier;
 
@@ -130,6 +134,7 @@ namespace Hydrosphere.Labor
         private LaborJobQueue _jobs;
         private LaborSchedule _schedule;
         private bool _subscribedToDay;
+        private bool _startHomesAssigned;
 
         public bool IsStarted { get; private set; }
 
@@ -156,6 +161,13 @@ namespace Hydrosphere.Labor
             float deltaGameMinutes = TimeManager.Instance != null ? TimeManager.Instance.DeltaGameMinutes : Time.deltaTime;
 
             TrySubscribeToDay();
+
+            // Run only first time
+            if (!_startHomesAssigned)
+            {
+                _startHomesAssigned = true;
+                if (_assignHomelessAtStart) AssignHomelessAtStart();
+            }
 
             if (!GameInput.IsBlocked && Keyboard.current != null && Keyboard.current[Keybinds.ToggleNightShift].wasPressedThisFrame)
                 SetNightShift(!_nightShift);
@@ -445,6 +457,21 @@ namespace Hydrosphere.Labor
 
             LaborPopupTarget target = popups.Target as LaborPopupTarget;
             return target != null ? target.Unit : null;
+        }
+
+        private void AssignHomelessAtStart()
+        {
+            for (int i = 0; i < _units.Count; i++)
+            {
+                LaborUnit unit = _units[i];
+                if (unit == null || !unit.IsLabor || unit.HasHome) continue;
+
+                HouseStructure house = LaborRecruitment.FindHouseWithRoom(unit.Species);
+                if (house == null) continue;
+
+                house.AddOccupant(unit);
+                Debug.Log($"[LaborManager] {unit.DisplayName} starts in {house.name}", unit);
+            }
         }
 
         // TimeManager may start after us

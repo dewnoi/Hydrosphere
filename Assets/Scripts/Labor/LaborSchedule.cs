@@ -120,7 +120,7 @@ namespace Hydrosphere.Labor
                         break;
                     }
 
-                    unit.AddEnergy(_manager.HomelessRechargePerHour * deltaTime / k_MinutesPerHour);
+                    unit.AddEnergy(_manager.OutsideRechargePerHour * deltaTime / k_MinutesPerHour);
                     break;
             }
         }
