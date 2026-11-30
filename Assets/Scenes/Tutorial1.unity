@@ -150,10 +150,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborPopulation
   _prefab: {fileID: 0}
-  _spawnCount: 4
+  _spawnCount: 2
   _spawnAreaSize: {x: 0, y: 0}
   _spawnOnStart: 1
-  _startingLaborCount: 0
+  _startingLaborCount: 1
   _randomizeMeters: 1
   _maxSpawnTry: 20
   _minRandomMeter: 0.35
@@ -375,6 +375,10 @@ PrefabInstance:
     - target: {fileID: 5505956106995137523, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5892179748225148576, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: _gapAboveAnchor
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 5997872511215842339, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
       propertyPath: m_Enabled
@@ -828,7 +832,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1302159093}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15fcdb9cc560ad343a1a0db70fa3ff50, type: 3}
   m_Name: 
@@ -1088,6 +1092,10 @@ PrefabInstance:
       propertyPath: _unityGrid
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 8101950551164421124, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+      propertyPath: _devMode
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1217,6 +1225,10 @@ PrefabInstance:
     - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: _startHour
       value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
+      propertyPath: _gameMinuteInWorldSecond
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: m_Name
@@ -1592,7 +1604,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7895822132019203964, guid: a56421df12d42d842aa5646c46e27645, type: 3}
       propertyPath: _devMode
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

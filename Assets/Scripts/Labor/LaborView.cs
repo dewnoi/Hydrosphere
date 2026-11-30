@@ -26,14 +26,14 @@ namespace Hydrosphere.Labor
         // Visual offset used while walking to other cells
         private Vector2 _visualOffset;
 
-        private LaborUnit Unit
-        {
-            get
-            {
-                if (_unit == null) _unit = GetComponent<LaborUnit>();
-                return _unit;
-            }
-        }
+        //private LaborUnit Unit
+        //{
+        //    get
+        //    {
+        //        if (_unit == null) _unit = GetComponent<LaborUnit>();
+        //        return _unit;
+        //    }
+        //}
 
         private void Awake()
         {

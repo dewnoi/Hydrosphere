@@ -53,8 +53,6 @@ namespace Hydrosphere.Controller
                 _renderer.color = _originalColor * tint;
             }
 
-            ShowOutline(outlineColor, outlineWidth);
-
             var buildData = structure.Data as BuildableStructureData;
             float workMinutes = buildData != null ? buildData.BuildWorkMinutes * timeRatio : 0f;
             float energyCost = buildData != null ? buildData.BuildEnergyCost * energyRatio : 0f;
@@ -71,22 +69,6 @@ namespace Hydrosphere.Controller
             };
 
             LaborManager.Instance.Jobs.Enqueue(_job);
-        }
-
-        // One outline per footprint cell
-        private void ShowOutline(Color color, float width)
-        {
-            GridManager grid = GridManager.Instance;
-
-            for (int x = 0; x < _structure.Size.x; x++)
-                for (int y = 0; y < _structure.Size.y; y++)
-                {
-                    var cell = new Vector2Int(_structure.GridPosition.x + x, _structure.GridPosition.y + y);
-                    var marker = new GridCursor(k_MarkerName + cell, width);
-                    marker.Show(grid.CellToWorld(cell), grid.CellSize, color);
-                    marker.SetVisible(true);
-                    _markers.Add(marker);
-                }
         }
 
         private void Complete()

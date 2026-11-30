@@ -26,9 +26,9 @@ namespace Hydrosphere.Labor
         [Tooltip("How far from its house (or spawn cell) it wanders, in cells.")]
         [SerializeField] private int _wanderRadius = 3;
         [Tooltip("Shortest rest between walks, in game minutes.")]
-        [SerializeField] private float _minPauseTime = 2.5f;
+        [SerializeField] private float _minPauseTime = 50f;
         [Tooltip("Longest rest between walks, in game minutes.")]
-        [SerializeField] private float _maxPauseTime = 3f;
+        [SerializeField] private float _maxPauseTime = 60f;
 
         private LaborView _view;
         private LaborUnit _unit;
