@@ -44,6 +44,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private AnimationCurve _happinessSpeedCurve = new AnimationCurve(
             new Keyframe(0f, 0.5f), new Keyframe(0.5f, 1f), new Keyframe(1f, 1f));
 
+        [Header("Housing")]
         [SerializeField] private bool _assignHomelessAtStart = true;
 
         [Header("Leaving")]
