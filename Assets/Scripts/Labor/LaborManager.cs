@@ -131,6 +131,8 @@ namespace Hydrosphere.Labor
         private LaborSchedule _schedule;
         private bool _subscribedToDay;
 
+        public bool IsStarted { get; private set; }
+
         private void Start()
         {
             if (_grid == null)
@@ -142,6 +144,8 @@ namespace Hydrosphere.Labor
             {
                 Debug.LogWarning("[LaborManager] no TimeManager, labor walks on real seconds instead of game minutes", this);
             }
+            
+            IsStarted = true; 
         }
 
         // Walk every unit here instead 
@@ -469,6 +473,21 @@ namespace Hydrosphere.Labor
                 _instance = null;
             }
         }
-    }
+        
+        public float GetAverageLaborHappiness()
+        { 
+            // Colony labor only, wild animals have no happiness in play
+            float sumHappiness = 0;
+            int laborCount = 0;
+            foreach(LaborUnit labor in _units)
+            {
+                if (!labor.IsLabor) continue;
 
+                sumHappiness += labor.Happiness;
+                laborCount++;
+            }
+
+            return laborCount > 0 ? sumHappiness / laborCount : 0;
+        }
+    }
 }
