@@ -22,13 +22,13 @@ namespace Hydrosphere.Labor
 
         // Movement runs on TimeManager's game minutes
         [Tooltip("World units per game minute.")]
-        [SerializeField] private float _moveSpeed = 0.5f;
+        [SerializeField] private float _moveSpeed = 0.1f;
         [Tooltip("How far from its house (or spawn cell) it wanders, in cells.")]
         [SerializeField] private int _wanderRadius = 3;
         [Tooltip("Shortest rest between walks, in game minutes.")]
-        [SerializeField] private float _minPauseTime = 50f;
+        [SerializeField] private float _minPauseTime = 90f;
         [Tooltip("Longest rest between walks, in game minutes.")]
-        [SerializeField] private float _maxPauseTime = 60f;
+        [SerializeField] private float _maxPauseTime = 150f;
 
         private LaborView _view;
         private LaborUnit _unit;

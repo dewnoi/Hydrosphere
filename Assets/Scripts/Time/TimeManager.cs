@@ -36,7 +36,7 @@ namespace Hydrosphere.Calendar
         [Header("Time multipliers")]
         [SerializeField] private int _fastForwardMultiplier = 4; 
         [SerializeField] private int _superFastForwardMultiplier = 20;
-        [SerializeField] private float _gameMinuteInWorldSecond = 30f; 
+        [SerializeField] private float _gameMinuteInWorldSecond = 30f;
 
         private bool _isFastForward = false; 
         private bool _isSuperFastForward = false; 
