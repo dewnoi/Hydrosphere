@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 665a28f5f938cbf43b027c779d86d214, type: 3}
+  m_Name: Snake
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Utility.LaborDefinition
+  _species: 12
+  _displayName: Snake
+  _bodyColor: {r: 0.5, g: 0.7, b: 0.3, a: 1}
+  _sprite: {fileID: 0}
+  _stats:
+  - _job: 1
+    _value: 0
+  - _job: 2
+    _value: 3
+  - _job: 3
+    _value: 2
+  - _job: 4
+    _value: 2

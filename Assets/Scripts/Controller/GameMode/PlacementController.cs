@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hydrosphere.Labor;
 using Hydrosphere.Structures;
 using Hydrosphere.UI;
 using Hydrosphere.Utility;
@@ -28,6 +29,16 @@ namespace Hydrosphere.Controller
         [SerializeField] private Color _flowTileColor = new Color(1f, 1f, 1f, 0.5f);
 
         [SerializeField] [Range(0f, 1f)] private float _refundRatio = 0.5f;
+
+        [Header("Demolish")]
+        [Tooltip("Demolish time = the building's BuildWorkMinutes x this.")]
+        [SerializeField] [Min(0f)] private float _demolishTimeRatio = 0.5f;
+        [Tooltip("Demolish energy = the building's BuildEnergyCost x this.")]
+        [SerializeField] [Min(0f)] private float _demolishEnergyRatio = 0.5f;
+        [SerializeField] private Color _demolishTint = new Color(1f, 0.55f, 0.55f, 1f);
+        [SerializeField] private Color _demolishOutlineColor = new Color(1f, 0.2f, 0.2f);
+        [SerializeField] private float _demolishOutlineWidth = 0.03f;
+        [SerializeField] private bool _devMode = false;
 
         private Sprite _inflowTileSprite;
         private Sprite _outflowTileSprite;
@@ -343,22 +354,12 @@ namespace Hydrosphere.Controller
                 }
             }
 
-            GameObject instance = Instantiate(CurrentOption.prefab, _gridManager.CellToStructurePosition(cell), Quaternion.identity);
-            instance.name = CurrentOption.data.StructureName;
+            CardinalDirection facing = _previewPlayerStructure != null ? _previewPlayerStructure.FacingDirection : CardinalDirection.North;
 
-            // this section will change facing direction of structure according to preview before placed.
-            PlayerStructure placedPlayerStructure = instance.GetComponent<PlayerStructure>();
-            if (placedPlayerStructure != null && _previewPlayerStructure != null)
-            {
-                // set placement direction
-                placedPlayerStructure.SetFacingDirection(_previewPlayerStructure.FacingDirection);
-            }
+            bool needsBuilder = CurrentOption.data is BuildableStructureData && LaborManager.Instance != null && !_devMode;
 
-
-            Structure structure = instance.GetComponent<Structure>();
-            structure.Initialize(CurrentOption.data, cell);
-
-            _gridManager.Place(cell, structure.Size, instance);
+            if (needsBuilder) StructureSpawner.SpawnSite(CurrentOption, cell, facing);
+            else StructureSpawner.SpawnStructure(CurrentOption, cell, facing);
         }
 
         // right-click a placed PlayerStructure destroy it and refunds part of its cost.
@@ -368,25 +369,49 @@ namespace Hydrosphere.Controller
             int surfaceHeight = _gridManager.GetGroundHeight(cell);
             Vector3Int cell3D = new Vector3Int(cell.x, cell.y, surfaceHeight);
 
-            if (!_gridManager.TryGetPlacedObject(cell3D, out GameObject placed))
+            if (!_gridManager.TryGetPlacedObject(cell3D, out GameObject placedObject))
                 return;
 
-            PlayerStructure structure = placed.GetComponent<PlayerStructure>();
+            // Not built yet, cancel the job and give everything back
+            ConstructionSite site = placedObject.GetComponent<ConstructionSite>();
+            if (site != null)
+            {
+                Debug.Log($"[PlacementController] Cancelled {site.Data.StructureName} site at {site.GridPosition}");
+                site.CancelAndRefund();
+                return;
+            }
+
+            PlayerStructure structure = placedObject.GetComponent<PlayerStructure>();
             if (structure == null) return;
 
-            RefundCost(structure.Data);
-            Debug.Log($"[PlacementController] Demolished {structure.Data.StructureName} at {structure.GridPosition}");
+            // devmode demolish at once, as before
+            if (LaborManager.Instance == null || _devMode)
+            {
+                RefundCost(structure.Data, _refundRatio);
+                Debug.Log($"[PlacementController] Demolished {structure.Data.StructureName} at {structure.GridPosition}");
+                _gridManager.Remove(structure.GridPosition, structure.Size);
+                return;
+            }
 
-            _gridManager.Remove(structure.GridPosition, structure.Size);
+            // Right-click again cancels
+            DemolitionOrder existing = placedObject.GetComponent<DemolitionOrder>();
+            if (existing != null)
+            {
+                existing.Cancel();
+                return;
+            }
+
+            DemolitionOrder.Begin(structure, _demolishTimeRatio, _demolishEnergyRatio, _refundRatio,
+                _demolishTint, _demolishOutlineColor, _demolishOutlineWidth);
         }
 
-        private void RefundCost(StructureData data)
+        public static void RefundCost(StructureData data, float ratio)
         {
             if (ResourceInventory.Instance == null || !(data is BuildableStructureData buildable))
                 return;
 
             foreach (ResourceAmount cost in buildable.RequiredResource)
-                ResourceInventory.Instance.AddCapped(cost.Type, Mathf.RoundToInt(cost.Amount * _refundRatio));
+                ResourceInventory.Instance.AddCapped(cost.Type, Mathf.RoundToInt(cost.Amount * ratio));
         }
     }
 }

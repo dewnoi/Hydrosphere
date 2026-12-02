@@ -16,9 +16,10 @@ namespace Hydrosphere.Controller
         public bool IsPicking { get; private set; }
         public IReadOnlyList<Vector3Int> ActiveCandidates => _candidates;
 
+        // Also blocked for the rest of the frame a pick ended, so the click doesnt reach PopupManager
         public static bool IsInteractionBlocked
             => (GameModeManager.Instance != null && GameModeManager.Instance.IsAnyModeActive)
-            || (Instance != null && Instance.IsPicking)
+            || (Instance != null && (Instance.IsPicking || Instance._pickEndedFrame == Time.frameCount))
             || GameInput.IsBlocked;
 
         private IReadOnlyList<Vector3Int> _candidates;
@@ -26,6 +27,7 @@ namespace Hydrosphere.Controller
         private Action<Vector3Int> _onRightClicked;
         private Func<Vector3Int, bool> _isValid;
         private GridCursor _cursor;
+        private int _pickEndedFrame = -1;
 
         protected override void Awake()
         {
@@ -75,6 +77,7 @@ namespace Hydrosphere.Controller
             _onRightClicked = null;
             _isValid = null;
             _cursor.SetVisible(false);
+            _pickEndedFrame = Time.frameCount;
         }
 
         private bool IsCandidate(Vector3Int cell)
