@@ -6,13 +6,21 @@ using Hydrosphere.GridSystem;
 using UnityEngine.InputSystem;
 using Hydrosphere.UI;
 using Hydrosphere.Structures;
-using UnityEngine.Serialization;
 
 namespace Hydrosphere.Labor
 {
     public class LaborManager : MonoBehaviour
     {
         public const float k_DefaultOverworkThresholdFraction = 0.3f;
+
+        // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
+        private const float k_ProficiencyBaseline = 2f;
+
+        private const float k_MinHappinessSpeed = 0.01f;
+
+        private const float k_FullSpeedThreshold = 0.999f;
+
+        private static LaborManager _instance;
 
         // Drag GridManager here
         [SerializeField] private GridManager _grid;
@@ -55,40 +63,44 @@ namespace Hydrosphere.Labor
         [Tooltip("Draw the path from the selected labor to the mouse. Turn Gizmos on in the Game view.")]
         [SerializeField] private bool _drawPathPreview = true;
 
-        private readonly List<Vector2Int> _previewPath = new List<Vector2Int>();
-
-        private static LaborManager _instance;
-
         // Every unit alive
         private readonly List<LaborUnit> _units = new List<LaborUnit>();
 
-        // For other to read
-        public static LaborManager Instance => _instance;
+        private readonly List<LaborUnit> _availableBuffer = new List<LaborUnit>();
+        private readonly List<Vector2Int> _previewPath = new List<Vector2Int>();
 
-        public int Count => _units.Count;
+        private LaborNavigation _navigation;
+        private LaborPathfinder _pathfinder;
+        private LaborJobQueue _jobs;
+        private LaborSchedule _schedule;
+        private bool _subscribedToDay;
+        private bool _startHomesAssigned;
 
-        public float OverworkThresholdFraction => _overworkThresholdFraction;
-
-        public int UnhappyDaysBeforeLeaving => _unhappyDaysBeforeLeaving;
+        private bool _dayPending;
 
         // Hook for later events (rebel, notifications): a labor turned wild and why
         public event System.Action<LaborUnit, LaborLeaveReason> OnLaborLeft;
 
-        // 1 = full speed
-        public float GetHappinessMultiplier(LaborUnit unit)
-        {
-            if (unit == null || _happinessSpeedCurve == null || _happinessSpeedCurve.length == 0) return 1f;
-            return Mathf.Max(0.01f, _happinessSpeedCurve.Evaluate(unit.Happiness));
-        }
+        // For other to read
+        public static LaborManager Instance => _instance;
 
-        // Added to job status lines
-        public static string GetSlowedText(LaborUnit unit)
-        {
-            if (unit == null || Instance == null) return null;
-            return Instance.GetHappinessMultiplier(unit) < 0.999f ? " (slowed: unhappy)" : null;
-        }
+        public bool IsStarted { get; private set; }
 
-        internal void RaiseLaborLeft(LaborUnit unit, LaborLeaveReason reason) => OnLaborLeft?.Invoke(unit, reason);
+        public int Count => _units.Count;
+
+        public IReadOnlyList<LaborUnit> AllUnits => _units;
+
+        // Walk rules and path search, shared by every labor
+        public LaborNavigation Navigation => _navigation;
+
+        public LaborPathfinder Pathfinder => _pathfinder;
+
+        // Jobs waiting for or being done by labor
+        public LaborJobQueue Jobs => _jobs;
+
+        public LaborSchedule Schedule => _schedule;
+
+        public float OverworkThresholdFraction => _overworkThresholdFraction;
 
         public float OverworkHappinessLossPerHour => _overworkHappinessLossPerHour;
 
@@ -104,6 +116,8 @@ namespace Hydrosphere.Labor
 
         public float NightShiftHappinessLossPerHour => _nightShiftHappinessLossPerHour;
 
+        public int UnhappyDaysBeforeLeaving => _unhappyDaysBeforeLeaving;
+
         public bool NightShift => _nightShift;
 
         public bool IsNight => _schedule != null && _schedule.IsNight;
@@ -112,32 +126,32 @@ namespace Hydrosphere.Labor
 
         public string WaitingForMorningText => IsAsleepForJobs ? $"Labor are asleep · starts at {_nightEndHour:00}:00" : null;
 
-        public LaborSchedule Schedule => _schedule;
-
-        public void SetNightShift(bool on)
+        private void Awake()
         {
-            _nightShift = on;
-            Debug.Log($"[LaborManager] Night shift {(on ? "ON" : "OFF")}");
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            _instance = this;
+
+            // In Awake so other scripts can use Navigation in their Start
+            if (_grid == null)
+            {
+                _grid = FindFirstObjectByType<GridManager>();
+
+                if (_grid != null)
+                {
+                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
+                }
+            }
+
+            _navigation = new LaborNavigation(_grid);
+            _pathfinder = new LaborPathfinder(_navigation);
+            _jobs = new LaborJobQueue(this);
+            _schedule = new LaborSchedule(this);
         }
-
-        public IReadOnlyList<LaborUnit> AllUnits => _units;
-
-        // Walk rules and path search, shared by every labor
-        public LaborNavigation Navigation => _navigation;
-
-        public LaborPathfinder Pathfinder => _pathfinder;
-
-        // Jobs waiting for or being done by labor
-        public LaborJobQueue Jobs => _jobs;
-
-        private LaborNavigation _navigation;
-        private LaborPathfinder _pathfinder;
-        private LaborJobQueue _jobs;
-        private LaborSchedule _schedule;
-        private bool _subscribedToDay;
-        private bool _startHomesAssigned;
-
-        public bool IsStarted { get; private set; }
 
         private void Start()
         {
@@ -150,11 +164,11 @@ namespace Hydrosphere.Labor
             {
                 Debug.LogWarning("[LaborManager] no TimeManager, labor walks on real seconds instead of game minutes", this);
             }
-            
-            IsStarted = true; 
+
+            IsStarted = true;
         }
 
-        // Walk every unit here instead 
+        // Walk every unit here instead
         private void Update()
         {
             // Walk on game time so labor matches the clock, real seconds if there is no TimeManager
@@ -170,6 +184,12 @@ namespace Hydrosphere.Labor
                 if (_assignHomelessAtStart) AssignHomelessAtStart();
             }
 
+            if (_dayPending)
+            {
+                _dayPending = false;
+                CountUnhappyDays();
+            }
+
             if (!GameInput.IsBlocked && Keyboard.current != null && Keyboard.current[Keybinds.ToggleNightShift].wasPressedThisFrame)
                 SetNightShift(!_nightShift);
 
@@ -182,8 +202,94 @@ namespace Hydrosphere.Labor
             _schedule.Update(deltaGameMinutes, _units, _jobs);
         }
 
-        // as for now i set 2 as baseline ( 0 cant, 1 bad, 2 avg, 3 good, 4 very good, 5 best)
-        private const float k_ProficiencyBaseline = 2f;
+        private void OnDestroy()
+        {
+            if (_subscribedToDay && TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= OnNewDay;
+            _subscribedToDay = false;
+
+            if (_instance == this)
+            {
+                _instance = null;
+            }
+        }
+
+        // Debug only: path from the labor whose popup is open to the cell under the mouse, red cross when there is none
+        private void OnDrawGizmos()
+        {
+            if (!_drawPathPreview || !Application.isPlaying || _grid == null || _pathfinder == null) return;
+
+            LaborUnit selected = GetOpenPopupUnit();
+            if (selected == null || !selected.Movement.HasCell) return;
+            if (Mouse.current == null || Camera.main == null) return;
+
+            // Same as GridInteractionController.GetMouseCell: the grid reads world z as height
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            mouseWorld.z = 0f;
+
+            Vector2Int start = selected.Movement.Cell;
+            Vector2Int goal = _grid.WorldToCell(mouseWorld);
+
+            if (!_pathfinder.TryFindPath(start, goal, _previewPath))
+            {
+                Gizmos.color = Color.red;
+                Vector3 center = _grid.CellToWorld(goal);
+                Vector3 size = _grid.CellSize * 0.25f;
+                Gizmos.DrawLine(center - size, center + size);
+                Gizmos.DrawLine(center + new Vector3(-size.x, size.y), center + new Vector3(size.x, -size.y));
+                return;
+            }
+
+            Gizmos.color = Color.green;
+            Vector3 previous = _grid.CellToWorld(start);
+
+            for (int i = 0; i < _previewPath.Count; i++)
+            {
+                Vector3 point = _grid.CellToWorld(_previewPath[i]);
+                Gizmos.DrawLine(previous, point);
+                previous = point;
+            }
+        }
+
+        public void Register(LaborUnit unit)
+        {
+            if (unit == null || _units.Contains(unit))
+            {
+                return;
+            }
+
+            _units.Add(unit);
+        }
+
+        public void Unregister(LaborUnit unit)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            _units.Remove(unit);
+            _jobs?.OnWorkerRemoved(unit);
+        }
+
+        public void AssignJob(LaborUnit unit, JobType job)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            unit.SetAssignedJob(job);
+        }
+
+        public void ClearJob(LaborUnit unit)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            unit.ClearAssignedJob();
+        }
 
         // Searches the whole labor pool for the best fit for this job.
         public LaborUnit FindBestWorker(JobType job)
@@ -234,15 +340,39 @@ namespace Hydrosphere.Labor
             return _availableBuffer.Count > 0 ? _availableBuffer[0] : null;
         }
 
-        private readonly List<LaborUnit> _availableBuffer = new List<LaborUnit>();
+        // 1 = full speed
+        public float GetHappinessMultiplier(LaborUnit unit)
+        {
+            if (unit == null || _happinessSpeedCurve == null || _happinessSpeedCurve.length == 0) return 1f;
+            return Mathf.Max(k_MinHappinessSpeed, _happinessSpeedCurve.Evaluate(unit.Happiness));
+        }
+
+        // Added to job status lines
+        public static string GetSlowedText(LaborUnit unit)
+        {
+            if (unit == null || Instance == null) return null;
+            return Instance.GetHappinessMultiplier(unit) < k_FullSpeedThreshold ? " (slowed: unhappy)" : null;
+        }
+
+        public float GetAverageLaborHappiness()
+        {
+            // Colony labor only, wild animals have no happiness in play
+            float sumHappiness = 0;
+            int laborCount = 0;
+            foreach(LaborUnit labor in _units)
+            {
+                if (!labor.IsLabor) continue;
+
+                sumHappiness += labor.Happiness;
+                laborCount++;
+            }
+
+            return laborCount > 0 ? sumHappiness / laborCount : 0;
+        }
 
         // For the HUD bar.
-        public void GetColonyEnergy(out float average, out int overworked, out int exhausted)
+        public float GetAverageColonyEnergy()
         {
-            average = 0f;
-            overworked = 0;
-            exhausted = 0;
-
             float sum = 0f;
             int laborCount = 0;
 
@@ -254,211 +384,18 @@ namespace Hydrosphere.Labor
 
                 laborCount++;
                 sum += unit.EnergyFraction;
-
-                if (unit.EnergyZone == LaborEnergyZone.Overworked) overworked++;
-                else if (unit.EnergyZone == LaborEnergyZone.Exhausted) exhausted++;
             }
 
-            if (laborCount > 0) average = sum / laborCount;
+            return laborCount > 0 ? sum / laborCount : 0f;
         }
 
-        // this get the multiplier, stats/baseline(2)
-  
-        public float GetProficiencyMultiplier(JobType job)
+        public void SetNightShift(bool on)
         {
-            LaborUnit worker = FindBestWorker(job);
-            return worker == null ? 0f : worker.GetStat(job) / k_ProficiencyBaseline;
+            _nightShift = on;
+            Debug.Log($"[LaborManager] Night shift {(on ? "ON" : "OFF")}");
         }
 
-        public int CountOnJob(JobType job)
-        {
-            int count = 0;
- 
-            for (int i = 0; i < _units.Count; i++)
-            {
-                if (_units[i].AssignedJob == job)
-                {
-                    count++;
-                }
-            }
- 
-            return count;
-        }
-
-        public int CountBySpecies(LaborSpecies species)
-        {
-            int count = 0;
- 
-            for (int i = 0; i < _units.Count; i++)
-            {
-                if (_units[i].Species == species)
-                {
-                    count++;
-                }
-            }
- 
-            return count;
-        }
-
-        public int CountIdle()
-        {
-            int count = 0;
- 
-            for (int i = 0; i < _units.Count; i++)
-            {
-                if (_units[i].IsLabor && _units[i].IsIdle)
-                {
-                    count++;
-                }
-            }
- 
-            return count;
-        }
-
-        public LaborUnit FindHomelessLabor(LaborSpecies? preferredSpecies = null)
-        {
-            LaborUnit fallback = null;
-
-            for (int i = 0; i < _units.Count; i++)
-            {
-                if (!_units[i].IsLabor || _units[i].HasHome) continue;
-
-                if (preferredSpecies == null || _units[i].Species == preferredSpecies)
-                    return _units[i];
-
-                if (fallback == null) fallback = _units[i];
-            }
-
-            return fallback;
-        }
-
-        // Null when everyone is busy
-        public LaborUnit FindIdleLabor()
-        {
-            for (int i = 0; i < _units.Count; i++)
-            {
-                if (_units[i].IsLabor && _units[i].IsIdle)
-                {
-                    return _units[i];
-                }
-            }
-
-            return null;
-        }
-
-        public void Register(LaborUnit unit)
-        {
-            if (unit == null || _units.Contains(unit))
-            {
-                return;
-            }
-
-            _units.Add(unit);
-        }
-
-        public void Unregister(LaborUnit unit)
-        {
-            if (unit == null)
-            {
-                return;
-            }
-
-            _units.Remove(unit);
-            _jobs?.OnWorkerRemoved(unit);
-        }
-
-        public void AssignJob(LaborUnit unit, JobType job)
-        {
-            if (unit == null)
-            {
-                return;
-            }
-
-            unit.SetAssignedJob(job);
-        }
-
-        public void ClearJob(LaborUnit unit)
-        {
-            if (unit == null)
-            {
-                return;
-            } 
-
-            unit.ClearAssignedJob();
-        }
-
-        private void Awake()
-        {
-            if (_instance != null && _instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
- 
-            _instance = this;
-
-            // In Awake so other scripts can use Navigation in their Start
-            if (_grid == null)
-            {
-                _grid = FindFirstObjectByType<GridManager>();
-
-                if (_grid != null)
-                {
-                    Debug.LogWarning("[LaborManager] grid not linked, found one in the scene", this);
-                }
-            }
-
-            _navigation = new LaborNavigation(_grid);
-            _pathfinder = new LaborPathfinder(_navigation);
-            _jobs = new LaborJobQueue(this);
-            _schedule = new LaborSchedule(this);
-        }
- 
-        // Debug only: path from the labor whose popup is open to the cell under the mouse, red cross when there is none
-        private void OnDrawGizmos()
-        {
-            if (!_drawPathPreview || !Application.isPlaying || _grid == null || _pathfinder == null) return;
-
-            LaborUnit selected = GetOpenPopupUnit();
-            if (selected == null || !selected.Movement.HasCell) return;
-            if (Mouse.current == null || Camera.main == null) return;
-
-            // Same as GridInteractionController.GetMouseCell: the grid reads world z as height
-            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-            mouseWorld.z = 0f;
-
-            Vector2Int start = selected.Movement.Cell;
-            Vector2Int goal = _grid.WorldToCell(mouseWorld);
-
-            if (!_pathfinder.TryFindPath(start, goal, _previewPath))
-            {
-                Gizmos.color = Color.red;
-                Vector3 center = _grid.CellToWorld(goal);
-                Vector3 size = _grid.CellSize * 0.25f;
-                Gizmos.DrawLine(center - size, center + size);
-                Gizmos.DrawLine(center + new Vector3(-size.x, size.y), center + new Vector3(size.x, -size.y));
-                return;
-            }
-
-            Gizmos.color = Color.green;
-            Vector3 previous = _grid.CellToWorld(start);
-
-            for (int i = 0; i < _previewPath.Count; i++)
-            {
-                Vector3 point = _grid.CellToWorld(_previewPath[i]);
-                Gizmos.DrawLine(previous, point);
-                previous = point;
-            }
-        }
-
-        private static LaborUnit GetOpenPopupUnit()
-        {
-            PopupManager popups = PopupManager.Instance;
-            if (popups == null || popups.State != PopupState.Popup) return null;
-
-            LaborPopupTarget target = popups.Target as LaborPopupTarget;
-            return target != null ? target.Unit : null;
-        }
+        internal void RaiseLaborLeft(LaborUnit unit, LaborLeaveReason reason) => OnLaborLeft?.Invoke(unit, reason);
 
         private void AssignHomelessAtStart()
         {
@@ -484,38 +421,22 @@ namespace Hydrosphere.Labor
             _subscribedToDay = true;
         }
 
+        private void OnNewDay() => _dayPending = true;
+
         // Unhappy for too many days: turns wild
-        private void OnNewDay()
+        private void CountUnhappyDays()
         {
             for (int i = _units.Count - 1; i >= 0; i--)
                 _units[i].CountUnhappyDay(_unhappyDaysBeforeLeaving);
         }
 
-        private void OnDestroy()
+        private static LaborUnit GetOpenPopupUnit()
         {
-            if (_subscribedToDay && TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= OnNewDay;
-            _subscribedToDay = false;
+            PopupManager popups = PopupManager.Instance;
+            if (popups == null || popups.State != PopupState.Popup) return null;
 
-            if (_instance == this)
-            {
-                _instance = null;
-            }
-        }
-        
-        public float GetAverageLaborHappiness()
-        { 
-            // Colony labor only, wild animals have no happiness in play
-            float sumHappiness = 0;
-            int laborCount = 0;
-            foreach(LaborUnit labor in _units)
-            {
-                if (!labor.IsLabor) continue;
-
-                sumHappiness += labor.Happiness;
-                laborCount++;
-            }
-
-            return laborCount > 0 ? sumHappiness / laborCount : 0;
+            LaborPopupTarget target = popups.Target as LaborPopupTarget;
+            return target != null ? target.Unit : null;
         }
     }
 }

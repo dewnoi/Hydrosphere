@@ -104,46 +104,71 @@ namespace Hydrosphere.Labor
                 return;
             }
 
-            LaborMovement movement = worker.Movement;
+            if (!IsReadyToWork(job, worker.Movement)) return;
+
+            float multiplier = LaborManager.GetMultiplier(worker, job.Type);
+            DoWork(job, worker, multiplier, deltaTime);
+            FinishOrRelease(job, worker, multiplier);
+        }
+
+        // Walking, blocked or pushed off by water
+        private bool IsReadyToWork(LaborJob job, LaborMovement movement)
+        {
+            if (movement.IsBlocked)
+            {
+                Requeue(job);
+                return false;
+            }
 
             if (job.State == LaborJobState.Walking)
             {
                 // If cancel by anything, find someone again
                 if (!movement.HasCommand)
                 {
-                    ReleaseWorker(job);
-                    job.Unassign();
-                    return;
+                    Requeue(job);
+                    return false;
                 }
 
-                if (!movement.HasArrived) return;
+                if (!movement.HasArrived) return false;
 
                 job.StartWorking();
             }
 
-            // Higher stat: faster work and less energy.
-            // Unhappy: slower only, same total energy
-            float multiplier = LaborManager.GetMultiplier(worker, job.Type);
+            return !movement.IsEscapingWater && movement.HasArrived;
+        }
+
+        // Progress, energy and happiness for one frame of work
+        private void DoWork(LaborJob job, LaborUnit worker, float multiplier, float deltaTime)
+        {
             float speed = multiplier * _manager.GetHappinessMultiplier(worker);
             float work = Mathf.Min(deltaTime * speed, job.WorkAmount - job.WorkDone);
             float workShare = job.WorkAmount > 0f ? work / job.WorkAmount : 1f;
+
+            // Minutes actually worked
+            float workedMinutes = speed > 0f ? work / speed : deltaTime;
 
             bool atNight = _manager.IsNight;
             float energyMultiplier = atNight ? _manager.NightEnergyMultiplier : 1f;
 
             job.AddWork(work);
             worker.SpendEnergy(workShare * job.EnergyCost / multiplier * energyMultiplier);
+            ApplyHappinessLoss(worker, atNight, workedMinutes);
+        }
 
+        private void ApplyHappinessLoss(LaborUnit worker, bool atNight, float workedMinutes)
+        {
             float happinessLossPerHour = 0f;
             if (worker.EnergyZone == LaborEnergyZone.Overworked) happinessLossPerHour += _manager.OverworkHappinessLossPerHour;
             if (atNight) happinessLossPerHour += _manager.NightShiftHappinessLossPerHour;
 
-            if (happinessLossPerHour > 0f)
-            {
-                float loss = happinessLossPerHour / 100f * deltaTime / 60f;
-                worker.SetHappiness(worker.Happiness - loss);
-            }
+            if (happinessLossPerHour <= 0f) return;
 
+            float loss = happinessLossPerHour / 100f * workedMinutes / 60f;
+            worker.SetHappiness(worker.Happiness - loss);
+        }
+
+        private static void FinishOrRelease(LaborJob job, LaborUnit worker, float multiplier)
+        {
             if (job.WorkDone >= job.WorkAmount)
             {
                 ReleaseWorker(job);
@@ -153,11 +178,14 @@ namespace Hydrosphere.Labor
             }
 
             // Out of energy before the end
-            if (!worker.CanWork)
-            {
-                ReleaseWorker(job);
-                job.Unassign();
-            }
+            if (!worker.CanWork) Requeue(job);
+        }
+
+        // Free the worker, the job goes back to the queue
+        private static void Requeue(LaborJob job)
+        {
+            ReleaseWorker(job);
+            job.Unassign();
         }
 
         // Best idle labor first

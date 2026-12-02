@@ -340,19 +340,6 @@ namespace Hydrosphere.Structures
             return names;
         }
 
-        // pull homeless labor from the pool, try with same species first.
-        public void TryFillOccupant()
-        {
-            if (_isPreview) return;
-
-            while (HasOccupantSpace)
-            {
-                LaborSpecies? preferredSpecies = _occupants.Count > 0 ? _occupants[0].Species : (LaborSpecies?)null;
-                LaborUnit unit = LaborManager.Instance?.FindHomelessLabor(preferredSpecies);
-                if (unit == null || !AddOccupant(unit)) break;
-            }
-        }
-
         public IReadOnlyList<LaborUnit> Occupants => _occupants;
         public int OccupantCount => _occupants.Count;
         public int MaxOccupants => _maxOccupants;

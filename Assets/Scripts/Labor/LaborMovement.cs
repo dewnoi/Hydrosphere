@@ -49,6 +49,9 @@ namespace Hydrosphere.Labor
         private readonly List<Vector2Int> _path = new List<Vector2Int>();
         private int _pathIndex;
 
+        // find searching path here first, so a failed try leaves real path alone
+        private readonly List<Vector2Int> _pathBuffer = new List<Vector2Int>();
+
         private float _pauseTimer;
 
         private bool _isSleeping;
@@ -125,7 +128,7 @@ namespace Hydrosphere.Labor
         }
 
         // Walk to goal and stay there. stopNextToGoal for goals that can't be stood on
-        // False when there is no path, the labor goes back to wandering
+        // False when there is no path, and the labor is left as it was
         public bool MoveTo(Vector2Int goal, bool stopNextToGoal = false)
             => MoveToArea(new RectInt(goal, Vector2Int.one), stopNextToGoal);
 
@@ -134,6 +137,8 @@ namespace Hydrosphere.Labor
         {
             if (!_hasCell || LaborManager.Instance == null) return false;
 
+            if (!_isEscapingWater && !Pathfinder.TryFindPathToArea(_cell, area, _pathBuffer, stopNextToArea)) return false;
+
             _hasCommand = true;
             _commandArea = area;
             _commandStopNextToGoal = stopNextToArea;
@@ -141,14 +146,13 @@ namespace Hydrosphere.Labor
             _isBlocked = false;
             _pauseTimer = 0f;
 
-            // Paths from the dry cell once it gets out
             if (_isEscapingWater) return true;
 
-            if (!TryStartPath(area, stopNextToArea))
-            {
-                Stop();
-                return false;
-            }
+            ClearPath();
+            _path.AddRange(_pathBuffer);
+
+            // Already at the goal
+            if (_path.Count == 0) OnPathFinished();
 
             return true;
         }

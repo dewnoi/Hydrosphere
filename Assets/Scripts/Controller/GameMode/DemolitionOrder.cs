@@ -10,14 +10,11 @@ namespace Hydrosphere.Controller
 {
     public class DemolitionOrder : MonoBehaviour, IPopupStatusSource
     {
-        private const string k_MarkerName = "DemolishMarker_";
-
         private PlayerStructure _structure;
         private SpriteRenderer _renderer;
         private Color _originalColor;
         private float _refundRatio;
         private LaborJob _job;
-        private readonly List<GridCursor> _markers = new List<GridCursor>();
 
         public static DemolitionOrder Begin(PlayerStructure structure, float timeRatio, float energyRatio, float refundRatio,
             Color tint, Color outlineColor, float outlineWidth)
@@ -74,7 +71,6 @@ namespace Hydrosphere.Controller
         private void Complete()
         {
             _job = null;
-            ClearOutline();
 
             PlacementController.RefundCost(_structure.Data, _refundRatio);
             Debug.Log($"[DemolitionOrder] Demolished {_structure.Data.StructureName} at {_structure.GridPosition}");
@@ -86,7 +82,6 @@ namespace Hydrosphere.Controller
         // Cancelled, revert back
         private void EndOrder()
         {
-            ClearOutline();
             if (_renderer != null) _renderer.color = _originalColor;
             Destroy(this);
         }
@@ -110,12 +105,6 @@ namespace Hydrosphere.Controller
             }
         }
 
-        private void ClearOutline()
-        {
-            foreach (GridCursor marker in _markers) marker.Destroy();
-            _markers.Clear();
-        }
-
         // Building removed some other way
         private void OnDestroy()
         {
@@ -125,8 +114,6 @@ namespace Hydrosphere.Controller
                 _job = null;
                 LaborManager.Instance?.Jobs?.Cancel(job);
             }
-
-            ClearOutline();
         }
     }
 }

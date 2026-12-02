@@ -56,10 +56,7 @@ namespace Hydrosphere.Labor
             LaborManager manager = LaborManager.Instance;
             if (manager == null) return;
 
-            manager.GetColonyEnergy(out float average, out int overworked, out int exhausted);
-
-            string text = $"Energy {average * 100f:0}%";
-            if (exhausted > 0) text += $" · {exhausted} exhausted";
+            float average = manager.GetAverageColonyEnergy();
 
             _fill.style.width = Length.Percent(average * 100f);
             _fill.style.backgroundColor = GetColor(average, manager.OverworkThresholdFraction);

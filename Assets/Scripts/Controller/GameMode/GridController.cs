@@ -45,7 +45,7 @@ namespace Hydrosphere.Controller
         public WaterManager WaterManager;
         private GridCursor _cursor;
 
-        // one per column so dict Vector2Vnt
+        // one dig order per column by Vector2Int
         private readonly Dictionary<Vector2Int, DigOrder> _orders = new Dictionary<Vector2Int, DigOrder>();
 
         protected override GameMode ActiveMode => GameMode.Grid;

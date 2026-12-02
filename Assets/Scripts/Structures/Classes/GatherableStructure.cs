@@ -25,6 +25,7 @@ namespace Hydrosphere.Structures
             _gatherAmount = Random.Range(GatherData.MinGatherAmount, GatherData.MaxGatherAmount + 1);
 
             _popupViewModel.Gather = Gather;
+            _popupViewModel.Cancel = CancelGather;
         }
 
         public override void Initialize(StructureData structureData, Vector2Int gridPosition)
@@ -65,6 +66,7 @@ namespace Hydrosphere.Structures
             _popupViewModel.AddLine(mainDetail);
             _popupViewModel.AddMinorLine(extraDetail);
             _popupViewModel.CanGather = _job == null && worker != null && HasStorageRoom();
+            _popupViewModel.HasJob = _job != null;
             return _popupViewModel;
         }
 
@@ -99,12 +101,21 @@ namespace Hydrosphere.Structures
 
             _job = new LaborJob(RequiredJob, GridPosition, GatherData.GatherWorkMinutes, GatherData.GatherEnergyCost)
             {
-                IsValid = () => this != null,
+                // Cancelled once storage fills
+                IsValid = () => this != null && HasStorageRoom(),
                 OnCompleted = OnGatherCompleted,
                 OnCancelled = _ => _job = null
             };
 
             jobs.Enqueue(_job);
+        }
+
+        // At any state, drop job, clear progress
+        private void CancelGather()
+        {
+            if (_job == null) return;
+
+            LaborManager.Instance?.Jobs?.Cancel(_job);
         }
 
         // Output is fixed but better labor is faster and spends less energy
@@ -115,9 +126,9 @@ namespace Hydrosphere.Structures
             if (ResourceInventory.Instance == null) return;
 
             // excess resource gathered will be removed
-            ResourceInventory.Instance.AddCapped(GatherType, _gatherAmount);
+            int added = ResourceInventory.Instance.AddCapped(GatherType, _gatherAmount);
 
-            OnGathered();
+            if (added > 0) OnGathered();
         }
 
         // Gathering is gated by storage.

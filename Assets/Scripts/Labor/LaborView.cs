@@ -17,7 +17,6 @@ namespace Hydrosphere.Labor
         private static Sprite _sharedSquareSprite;
         [SerializeField] private Color _bodyColor = Color.white;
 
-        private LaborUnit _unit;
         private SpriteRenderer _spriteRenderer;
         private BoxCollider2D _collider;
         private Transform _spriteTransform;
@@ -25,15 +24,6 @@ namespace Hydrosphere.Labor
 
         // Visual offset used while walking to other cells
         private Vector2 _visualOffset;
-
-        //private LaborUnit Unit
-        //{
-        //    get
-        //    {
-        //        if (_unit == null) _unit = GetComponent<LaborUnit>();
-        //        return _unit;
-        //    }
-        //}
 
         private void Awake()
         {
@@ -94,6 +84,10 @@ namespace Hydrosphere.Labor
             if (_spriteTransform == null) return;
 
             LaborManager manager = LaborManager.Instance;
+
+            // can run before manager wakes up.
+            if (manager == null || manager.Navigation == null) return;
+
             Vector2 toCenter = manager.Navigation.SpriteOffset;
             float feetLift = _spriteRenderer.sprite != null ? -_spriteRenderer.sprite.bounds.min.y : 0f;
 

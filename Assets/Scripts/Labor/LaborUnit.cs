@@ -57,9 +57,6 @@ namespace Hydrosphere.Labor
         // Game days in a row at 0 happiness
         private int _unhappyDays;
 
-        // The house that really lists us, to spot Assigned Home changed in the Inspector during play
-        private HouseStructure _knownHome;
-
         // Type that SetType really applied, to spot Type changed in the Inspector during play
         private LaborType _appliedType;
 
@@ -67,8 +64,12 @@ namespace Hydrosphere.Labor
         private LaborView _view;
         private LaborMovement _movement;
 
+        public event System.Action<LaborUnit, float, float> OnHappinessChanged;
+
         // For other to read
         public LaborSpecies Species => _species;
+
+        public string DisplayName => _displayName;
 
         public LaborType Type => _type;
 
@@ -76,13 +77,9 @@ namespace Hydrosphere.Labor
 
         public bool IsWild => _type == LaborType.Wild;
 
-        public LaborDefinition Definition => _definition;
-
         public bool IsPermanent => _isPermanent;
 
-        public int UnhappyDays => _unhappyDays;
-
-        public event System.Action<LaborUnit, float, float> OnHappinessChanged;
+        public LaborDefinition Definition => _definition;
 
         public JobType AssignedJob => _assignedJob;
 
@@ -92,11 +89,13 @@ namespace Hydrosphere.Labor
 
         public bool HasHome => _assignedHome != null;
 
-        public string DisplayName => _displayName;
-
         public float Happiness => _happiness;
 
+        public int UnhappyDays => _unhappyDays;
+
         public float Energy => _energy;
+
+        public float MaxEnergy => _definition != null ? _definition.MaxEnergy : k_DefaultMaxEnergy;
 
         public float EnergyFraction => MaxEnergy > 0f ? _energy / MaxEnergy : 0f;
 
@@ -111,28 +110,78 @@ namespace Hydrosphere.Labor
 
         public bool CanWork => !_isExhausted;
 
+        private float OverworkThreshold => MaxEnergy * LaborManager.Instance.OverworkThresholdFraction;
+
         // Set by LaborSchedule
         public LaborRestState RestState { get; internal set; } = LaborRestState.Awake;
-
-        public float MaxEnergy => _definition != null ? _definition.MaxEnergy : k_DefaultMaxEnergy;
-
-        private float OverworkThreshold => MaxEnergy * LaborManager.Instance.OverworkThresholdFraction;
 
         public LaborView View => _view;
 
         public LaborMovement Movement => _movement;
 
-        // Ask by job name
-        public int GetStat(JobType job)
+        private void Awake()
         {
+            _appliedType = _type;
+            CacheComponents();
+            RefreshTypeComponents();
+        }
+
+        // Join the registry, the manager walk us every frame
+        private void OnEnable()
+        {
+            if (LaborManager.Instance != null)
+            {
+                LaborManager.Instance.Register(this);
+            }
+        }
+
+        private void Start()
+        {
+            // In the scene from the start, OnEnable may run before LaborManager's Awake
+            LaborManager.Instance?.Register(this);
+
+            // Placed in the scene, not by LaborPopulation
             if (_definition == null)
             {
-                Debug.LogWarning($"[LaborUnit] {name} has no definition yet", this);
-                return k_MissingStat;
+                float happiness = _happiness;
+                Initialize(LaborCatalog.Get(_species));
+                _happiness = happiness;
             }
 
-            return _definition.GetStat(job);
+            if (_assignedHome == null || _assignedHome.Occupants.Contains(this)) return;
+
+            if (!IsLabor)
+            {
+                Debug.LogWarning($"[LaborUnit] {name} is Wild but has a home set, ignored", this);
+                ClearAssignedHome();
+                return;
+            }
+
+            if (_assignedHome.IsPlaced) _assignedHome.ClaimOccupant(this);
         }
+
+        private void OnDisable()
+        {
+            if (LaborManager.Instance != null)
+            {
+                LaborManager.Instance.Unregister(this);
+            }
+        }
+
+        // For debuging switching labor type purpose
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (!Application.isPlaying || _type == _appliedType) return;
+
+            LaborType requested = _type;
+            _type = _appliedType;
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (this != null) SetType(requested);
+            };
+        }
+#endif
 
         // Take species data from LaborCatalog
         public void Initialize(LaborDefinition source)
@@ -153,6 +202,18 @@ namespace Hydrosphere.Labor
             _isExhausted = false;
 
             _view.Apply(source);
+        }
+
+        // Ask by job name
+        public int GetStat(JobType job)
+        {
+            if (_definition == null)
+            {
+                Debug.LogWarning($"[LaborUnit] {name} has no definition yet", this);
+                return k_MissingStat;
+            }
+
+            return _definition.GetStat(job);
         }
 
         // Set one meter at a time
@@ -239,20 +300,28 @@ namespace Hydrosphere.Labor
             RefreshTypeComponents();
         }
 
-        // Leaves the colony; listeners get the reason
-        private void TurnWild(LaborLeaveReason reason)
+        // call via house structure
+        public void SetAssignedHome(HouseStructure home)
         {
-            SetType(LaborType.Wild);
-            LaborManager.Instance?.RaiseLaborLeft(this, reason);
+            _assignedHome = home;
         }
 
-        // Fresh start when re-recruited
-        private void JoinColony()
+        public void ClearAssignedHome()
         {
-            _happiness = k_MeterMax;
-            _energy = MaxEnergy;
-            _isExhausted = false;
-            _unhappyDays = 0;
+            _assignedHome = null;
+        }
+
+        public void MoveToHouse(HouseStructure house)
+        {
+            if (house == null || house == _assignedHome) return;
+
+            if (RestState != LaborRestState.Awake)
+            {
+                LaborManager.Instance?.Schedule?.Wake(this);
+                _movement.Stop();
+            }
+
+            house.AddOccupant(this);
         }
 
         // Lost its house: another house with room, otherwise wild
@@ -285,6 +354,22 @@ namespace Hydrosphere.Labor
             TurnWild(LaborLeaveReason.NoHouse);
         }
 
+        // Leaves the colony; listeners get the reason
+        private void TurnWild(LaborLeaveReason reason)
+        {
+            SetType(LaborType.Wild);
+            LaborManager.Instance?.RaiseLaborLeft(this, reason);
+        }
+
+        // Fresh start when re-recruited
+        private void JoinColony()
+        {
+            _happiness = k_MeterMax;
+            _energy = MaxEnergy;
+            _isExhausted = false;
+            _unhappyDays = 0;
+        }
+
         // Turned wild
         private void LeaveColony()
         {
@@ -311,97 +396,6 @@ namespace Hydrosphere.Labor
             LaborPopupTarget laborTarget = GetComponent<LaborPopupTarget>();
             if (IsLabor && laborTarget == null) gameObject.AddComponent<LaborPopupTarget>();
             else if (!IsLabor && laborTarget != null) Destroy(laborTarget);
-        }
-
-        // call via house structure
-        public void SetAssignedHome(HouseStructure home)
-        {
-            _assignedHome = home;
-            _knownHome = home;
-        }
-
-        public void ClearAssignedHome()
-        {
-            _assignedHome = null;
-            _knownHome = null;
-        }
-
-        public void MoveToHouse(HouseStructure house)
-        {
-            if (house == null || house == _assignedHome) return;
-
-            if (RestState != LaborRestState.Awake)
-            {
-                LaborManager.Instance?.Schedule?.Wake(this);
-                _movement.Stop();
-            }
-
-            house.AddOccupant(this);
-        }
-
-        private void Awake()
-        {
-            _appliedType = _type;
-            CacheComponents();
-            RefreshTypeComponents();
-        }
-
-
-        // For debuging switching labor type purpose
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            if (!Application.isPlaying || _type == _appliedType) return;
-
-            LaborType requested = _type;
-            _type = _appliedType;
-            UnityEditor.EditorApplication.delayCall += () =>
-            {
-                if (this != null) SetType(requested);
-            };
-        }
-#endif
-
-        private void Start()
-        {
-            // In the scene from the start, OnEnable may run before LaborManager's Awake
-            LaborManager.Instance?.Register(this);
-
-            // Placed in the scene, not by LaborPopulation
-            if (_definition == null)
-            {
-                float happiness = _happiness;
-                Initialize(LaborCatalog.Get(_species));
-                _happiness = happiness;
-            }
-
-            if (_assignedHome == null || _assignedHome.Occupants.Contains(this)) return;
-
-            if (!IsLabor)
-            {
-                Debug.LogWarning($"[LaborUnit] {name} is Wild but has a home set, ignored", this);
-                ClearAssignedHome();
-                return;
-            }
-
-            if (_assignedHome.IsPlaced) _assignedHome.ClaimOccupant(this);
-        }
-
-        // Join the registry, the manager walk us every frame
-        private void OnEnable()
-        {
-            if (LaborManager.Instance != null)
-            {
-                LaborManager.Instance.Register(this);
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (LaborManager.Instance != null)
-            {
-                LaborManager.Instance.Unregister(this);
-            }
         }
 
         // Initialize may run before Awake if the GameObject is spawned inactive
