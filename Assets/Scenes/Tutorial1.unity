@@ -150,9 +150,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborPopulation
   _prefab: {fileID: 0}
-  _spawnCount: 6
+  _spawnCount: 2
   _spawnAreaSize: {x: 0, y: 0}
   _spawnOnStart: 1
+  _startingLaborCount: 0
   _randomizeMeters: 1
   _maxSpawnTry: 20
   _minRandomMeter: 0.35
@@ -170,6 +171,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborManager
   _grid: {fileID: 1302159096}
+  _overworkThresholdFraction: 0.3
+  _overworkHappinessLossPerHour: 5
+  _nightStartHour: 20
+  _nightEndHour: 6
+  _homeRechargePerHour: 12
+  _outsideRechargePerHour: 4
+  _nightShift: 0
+  _nightEnergyMultiplier: 1.5
+  _nightShiftHappinessLossPerHour: 5
+  _happinessSpeedCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _assignHomelessAtStart: 1
+  _unhappyDaysBeforeLeaving: 5
+  _drawPathPreview: 1
 --- !u!4 &138378571
 Transform:
   m_ObjectHideFlags: 0
@@ -331,6 +377,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5892179748225148576, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+      propertyPath: _gapAboveAnchor
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 5997872511215842339, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -445,6 +495,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2a1c8ee05d0b7a243a17c205525f791d, type: 3}
+--- !u!1 &759667006 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+  m_PrefabInstance: {fileID: 4402816322044161894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &759667012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23cbbe2791ee0034dbb5c83e4ad1680a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.ColonyEnergyBarUIS
+  _normalColor: {r: 0.36, g: 0.75, b: 0.43, a: 1}
+  _overworkedColor: {r: 0.91, g: 0.67, b: 0.24, a: 1}
+  _exhaustedColor: {r: 0.84, g: 0.31, b: 0.27, a: 1}
 --- !u!1 &803030998
 GameObject:
   m_ObjectHideFlags: 0
@@ -713,6 +783,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 748421213997819893, guid: b774d11b89c50612da8b72679906d80c, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 748421213997819893, guid: b774d11b89c50612da8b72679906d80c, type: 3}
       propertyPath: _levelFailWindow
       value: 
       objectReference: {fileID: 1682150511}
@@ -763,6 +837,10 @@ PrefabInstance:
     - target: {fileID: 8578185591593340340, guid: b774d11b89c50612da8b72679906d80c, type: 3}
       propertyPath: m_Name
       value: WinningManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 8578185591593340340, guid: b774d11b89c50612da8b72679906d80c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -833,7 +911,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1302159093}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15fcdb9cc560ad343a1a0db70fa3ff50, type: 3}
   m_Name: 
@@ -904,6 +982,10 @@ PrefabInstance:
     - target: {fileID: 3158077790735351253, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
       propertyPath: m_Name
       value: DialogueSystem
+      objectReference: {fileID: 0}
+    - target: {fileID: 3158077790735351253, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8375710103069837250, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1215,6 +1297,10 @@ PrefabInstance:
       propertyPath: _unityGrid
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 8101950551164421124, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+      propertyPath: _devMode
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1343,7 +1429,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: _startHour
-      value: 0
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
+      propertyPath: _gameMinuteInWorldSecond
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: m_Name
@@ -1460,6 +1550,10 @@ PrefabInstance:
     - target: {fileID: 4745322206640509739, guid: e38fc1ea95afed747916d8e142c432da, type: 3}
       propertyPath: m_Name
       value: SP_House
+      objectReference: {fileID: 0}
+    - target: {fileID: 6952023582673487474, guid: e38fc1ea95afed747916d8e142c432da, type: 3}
+      propertyPath: _maxOccupants
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6952023582673487474, guid: e38fc1ea95afed747916d8e142c432da, type: 3}
       propertyPath: _waterConsumePerOccupantPerDay
@@ -1727,7 +1821,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667012}
   m_SourcePrefab: {fileID: 100100000, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
 --- !u!1001 &9060311125347312858
 PrefabInstance:
@@ -1779,6 +1876,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7895822132019203961, guid: a56421df12d42d842aa5646c46e27645, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895822132019203964, guid: a56421df12d42d842aa5646c46e27645, type: 3}
+      propertyPath: _devMode
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

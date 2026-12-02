@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Utility;
-using System;
 
 namespace Hydrosphere.Labor
 {
@@ -36,6 +35,14 @@ namespace Hydrosphere.Labor
         [SerializeField] private Color _bodyColor = Color.white;
         [SerializeField] private Sprite _sprite = null;
 
+        [Header("Energy")]
+        [Tooltip("Full energy bar of this species.")]
+        [SerializeField] [Min(1f)] private float _maxEnergy = 100f;
+
+        [Header("Recruit")]
+        [Tooltip("Resources spent to recruit a wild one of this species.")]
+        [SerializeField] private List<ResourceAmount> _recruitCost = new List<ResourceAmount>();
+
         [Header("Stats")]
         [SerializeField] private List<StatEntry> _stats = new List<StatEntry>();
 
@@ -50,6 +57,10 @@ namespace Hydrosphere.Labor
         public Color BodyColor => _bodyColor;
 
         public Sprite Sprite => _sprite;
+
+        public float MaxEnergy => _maxEnergy;
+
+        public IReadOnlyList<ResourceAmount> RecruitCost => _recruitCost;
 
         // Ask stat by job name
         public int GetStat(JobType job)

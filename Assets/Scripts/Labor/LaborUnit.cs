@@ -1,89 +1,85 @@
-using Hydrosphere.GridSystem;
 using Hydrosphere.Structures;
 using Hydrosphere.Utility;
+using System.Linq;
 using UnityEngine;
 
 namespace Hydrosphere.Labor
 {
-    // Auto create component when init
-    [RequireComponent(typeof(SpriteRenderer))]
-    [RequireComponent(typeof(BoxCollider2D))]
+    // Normal: works freely. Overworked: still works but loses happiness. Exhausted: cannot work until recharged
+    public enum LaborEnergyZone
+    {
+        Normal,
+        Overworked,
+        Exhausted
+    }
+
+    public enum LaborLeaveReason
+    {
+        Unhappy,
+        NoHouse
+    }
+
+    public enum LaborType
+    {
+        Wild,
+        Labor
+    }
+
+    [RequireComponent(typeof(LaborView))]
+    [RequireComponent(typeof(LaborMovement))]
     public class LaborUnit : MonoBehaviour
     {
         // Limit to be removed in the future when labor meter is implemented
         public const float k_MeterMin = 0f;
         public const float k_MeterMax = 1f;
+        public const float k_DefaultMaxEnergy = 100f;
 
         // Returned when this labor has no value for that job
         private const int k_MissingStat = 0;
-
-        // Remove in future
-        private const int k_SquareTextureSize = 32;
-        private const float k_ArrivalDistance = 0.05f;
-        private const float k_HoverBrightness = 1.35f;
-
-        // Remove when have sprite
-        private static Sprite _sharedSquareSprite;
-
-        // Declare selected and hovered labor
-        private static LaborUnit _selected;
-        private static LaborUnit _hovered;
 
         // Inspector bar and declare init value
         [Header("Identity")]
         [SerializeField] private LaborSpecies _species;
         [SerializeField] private string _displayName = "Dewnoi";
-        [SerializeField] private Color _bodyColor = Color.white;
+        [SerializeField] private LaborType _type = LaborType.Wild;
+        [Tooltip("Never turns wild (unhappy or houseless).")]
+        [SerializeField] private bool _isPermanent = false;
         [SerializeField] private JobType _assignedJob = JobType.None;
         [SerializeField] private HouseStructure _assignedHome;
 
         [Header("Meters")]
         [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _happiness = 1f;
-        [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _food = 1f;
-        [SerializeField] [Range(k_MeterMin, k_MeterMax)] private float _environment = 1f;
 
-        // Movement runs on TimeManager's game minutes
-        [Header("Movement")]
-        [Tooltip("World units per game minute.")]
-        [SerializeField] private float _moveSpeed = 0.5f;
-        [SerializeField] private float _wanderRadius = 3f;
-        [Tooltip("Shortest rest between walks, in game minutes.")]
-        [SerializeField] private float _minPauseTime = 2.5f;
-        [Tooltip("Longest rest between walks, in game minutes.")]
-        [SerializeField] private float _maxPauseTime = 3f;
-        private int _lastCellY = int.MinValue;
+        [SerializeField] private float _energy = 0;
+
+        private bool _isExhausted;
+
+        // Game days in a row at 0 happiness
+        private int _unhappyDays;
+
+        // Type that SetType really applied, to spot Type changed in the Inspector during play
+        private LaborType _appliedType;
 
         private LaborDefinition _definition;
+        private LaborView _view;
+        private LaborMovement _movement;
 
-        // Keep labor component after GetComponent
-        private SpriteRenderer _spriteRenderer;
-
-        // Keep Position
-        private Vector2 _homePosition;
-        private Vector2 _targetPosition;
-
-        private float _pauseTimer;
-
-        // The column this labor stands on and the height of its ground. The position alone can't tell
-        // the ground from a taller column in front of it, so the labor follows its own column as it walks.
-        private Vector2Int _cell;
-        private int _groundHeight;
-        private bool _hasCell; // False until the first update, and always without a grid
-
-        // True while walking out of water that flowed onto this labor's cell
-        private bool _isEscapingWater;
-        private Vector2Int _escapeCell;
-
-        // When the whole map is under water, wait this many game minutes before searching it again
-        private const float k_DrySearchRetryMinutes = 10f;
-        private float _drySearchCooldown;
+        public event System.Action<LaborUnit, float, float> OnHappinessChanged;
 
         // For other to read
-        public static LaborUnit Selected => _selected;
-
-        public static LaborUnit Hovered => _hovered;
-
         public LaborSpecies Species => _species;
+
+        public string DisplayName => _displayName;
+
+        public LaborType Type => _type;
+
+        public bool IsLabor => _type == LaborType.Labor;
+
+        public bool IsWild => _type == LaborType.Wild;
+
+        public bool IsPermanent => _isPermanent;
+
+        public LaborDefinition Definition => _definition;
 
         public JobType AssignedJob => _assignedJob;
 
@@ -93,22 +89,119 @@ namespace Hydrosphere.Labor
 
         public bool HasHome => _assignedHome != null;
 
-        public string DisplayName => _displayName;
-
         public float Happiness => _happiness;
 
-        public float Food => _food;
+        public int UnhappyDays => _unhappyDays;
 
-        public float Environment => _environment;
+        public float Energy => _energy;
 
-        public bool IsSelected => _selected == this;
+        public float MaxEnergy => _definition != null ? _definition.MaxEnergy : k_DefaultMaxEnergy;
 
-        public bool IsHovered => _hovered == this;
+        public float EnergyFraction => MaxEnergy > 0f ? _energy / MaxEnergy : 0f;
 
-        // Clear selected labor
-        public static void ClearSelection()
+        public LaborEnergyZone EnergyZone
         {
-            _selected = null;
+            get
+            {
+                if (_isExhausted) return LaborEnergyZone.Exhausted;
+                return _energy <= OverworkThreshold ? LaborEnergyZone.Overworked : LaborEnergyZone.Normal;
+            }
+        }
+
+        public bool CanWork => !_isExhausted;
+
+        private float OverworkThreshold => MaxEnergy * LaborManager.Instance.OverworkThresholdFraction;
+
+        // Set by LaborSchedule
+        public LaborRestState RestState { get; internal set; } = LaborRestState.Awake;
+
+        public LaborView View => _view;
+
+        public LaborMovement Movement => _movement;
+
+        private void Awake()
+        {
+            _appliedType = _type;
+            CacheComponents();
+            RefreshTypeComponents();
+        }
+
+        // Join the registry, the manager walk us every frame
+        private void OnEnable()
+        {
+            if (LaborManager.Instance != null)
+            {
+                LaborManager.Instance.Register(this);
+            }
+        }
+
+        private void Start()
+        {
+            // In the scene from the start, OnEnable may run before LaborManager's Awake
+            LaborManager.Instance?.Register(this);
+
+            // Placed in the scene, not by LaborPopulation
+            if (_definition == null)
+            {
+                float happiness = _happiness;
+                Initialize(LaborCatalog.Get(_species));
+                _happiness = happiness;
+            }
+
+            if (_assignedHome == null || _assignedHome.Occupants.Contains(this)) return;
+
+            if (!IsLabor)
+            {
+                Debug.LogWarning($"[LaborUnit] {name} is Wild but has a home set, ignored", this);
+                ClearAssignedHome();
+                return;
+            }
+
+            if (_assignedHome.IsPlaced) _assignedHome.ClaimOccupant(this);
+        }
+
+        private void OnDisable()
+        {
+            if (LaborManager.Instance != null)
+            {
+                LaborManager.Instance.Unregister(this);
+            }
+        }
+
+        // For debuging switching labor type purpose
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (!Application.isPlaying || _type == _appliedType) return;
+
+            LaborType requested = _type;
+            _type = _appliedType;
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (this != null) SetType(requested);
+            };
+        }
+#endif
+
+        // Take species data from LaborCatalog
+        public void Initialize(LaborDefinition source)
+        {
+            CacheComponents();
+
+            if (source == null)
+            {
+                Debug.LogWarning($"[LaborUnit] {name} received null definition", this);
+                _view.Apply(null);
+                return;
+            }
+
+            _definition = source;
+            _species = source.Species;
+            _displayName = source.DisplayName;
+            _energy = MaxEnergy;
+            _isExhausted = false;
+
+            _view.Apply(source);
         }
 
         // Ask by job name
@@ -123,38 +216,42 @@ namespace Hydrosphere.Labor
             return _definition.GetStat(job);
         }
 
-        // Take species data from LaborCatalog
-        public void Initialize(LaborDefinition source)
-        {
-            if (source == null)
-            {
-                Debug.LogWarning($"[LaborUnit] {name} received null definition", this);
-                EnsureVisualsReady();
-                return;
-            }
-
-            _definition = source;
-            _species = source.Species;
-            _displayName = source.DisplayName;
-            _bodyColor = source.BodyColor;
-
-            EnsureVisualsReady();
-        }
-
         // Set one meter at a time
         public void SetHappiness(float value)
         {
+            float previous = _happiness;
             _happiness = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
+            if (!Mathf.Approximately(previous, _happiness)) OnHappinessChanged?.Invoke(this, previous, _happiness);
+
+            if (_happiness > k_MeterMin) _unhappyDays = 0;
         }
 
-        public void SetFood(float value)
+        // Once per game day from LaborManager
+        public void CountUnhappyDay(int daysBeforeLeaving)
         {
-            _food = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
+            if (!IsLabor || _happiness > k_MeterMin) return;
+
+            _unhappyDays++;
+            if (_isPermanent || _unhappyDays < daysBeforeLeaving) return;
+
+            Debug.Log($"[LaborUnit] {_displayName} was unhappy for {_unhappyDays} days and went wild", this);
+            TurnWild(LaborLeaveReason.Unhappy);
         }
 
-        public void SetEnvironment(float value)
+        public void SpendEnergy(float amount)
         {
-            _environment = Mathf.Clamp(value, k_MeterMin, k_MeterMax);
+            if (amount <= 0f) return;
+
+            _energy = Mathf.Max(0f, _energy - amount);
+            if (_energy <= 0f) _isExhausted = true;
+        }
+
+        public void AddEnergy(float amount)
+        {
+            if (amount <= 0f) return;
+
+            _energy = Mathf.Min(MaxEnergy, _energy + amount);
+            if (_isExhausted && _energy > OverworkThreshold) _isExhausted = false;
         }
 
         public void SetAssignedJob(JobType job)
@@ -162,7 +259,7 @@ namespace Hydrosphere.Labor
             if (_definition == null)
             {
                 Debug.LogWarning($"[LaborUnit] {name} definition == null", this);
-                return; 
+                return;
             }
 
             if ( job == JobType.None )
@@ -185,6 +282,24 @@ namespace Hydrosphere.Labor
             _assignedJob = JobType.None;
         }
 
+        // Wild gets the recruit popup, Labor joins the work pool
+        public void SetType(LaborType type)
+        {
+            if (_appliedType == type)
+            {
+                _type = type;
+                return;
+            }
+
+            _type = type;
+            _appliedType = type;
+
+            if (type == LaborType.Wild) LeaveColony();
+            else JoinColony();
+
+            RefreshTypeComponents();
+        }
+
         // call via house structure
         public void SetAssignedHome(HouseStructure home)
         {
@@ -196,320 +311,98 @@ namespace Hydrosphere.Labor
             _assignedHome = null;
         }
 
-        // Setup
-        private void Awake()
+        public void MoveToHouse(HouseStructure house)
         {
-            EnsureVisualsReady();
-        }
+            if (house == null || house == _assignedHome) return;
 
-        // Join the registry, the manager walk us every frame
-        private void OnEnable()
-        {
-            if (LaborManager.Instance != null)
+            if (RestState != LaborRestState.Awake)
             {
-                LaborManager.Instance.Register(this);
+                LaborManager.Instance?.Schedule?.Wake(this);
+                _movement.Stop();
             }
+
+            house.AddOccupant(this);
         }
 
-        // Read position in Start and move
-        private void Start()
+        // Lost its house: another house with room, otherwise wild
+        public void OnHouseLost(HouseStructure lostHouse)
         {
-            _homePosition = transform.position;
+            if (!IsLabor) return;
 
-            PickNewTarget();
-        }
+            if (_assignedHome == lostHouse) ClearAssignedHome();
 
-        public void UpdatePosition (float deltaTime)
-        {
-            // Water can flow onto a labor's cell. It walks out first, since wandering refuses every step into water.
-            if (_isEscapingWater || (TryFollowCell(out ColumnHeights heights) && heights.IsFlooded))
+            if (RestState != LaborRestState.Awake)
             {
-                EscapeWater(deltaTime);
+                _movement.Stop();
+                LaborManager.Instance?.Schedule?.Wake(this);
+            }
+
+            HouseStructure newHome = LaborRecruitment.FindHouseWithRoom(_species, lostHouse);
+            if (newHome != null && newHome.AddOccupant(this))
+            {
+                Debug.Log($"[LaborUnit] {_displayName} lost its house, moved to {newHome.name}", this);
                 return;
             }
 
-            if (_pauseTimer > 0f)
+            if (_isPermanent)
             {
-                _pauseTimer -= deltaTime;
+                Debug.Log($"[LaborUnit] {_displayName} lost its house, stays as homeless (permanent)", this);
                 return;
             }
 
-            StepTowardTarget(deltaTime);
-
-            if (!HasArrived())
-            {
-                return;
-            }
-
-            _pauseTimer = Random.Range(_minPauseTime, _maxPauseTime);
-            PickNewTarget();
+            Debug.Log($"[LaborUnit] {_displayName} lost its house with no room anywhere and went wild", this);
+            TurnWild(LaborLeaveReason.NoHouse);
         }
 
-        // Clear selected labor
-        private void OnDisable()
+        // Leaves the colony; listeners get the reason
+        private void TurnWild(LaborLeaveReason reason)
         {
-            if (LaborManager.Instance != null)
-            {
-                LaborManager.Instance.Unregister(this);
-            }
-
-            if (_selected == this)
-            {
-                _selected = null;
-            }
-
-            if (_hovered == this)
-            {
-                _hovered = null;
-            }
+            SetType(LaborType.Wild);
+            LaborManager.Instance?.RaiseLaborLeft(this, reason);
         }
 
-        // Hover bar
-        private void OnMouseEnter()
+        // Fresh start when re-recruited
+        private void JoinColony()
         {
-            _hovered = this;
-            ApplyBodyColor();
+            _happiness = k_MeterMax;
+            _energy = MaxEnergy;
+            _isExhausted = false;
+            _unhappyDays = 0;
         }
 
-        private void OnMouseExit()
-        {
-            if (_hovered == this)
-            {
-                _hovered = null;
-            }
-
-            ApplyBodyColor();
-        }
-
-        // Click to select labor
-        private void OnMouseDown()
-        {
-            if (GameInput.IsBlocked) return;
-
-            _selected = IsSelected ? null : this;
-        }
-
-        // Check visual
-        private void EnsureVisualsReady()
-        {
-            if (_spriteRenderer == null)
-            {
-                _spriteRenderer = GetComponent<SpriteRenderer>();
-            }
-
-            if (_spriteRenderer == null)
-            {
-                return;
-            }
-
-            if (_definition != null && _definition.Sprite != null)
-            {
-                _spriteRenderer.sprite = _definition.Sprite;
-                _spriteRenderer.sortingLayerID = SortingLayers.LaborLayerId;
-            }
-            else if (_spriteRenderer.sprite == null)
-            {
-                _spriteRenderer.sprite = GetSharedSquareSprite();
-            }
-
-            ApplyBodyColor();
-            FitColliderToSprite();
-        }
-
-        // Brighter when mouse point
-        // Real sprite keep its own color, only the placeholder square is tinted
-        private void ApplyBodyColor()
-        {
-            if (_spriteRenderer == null)
-            {
-                return;
-            }
-
-            if (_spriteRenderer.sprite != null)
-            {
-                return;
-            }
-            
-            _spriteRenderer.color = IsHovered ? _bodyColor * k_HoverBrightness : _bodyColor;
-        }
-
-        // Make white square, remove when have sprite
-        private static Sprite GetSharedSquareSprite()
-        {
-            if (_sharedSquareSprite != null)
-            {
-                return _sharedSquareSprite;
-            }
-
-            Texture2D texture = new Texture2D(k_SquareTextureSize, k_SquareTextureSize);
-            texture.filterMode = FilterMode.Point;
-            texture.hideFlags = HideFlags.HideAndDontSave;
-
-            Color[] pixels = new Color[k_SquareTextureSize * k_SquareTextureSize];
-
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                pixels[i] = Color.white;
-            }
-
-            texture.SetPixels(pixels);
-            texture.Apply();
-
-            Rect fullRect = new Rect(0f, 0f, k_SquareTextureSize, k_SquareTextureSize);
-            Vector2 center = new Vector2(0.5f, 0.5f);
-
-            _sharedSquareSprite = Sprite.Create(texture, fullRect, center, k_SquareTextureSize);
-            _sharedSquareSprite.hideFlags = HideFlags.HideAndDontSave;
-
-            return _sharedSquareSprite;
-        }
-
-        // Auto added collider
-        private void FitColliderToSprite()
-        {
-            if (_spriteRenderer.sprite == null)
-            {
-                return;
-            }
-
-            BoxCollider2D boxCollider = GetComponent<BoxCollider2D>();
-
-            if (boxCollider != null)
-            {
-                boxCollider.size = _spriteRenderer.sprite.bounds.size;
-                boxCollider.offset = _spriteRenderer.sprite.bounds.center;
-            }
-        }
-
-        // Random point around home
-        private void PickNewTarget()
-        {
-            Vector2 offset = Random.insideUnitCircle * _wanderRadius;
-            _targetPosition = _homePosition + offset;
-        }
-
-        // MoveTowards random point, stop when the next step leaves the map or the level it walks on
-        private void StepTowardTarget(float deltaTime)
-        {
-            float step = _moveSpeed * deltaTime;
-            Vector2 next = Vector2.MoveTowards(transform.position, _targetPosition, step);
-
-            if (_hasCell)
-            {
-                Vector2Int nextCell = LaborManager.Instance.GetCellAt(next, _groundHeight);
-
-                if (nextCell != _cell)
-                {
-                    if (!LaborManager.Instance.CanStepInto(nextCell, _groundHeight))
-                    {
-                        _targetPosition = transform.position;
-                        return;
-                    }
-
-                    _cell = nextCell;
-                }
-            }
-
-            transform.position = next;
-
-            UpdateSortingOrder(_cell.y);
-        }
-
-        private void UpdateSortingOrder(int cellY)
-        {
-            if (cellY == _lastCellY)
-            {
-                return;
-            }
-
-            _lastCellY = cellY;
-            _spriteRenderer.sortingOrder = SortingOrders.FromCellY(cellY);
-        }
-
-        // Finds the column under the labor the first time. After that, keeps the labor on top of that
-        // column when the ground there is dug or built up. Gives the column's heights; false without a grid.
-        private bool TryFollowCell(out ColumnHeights heights)
-        {
-            heights = default;
-
-            LaborManager manager = LaborManager.Instance;
-            if (manager == null) return false;
-
-            if (!_hasCell)
-            {
-                if (!manager.TryPlaceOnGround(transform.position, out _cell, out Vector2 standPosition))
-                {
-                    return false;
-                }
-
-                _hasCell = true;
-                _groundHeight = manager.GetColumnHeights(_cell).Ground;
-                transform.position = standPosition;
-                UpdateSortingOrder(_cell.y);
-            }
-
-            heights = manager.GetColumnHeights(_cell);
-
-            if (heights.Ground != _groundHeight)
-            {
-                _groundHeight = heights.Ground;
-                transform.position = manager.GetCellCenter(_cell);
-                _targetPosition = transform.position;
-                _homePosition = transform.position; // Same reason as after escaping water
-            }
-
-            return true;
-        }
-
-        // Walks straight to the nearest dry cell, through the water, and stands on it when it arrives.
-        // If the whole map is under water it waits, and only searches again after a cooldown.
-        private void EscapeWater(float deltaTime)
+        // Turned wild
+        private void LeaveColony()
         {
             LaborManager manager = LaborManager.Instance;
-
-            if (!_isEscapingWater)
+            if (manager != null)
             {
-                if (_drySearchCooldown > 0f)
-                {
-                    _drySearchCooldown -= deltaTime;
-                    return;
-                }
-
-                if (!manager.TryFindNearestDryCell(_cell, out _escapeCell))
-                {
-                    _drySearchCooldown = k_DrySearchRetryMinutes;
-                    return;
-                }
-
-                _targetPosition = manager.GetCellCenter(_escapeCell);
-                _isEscapingWater = true;
-                _pauseTimer = 0f;
+                manager.Jobs?.OnWorkerRemoved(this);
+                manager.Schedule?.Wake(this);
             }
 
-            transform.position = Vector2.MoveTowards(transform.position, _targetPosition, _moveSpeed * deltaTime);
-
-            if (!HasArrived())
-            {
-                UpdateSortingOrder(manager.GetCellAt(transform.position, _groundHeight).y);
-                return;
-            }
-
-            // The dry cell can be on another level, so take its column and height from the cell itself
-            _cell = _escapeCell;
-            _groundHeight = manager.GetColumnHeights(_cell).Ground;
-            _isEscapingWater = false;
-
-            // Wander around here from now on. The old home can be on a level the labor can't walk back to,
-            // and it would keep heading for the ledge.
-            _homePosition = transform.position;
-            UpdateSortingOrder(_cell.y);
+            ClearAssignedJob();
+            _movement.Stop();
+            if (_assignedHome != null) _assignedHome.RemoveOccupant(this);
+            ClearAssignedHome();
         }
 
-        // Check distance
-        private bool HasArrived()
+        private void RefreshTypeComponents()
         {
-            return Vector2.Distance(transform.position, _targetPosition) <= k_ArrivalDistance;
+            // One popup target per type
+            WildRecruitTarget wildTarget = GetComponent<WildRecruitTarget>();
+            if (IsWild && wildTarget == null) gameObject.AddComponent<WildRecruitTarget>();
+            else if (!IsWild && wildTarget != null) Destroy(wildTarget);
+
+            LaborPopupTarget laborTarget = GetComponent<LaborPopupTarget>();
+            if (IsLabor && laborTarget == null) gameObject.AddComponent<LaborPopupTarget>();
+            else if (!IsLabor && laborTarget != null) Destroy(laborTarget);
         }
 
+        // Initialize may run before Awake if the GameObject is spawned inactive
+        private void CacheComponents()
+        {
+            if (_view == null) _view = GetComponent<LaborView>();
+            if (_movement == null) _movement = GetComponent<LaborMovement>();
+        }
     }
 }

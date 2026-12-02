@@ -16,20 +16,16 @@ MonoBehaviour:
   _displayName: Beaver
   _bodyColor: {r: 0.55, g: 0.38, b: 0.26, a: 1}
   _sprite: {fileID: 21300000, guid: 9a1f196f8e7067a378fd6f46043d2d96, type: 3}
+  _maxEnergy: 10
+  _recruitCost:
+  - Type: 1
+    Amount: 5
   _stats:
   - _job: 1
     _value: 2
   - _job: 2
-    _value: 1
+    _value: 5
   - _job: 3
-    _value: 2
+    _value: 4
   - _job: 4
-    _value: 5
-  - _job: 5
-    _value: 5
-  - _job: 6
     _value: 2
-  - _job: 7
-    _value: 2
-  - _job: 8
-    _value: 1

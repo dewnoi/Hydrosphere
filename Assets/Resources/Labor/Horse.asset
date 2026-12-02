@@ -18,18 +18,10 @@ MonoBehaviour:
   _sprite: {fileID: 21300000, guid: 15ceb3894bf2926c4a75598c5c7b581d, type: 3}
   _stats:
   - _job: 1
-    _value: 3
+    _value: 2
   - _job: 2
-    _value: 5
+    _value: 2
   - _job: 3
-    _value: 5
+    _value: 3
   - _job: 4
-    _value: 1
-  - _job: 5
-    _value: 2
-  - _job: 6
-    _value: 2
-  - _job: 7
-    _value: 1
-  - _job: 8
     _value: 1

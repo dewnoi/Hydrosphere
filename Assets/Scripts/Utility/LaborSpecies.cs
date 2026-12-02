@@ -9,6 +9,12 @@ namespace Hydrosphere.Utility
         Beaver = 3,
         Monkey = 4,
         Horse = 5,
-        Gorilla = 6
+        Gorilla = 6,
+        Crocodile = 7,
+        Bear = 8,
+        Mole = 9,
+        Elk = 10,
+        Camel = 11,
+        Snake = 12
     }
 }
