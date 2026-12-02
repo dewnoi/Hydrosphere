@@ -85,8 +85,8 @@ namespace Hydrosphere.Labor
         // For rendering
         public Vector3 GetStandPosition(Vector2Int cell)
         {
-            int groundHeight = Mathf.Max(GroundElevation, _grid.GetGroundHeight(cell));
-            return _grid.CellToWorld(new Vector3Int(cell.x, cell.y, groundHeight)) + SortingLayers.LaborOffset;
+            int surfaceHeight = _grid.GetSurfaceHeight(cell);
+            return _grid.CellToWorld(new Vector3Int(cell.x, cell.y, surfaceHeight)) + SortingLayers.LaborOffset;
         }
 
         // For moving

@@ -67,6 +67,15 @@ namespace Hydrosphere.Controller
             if (Mouse.current == null) return;
 
             CellHit hit = GetMouseHit();
+
+            if (!_gridManager.IsInsideMap(hit.Column))
+            {
+                _cursor.SetVisible(false);
+                RefreshMarkers();
+                return;
+            }
+
+            _cursor.SetVisible(true);
             Color color = _gridManager.CanPlaceBlock(hit) ? Color.green : Color.red;
 
             if (hit.IsSide)
@@ -96,7 +105,7 @@ namespace Hydrosphere.Controller
 
         private void HandleClick(CellHit hit, DigKind kind)
         {
-            Vector2Int column = hit.Column;
+            Vector2Int column = kind == DigKind.Add ? hit.PlaceColumn : hit.Column;
             LaborJobQueue jobQueue = LaborManager.Instance?.Jobs;
 
             if (jobQueue == null || _devMode )
