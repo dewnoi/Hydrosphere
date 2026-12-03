@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ffb1f511bd6e14984ddeb1eb831f9d, type: 3}
+  m_Name: TutorialDataTest
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TutorialData
+  Pages:
+  - Title: Test Page 1
+    Image: {fileID: 0}
+    Description: This is testing if tutorial script is working, there are 5 pages
+      including this page.
+  - Title: Test Page 2
+    Image: {fileID: 0}
+    Description: 'This is suppose to be second page, without an image '
+  - Title: Test Page 3
+    Image: {fileID: 0}
+    Description: "This is suppose to be third page, without an image but with vey
+      very long description\n: the arcana is the means by which all is revealed,\nThe
+      Fool: A journey can only start with a daring, passionate soul.\r\n\r\nTemperance:
+      To achieve true harmony, one must not shy away from facing chaos.\r\n\r\nThe
+      Devil: Succumbing to wickedness will only lead one to bondage.\r\n\r\nThe Tower:
+      When one slumbers atop the peak, they can only be awakened by doom.\r\n\r\nThe
+      Star: Following the light is the only way to receive warmth and maintain direction.\r\n\r\nThe
+      Moon: With the arrival of the dark, one must conquer humanity\u2019s greatest
+      adversary: fear.\r\n\r\nThe Sun: The strongest spirits know no obstacle to
+      be impossible to overcome.\r\n\r\nJudgement: Existence is a mystery that only
+      the worthy will come to understand. "
+  - Title: Test Page 4
+    Image: {fileID: -8484840552167942596, guid: 4957bf02cc46a8246a1c3629322f556a, type: 3}
+    Description: 'This is suppose to be forth page, with an image '
+  - Title: Test Page 5
+    Image: {fileID: -8484840552167942596, guid: 4957bf02cc46a8246a1c3629322f556a, type: 3}
+    Description: "This is suppose to be fifth and final page, with an image and very
+      long description\nThe Fool: A journey can only start with a daring, passionate
+      soul.\r\n\r\nTemperance: To achieve true harmony, one must not shy away from
+      facing chaos.\r\n\r\nThe Devil: Succumbing to wickedness will only lead one
+      to bondage.\r\n\r\nThe Tower: When one slumbers atop the peak, they can only
+      be awakened by doom.\r\n\r\nThe Star: Following the light is the only way to
+      receive warmth and maintain direction.\r\n\r\nThe Moon: With the arrival of
+      the dark, one must conquer humanity\u2019s greatest adversary: fear.\r\n\r\nThe
+      Sun: The strongest spirits know no obstacle to be impossible to overcome.\r\n\r\nJudgement:
+      Existence is a mystery that only the worthy will come to understand."
