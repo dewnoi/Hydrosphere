@@ -941,8 +941,16 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: 5af90b0d9099132b08fb7c025831513e, type: 2}
     - target: {fileID: 758141188216355269, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
       propertyPath: _playOnStart
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 758141188216355269, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
+      propertyPath: _tutorialCallback
+      value: 
+      objectReference: {fileID: 11400000, guid: 563544c391e59154fb9902de75209cc7, type: 2}
+    - target: {fileID: 758141188216355269, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
+      propertyPath: _tutorialOnFinished
+      value: 
+      objectReference: {fileID: 11400000, guid: 563544c391e59154fb9902de75209cc7, type: 2}
     - target: {fileID: 3158077790735351253, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
       propertyPath: m_Name
       value: DialogueSystem
@@ -1273,52 +1281,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1302159097}
   m_SourcePrefab: {fileID: 100100000, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
---- !u!1 &1782664280
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1782664282}
-  - component: {fileID: 1782664281}
-  m_Layer: 0
-  m_Name: TriggerTutorial
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1782664281
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1782664280}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 74ac535b49d40594f97275aa381d1c48, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TutorialTrigger
-  _tutorial: {fileID: 11400000, guid: 563544c391e59154fb9902de75209cc7, type: 2}
-  _showOnStart: 1
---- !u!4 &1782664282
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1782664280}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.13619, y: 5.75136, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1870251875
 GameObject:
   m_ObjectHideFlags: 0
@@ -1924,4 +1886,3 @@ SceneRoots:
   - {fileID: 1126789395}
   - {fileID: 2150725118059101772}
   - {fileID: 1569406244}
-  - {fileID: 1782664282}
