@@ -64,13 +64,15 @@ namespace Hydrosphere.UI
         {
             if (Root == null) return;
 
+            // Release pause, block, and BackStack
+            if (IsOpen) Close();
+
             if (_closeButton != null) _closeButton.clicked -= OnCloseClicked;
 
             OnWindowDisabled();
 
             UIPointer.Unregister(Root);
 
-            IsOpen = false;
             Window = null;
             _closeButton = null;
             Root = null;
@@ -94,11 +96,15 @@ namespace Hydrosphere.UI
             Opened?.Invoke();
 
             // Block input and times
-            TimeManager.Instance.RequestPause(this); 
+            if (TimeManager.Instance != null) TimeManager.Instance.RequestPause(this);
             GameInput.Block(this);
+            BackStack.Push(this);
         }
 
-        public void HandleBack(){}
+        public virtual void HandleBack()
+        {
+            if (CanClose) Close();
+        }
 
         public void Close()
         {
@@ -110,14 +116,9 @@ namespace Hydrosphere.UI
             OnWindowClosed();
             Closed?.Invoke();
 
-            TimeManager.Instance.ReleasePause(this); 
-            GameInput.Unblock(this); 
-        }
-
-        protected void DisableWindow()
-        {
-            Close(); 
-            BackStack.Remove(this); 
+            if (TimeManager.Instance != null) TimeManager.Instance.ReleasePause(this);
+            GameInput.Unblock(this);
+            BackStack.Remove(this);
         }
 
         private void OnCloseClicked()

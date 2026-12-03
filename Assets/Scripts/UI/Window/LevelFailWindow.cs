@@ -11,7 +11,8 @@ namespace Hydrosphere.UI
         {
             FailDescription = failDescription; 
         }
-    }    public class LevelFailWindow : WindowUI<LevelFailData>
+    }
+    public class LevelFailWindow : WindowUI<LevelFailData>
     {
 
         private const string k_TitleName = "Title"; 
@@ -65,13 +66,13 @@ namespace Hydrosphere.UI
 
         private void OnQuit() 
         { 
-            DisableWindow();
+            Close();
             SceneLoader.TryLoad(k_MainMenuName);
         }
 
         private void OnRestart() 
         { 
-            DisableWindow();
+            Close();
             SceneLoader.TryReload();
         }
     }

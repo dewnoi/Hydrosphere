@@ -15,6 +15,11 @@
     --hs-color-disabled-border: rgb(128, 140, 150);
     --hs-color-text-disabled: rgb(195, 195, 195);
 
+    /* Earth-brown palette used by the wooden windows */
+    --hs-color-earth: rgb(164, 125, 83);
+    --hs-color-earth-dark: rgb(58, 30, 13);
+    --hs-color-earth-hover: rgb(92, 52, 26);
+
     --hs-font-size-title: 56px;
     --hs-font-size-heading: 32px;
     --hs-font-size-body: 20px;
@@ -401,4 +406,47 @@
     -unity-font-style: bold;
     font-size: var(--hs-font-size-body);
     color: var(--hs-color-accent);
+}
+
+/* Minimal vertical scrollbar: no arrows, no track, just a rounded earth-brown thumb.
+   Opt-in: add class="hs-scroll-minimal" to a ScrollView. */
+.hs-scroll-minimal .unity-scroller--vertical {
+    width: 8px;
+    margin-left: var(--hs-spacing-small);
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hs-scroll-minimal .unity-scroller--vertical .unity-scroller__low-button,
+.hs-scroll-minimal .unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.hs-scroll-minimal .unity-scroller--vertical .unity-scroller__slider {
+    width: 8px;
+    margin: 0;
+}
+
+.hs-scroll-minimal .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hs-scroll-minimal .unity-scroller--vertical .unity-base-slider__dragger-border {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hs-scroll-minimal .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 0;
+    width: 100%;
+    margin: 0;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: var(--hs-color-earth-dark);
+}
+
+.hs-scroll-minimal .unity-scroller--vertical .unity-base-slider__dragger:hover,
+.hs-scroll-minimal .unity-scroller--vertical .unity-base-slider__dragger:active {
+    background-color: var(--hs-color-earth-hover);
 }
