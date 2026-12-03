@@ -30,6 +30,12 @@ namespace Hydrosphere.Controller
 
         public void SetVisible(bool visible) => _outline.enabled = visible;
 
+        // For cursors made for a while, like dig order markers
+        public void Destroy()
+        {
+            if (_outline != null) Object.Destroy(_outline.gameObject);
+        }
+
         // center is the middle of the cell's top face; cellSize comes from the Unity Grid.
         public void Show(Vector3 center, Vector3 cellSize, Color color)
         {
