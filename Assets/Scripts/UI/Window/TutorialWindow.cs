@@ -33,8 +33,6 @@ namespace Hydrosphere.UI
         private Button _backButton;
         private Button _nextButton;
         private VisualElement _skipConfirm;
-        private Button _skipYesButton;
-        private Button _skipNoButton;
 
         private int _pageIndex;
 
@@ -48,43 +46,21 @@ namespace Hydrosphere.UI
             _image = Require<Image>(k_ImageName, Window);
             _description = Require<Label>(k_DescriptionName, Window);
             _descriptionScroll = Require<ScrollView>(k_DescriptionScrollName, Window);
-            _backButton = Require<Button>(k_BackButtonName, Window);
-            _nextButton = Require<Button>(k_NextButtonName, Window);
             _skipConfirm = Require<VisualElement>(k_SkipConfirmName, Window);
-            _skipYesButton = Require<Button>(k_SkipYesButtonName, Window);
-            _skipNoButton = Require<Button>(k_SkipNoButtonName, Window);
 
             Label skipConfirmText = Require<Label>(k_SkipConfirmTextName, Window);
             if (skipConfirmText != null) skipConfirmText.text = k_SkipConfirmText;
 
-            if (_backButton != null)
-            {
-                _backButton.text = k_BackText;
-                _backButton.clicked += OnBack;
-            }
-            if (_nextButton != null) _nextButton.clicked += OnNext;
-
-            if (_skipYesButton != null)
-            {
-                _skipYesButton.text = k_YesText;
-                _skipYesButton.clicked += OnSkipYes;
-            }
-            if (_skipNoButton != null)
-            {
-                _skipNoButton.text = k_NoText;
-                _skipNoButton.clicked += CloseSkipConfirm;
-            }
+            _backButton = BindButton(k_BackButtonName, OnBack, k_BackText);
+            _nextButton = BindButton(k_NextButtonName, OnNext);
+            BindButton(k_SkipYesButtonName, OnSkipYes, k_YesText);
+            BindButton(k_SkipNoButtonName, CloseSkipConfirm, k_NoText);
 
             CloseSkipConfirm();
         }
 
         protected override void OnWindowDisabled()
         {
-            if (_backButton != null) _backButton.clicked -= OnBack;
-            if (_nextButton != null) _nextButton.clicked -= OnNext;
-            if (_skipYesButton != null) _skipYesButton.clicked -= OnSkipYes;
-            if (_skipNoButton != null) _skipNoButton.clicked -= CloseSkipConfirm;
-
             _title = null;
             _image = null;
             _description = null;
@@ -92,8 +68,6 @@ namespace Hydrosphere.UI
             _backButton = null;
             _nextButton = null;
             _skipConfirm = null;
-            _skipYesButton = null;
-            _skipNoButton = null;
         }
 
         protected override void OnDataSet(TutorialData data)
