@@ -23,6 +23,6 @@
             <ui:Label text="00" name="Hour" picking-mode="Ignore" class="text" style="top: 170px; position: absolute; bottom: 74px; width: 49px; left: 184px; -unity-font-style: bold; font-size: 44px; color: rgb(255, 255, 255); rotate: 7deg;"/>
             <ui:Label text="00" name="Minute" picking-mode="Ignore" class="text" style="top: 179px; position: absolute; bottom: 66px; width: 49px; left: 244px; -unity-font-style: bold; font-size: 35px; color: rgb(255, 255, 255); rotate: -5deg;"/>
         </ui:VisualElement>
-        <ui:VisualElement name="BottomContainer" picking-mode="Ignore" style="width: 95%; height: 115px; translate: 0 0; overflow: hidden; display: flex; position: absolute; bottom: 0; flex-direction: row; align-self: center;"/>
+        <ui:VisualElement name="BottomContainer" picking-mode="Ignore" style="width: 862px; height: 115px; translate: 0 0; overflow: hidden; display: flex; position: absolute; bottom: 28px; flex-direction: row-reverse; align-self: center; left: 315px; justify-content: flex-start;"/>
     </ui:VisualElement>
 </ui:UXML>
