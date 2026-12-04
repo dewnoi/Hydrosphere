@@ -9,14 +9,10 @@ namespace Hydrosphere.Utility
         private static readonly Dictionary<JobType, string> _names =
             new Dictionary<JobType, string>
             {
-                { JobType.Survey, "Survey" },
-                { JobType.Farm, "Farm" },
-                { JobType.Gather, "Gather" },
-                { JobType.ChopWood, "Chop Wood" },
+                { JobType.Build, "Build" },
                 { JobType.Dig, "Dig" },
-                { JobType.Construct, "Construct" },
-                { JobType.Craft, "Craft" },
-                { JobType.Maintain, "Maintain" }
+                { JobType.Gather, "Gather" },
+                { JobType.UseStructure, "Use Structure" }
             };
 
         private const string k_MissingName = "Unknown Job";

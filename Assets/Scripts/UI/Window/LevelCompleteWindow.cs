@@ -26,24 +26,18 @@ namespace Hydrosphere.UI
         protected override bool CanClose => false;
 
         private Label _title;
-        private Button _nextButton;
 
-        private string _nextSceneName; 
+        private string _nextSceneName;
 
         protected override void OnWindowEnabled()
         {
             _title = Require<Label>(k_TitleName, Window);
-            _nextButton = Require<Button>(k_NextButtonName, Window);
-
-            _nextButton.text = k_NextButtonText;
-            if (_nextButton != null) _nextButton.clicked += OnNext;
+            BindButton(k_NextButtonName, OnNext, k_NextButtonText);
         }
 
         protected override void OnWindowDisabled()
         {
-            if (_nextButton != null) _nextButton.clicked -= OnNext;
             _title = null;
-            _nextButton = null;
         }
 
         protected override void OnDataSet(LevelCompleteData d)
@@ -54,7 +48,7 @@ namespace Hydrosphere.UI
 
         private void OnNext() 
         { 
-            DisableWindow();
+            Close();
             SceneLoader.TryLoad(_nextSceneName);
         }
     }

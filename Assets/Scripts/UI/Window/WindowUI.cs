@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Hydrosphere.Calendar;
 using Hydrosphere.Utility;
 using UnityEngine;
@@ -12,6 +13,9 @@ namespace Hydrosphere.UI
         private const string k_CloseButtonName = "CloseBtn";
 
         private Button _closeButton;
+
+        // Every click bound through BindButton, removed together on disable
+        private readonly List<(Button button, Action onClick)> _bindings = new List<(Button, Action)>();
 
         protected abstract string WindowName { get; }
 
@@ -45,13 +49,14 @@ namespace Hydrosphere.UI
             }
 
             Window = Require<VisualElement>(WindowName);
-            if (CanClose) _closeButton = Require<Button>(k_CloseButtonName);
+            // debug only when it suppose to be CloseBtn but cannot find one
+            _closeButton = CanClose ? Require<Button>(k_CloseButtonName) : Root.Q<Button>(k_CloseButtonName);
 
             if (_closeButton != null)
             {
                 _closeButton.focusable = false;
-                _closeButton.clicked += OnCloseClicked;
                 _closeButton.style.display = CanClose ? DisplayStyle.Flex : DisplayStyle.None;
+                if (CanClose) Bind(_closeButton, OnCloseClicked);
             }
 
             OnWindowEnabled();
@@ -64,13 +69,14 @@ namespace Hydrosphere.UI
         {
             if (Root == null) return;
 
-            if (_closeButton != null) _closeButton.clicked -= OnCloseClicked;
+            // Release pause, block, and BackStack
+            if (IsOpen) Close();
 
             OnWindowDisabled();
+            UnbindAll();
 
             UIPointer.Unregister(Root);
 
-            IsOpen = false;
             Window = null;
             _closeButton = null;
             Root = null;
@@ -94,11 +100,15 @@ namespace Hydrosphere.UI
             Opened?.Invoke();
 
             // Block input and times
-            TimeManager.Instance.RequestPause(this); 
+            if (TimeManager.Instance != null) TimeManager.Instance.RequestPause(this);
             GameInput.Block(this);
+            BackStack.Push(this);
         }
 
-        public void HandleBack(){}
+        public virtual void HandleBack()
+        {
+            if (CanClose) Close();
+        }
 
         public void Close()
         {
@@ -110,14 +120,9 @@ namespace Hydrosphere.UI
             OnWindowClosed();
             Closed?.Invoke();
 
-            TimeManager.Instance.ReleasePause(this); 
-            GameInput.Unblock(this); 
-        }
-
-        protected void DisableWindow()
-        {
-            Close(); 
-            BackStack.Remove(this); 
+            if (TimeManager.Instance != null) TimeManager.Instance.ReleasePause(this);
+            GameInput.Unblock(this);
+            BackStack.Remove(this);
         }
 
         private void OnCloseClicked()
@@ -134,6 +139,29 @@ namespace Hydrosphere.UI
         protected T Require<T>(string name, VisualElement parent = null) where T : VisualElement
             => UIQuery.Require<T>(parent ?? Root, name, GetType().Name);
 
+        protected Button BindButton(string name, Action onClick, string text = null)
+        {
+            Button button = Require<Button>(name, Window);
+
+            if (button == null) return null;
+            if (text != null) button.text = text;
+
+            Bind(button, onClick);
+            return button;
+        }
+
+        private void Bind(Button button, Action onClick)
+        {
+            button.clicked += onClick;
+            _bindings.Add((button, onClick));
+        }
+
+        private void UnbindAll()
+        {
+            foreach (var (button, onClick) in _bindings)
+                button.clicked -= onClick;
+            _bindings.Clear();
+        }
     }
 
     //  Window which is filled with data before showing.

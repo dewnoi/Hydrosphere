@@ -1,3 +1,5 @@
+using Hydrosphere.UI;
+using System;
 using UnityEngine;
 
 namespace Hydrosphere.Dialogue
@@ -7,6 +9,9 @@ namespace Hydrosphere.Dialogue
     {
         [SerializeField] private DialogueData _dialogue;
         [SerializeField] private bool _playOnStart = true;
+        [SerializeField] private TutorialData _tutorialOnFinished = null;
+
+        private Action _onDialogueEnd = null;
 
         private void Start()
         {
@@ -22,7 +27,18 @@ namespace Hydrosphere.Dialogue
                 return;
             }
 
-            DialogueManager.Instance.Play(_dialogue);
+            _onDialogueEnd = BuildOnDialogueEndCallback();
+
+            DialogueManager.Instance.Play(_dialogue, _onDialogueEnd);
+        }
+        private Action BuildOnDialogueEndCallback()
+        {
+            if (_tutorialOnFinished == null || WindowManager.Instance == null)
+            {
+                return null;
+            }
+
+            return () => WindowManager.Instance.ShowTutorial(_tutorialOnFinished);
         }
     }
 }
