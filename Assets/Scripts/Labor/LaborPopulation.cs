@@ -17,7 +17,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private Vector2 _spawnAreaSize = new Vector2(0, 0);
         [SerializeField] private bool _spawnOnStart = true;
         // Number of labor start as Labor instead of Wild
-        [SerializeField] [Min(0)] private int _startingLaborCount = 1;
+        [SerializeField] [Min(0)] private int _startingLaborCount = 2;
         
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
