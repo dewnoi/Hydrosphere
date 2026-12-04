@@ -5,8 +5,7 @@ using Hydrosphere.Utility;
 
 namespace Hydrosphere.Calendar
 {
-    // Pause / fast forward / super fast forward buttons. Only one is active at a time,
-    // pressing another one cancels the current one. The pressed picture is shown while active.
+    // Pause / fast forward / super fast forward buttons.
     [RequireComponent(typeof(UIDocument))]
     public class TimeControlUIS : MonoBehaviour
     {
