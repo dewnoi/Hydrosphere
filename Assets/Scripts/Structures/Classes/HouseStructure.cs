@@ -27,6 +27,9 @@ namespace Hydrosphere.Structures
         [SerializeField] private bool _useAsActualAmount = false;
         // Water returned quality
         [SerializeField] [Range(0f, 1f)] private float _returnedWaterQuality = 0.5f;
+        // Levels below / above the house ground it can draw water from
+        [SerializeField] [Min(0)] private int _waterReachDown = 1;
+        [SerializeField] [Min(0)] private int _waterReachUp = 1;
 
         [Header("Happiness")]
         [SerializeField] private float _maxHappinessChangePerDay = 10f;
@@ -80,7 +83,7 @@ namespace Hydrosphere.Structures
             FitCollider();
 
             _isPreview = GetComponent<PlacementPreview>() != null;
-            _waterPort = new WaterPort(Size, GridPosition, k_WaterSearchAreaMargin);
+            _waterPort = new WaterPort(Size, GridPosition, k_WaterSearchAreaMargin, _waterReachDown, _waterReachUp);
 
             if (!_isPreview)
             {
@@ -96,6 +99,9 @@ namespace Hydrosphere.Structures
         }
 
         public bool IsPlaced { get; private set; }
+
+        // Water this house can use is somewhere in its area
+        public bool CanReachWater(float minAmount = 0f) => _waterPort != null && _waterPort.HasWaterInArea(minAmount);
 
         // Level start: labor whose Assigned Home was set to this house in the scene
         private void ClaimSceneOccupants()
