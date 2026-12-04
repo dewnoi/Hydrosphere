@@ -11,7 +11,8 @@ namespace Hydrosphere.UI
         {
             FailDescription = failDescription; 
         }
-    }    public class LevelFailWindow : WindowUI<LevelFailData>
+    }
+    public class LevelFailWindow : WindowUI<LevelFailData>
     {
 
         private const string k_TitleName = "Title"; 
@@ -28,34 +29,22 @@ namespace Hydrosphere.UI
         protected override bool CanClose => false;
 
         private Label _title;
-        private Label _description; 
-        private Button _HomeButton;
-        private Button _RestartButton;
+        private Label _description;
 
         protected override void OnWindowEnabled()
         {
             _title = Require<Label>(k_TitleName, Window);
-            _description = Require<Label>(k_DescriptionName, Window); 
-            _HomeButton = Require<Button>(k_HomeButtonName, Window);
-            _RestartButton = Require<Button>(k_RestartButtonName, Window);
-            
-            _title.text = k_TitleText; 
-            _HomeButton.text = k_HomeButtonText;
-            _RestartButton.text = k_RestartButtonText;
+            _description = Require<Label>(k_DescriptionName, Window);
+            if (_title != null) _title.text = k_TitleText;
 
-            if (_HomeButton != null) _HomeButton.clicked += OnQuit;
-            if (_RestartButton != null) _RestartButton.clicked += OnRestart;
-
+            BindButton(k_HomeButtonName, OnQuit, k_HomeButtonText);
+            BindButton(k_RestartButtonName, OnRestart, k_RestartButtonText);
         }
 
         protected override void OnWindowDisabled()
         {
-            if (_HomeButton != null) _HomeButton.clicked -= OnQuit;
-            if (_RestartButton != null) _RestartButton.clicked -= OnRestart;
             _title = null;
-
-            _HomeButton = null;
-            _RestartButton = null;
+            _description = null;
         }
 
         protected override void OnDataSet(LevelFailData d)
@@ -65,13 +54,13 @@ namespace Hydrosphere.UI
 
         private void OnQuit() 
         { 
-            DisableWindow();
+            Close();
             SceneLoader.TryLoad(k_MainMenuName);
         }
 
         private void OnRestart() 
         { 
-            DisableWindow();
+            Close();
             SceneLoader.TryReload();
         }
     }
