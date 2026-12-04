@@ -2,8 +2,9 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Hydrosphere.UI;
 using Hydrosphere.Utility;
+using Hydrosphere.Labor;
 
-namespace Hydrosphere.Labor
+namespace Hydrosphere.UI
 {
     [RequireComponent(typeof(UIDocument))]
     public class ColonyEnergyBarUIS : MonoBehaviour

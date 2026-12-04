@@ -17,3 +17,7 @@ MonoBehaviour:
     Label: Build
     KeybindName: ToggleBuildMode
     Icon: {fileID: 21300000, guid: 5a23d3dc55cf83945bc60b78583cd0cd, type: 3}
+  - Mode: 2
+    Label: Tile
+    KeybindName: ToggleGridMode
+    Icon: {fileID: 21300000, guid: 732630591dfa9574c8284070df3c370a, type: 3}

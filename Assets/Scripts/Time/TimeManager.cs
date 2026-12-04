@@ -55,6 +55,10 @@ namespace Hydrosphere.Calendar
 
         public bool IsPaused => _hardPauseSources.Count > 0 || (_forceRunSources.Count == 0 && _pauseSources.Count > 0);
 
+        public bool IsPlayerPaused => _pauseSources.Contains(_playerPauseSource);
+        public bool IsFastForward => _isFastForward;
+        public bool IsSuperFastForward => _isSuperFastForward;
+
         // Exposed so real-time systems (labor movement) can follow fast forward
         public int SpeedMultiplier {
             get {

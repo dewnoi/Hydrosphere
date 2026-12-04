@@ -9,6 +9,11 @@ namespace Hydrosphere.Levels
 {
     public  class WinningManager : MonoBehaviour {
         public static WinningManager Instance { get; private set; }
+
+        public bool IsReady => _currentLevel != null;
+        public int DayRequired => _currentLevel != null ? _currentLevel.DayRequired : 0;
+        public int DaysLeft => Mathf.Max(_dateLeft, 0);
+        public float StartHappiness => _startHappiness;
         private int _currentLevelIndex = 0; 
         private LevelData _currentLevel;
         [SerializeField] private List<LevelData> _levelDetails = new List<LevelData>(); 

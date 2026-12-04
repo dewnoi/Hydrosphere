@@ -8,6 +8,7 @@ namespace Hydrosphere.Utility
         Wood,
         Stone,
         Food,
+        Labor,
 
         //STC
         Fullfilment,

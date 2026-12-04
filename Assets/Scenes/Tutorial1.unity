@@ -561,6 +561,68 @@ MonoBehaviour:
   _normalColor: {r: 0.36, g: 0.75, b: 0.43, a: 1}
   _overworkedColor: {r: 0.91, g: 0.67, b: 0.24, a: 1}
   _exhaustedColor: {r: 0.84, g: 0.31, b: 0.27, a: 1}
+--- !u!114 &759667018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4b9dee5e6fa63c40bdd0930102b1166, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Levels.WinConditionUIS
+  _pendingColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  _doneColor: {r: 0.75, g: 1, b: 0.82, a: 1}
+--- !u!114 &759667019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 347b0f62300197f4797099e701b85c7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.TemperatureUIS
+--- !u!114 &759667020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a508af2ae9e32954085a606da107503b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.RelativeHumidityUIS
+--- !u!114 &759667021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c69180594cba3d840b5572d1c62efd98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborHappinessUIS
+--- !u!114 &759667022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759667006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3143cf198b476914bac2ce6010dab511, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Calendar.TimeControlUIS
 --- !u!1 &803030998
 GameObject:
   m_ObjectHideFlags: 0
@@ -1844,6 +1906,21 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
       insertIndex: -1
       addedObject: {fileID: 759667012}
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667021}
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667020}
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667019}
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667018}
+    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 759667022}
   m_SourcePrefab: {fileID: 100100000, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
 --- !u!1001 &9060311125347312858
 PrefabInstance:
