@@ -5,6 +5,7 @@ using Hydrosphere.UI;
 
 namespace Hydrosphere.Levels
 {
+    // Lists the level's conditions under the "Quest" title: objectives, the time limit, then the rules.
     [RequireComponent(typeof(UIDocument))]
     public class WinConditionUIS : MonoBehaviour
     {
@@ -13,12 +14,16 @@ namespace Hydrosphere.Levels
         private const float k_FirstLineTop = 25f;
         private const float k_LineSpacing = 25f;
 
+        private const float k_RefreshSeconds = 0.25f;
+
         [SerializeField] private Color _pendingColor = new Color(0.8f, 0.8f, 0.8f);
         [SerializeField] private Color _doneColor = new Color(0.75f, 1f, 0.82f);
+        [SerializeField] private Color _brokenColor = new Color(1f, 0.5f, 0.5f);
 
         private UIDocument _document;
         private VisualElement _container;
         private readonly List<Label> _labels = new List<Label>();
+        private float _refreshTimer;
 
         private void Awake()
         {
@@ -37,6 +42,10 @@ namespace Hydrosphere.Levels
 
         private void Update()
         {
+            _refreshTimer -= Time.unscaledDeltaTime;
+            if (_refreshTimer > 0f) return;
+
+            _refreshTimer = k_RefreshSeconds;
             Refresh();
         }
 
@@ -51,20 +60,56 @@ namespace Hydrosphere.Levels
                 return;
             }
 
+            IReadOnlyList<ConditionStatus> conditions = winning.Conditions;
             int line = 0;
 
-            int survived = winning.DayRequired - winning.DaysLeft;
-            SetLine(line++, $"- Survived for {survived}/{winning.DayRequired} day(s)", winning.DaysLeft <= 0);
+            // Goals first
+            for (int i = 0; i < conditions.Count; i++)
+            {
+                ConditionStatus status = conditions[i];
+                if (!status.Condition.IsObjective) continue;
+
+                SetLine(line++, BuildText(status.Condition), status.IsMet ? _doneColor : _pendingColor);
+            }
+
+            // Time limit
+            if (winning.HasTimeLimit)
+            {
+                SetLine(line++, $"- Time left: {winning.DaysLeft} day(s)", _pendingColor);
+            }
+            else
+            {
+                int survived = winning.DayRequired - winning.DaysLeft;
+                SetLine(line++, $"- Survive {survived}/{winning.DayRequired} day(s)", winning.DaysLeft <= 0 ? _doneColor : _pendingColor);
+            }
+
+            // Rules must hold the whole time
+            for (int i = 0; i < conditions.Count; i++)
+            {
+                ConditionStatus status = conditions[i];
+                if (status.Condition.IsObjective) continue;
+
+                SetLine(line++, BuildText(status.Condition), status.IsMet ? _pendingColor : _brokenColor);
+            }
 
             HideFrom(line);
         }
 
-        private void SetLine(int index, string text, bool isDone)
+        private static string BuildText(WinCondition condition)
+        {
+            string progress = condition.GetProgressText();
+
+            return string.IsNullOrEmpty(progress)
+                ? $"- {condition.Description}"
+                : $"- {condition.Description} ({progress})";
+        }
+
+        private void SetLine(int index, string text, Color color)
         {
             Label label = GetOrCreateLabel(index);
 
             if (label.text != text) label.text = text;
-            label.style.color = isDone ? _doneColor : _pendingColor;
+            label.style.color = color;
             label.style.display = DisplayStyle.Flex;
         }
 
