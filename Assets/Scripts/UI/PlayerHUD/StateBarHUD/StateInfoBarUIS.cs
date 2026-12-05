@@ -63,7 +63,7 @@ namespace Hydrosphere.UI
                 if (unit.IsIdle) free++;
             }
 
-            _laborLabel.text = $"Labor: {free}/{total}";
+            _laborLabel.text = $"{free}/{total}";
         }
 
         private void RefreshResource()
@@ -84,8 +84,8 @@ namespace Hydrosphere.UI
                 int need = GetRequiredAmount(required, type);
 
                 label.text = need > 0
-                    ? $"{type} : {amount}/{capacity} (-{need})"
-                    : $"{type} : {amount}/{capacity}";
+                    ? $"{amount}/{capacity} (-{need})"
+                    : $"{amount}/{capacity}";
             }
         }
 

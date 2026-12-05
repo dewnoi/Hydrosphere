@@ -1,26 +1,38 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using Hydrosphere.Labor;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Calendar
 {
-    // Use for Time progression UI
     [RequireComponent(typeof(UIDocument))]
     public class TimeProgressDialUIS : MonoBehaviour
     {
-        private const float k_MinutesPerDay = TimeManager.k_HourInDay * TimeManager.k_MinuteInHour;
+        private const string k_BackgroundName = "Background";
+        private const string k_LidMorningName = "LidMorning";
+        private const string k_LidNightName = "LidEvening";
 
-        [SerializeField] private float _startDayDegrees = 0f;
-        [SerializeField] private float _endDayDegrees = 180f;
+        private const int k_MinutesInDay = TimeManager.k_HourInDay * TimeManager.k_MinuteInHour;
+
+        // Time when noon in minutes
+        private const float k_NoonMinute = k_MinutesInDay * 0.5f;
+
+        // Circle angle
+        private const float k_DegreesInTurn = 360f;
+
+        // Cap in one minute
+        private const float k_MaxMinuteProgress = 0.999f;
 
         private UIDocument _document;
-        private Image _progress;
-        private Label _dateLabel;
-        private Label _hourLabel;
-        private Label _minuteLabel;
+        private VisualElement _background;
+        private VisualElement _lidMorning;
+        private VisualElement _lidNight;
 
-        private float _rotationDegrees = 0f;
+        private TimeManager _time;
 
-        private bool _hasStarted = false;
+        private float _minuteProgress;
+        private float _shownAngle = float.NaN;
+        private bool? _nightLid;
 
         private void Awake()
         {
@@ -29,80 +41,91 @@ namespace Hydrosphere.Calendar
 
         private void OnEnable()
         {
-            if (_hasStarted)
-            {
-                SubscribeToTime();
-            }
-        }
-
-        private void Start()
-        {
             VisualElement root = _document.rootVisualElement;
-            _progress = root.Q<Image>("TimeProg");
-            _dateLabel = root.Q<Label>("Date");
-            _hourLabel = root.Q<Label>("Hour");
-            _minuteLabel = root.Q<Label>("Minute");
+            if (root == null) return;
 
-            _hasStarted = true;
+            string owner = GetType().Name;
+            _background = UIQuery.Require<VisualElement>(root, k_BackgroundName, owner);
+            _lidMorning = UIQuery.Require<VisualElement>(root, k_LidMorningName, owner);
+            _lidNight = UIQuery.Require<VisualElement>(root, k_LidNightName, owner);
 
-            _rotationDegrees = _endDayDegrees - _startDayDegrees;
-
-            ResetRotation();
-            SubscribeToTime();
+            _nightLid = null;
+            _shownAngle = float.NaN;
+            Bind();
         }
 
         private void OnDisable()
         {
-            if (TimeManager.Instance != null)
-            {
-                TimeManager.Instance.OnMinuteChanged -= UpdateDisplay;
-                TimeManager.Instance.OnDayChanged -= ResetRotation;
-            }
+            Unbind();
+            _background = null;
+            _lidMorning = null;
+            _lidNight = null;
         }
 
-        // Subscribe time manager method
-        private void SubscribeToTime()
+        private void Update()
         {
-            if (TimeManager.Instance == null)
-            {
-                Debug.LogError("[TimeProgressDialUIS] TimeManager instance not found");
-                return;
-            }
+            if (_time == null) Bind();
 
-            TimeManager.Instance.OnMinuteChanged -= UpdateDisplay;
-            TimeManager.Instance.OnMinuteChanged += UpdateDisplay;
-
-            TimeManager.Instance.OnDayChanged -= ResetRotation;
-            TimeManager.Instance.OnDayChanged += ResetRotation;
-            UpdateDisplay();
+            RefreshLid();
+            RefreshAngle();
         }
 
-        private void UpdateDisplay()
+        private void Bind()
         {
-            if (_dateLabel != null)
-            {
-                // Since we can input day = 0, i think its best if day 0 = 1 in Date.
-                // This way we start with date 1/1
-                int dayOfMonth = (TimeManager.Day % TimeManager.k_DayInMonth) + 1;
-                int month = (TimeManager.Day / TimeManager.k_DayInMonth) + 1;
-                _dateLabel.text = $"{dayOfMonth}/{month}";
-            }
+            if (_time != null || TimeManager.Instance == null) return;
 
-            if (_hourLabel != null) _hourLabel.text = $"{TimeManager.Hour:00}";
-            if (_minuteLabel != null) _minuteLabel.text = $"{TimeManager.Minute:00}";
-
-            if (_progress == null) return;
-
-            float minutesToday = TimeManager.Hour * TimeManager.k_MinuteInHour + TimeManager.Minute;
-            float angle = ((minutesToday / k_MinutesPerDay) * _rotationDegrees) + _startDayDegrees;
-
-            _progress.style.rotate = new Rotate(angle);
+            _time = TimeManager.Instance;
+            _time.OnMinuteChanged += OnMinuteChanged;
+            _minuteProgress = 0f;
         }
 
-        private void ResetRotation()
+        private void Unbind()
         {
-            if (_progress == null) return;
-            _progress.style.rotate = new Rotate(_startDayDegrees);
+            if (_time == null) return;
+
+            _time.OnMinuteChanged -= OnMinuteChanged;
+            _time = null;
+        }
+
+        private void OnMinuteChanged()
+        {
+            _minuteProgress = 0f;
+        }
+
+        // Rotate follow TimeManager time + progress in each minute
+        private void RefreshAngle()
+        {
+            if (_background == null || _time == null) return;
+
+            // Change in each minute
+            _minuteProgress = Mathf.Min(_minuteProgress + _time.DeltaGameMinutes, k_MaxMinuteProgress);
+
+            float angle = GetAngle(_minuteProgress);
+            if (Mathf.Approximately(angle, _shownAngle)) return;
+
+            _shownAngle = angle;
+            _background.style.rotate = new StyleRotate(new Rotate(new Angle(angle, AngleUnit.Degree)));
+        }
+
+        // Calcualte angle from minute progress of day
+        private static float GetAngle(float minuteProgress)
+        {
+            float minuteOfDay = TimeManager.Hour * TimeManager.k_MinuteInHour + TimeManager.Minute + minuteProgress;
+            return (minuteOfDay - k_NoonMinute) / k_MinutesInDay * k_DegreesInTurn;
+        }
+
+        // Change lid (morning/evening)
+        private void RefreshLid()
+        {
+            if (_lidMorning == null || _lidNight == null) return;
+
+            LaborManager labor = LaborManager.Instance;
+            bool night = labor != null && labor.IsNight;
+            if (_nightLid == night) return;
+
+            _nightLid = night;
+            _lidMorning.style.display = night ? DisplayStyle.None : DisplayStyle.Flex;
+            _lidNight.style.display = night ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }
 }

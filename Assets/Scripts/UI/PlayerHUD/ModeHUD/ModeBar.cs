@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,6 +22,8 @@ namespace Hydrosphere.UI
         private VisualElement _root;
         private VisualElement _container;
         private GameModeManager _modes;
+        private readonly List<Button> _buttons = new List<Button>();
+        private bool _wasVisible;
 
         private void OnEnable()
         {
@@ -45,6 +48,7 @@ namespace Hydrosphere.UI
 
             UIPointer.Unregister(_root);
             _container?.Clear();
+            _buttons.Clear();
             _container = null;
             _root = null;
         }
@@ -59,11 +63,15 @@ namespace Hydrosphere.UI
             bool noModeActive = _modes != null && !_modes.IsAnyModeActive;
             bool isVisible = noModeActive && !GameInput.IsBlocked;
             _container.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+
+            if (isVisible && !_wasVisible) ResetHover();
+            _wasVisible = isVisible;
         }
 
         private void BuildButtons()
         {
             _container.Clear();
+            _buttons.Clear();
 
             if (_catalog == null)
             {
@@ -91,6 +99,7 @@ namespace Hydrosphere.UI
 
                 button.focusable = false;
                 button.clicked += () => OnModeClicked(mode);
+                SetUpHover(button);
 
                 nameLabel.text = GetModeText(entry);
 
@@ -103,6 +112,31 @@ namespace Hydrosphere.UI
 
                 _container.Add(item);
             }
+        }
+
+        // Set event for button when hover
+        private void SetUpHover(Button button)
+        {
+            button.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale") };
+            button.style.transitionDuration = new List<TimeValue> { new TimeValue(0.1f, TimeUnit.Second) };
+
+            button.RegisterCallback<PointerEnterEvent>(evt => SetHover(button, true));
+            button.RegisterCallback<PointerLeaveEvent>(evt => SetHover(button, false));
+
+            _buttons.Add(button);
+        }
+
+        // Hover part for make it bigger, when hover.
+        private static void SetHover(Button button, bool isHovered)
+        {
+            float scale = isHovered ? 1.1f : 1f;
+            button.style.scale = new StyleScale(new Scale(new Vector3(scale, scale, 1f)));
+        }
+
+        private void ResetHover()
+        {
+            for (int i = 0; i < _buttons.Count; i++)
+                SetHover(_buttons[i], false);
         }
 
         private T Require<T>(string name, VisualElement parent = null) where T : VisualElement

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Hydrosphere.Utility;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Controller
 {
@@ -116,6 +117,15 @@ namespace Hydrosphere.Controller
                 CancelPick();
                 return;
             }
+
+            // Pointer on UI hides the cursor and ignores clicks.
+            if (UIPointer.IsOverUI(Mouse.current.position.ReadValue()))
+            {
+                _cursor.SetVisible(false);
+                return;
+            }
+
+            _cursor.SetVisible(true);
 
             Vector2Int hovered = GetMouseCell();
 

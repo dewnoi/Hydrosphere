@@ -9,11 +9,7 @@ namespace Hydrosphere.Calendar
     [RequireComponent(typeof(UIDocument))]
     public class TimeControlUIS : MonoBehaviour
     {
-        private const float k_DisabledOpacity = 0.5f;
-
         private VisualElement _root;
-        private VisualElement _buttonContainer;
-        private bool? _canUse;
 
         private Button _pauseButton;
         private Image _pausePicture;
@@ -32,8 +28,6 @@ namespace Hydrosphere.Calendar
             _root = GetComponent<UIDocument>().rootVisualElement;
             if (_root == null) return;
 
-            _buttonContainer = Require<VisualElement>(_root, "ButtonContainer");
-
             _pauseButton = Require<Button>(_root, "PauseButton");
             _pausePicture = Require<Image>(_pauseButton, "PauseButtonPicture");
             _pausePressedPicture = Require<Image>(_pauseButton, "PauseButtonPressedPicture");
@@ -43,8 +37,8 @@ namespace Hydrosphere.Calendar
             _fastPressedPicture = Require<Image>(_fastButton, "FastForwardButtonPressedPicture");
 
             _superButton = Require<Button>(_root, "SuperFastForwardButton");
-            _superPicture = Require<Image>(_superButton, "SuperFastForwardButton");
-            _superPressedPicture = Require<Image>(_superButton, "SuperFastForwardPressedButton");
+            _superPicture = Require<Image>(_superButton, "SuperFastForwardButtonPicture");
+            _superPressedPicture = Require<Image>(_superButton, "SuperFastForwardPressedButtonPicture");
 
             if (_pauseButton != null) _pauseButton.clicked += OnPauseClicked;
             if (_fastButton != null) _fastButton.clicked += OnFastClicked;
@@ -61,20 +55,19 @@ namespace Hydrosphere.Calendar
 
             UIPointer.Unregister(_root);
             _root = null;
-            _buttonContainer = null;
-            _canUse = null;
         }
 
         private void Update()
         {
-            RefreshEnabled();
-
             TimeManager time = TimeManager.Instance;
             if (time == null) return;
+            
+            bool isPaused = time.IsPaused;
 
-            SetPressed(_pausePicture, _pausePressedPicture, time.IsPlayerPaused);
-            SetPressed(_fastPicture, _fastPressedPicture, time.IsFastForward);
-            SetPressed(_superPicture, _superPressedPicture, time.IsSuperFastForward);
+            // Pause button follow every pause source
+            SetPressed(_pausePicture, _pausePressedPicture, isPaused);
+            SetPressed(_fastPicture, _fastPressedPicture, !isPaused && time.IsFastForward);
+            SetPressed(_superPicture, _superPressedPicture, !isPaused && time.IsSuperFastForward);
         }
 
         private static bool CanUse()
@@ -83,20 +76,6 @@ namespace Hydrosphere.Calendar
 
             GameModeManager modes = GameModeManager.Instance;
             return modes == null || !modes.IsAnyModeActive;
-        }
-
-        private void RefreshEnabled()
-        {
-            bool canUse = CanUse();
-            if (_canUse == canUse) return;
-
-            _canUse = canUse;
-
-            _pauseButton?.SetEnabled(canUse);
-            _fastButton?.SetEnabled(canUse);
-            _superButton?.SetEnabled(canUse);
-
-            if (_buttonContainer != null) _buttonContainer.style.opacity = canUse ? 1f : k_DisabledOpacity;
         }
 
         private void OnPauseClicked()

@@ -138,8 +138,7 @@ namespace Hydrosphere.Controller
             HandleRotationInput();
 
             // Pointer on UI hides the preview and ignores clicks.
-            bool isOverUI = UIPointer.IsOverUI(Mouse.current.position.ReadValue());
-            if (isOverUI)
+            if (UIPointer.IsOverUI(Mouse.current.position.ReadValue()))
             {
                 HidePreview();
                 return;
