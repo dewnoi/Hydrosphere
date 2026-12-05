@@ -153,7 +153,7 @@ MonoBehaviour:
   _spawnCount: 2
   _spawnAreaSize: {x: 0, y: 0}
   _spawnOnStart: 1
-  _startingLaborCount: 0
+  _startingLaborCount: 2
   _randomizeMeters: 1
   _maxSpawnTry: 20
   _minRandomMeter: 0.35

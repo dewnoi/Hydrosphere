@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hydrosphere.Levels
@@ -15,12 +16,9 @@ namespace Hydrosphere.Levels
         public Sprite Thumbnail;
 
         // Difficulty and winning condition data 
-        public int DayRequired;
-        
-        public bool IsClear = false; 
+        [Min(1)] public int DayRequired = 1;
 
-        public void LevelClear(){
-            IsClear = true; 
-        }
+        public List<WinCondition> Conditions = new List<WinCondition>();
+        
     }
 }
