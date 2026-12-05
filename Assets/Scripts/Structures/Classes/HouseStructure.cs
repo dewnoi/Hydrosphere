@@ -33,7 +33,7 @@ namespace Hydrosphere.Structures
 
         [Header("Happiness")]
         [SerializeField] private float _maxHappinessChangePerDay = 10f;
-        [SerializeField] private float _neutralSatisfactionRatio = 0.7f;
+        [SerializeField] [Range(0.01f, 0.99f)] private float _neutralSatisfactionRatio = 0.7f;
         // Percentage points lost every game hour at full flood, scaled by the flood fraction
         [SerializeField] private float _maxFloodHappinessLossPerHour = 2f;
 

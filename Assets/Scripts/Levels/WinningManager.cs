@@ -66,6 +66,11 @@ namespace Hydrosphere.Levels
             if (Instance == this) Instance = null;
         }
 
+        private void OnEnable()
+        {
+            if (_currentLevel != null && !_hasResult) SubscribeToTime();
+        }
+
         private void OnDisable() => UnsubscribeFromTime();
 
         private IEnumerator Start()
@@ -163,8 +168,12 @@ namespace Hydrosphere.Levels
 
             if (_hasObjective)
             {
+                RefreshStatuses();
                 _failTexts.Clear();
                 _failTexts.Add(_timeOutFailText);
+                foreach (ConditionStatus status in _statuses)
+                    if (status.Condition.IsObjective && !status.IsMet) _failTexts.Add(status.Condition.FailText);
+
                 Fail(_failTexts);
                 return;
             }

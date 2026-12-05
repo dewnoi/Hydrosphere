@@ -16,7 +16,7 @@ namespace Hydrosphere.Levels
         public Sprite Thumbnail;
 
         // Difficulty and winning condition data 
-        public int DayRequired;
+        [Min(1)] public int DayRequired = 1;
 
         public List<WinCondition> Conditions = new List<WinCondition>();
         
