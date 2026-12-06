@@ -1817,6 +1817,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _doneColor.b
+      value: 0.6634826
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _doneColor.g
+      value: 0.8584906
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _doneColor.r
+      value: 0.58717513
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _pendingColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _pendingColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _pendingColor.r
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

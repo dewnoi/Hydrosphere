@@ -9,9 +9,11 @@ namespace Hydrosphere.UI
     {
         private UIDocument _document;
         private Label _label;
+        private const float k_RefreshSeconds = 0.25f;
 
         // Cache for current string
         private string _shown;
+        private float _refreshTimer;
 
         protected abstract string LabelName { get; }
 
@@ -34,6 +36,10 @@ namespace Hydrosphere.UI
 
         private void Update()
         {
+            _refreshTimer -= Time.unscaledDeltaTime;
+            if (_refreshTimer > 0f) return;
+
+            _refreshTimer = k_RefreshSeconds;
             Refresh();
         }
 

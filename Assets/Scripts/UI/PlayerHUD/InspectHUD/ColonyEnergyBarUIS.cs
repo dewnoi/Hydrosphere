@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using Hydrosphere.Labor;
 

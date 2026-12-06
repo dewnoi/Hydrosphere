@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 5246313902178638392}
   - component: {fileID: 4948120435346568588}
   - component: {fileID: 3931795579691945469}
+  - component: {fileID: 5387437574873105411}
   m_Layer: 0
   m_Name: UIHUD
   m_TagString: Untagged
@@ -166,9 +167,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4b9dee5e6fa63c40bdd0930102b1166, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Levels.WinConditionUIS
+  _conditionRow: {fileID: 9197481963319205126, guid: 71d657b0f4b57244989ba8932cf39aaf, type: 3}
   _pendingColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
   _doneColor: {r: 0.75, g: 1, b: 0.82, a: 1}
-  _brokenColor: {r: 1, g: 0.5, b: 0.5, a: 1}
 --- !u!114 &3931795579691945469
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181,6 +182,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3143cf198b476914bac2ce6010dab511, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Calendar.TimeControlUIS
+--- !u!114 &5387437574873105411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2493150685181055673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6757842bb3796e49aa57037f6458ef5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TimeDateUIS
 --- !u!1 &4445740669107847016
 GameObject:
   m_ObjectHideFlags: 0

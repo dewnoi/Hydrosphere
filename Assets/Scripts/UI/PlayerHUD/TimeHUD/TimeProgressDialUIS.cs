@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using Hydrosphere.Labor;
-using Hydrosphere.UI;
+using Hydrosphere.Calendar;
 
-namespace Hydrosphere.Calendar
+namespace Hydrosphere.UI
 {
     [RequireComponent(typeof(UIDocument))]
     public class TimeProgressDialUIS : MonoBehaviour

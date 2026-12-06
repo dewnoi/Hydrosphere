@@ -5,25 +5,31 @@ using Hydrosphere.UI;
 
 namespace Hydrosphere.Levels
 {
-    // Lists the level's conditions under the "Quest" title: objectives, the time limit, then the rules.
+    // Lists the level's conditions
     [RequireComponent(typeof(UIDocument))]
     public class WinConditionUIS : MonoBehaviour
     {
         private const string k_ContainerName = "WinningCondition";
-
-        private const float k_FirstLineTop = 25f;
-        private const float k_LineSpacing = 25f;
+        private const string k_TextName = "WinText";
 
         private const float k_RefreshSeconds = 0.25f;
 
+        // UI_ConditionRow
+        [SerializeField] private VisualTreeAsset _conditionRow;
+
         [SerializeField] private Color _pendingColor = new Color(0.8f, 0.8f, 0.8f);
         [SerializeField] private Color _doneColor = new Color(0.75f, 1f, 0.82f);
-        [SerializeField] private Color _brokenColor = new Color(1f, 0.5f, 0.5f);
+
+        private sealed class ConditionRow
+        {
+            public VisualElement Root;
+            public Label Text;
+        }
 
         private UIDocument _document;
         private VisualElement _container;
-        private readonly List<Label> _labels = new List<Label>();
         private float _refreshTimer;
+        private readonly List<ConditionRow> _rows = new List<ConditionRow>();
 
         private void Awake()
         {
@@ -36,6 +42,13 @@ namespace Hydrosphere.Levels
             if (root == null) return;
 
             _container = UIQuery.Require<VisualElement>(root, k_ContainerName, GetType().Name);
+
+            if (_conditionRow == null)
+            {
+                Debug.LogError("[WinConditionUIS] Condition row template is not assigned.", this);
+                _container = null;
+                return;
+            }
 
             Refresh();
         }
@@ -72,24 +85,13 @@ namespace Hydrosphere.Levels
                 SetLine(line++, BuildText(status.Condition), status.IsMet ? _doneColor : _pendingColor);
             }
 
-            // Time limit
-            if (winning.HasTimeLimit)
-            {
-                SetLine(line++, $"- Time left: {winning.DaysLeft} day(s)", _pendingColor);
-            }
-            else
-            {
-                int survived = winning.DayRequired - winning.DaysLeft;
-                SetLine(line++, $"- Survive {survived}/{winning.DayRequired} day(s)", winning.DaysLeft <= 0 ? _doneColor : _pendingColor);
-            }
-
             // Rules must hold the whole time
             for (int i = 0; i < conditions.Count; i++)
             {
                 ConditionStatus status = conditions[i];
                 if (status.Condition.IsObjective) continue;
 
-                SetLine(line++, BuildText(status.Condition), status.IsMet ? _pendingColor : _brokenColor);
+                SetLine(line++, BuildText(status.Condition), _pendingColor);
             }
 
             HideFrom(line);
@@ -100,40 +102,49 @@ namespace Hydrosphere.Levels
             string progress = condition.GetProgressText();
 
             return string.IsNullOrEmpty(progress)
-                ? $"- {condition.Description}"
-                : $"- {condition.Description} ({progress})";
+                ? $"{condition.Description}"
+                : $"{condition.Description} ({progress})";
         }
 
         private void SetLine(int index, string text, Color color)
         {
-            Label label = GetOrCreateLabel(index);
+            ConditionRow row = GetOrCreateRow(index);
+            if (row == null) return;
 
-            if (label.text != text) label.text = text;
-            label.style.color = color;
-            label.style.display = DisplayStyle.Flex;
+            if (row.Text.text != text) row.Text.text = text;
+            row.Text.style.color = color;
+            row.Root.style.display = DisplayStyle.Flex;
         }
 
-        private Label GetOrCreateLabel(int index)
+        private ConditionRow GetOrCreateRow(int index)
         {
-            while (_labels.Count <= index)
-                _labels.Add(CreateLabel(_labels.Count));
+            while (_rows.Count <= index)
+            {
+                ConditionRow row = CreateRow();
+                if (row == null) return null;
 
-            return _labels[index];
+                _rows.Add(row);
+            }
+
+            return _rows[index];
         }
 
-        private Label CreateLabel(int index)
+        private ConditionRow CreateRow()
         {
-            Label label = new Label { pickingMode = PickingMode.Ignore };
-            label.AddToClassList("text");
-            label.style.top = k_FirstLineTop + k_LineSpacing * index;
-            _container.Add(label);
-            return label;
+            TemplateContainer item = _conditionRow.Instantiate();
+            item.pickingMode = PickingMode.Ignore;
+
+            Label text = UIQuery.Require<Label>(item, k_TextName, GetType().Name);
+            if (text == null) return null;
+
+            _container.Add(item);
+            return new ConditionRow { Root = item, Text = text };
         }
 
         private void HideFrom(int index)
         {
-            for (int i = index; i < _labels.Count; i++)
-                _labels[i].style.display = DisplayStyle.None;
+            for (int i = index; i < _rows.Count; i++)
+                _rows[i].Root.style.display = DisplayStyle.None;
         }
     }
 }

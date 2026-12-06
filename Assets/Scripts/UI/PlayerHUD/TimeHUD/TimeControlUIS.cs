@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using Hydrosphere.UI;
+using Hydrosphere.Calendar;
 using Hydrosphere.Utility;
 
-namespace Hydrosphere.Calendar
+namespace Hydrosphere.UI
 {
     // Pause / fast forward / super fast forward buttons.
     [RequireComponent(typeof(UIDocument))]
