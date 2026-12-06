@@ -1,22 +1,22 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="TutorialLayer" style="flex-grow: 1;">
-        <ui:VisualElement name="TutorialWindow" style="flex-grow: 1; background-color: rgb(164, 125, 83); top: 15%; left: auto; right: auto; bottom: auto; background-size: 100% 100%; width: 60%; height: auto; border-left-color: rgb(58, 30, 13); border-right-color: rgb(58, 30, 13); border-top-color: rgb(58, 30, 13); border-bottom-color: rgb(58, 30, 13); border-top-width: 4px; border-right-width: 4px; border-bottom-width: 4px; border-left-width: 4px; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; background-position-x: center; position: relative; align-items: center; justify-content: space-between; align-self: center; align-content: auto; min-height: auto; max-height: 70%; background-position-y: center; flex-direction: column; padding-top: 20px; padding-right: 20px; padding-bottom: 20px; padding-left: 20px; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;">
-            <ui:Label text="Label" name="Title" style="top: 0; justify-content: flex-start; align-items: auto; align-self: auto; align-content: auto; position: relative; flex-direction: column; width: 100%; -unity-text-align: upper-center; -unity-font-style: bold; font-size: 40%; white-space: normal;"/>
-            <ui:Image name="Image" style="width: 207px; height: 174px; min-height: 25%;"/>
-            <ui:ScrollView name="DescriptionScroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="hs-scroll-minimal" style="flex-grow: 1; flex-shrink: 1; min-height: 0; width: 100%;">
-                <ui:Label text="Label" name="Description" style="margin-top: 12px; justify-content: flex-start; align-items: auto; align-self: auto; align-content: auto; position: relative; flex-direction: column; width: 100%; -unity-text-align: upper-center; -unity-font-style: normal; font-size: 20%; white-space: normal;"/>
+    <ui:VisualElement name="TutorialLayer" class="hs-window-layer">
+        <ui:VisualElement name="TutorialWindow" class="hs-window hs-window--tall hs-window--blank">
+            <ui:Label text="Label" name="Title" class="hs-window-title"/>
+            <ui:Image name="Image" class="hs-window-image"/>
+            <ui:ScrollView name="DescriptionScroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="hs-scroll-minimal hs-window-scroll">
+                <ui:Label text="Label" name="Description" class="hs-window-text"/>
             </ui:ScrollView>
-            <ui:VisualElement name="BottomButton" style="flex-shrink: 0; width: 100%; min-width: 100%; align-content: flex-start; align-self: auto; align-items: flex-end; justify-content: space-between; flex-direction: row;">
-                <ui:Button text="Button" name="BackButton" style="width: 25%; min-height: 10%; align-self: auto; align-content: flex-start; align-items: auto; background-color: rgb(164, 125, 83); border-left-color: rgb(58, 30, 13); border-right-color: rgb(58, 30, 13); border-top-color: rgb(58, 30, 13); border-bottom-color: rgb(58, 30, 13); border-top-width: 2px; border-right-width: 2px; border-bottom-width: 2px; border-left-width: 2px; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; -unity-font-style: bold;"/>
-                <ui:Button text="Button" name="NextButton" style="width: 25%; min-height: 10%; align-self: auto; align-content: flex-start; align-items: auto; background-color: rgb(164, 125, 83); border-left-color: rgb(58, 30, 13); border-right-color: rgb(58, 30, 13); border-top-color: rgb(58, 30, 13); border-bottom-color: rgb(58, 30, 13); border-top-width: 2px; border-right-width: 2px; border-bottom-width: 2px; border-left-width: 2px; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; -unity-font-style: bold;"/>
+            <ui:VisualElement name="BottomButton" class="hs-window-buttons hs-window-buttons--spread">
+                <ui:Button text="Button" name="BackButton" class="hs-button"/>
+                <ui:Button text="Button" name="NextButton" class="hs-button"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="SkipConfirm" style="display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; justify-content: center; align-items: center; background-color: rgba(0, 0, 0, 0.396);">
-            <ui:VisualElement name="SkipConfirmCard" style="align-items: center; padding-top: 20px; padding-right: 32px; padding-bottom: 20px; padding-left: 32px; background-color: rgb(164, 125, 83); border-left-color: rgb(58, 30, 13); border-right-color: rgb(58, 30, 13); border-top-color: rgb(58, 30, 13); border-bottom-color: rgb(58, 30, 13); border-top-width: 4px; border-right-width: 4px; border-bottom-width: 4px; border-left-width: 4px; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; display: flex;">
-                <ui:Label text="Label" name="SkipConfirmText" picking-mode="Ignore" style="-unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; font-size: 24px;"/>
-                <ui:VisualElement name="SkipConfirmButtons" picking-mode="Ignore" style="flex-direction: row; margin-top: 16px;">
-                    <ui:Button text="Button" name="SkipYesButton" style="min-width: 96px; margin-right: 8px; margin-left: 8px; background-color: rgb(164, 125, 83); border-left-color: rgb(58, 30, 13); border-right-color: rgb(58, 30, 13); border-top-color: rgb(58, 30, 13); border-bottom-color: rgb(58, 30, 13); border-top-width: 2px; border-right-width: 2px; border-bottom-width: 2px; border-left-width: 2px; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; -unity-font-style: bold;"/>
-                    <ui:Button text="Button" name="SkipNoButton" style="min-width: 96px; margin-right: 8px; margin-left: 8px; background-color: rgb(164, 125, 83); border-left-color: rgb(58, 30, 13); border-right-color: rgb(58, 30, 13); border-top-color: rgb(58, 30, 13); border-bottom-color: rgb(58, 30, 13); border-top-width: 2px; border-right-width: 2px; border-bottom-width: 2px; border-left-width: 2px; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; -unity-font-style: bold;"/>
+        <ui:VisualElement name="SkipConfirm" class="hs-confirm-layer">
+            <ui:VisualElement name="SkipConfirmCard" class="hs-panel hs-confirm-card">
+                <ui:Label text="Label" name="SkipConfirmText" picking-mode="Ignore" class="hs-window-text"/>
+                <ui:VisualElement name="SkipConfirmButtons" picking-mode="Ignore" class="hs-confirm-buttons">
+                    <ui:Button text="Button" name="SkipYesButton" class="hs-button hs-button--pill"/>
+                    <ui:Button text="Button" name="SkipNoButton" class="hs-button hs-button--pill"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
