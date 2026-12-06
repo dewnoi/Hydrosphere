@@ -10,10 +10,10 @@
             </ui:VisualElement>
             <ui:VisualElement name="Options" class="hs-dialogue-options">
                 <ui:VisualElement name="Skip" picking-mode="Ignore" class="hs-dialogue-option">
-                    <ui:Button name="SkipButton" text="Skip" class="hs-text-button"/>
+                    <ui:Button name="SkipButton" class="hs-icon-button hs-dialogue-skip-button"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="Log" picking-mode="Ignore" class="hs-dialogue-option">
-                    <ui:Button name="LogButton" text="Log" class="hs-text-button"/>
+                    <ui:Button name="LogButton" class="hs-icon-button hs-dialogue-log-button"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

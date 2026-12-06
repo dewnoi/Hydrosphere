@@ -418,7 +418,7 @@
     min-height: 30%;
     /* Padding keeps content inside the inner frame and clear of the left vines and flowers. */
     padding: 20px 40px 28px 72px;
-    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation_UI.png?fileID=-4499873403684793798&guid=0a62d988d9ba058489e89401a8ac1c04&type=3#Conversation_UI_0");
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation/Conversation_UI.png?fileID=-4499873403684793798&guid=0a62d988d9ba058489e89401a8ac1c04&type=3#Conversation_UI_0");
     /* Sprite border puts the vines and flowers in the corners so they never stretch;only plain frame and vine stems stretch. */
     -unity-slice-scale: var(--hs-art-scale);
 }
@@ -484,7 +484,7 @@
     font-size: 30px;
 }
 
-/* Top-right of the box: Skip and Log side by side, each a star icon plus a text button. */
+/* Top-right of the box: Skip and Log icon buttons side by side. */
 .hs-dialogue-options {
     flex-direction: row;
     flex-shrink: 0;
@@ -497,29 +497,39 @@
     align-items: center;
 }
 
-.hs-dialogue-option-icon {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    --unity-image: url("project://database/Assets/UI/Asset/PNG/PNG_Star.png?fileID=2800000&guid=94f8cf61db4adf5458888b815753e9c6&type=3#PNG_Star");
-}
-
-/* Text only: no background or border, leaf green on hover. */
-.hs-text-button {
-    margin: 0;
-    padding: var(--hs-spacing-small);
+/* Icon only. Fade until being hovered */
+.hs-icon-button {
+    width: 48px;
+    height: 40px;
+    margin: 0 0 0 var(--hs-spacing-small);
+    padding: 0;
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
-    color: var(--hs-color-panel-text);
-    font-size: var(--hs-font-size-body);
+    background-repeat: no-repeat;
+    background-position: center;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.7);
 }
 
-/* :enabled is needed here to outrank the hover and active rules of the Unity default theme. */
-.hs-text-button:hover:enabled,
-.hs-text-button:active:enabled,
-.hs-text-button:hover:active:enabled {
+.hs-icon-button:hover:enabled {
     background-color: rgba(0, 0, 0, 0);
-    color: var(--hs-color-leaf);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.hs-icon-button:active:enabled,
+.hs-icon-button:hover:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    translate: 0 2px;
+}
+
+.hs-dialogue-skip-button {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation/Conversation_UI_Skip_button.png?fileID=3592430766869705649&guid=99bb4743c79d1d648aa4f989d5a462d9&type=3#Conversation_UI_Skip_button_0");
+    background-size: 24px 21px;
+}
+
+.hs-dialogue-log-button {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation/Conversation_UI_Log_button.png?fileID=-6298482046493499171&guid=b5134c42a923c97418edb33eed646672&type=3#Conversation_UI_Log_button_0");
+    background-size: 39px 33px;
 }
 
 /* Covers the screen above the box, so clicks on it never reach the box. Hidden until Log is clicked.
