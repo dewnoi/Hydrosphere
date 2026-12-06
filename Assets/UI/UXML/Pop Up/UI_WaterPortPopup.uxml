@@ -5,8 +5,8 @@
         <ui:VisualElement name="Lines" picking-mode="Ignore" class="hs-info-lines"/>
         <ui:ProgressBar name="Progress" picking-mode="Ignore" class="hs-popup-progress"/>
         <ui:VisualElement name="Buttons" picking-mode="Ignore" class="hs-popup-button-row">
-            <ui:Button name="InputButton" text="Set In" class="hs-button"/>
-            <ui:Button name="OutputButton" text="Set Out" class="hs-button"/>
+            <ui:Button name="InputButton" text="Set In" class="hs-button hs-button--pill"/>
+            <ui:Button name="OutputButton" text="Set Out" class="hs-button hs-button--pill"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

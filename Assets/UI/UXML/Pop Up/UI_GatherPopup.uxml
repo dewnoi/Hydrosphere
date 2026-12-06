@@ -3,6 +3,6 @@
         <ui:Label name="Head" picking-mode="Ignore" class="hs-info-head"/>
         <!-- PopupView fills this with one Label per line. -->
         <ui:VisualElement name="Lines" picking-mode="Ignore" class="hs-info-lines"/>
-        <ui:Button name="GatherButton" text="Gather" class="hs-button"/>
+        <ui:Button name="GatherButton" text="Gather" class="hs-button hs-button--pill"/>
     </ui:VisualElement>
 </ui:UXML>

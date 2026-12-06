@@ -2,7 +2,7 @@
     <ui:VisualElement name="LevelCompleteLayer" class="hs-window-layer">
         <ui:VisualElement name="LevelCompleteWindow" class="hs-window hs-window--win">
             <ui:Label text="Label" name="Title" class="hs-window-title"/>
-            <ui:Button text="Button" name="NextButton" class="hs-button"/>
+            <ui:Button text="Button" name="NextButton" class="hs-button hs-button--dark"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

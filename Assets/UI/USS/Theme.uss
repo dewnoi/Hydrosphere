@@ -27,6 +27,11 @@
     --hs-color-panel-text-minor: rgb(125, 92, 58);
     --hs-color-panel-text-disabled: rgb(70, 62, 55);
     --hs-color-panel-line: rgb(155, 118, 75);
+
+    /* Brown panel art (Box_UI_Dark): light text, the beige of Box_UI, so it readable*/
+    --hs-color-panel-dark-text: rgb(240, 222, 178);
+    --hs-color-panel-dark-text-minor: rgb(205, 178, 128);
+    --hs-color-button-tint-text: rgb(200, 206, 222); /* Pale blue-grey on the Tint (unavailable) button */
     --hs-color-leaf: rgb(84, 130, 53);
 
     /* Art is drawn at 10 source px per art pixel. 0.2 shows 1 art pixel as 2 screen px, same as the 20px font. */
@@ -64,6 +69,20 @@
     background-color: var(--hs-color-overlay);
 }
 
+/* Full-screen art behind a page. Fills the screen at its own ratio, cropping the edges instead of stretching. */
+.hs-screen--bg-main-menu,
+.hs-screen--bg-level-select {
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.hs-screen--bg-main-menu {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Backgrounds/Background_3.png?fileID=3398196857506778724&guid=e81af5ad8c342eb49a5d0a569b21ec89&type=3#Background_3_0");
+}
+
+.hs-screen--bg-level-select {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Backgrounds/Background_2.png?fileID=1336809692955082325&guid=29e8252171c9c384681bde9e58524350&type=3#Background_2_0");
+}
+
 .hs-title {
     margin-bottom: var(--hs-spacing-large);
     font-size: var(--hs-font-size-title);
@@ -98,7 +117,7 @@
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
-    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Light.png?fileID=-5174604006569344285&guid=71c8edde9751c1a40937b8f77e1d40e9&type=3#Button_Varient_1_Light_0");
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Light.png?fileID=-5174604006569344285&guid=3d2d31860f0d92b4195186edcf3902a0&type=3#Button_Varient_1_Light_0");
     -unity-slice-scale: var(--hs-art-scale);
     color: var(--hs-color-panel-text);
     font-size: var(--hs-font-size-body);
@@ -107,10 +126,20 @@
 /* Pill shape for small buttons. Sprite border covers the curve (20px on screen each side), so min-height keeps it from squashing. */
 .hs-button--pill {
     min-height: 40px;
-    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Light.png?fileID=-5871761666522134914&guid=21c5d52b940b72543994a430b982eb7e&type=3#Button_Varient_2_Light_0");
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Light.png?fileID=-5871761666522134914&guid=7b6be8ae73398024c85c06123de59300&type=3#Button_Varient_2_Light_0");
 }
 
-/* Hover and press darken the art with a tint until real Dark/Light art exists and significantly different. */
+/* Dark art for buttons on dark (brown) windows and boxes. Light text so it reads on the brown. */
+.hs-button--dark {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Dark.png?fileID=-3707909667094367716&guid=ca9098b80f910ea48b1743892ac67130&type=3#Button_Varient_1_Dark_0");
+    color: var(--hs-color-panel-dark-text);
+}
+
+.hs-button--pill.hs-button--dark {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Dark.png?fileID=-2818675647919332915&guid=20915d99534eb81428c1424c43561460&type=3#Button_Varient_2_Dark_0");
+}
+
+/* Hover and press darken the art with a tint. */
 .hs-button:hover:enabled {
     background-color: rgba(0, 0, 0, 0);
     -unity-background-image-tint-color: rgb(232, 222, 205);
@@ -128,8 +157,13 @@
 .hs-button:disabled {
     opacity: 1;
     background-color: rgba(0, 0, 0, 0);
-    -unity-background-image-tint-color: rgb(150, 150, 150);
-    color: var(--hs-color-panel-text-disabled);
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Tint.png?fileID=2718375887467500034&guid=e7fec7d816b10d4449b329d7dc9a9884&type=3#Button_Varient_1_Tint_0");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    color: var(--hs-color-button-tint-text);
+}
+
+.hs-button--pill:disabled {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Tint.png?fileID=-8128007191952263316&guid=5caaeafd29328ac4b8a5e83e325bcae1&type=3#Button_Varient_2_Tint_0");
 }
 
 /* Takes all height left between the heading and Back, so the grid shrinks instead of overflowing. */
@@ -149,8 +183,8 @@
 
 /* Percent width keeps 3 buttons on a row, long names wrap instead of widening it. */
 .hs-level-button {
-    width: 30%;
-    padding: var(--hs-spacing-small);
+    width: 25%;
+    padding: 16px;
     align-items: center;
     justify-content: center;
 }
@@ -159,11 +193,15 @@
 .hs-level-thumbnail {
     flex-grow: 1;
     flex-basis: 0;
+    max-height: 75%;
     align-self: stretch;
+    padding: 8px;
     margin-bottom: var(--hs-spacing-small);
 }
 
+/* Never squeezed by the thumbnail. */
 .hs-level-name {
+    flex-shrink: 0;
     margin: 0;
     padding: 0;
     white-space: normal;
@@ -178,6 +216,16 @@
     /* 9-slice border is set on the sprite in the Sprite Editor; the frame keeps its size, only the middle stretches. */
     -unity-slice-scale: var(--hs-art-scale);
     color: var(--hs-color-panel-text);
+}
+
+/* Brown Box_UI_Dark panel. */
+.hs-panel--dark {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Box_UI_Dark.png?fileID=-7839099372267724121&guid=858fcf924ea69d349baba0fda3acf47f&type=3#Box_UI_Dark_0");
+    color: var(--hs-color-panel-dark-text);
+}
+
+.hs-panel--dark .hs-info-line-minor {
+    color: var(--hs-color-panel-dark-text-minor);
 }
 
 /* Box above a structure, base of tooltip and popups. left/top come from code, translate centres it above that point. */
@@ -411,40 +459,36 @@
     color: var(--hs-color-panel-text);
 }
 
-/* Portrait on the left, name and text on the right. Grows taller for long lines. */
+/* maintain aspect-ratio */
 .hs-dialogue-box {
-    flex-direction: row;
     width: 80%;
-    min-height: 30%;
-    /* Padding keeps content inside the inner frame and clear of the left vines and flowers. */
-    padding: 20px 40px 28px 72px;
-    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation/Conversation_UI.png?fileID=-4499873403684793798&guid=0a62d988d9ba058489e89401a8ac1c04&type=3#Conversation_UI_0");
-    /* Sprite border puts the vines and flowers in the corners so they never stretch;only plain frame and vine stems stretch. */
-    -unity-slice-scale: var(--hs-art-scale);
+    aspect-ratio: 3.393;
+    padding: 0;
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Dialogues/Conversation_UI.png?fileID=-4499873403684793798&guid=ab57917a3b39a29479136e02e1664b6b&type=3#Conversation_UI_0");
 }
 
-/* Left column: portrait with the name under it, split from the text by a divider line. */
-.hs-dialogue-speaker {
-    width: 346px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    padding-right: var(--hs-spacing-medium);
-    margin-right: var(--hs-spacing-medium);
-    border-right-width: var(--hs-border-width);
-    border-color: var(--hs-color-panel-line);
+/* Holds the portrait; position and size live here. */
+.hs-dialogue-portrait-container {
+    position: absolute;
+    left: 13%;
+    top: 20%;
+    height: 50%;
+    width: 16.2%;
 }
 
+/* Fills its container. */
 .hs-dialogue-portrait {
-    width: 240px;
-    height: 240px;
-    flex-shrink: 0;
+    width: 100%;
+    height: 100%;
 }
 
-/* Basis 0 so long text wraps inside the box instead of widening it. */
 .hs-dialogue-body {
-    flex-grow: 1;
-    flex-basis: 0;
+    position: absolute;
+    left: 28%;
+    right: 10%;
+    top: 12%;
+    bottom: 17%;
+    padding-left: 4%;
 }
 
 .hs-dialogue-header {
@@ -456,15 +500,15 @@
 
 .hs-dialogue-name {
     font-size: var(--hs-font-size-heading);
-    color: var(--hs-color-leaf);
+    color: var(--hs-color-earth-dark);
 }
 
-/* After .hs-dialogue-name, so its font-size wins. */
 .hs-dialogue-speaker-name {
-    margin-top: var(--hs-spacing-small);
-    font-size: 30px;
-    -unity-text-align: middle-center;
-    white-space: normal;
+    margin: 0 0 var(--hs-spacing-small) 0;
+    padding: 0;
+    font-size: 48px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
 }
 
 /* Smaller than a menu button, it sits in a header row. */
@@ -481,27 +525,39 @@
 
 /* The main line only, bigger than log entries and the confirm text that share .hs-dialogue-text. */
 .hs-dialogue-line {
-    font-size: 30px;
+    margin: 0;
+    padding: 0;
+    font-size: 32px;
 }
 
-/* Top-right of the box: Skip and Log icon buttons side by side. */
+/* Top-right of the box: Log then Skip, placed where Conversation_UI_Comp has them. */
 .hs-dialogue-options {
+    position: absolute;
+    left: 82%;
+    right: 5.5%;
+    top: 13%;
+    height: 16%;
     flex-direction: row;
-    flex-shrink: 0;
-    align-self: flex-start;
-    margin-left: var(--hs-spacing-medium);
+    justify-content: space-between;
 }
 
 .hs-dialogue-option {
-    flex-direction: row;
-    align-items: center;
+    height: 100%;
+}
+
+.hs-dialogue-option--log {
+    width: 45%;
+}
+
+.hs-dialogue-option--skip {
+    width: 28%;
 }
 
 /* Icon only. Fade until being hovered */
 .hs-icon-button {
     width: 48px;
     height: 40px;
-    margin: 0 0 0 var(--hs-spacing-small);
+    margin: 0;
     padding: 0;
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -523,13 +579,18 @@
 }
 
 .hs-dialogue-skip-button {
-    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation/Conversation_UI_Skip_button.png?fileID=3592430766869705649&guid=99bb4743c79d1d648aa4f989d5a462d9&type=3#Conversation_UI_Skip_button_0");
-    background-size: 24px 21px;
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Dialogues/Conversation_UI_Skip_button.png?fileID=3592430766869705649&guid=9537932c881f2534eb6f1260fde3950c&type=3#Conversation_UI_Skip_button_0");
 }
 
 .hs-dialogue-log-button {
-    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Conversation/Conversation_UI_Log_button.png?fileID=-6298482046493499171&guid=b5134c42a923c97418edb33eed646672&type=3#Conversation_UI_Log_button_0");
-    background-size: 39px 33px;
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Dialogues/Conversation_UI_Log_button.png?fileID=-6298482046493499171&guid=b7a60fea96e42804f86f9227340e9778&type=3#Conversation_UI_Log_button_0");
+}
+
+/* Dialogue icons fill their slot and scale with the box, keeping the icon's own shape. */
+.hs-dialogue-option > .hs-icon-button {
+    width: 100%;
+    height: 100%;
+    background-size: contain;
 }
 
 /* Covers the screen above the box, so clicks on it never reach the box. Hidden until Log is clicked.
@@ -600,7 +661,13 @@
 
 .hs-dialogue-log-name {
     font-size: var(--hs-font-size-body);
-    color: var(--hs-color-leaf);
+    color: var(--hs-color-earth-dark);
+    -unity-font-style: bold;
+}
+
+/* Log text only */
+.hs-dialogue-log-entry > .hs-dialogue-text {
+    margin-left: 24px;
 }
 
 /* Minimal vertical scrollbar: no arrows, no track, just a rounded earth-brown thumb.

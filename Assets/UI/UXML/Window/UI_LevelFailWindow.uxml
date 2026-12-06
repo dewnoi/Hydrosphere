@@ -4,8 +4,8 @@
             <ui:Label text="Label" name="Title" class="hs-window-title"/>
             <ui:Label text="Label" name="Description" class="hs-window-text"/>
             <ui:VisualElement name="BottomButton" class="hs-window-buttons">
-                <ui:Button text="Button" name="HomeButton" class="hs-button"/>
-                <ui:Button text="Button" name="RestartButton" class="hs-button"/>
+                <ui:Button text="Button" name="HomeButton" class="hs-button hs-button--dark"/>
+                <ui:Button text="Button" name="RestartButton" class="hs-button hs-button--dark"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
