@@ -13,30 +13,30 @@ MonoBehaviour:
   m_Name: Dialogue_Level1
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Dialogue.DialogueData
   Lines:
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: Hey you!
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: Huh?
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: Yes. You there.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: ...
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
-    Text: Water are *scarce* here. Do you know anyway to fix that?
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
+    Text: Water are scarce here. Do you know anyway to fix that?
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: ...
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: I know a thing or two. Want me to help?
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
-    Text: ...
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: That could help us a lot.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: 'There things you need to return for me though. '
-  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: Be my labor! AHAHHA!
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
+    Text: In that case, you need to work for me though
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
+    Text: Hmmm...
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: 'Sure. We really need water. '
-  - Speaker: {fileID: 11400000, guid: 947e8519e821f2353a552fbfc1c30c75, type: 2}
-    Text: But if you can't help us, don't hope we will stick with you.
+  - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
+    Text: But keep in mind, if you can't help us, don't hope we will stick with you.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: Hmph. No need to worry.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
@@ -44,5 +44,6 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: I saw a lake nearby, we might be able to use that as our resource.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: It not really far from us. So I think making a water route to here shouldn't
-      take too much time.
+    Text: It not really far from us.
+  - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
+    Text: I think making a water route to here shouldn't take too much time.
