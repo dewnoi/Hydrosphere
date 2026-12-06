@@ -23,6 +23,10 @@ namespace Hydrosphere.UI
         // Cap in one minute
         private const float k_MaxMinuteProgress = 0.999f;
 
+        // Change lid time change here
+        private const float k_NightTimeLid = 18f;
+        private const float k_MorningTimeLid = 6f;
+
         private UIDocument _document;
         private VisualElement _background;
         private VisualElement _lidMorning;
@@ -119,8 +123,7 @@ namespace Hydrosphere.UI
         {
             if (_lidMorning == null || _lidNight == null) return;
 
-            LaborManager labor = LaborManager.Instance;
-            bool night = labor != null && labor.IsNight;
+            bool night = TimeManager.Hour >= k_NightTimeLid || TimeManager.Hour <= k_MorningTimeLid;
             if (_nightLid == night) return;
 
             _nightLid = night;

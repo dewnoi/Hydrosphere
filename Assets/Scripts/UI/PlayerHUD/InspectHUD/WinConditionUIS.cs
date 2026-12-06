@@ -17,9 +17,6 @@ namespace Hydrosphere.Levels
         // UI_ConditionRow
         [SerializeField] private VisualTreeAsset _conditionRow;
 
-        [SerializeField] private Color _pendingColor = new Color(0.8f, 0.8f, 0.8f);
-        [SerializeField] private Color _doneColor = new Color(0.75f, 1f, 0.82f);
-
         private sealed class ConditionRow
         {
             public VisualElement Root;
@@ -82,7 +79,7 @@ namespace Hydrosphere.Levels
                 ConditionStatus status = conditions[i];
                 if (!status.Condition.IsObjective) continue;
 
-                SetLine(line++, BuildText(status.Condition), status.IsMet ? _doneColor : _pendingColor);
+                SetLine(line++, BuildText(status.Condition));
             }
 
             // Rules must hold the whole time
@@ -91,7 +88,7 @@ namespace Hydrosphere.Levels
                 ConditionStatus status = conditions[i];
                 if (status.Condition.IsObjective) continue;
 
-                SetLine(line++, BuildText(status.Condition), _pendingColor);
+                SetLine(line++, BuildText(status.Condition));
             }
 
             HideFrom(line);
@@ -106,13 +103,12 @@ namespace Hydrosphere.Levels
                 : $"{condition.Description} ({progress})";
         }
 
-        private void SetLine(int index, string text, Color color)
+        private void SetLine(int index, string text)
         {
             ConditionRow row = GetOrCreateRow(index);
             if (row == null) return;
 
             if (row.Text.text != text) row.Text.text = text;
-            row.Text.style.color = color;
             row.Root.style.display = DisplayStyle.Flex;
         }
 

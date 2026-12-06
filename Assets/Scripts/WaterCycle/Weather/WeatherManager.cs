@@ -196,12 +196,25 @@ namespace Hydrosphere.Weather
 
             TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
             TimeManager.Instance.OnHourChanged += RunEvaporationTick;
+
+            TimeManager.Instance.OnDayChanged -= ApplyCalendarSeason;
+            TimeManager.Instance.OnDayChanged += ApplyCalendarSeason;
+
+            // TimeManager already fired its first day event in Awake
+            ApplyCalendarSeason();
         }
 
         private void UnsubscribeFromTime()
         {
-            if (TimeManager.Instance != null)
-                TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
+            if (TimeManager.Instance == null) return;
+
+            TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
+            TimeManager.Instance.OnDayChanged -= ApplyCalendarSeason;
+        }
+
+        private void ApplyCalendarSeason()
+        {
+            _season = Seasons.GetSeason(TimeManager.Day / TimeManager.k_DayInMonth);
         }
 
         // Moisture that leaves the ground when a block is dug comes back here as vapour.

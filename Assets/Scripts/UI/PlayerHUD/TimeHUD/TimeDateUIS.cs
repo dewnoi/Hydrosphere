@@ -1,4 +1,5 @@
 using Hydrosphere.Calendar;
+using Hydrosphere.Weather;
 
 namespace Hydrosphere.UI
 {
@@ -12,9 +13,9 @@ namespace Hydrosphere.UI
         protected override string GetText()
         {
             int day = TimeManager.Day % TimeManager.k_DayInMonth + 1;
-            int month = TimeManager.Day / TimeManager.k_DayInMonth + 1;
+            Season season = WeatherManager.Instance != null ? WeatherManager.Instance.Season : Season.None;
 
-            return $"{day:00} - {month:00}";
+            return $"{day:00} - {season}";
         }
     }
 }

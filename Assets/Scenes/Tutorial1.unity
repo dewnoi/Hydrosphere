@@ -1429,10 +1429,6 @@ PrefabInstance:
       propertyPath: _startHour
       value: 7
       objectReference: {fileID: 0}
-    - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
-      propertyPath: _gameMinuteInWorldSecond
-      value: 30
-      objectReference: {fileID: 0}
     - target: {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: m_Name
       value: Time System
@@ -1771,7 +1767,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -609588282250852683, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
       propertyPath: m_SortingOrder
-      value: 0
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
       propertyPath: m_Name
