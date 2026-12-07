@@ -1,5 +1,5 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="MainMenu" picking-mode="Ignore" class="hs-screen" style="top: 2px; bottom: -2px; right: -4px; left: 5px;">
+    <ui:VisualElement name="MainMenu" picking-mode="Ignore" class="hs-screen hs-screen--bg-main-menu" style="top: 2px; bottom: -2px; right: -4px; left: 5px;">
         <ui:Label name="Title" text="Hydrosphere" picking-mode="Ignore" class="hs-title"/>
         <ui:VisualElement name="Menu" picking-mode="Ignore" class="hs-menu">
             <ui:Button name="PlayButton" text="Play" class="hs-button"/>

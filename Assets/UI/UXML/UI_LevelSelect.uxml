@@ -1,5 +1,5 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="LevelSelect" picking-mode="Ignore" class="hs-screen">
+    <ui:VisualElement name="LevelSelect" picking-mode="Ignore" class="hs-screen hs-screen--bg-level-select">
         <ui:Label name="Title" text="Select Level" picking-mode="Ignore" class="hs-heading"/>
         <ui:VisualElement name="LevelGrid" picking-mode="Ignore" class="hs-level-grid">
             <ui:VisualElement name="TopRow" picking-mode="Ignore" class="hs-level-row"/>
