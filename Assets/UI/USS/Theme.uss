@@ -1,4 +1,7 @@
 :root {
+    /* Pixel font for every panel using this theme, inherited by all children. Bitmap font asset, keeps pixels sharp. */
+    -unity-font-definition: url("project://database/Assets/Resources/Fonts/LowresPixel-Bitmap.asset?fileID=11400000&guid=e1eb8e7c0e9e8024c919ce511142eb05&type=2#LowresPixel-Bitmap");
+
     
 /* -- is like making a variable in uss syntax */
 
@@ -20,8 +23,23 @@
     --hs-color-earth-dark: rgb(58, 30, 13);
     --hs-color-earth-hover: rgb(92, 52, 26);
 
-    --hs-font-size-title: 56px;
-    --hs-font-size-heading: 32px;
+    --hs-color-panel-text: rgb(58, 30, 13);
+    --hs-color-panel-text-minor: rgb(125, 92, 58);
+    --hs-color-panel-text-disabled: rgb(70, 62, 55);
+    --hs-color-panel-line: rgb(155, 118, 75);
+
+    /* Brown panel art (Box_UI_Dark): light text, the beige of Box_UI, so it readable*/
+    --hs-color-panel-dark-text: rgb(240, 222, 178);
+    --hs-color-panel-dark-text-minor: rgb(205, 178, 128);
+    --hs-color-button-tint-text: rgb(200, 206, 222); /* Pale blue-grey on the Tint (unavailable) button */
+    --hs-color-leaf: rgb(84, 130, 53);
+
+    /* Art is drawn at 10 source px per art pixel. 0.2 shows 1 art pixel as 2 screen px, same as the 20px font. */
+    --hs-art-scale: 0.2px;
+
+    /* Pixel font is 10px per em (1 font pixel = 1px at 10px), so sizes stay multiples of 10. */
+    --hs-font-size-title: 60px;
+    --hs-font-size-heading: 30px;
     --hs-font-size-body: 20px;
 
     --hs-spacing-small: 8px;
@@ -44,7 +62,6 @@
     padding: var(--hs-spacing-large);
     background-color: var(--hs-color-background);
     color: var(--hs-color-text);
-    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
 }
 
 /* See-through background for menus shown over the game. Must stay after .hs-screen to win. */
@@ -52,10 +69,23 @@
     background-color: var(--hs-color-overlay);
 }
 
+/* Full-screen art behind a page. Fills the screen at its own ratio, cropping the edges instead of stretching. */
+.hs-screen--bg-main-menu,
+.hs-screen--bg-level-select {
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.hs-screen--bg-main-menu {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Backgrounds/Background_3.png?fileID=3398196857506778724&guid=e81af5ad8c342eb49a5d0a569b21ec89&type=3#Background_3_0");
+}
+
+.hs-screen--bg-level-select {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Backgrounds/Background_2.png?fileID=1336809692955082325&guid=29e8252171c9c384681bde9e58524350&type=3#Background_2_0");
+}
+
 .hs-title {
     margin-bottom: var(--hs-spacing-large);
     font-size: var(--hs-font-size-title);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
     color: var(--hs-color-text);
 }
@@ -64,7 +94,6 @@
 .hs-heading {
     margin-bottom: var(--hs-spacing-small);
     font-size: var(--hs-font-size-heading);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
     color: var(--hs-color-text);
 }
@@ -85,31 +114,56 @@
 .hs-button {
     margin: var(--hs-spacing-small);
     padding: var(--hs-spacing-small) var(--hs-spacing-large);
-    border-width: var(--hs-border-width);
-    border-color: var(--hs-color-border);
-    border-radius: var(--hs-border-radius);
-    background-color: var(--hs-color-accent);
-    color: var(--hs-color-text-on-accent);
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Light.png?fileID=-5174604006569344285&guid=3d2d31860f0d92b4195186edcf3902a0&type=3#Button_Varient_1_Light_0");
+    -unity-slice-scale: var(--hs-art-scale);
+    color: var(--hs-color-panel-text);
     font-size: var(--hs-font-size-body);
-    -unity-font-style: bold;
 }
 
-/* :enabled is needed here to outrank the hover and active rules of the Unity default theme. */
+/* Pill shape for small buttons. Sprite border covers the curve (20px on screen each side), so min-height keeps it from squashing. */
+.hs-button--pill {
+    min-height: 40px;
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Light.png?fileID=-5871761666522134914&guid=7b6be8ae73398024c85c06123de59300&type=3#Button_Varient_2_Light_0");
+}
+
+/* Dark art for buttons on dark (brown) windows and boxes. Light text so it reads on the brown. */
+.hs-button--dark {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Dark.png?fileID=-3707909667094367716&guid=ca9098b80f910ea48b1743892ac67130&type=3#Button_Varient_1_Dark_0");
+    color: var(--hs-color-panel-dark-text);
+}
+
+.hs-button--pill.hs-button--dark {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Dark.png?fileID=-2818675647919332915&guid=20915d99534eb81428c1424c43561460&type=3#Button_Varient_2_Dark_0");
+}
+
+/* Hover and press darken the art with a tint. */
 .hs-button:hover:enabled {
-    background-color: var(--hs-color-accent-hover);
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgb(232, 222, 205);
 }
 
+/* Pressed: darker and nudged down 2px. */
 .hs-button:active:enabled,
 .hs-button:hover:active:enabled {
-    background-color: var(--hs-color-accent-active);
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgb(195, 180, 160);
+    translate: 0 2px;
 }
 
 /* Shared greyed style for disabled buttons such as locked levels. */
 .hs-button:disabled {
     opacity: 1;
-    border-color: var(--hs-color-disabled-border);
-    background-color: var(--hs-color-disabled);
-    color: var(--hs-color-text-disabled);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_1_Tint.png?fileID=2718375887467500034&guid=e7fec7d816b10d4449b329d7dc9a9884&type=3#Button_Varient_1_Tint_0");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    color: var(--hs-color-button-tint-text);
+}
+
+.hs-button--pill:disabled {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Buttons/Button_Varient_2_Tint.png?fileID=-8128007191952263316&guid=5caaeafd29328ac4b8a5e83e325bcae1&type=3#Button_Varient_2_Tint_0");
 }
 
 /* Takes all height left between the heading and Back, so the grid shrinks instead of overflowing. */
@@ -129,8 +183,8 @@
 
 /* Percent width keeps 3 buttons on a row, long names wrap instead of widening it. */
 .hs-level-button {
-    width: 30%;
-    padding: var(--hs-spacing-small);
+    width: 25%;
+    padding: 16px;
     align-items: center;
     justify-content: center;
 }
@@ -139,15 +193,39 @@
 .hs-level-thumbnail {
     flex-grow: 1;
     flex-basis: 0;
+    max-height: 75%;
     align-self: stretch;
+    padding: 8px;
     margin-bottom: var(--hs-spacing-small);
 }
 
+/* Never squeezed by the thumbnail. */
 .hs-level-name {
+    flex-shrink: 0;
     margin: 0;
     padding: 0;
     white-space: normal;
     -unity-text-align: middle-center;
+}
+
+/* Beige Box_UI panel, used by popups, tooltip and confirm cards. */
+.hs-panel {
+    /* Slice frame is 8px on screen, padding keeps text off it. */
+    padding: 14px 20px;
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Box_UI.png?fileID=-4499890380439254244&guid=7372da38e0fde9a4e99950f125aa82dc&type=3#Box_UI_0");
+    /* 9-slice border is set on the sprite in the Sprite Editor; the frame keeps its size, only the middle stretches. */
+    -unity-slice-scale: var(--hs-art-scale);
+    color: var(--hs-color-panel-text);
+}
+
+/* Brown Box_UI_Dark panel. */
+.hs-panel--dark {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Box_UI_Dark.png?fileID=-7839099372267724121&guid=858fcf924ea69d349baba0fda3acf47f&type=3#Box_UI_Dark_0");
+    color: var(--hs-color-panel-dark-text);
+}
+
+.hs-panel--dark .hs-info-line-minor {
+    color: var(--hs-color-panel-dark-text-minor);
 }
 
 /* Box above a structure, base of tooltip and popups. left/top come from code, translate centres it above that point. */
@@ -155,24 +233,16 @@
     position: absolute;
     translate: -50% -100%;
     align-items: center;
-    padding: var(--hs-spacing-small) var(--hs-spacing-medium);
-    border-width: var(--hs-border-width);
-    border-color: var(--hs-color-border);
-    border-radius: var(--hs-border-radius);
-    background-color: var(--hs-color-background);
-    color: var(--hs-color-text);
-    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
 }
 
-/* Hover summary, see-through. picking-mode Ignore in UXML, or hovering it would hide it. Must stay after .hs-floating to win. */
+/* Hover summary, see-through. picking-mode Ignore in UXML, or hovering it would hide it. Must stay after .hs-panel to win. */
 .hs-tooltip {
-    background-color: var(--hs-color-overlay);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.85);
 }
 
 /* Head and lines, shared by tooltip and popups through TextBlockView. */
 .hs-info-head {
     font-size: var(--hs-font-size-body);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
@@ -188,7 +258,7 @@
 }
 
 .hs-info-line-minor {
-    color: var(--hs-color-text-disabled);
+    color: var(--hs-color-panel-text-minor);
 }
 
 /* Bar inside a popup. min-width so a short head doesn't squash it, the box still grows for long text. */
@@ -198,10 +268,34 @@
     margin: var(--hs-spacing-small) 0;
 }
 
+/* Square pixel-style bar: dark brown track, leaf green fill, no rounding. Class prefix outranks the Unity default theme. */
+.hs-popup-progress .unity-progress-bar__background {
+    border-width: 2px;
+    border-radius: 0;
+    border-color: var(--hs-color-earth-dark);
+    background-color: var(--hs-color-panel-line);
+}
+
+.hs-popup-progress .unity-progress-bar__progress {
+    border-radius: 0;
+    background-color: var(--hs-color-leaf);
+}
+
+.hs-popup-progress .unity-progress-bar__title {
+    color: var(--hs-color-panel-text);
+}
+
 /* Buttons side by side, each sized by its text. */
 .hs-popup-button-row {
     flex-direction: row;
     justify-content: center;
+}
+
+/* Same width for both buttons (Set In / Set Out), wide enough for the longer label. */
+.hs-popup-button-row > .hs-button {
+    width: 160px;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 /* Slider inside a popup, same sizing as the progress bar. */
@@ -209,6 +303,145 @@
     align-self: stretch;
     min-width: 160px;
     margin: var(--hs-spacing-small) 0;
+}
+
+/* Track: thin brown line. Dragger: square earth block with dark outline, lighter on hover. */
+.hs-popup-slider .unity-base-slider__tracker {
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--hs-color-panel-line);
+}
+
+.hs-popup-slider .unity-base-slider__dragger {
+    border-width: 2px;
+    border-radius: 0;
+    border-color: var(--hs-color-earth-dark);
+    background-color: var(--hs-color-earth);
+}
+
+.hs-popup-slider .unity-base-slider__dragger:hover {
+    background-color: var(--hs-color-earth-hover);
+}
+
+.hs-popup-slider .unity-base-slider__dragger-border {
+    border-width: 0;
+}
+
+.hs-popup-slider .unity-base-field__label {
+    color: var(--hs-color-panel-text);
+}
+
+/* Windows (level complete, level fail, tutorial) */
+
+/* Full-screen layer, window centred in it. */
+.hs-window-layer {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Wood window. Grows up to max-height, 9-slice borders are set on each sprite in the Sprite Editor. */
+.hs-window {
+    flex-grow: 1;
+    width: 60%;
+    max-height: 50%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 36px;
+    color: var(--hs-color-panel-text);
+    -unity-slice-scale: var(--hs-art-scale);
+}
+
+.hs-window--tall {
+    max-height: 70%;
+}
+
+.hs-window--blank {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Window/Window_Blank.png?fileID=-1234564227174821332&guid=e57d984da60118f41b859f2b30915bb9&type=3#Window_Blank_0");
+}
+
+.hs-window--win {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Window/Window_Win.png?fileID=3082056198825422703&guid=e611a3d9d75e8294c8b7829b8a567509&type=3#Window_Win_0");
+}
+
+.hs-window--lose {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Window/Window_Lose.png?fileID=3926456680091021844&guid=73b9e8b1edaa83647abf86695d48cceb&type=3#Window_Lose_0");
+}
+
+.hs-window-title {
+    width: 100%;
+    font-size: 40px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+}
+
+.hs-window-text {
+    width: 100%;
+    font-size: var(--hs-font-size-body);
+    white-space: normal;
+    -unity-text-align: upper-center;
+}
+
+.hs-window-image {
+    width: 207px;
+    height: 174px;
+    min-height: 25%;
+}
+
+/* Takes the height left between image and buttons, scrolls long text. */
+.hs-window-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* Buttons along the bottom edge. */
+.hs-window-buttons {
+    flex-shrink: 0;
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-around;
+}
+
+.hs-window-buttons--spread {
+    justify-content: space-between;
+}
+
+/* Window buttons share a width so a row looks even. */
+.hs-window-buttons > .hs-button {
+    width: 25%;
+}
+
+/* Dims the screen behind a confirm card. Hidden until code sets display: flex inline. */
+.hs-confirm-layer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: none;
+}
+
+.hs-confirm-card {
+    align-items: center;
+    padding: 20px 32px;
+}
+
+.hs-confirm-buttons {
+    flex-direction: row;
+    margin-top: var(--hs-spacing-medium);
+}
+
+/* Same fixed width for Yes and No, so the pair matches whatever the text length. */
+.hs-confirm-buttons > .hs-button {
+    width: 120px;
+    margin: 0 var(--hs-spacing-small);
 }
 
 /* ---------- Dialogue ---------- */
@@ -223,44 +456,39 @@
     justify-content: flex-end;
     align-items: center;
     padding: var(--hs-spacing-large);
-    color: var(--hs-color-text);
-    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
+    color: var(--hs-color-panel-text);
 }
 
-/* Portrait on the left, name and text on the right. Grows taller for long lines. */
+/* maintain aspect-ratio */
 .hs-dialogue-box {
-    flex-direction: row;
     width: 80%;
-    min-height: 30%;
-    padding: var(--hs-spacing-medium);
-    border-width: var(--hs-border-width);
-    border-color: var(--hs-color-border);
-    border-radius: var(--hs-border-radius);
-    background-color: var(--hs-color-overlay);
+    aspect-ratio: 3.393;
+    padding: 0;
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Dialogues/Conversation_UI.png?fileID=-4499873403684793798&guid=ab57917a3b39a29479136e02e1664b6b&type=3#Conversation_UI_0");
 }
 
-/* Left column: portrait with the name under it, split from the text by a divider line. */
-.hs-dialogue-speaker {
-    width: 346px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    padding-right: var(--hs-spacing-medium);
-    margin-right: var(--hs-spacing-medium);
-    border-right-width: var(--hs-border-width);
-    border-color: var(--hs-color-border);
+/* Holds the portrait; position and size live here. */
+.hs-dialogue-portrait-container {
+    position: absolute;
+    left: 13%;
+    top: 20%;
+    height: 50%;
+    width: 16.2%;
 }
 
+/* Fills its container. */
 .hs-dialogue-portrait {
-    width: 240px;
-    height: 240px;
-    flex-shrink: 0;
+    width: 100%;
+    height: 100%;
 }
 
-/* Basis 0 so long text wraps inside the box instead of widening it. */
 .hs-dialogue-body {
-    flex-grow: 1;
-    flex-basis: 0;
+    position: absolute;
+    left: 28%;
+    right: 10%;
+    top: 12%;
+    bottom: 17%;
+    padding-left: 4%;
 }
 
 .hs-dialogue-header {
@@ -272,86 +500,108 @@
 
 .hs-dialogue-name {
     font-size: var(--hs-font-size-heading);
-    -unity-font-style: bold;
-    color: var(--hs-color-accent);
+    color: var(--hs-color-earth-dark);
 }
 
-/* After .hs-dialogue-name, so its font-size wins. */
 .hs-dialogue-speaker-name {
-    margin-top: var(--hs-spacing-small);
-    font-size: 30px;
-    -unity-text-align: middle-center;
-    white-space: normal;
+    margin: 0 0 var(--hs-spacing-small) 0;
+    padding: 0;
+    font-size: 48px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
 }
 
 /* Smaller than a menu button, it sits in a header row. */
 .hs-dialogue-small-button {
     margin: 0;
-    padding: var(--hs-spacing-small) var(--hs-spacing-medium);
+    padding: var(--hs-spacing-small) 20px;
 }
 
 .hs-dialogue-text {
     white-space: normal;
     font-size: var(--hs-font-size-body);
-    color: var(--hs-color-text);
+    color: var(--hs-color-panel-text);
 }
 
 /* The main line only, bigger than log entries and the confirm text that share .hs-dialogue-text. */
 .hs-dialogue-line {
-    font-size: 46px;
+    margin: 0;
+    padding: 0;
+    font-size: 32px;
 }
 
-/* Top-right of the box: Skip and Log side by side, each a star icon plus a text button. */
+/* Top-right of the box: Log then Skip, placed where Conversation_UI_Comp has them. */
 .hs-dialogue-options {
+    position: absolute;
+    left: 82%;
+    right: 5.5%;
+    top: 13%;
+    height: 16%;
     flex-direction: row;
-    flex-shrink: 0;
-    align-self: flex-start;
-    margin-left: var(--hs-spacing-medium);
+    justify-content: space-between;
 }
 
 .hs-dialogue-option {
-    flex-direction: row;
-    align-items: center;
+    height: 100%;
 }
 
-.hs-dialogue-option-icon {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    --unity-image: url("project://database/Assets/UI/Asset/PNG/PNG_Star.png?fileID=2800000&guid=94f8cf61db4adf5458888b815753e9c6&type=3#PNG_Star");
+.hs-dialogue-option--log {
+    width: 45%;
 }
 
-/* Text only: no background or border, accent color on hover. */
-.hs-text-button {
+.hs-dialogue-option--skip {
+    width: 28%;
+}
+
+/* Icon only. Fade until being hovered */
+.hs-icon-button {
+    width: 48px;
+    height: 40px;
     margin: 0;
-    padding: var(--hs-spacing-small);
+    padding: 0;
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
-    color: var(--hs-color-text);
-    font-size: var(--hs-font-size-body);
-    -unity-font-style: bold;
+    background-repeat: no-repeat;
+    background-position: center;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.7);
 }
 
-/* :enabled is needed here to outrank the hover and active rules of the Unity default theme. */
-.hs-text-button:hover:enabled,
-.hs-text-button:active:enabled,
-.hs-text-button:hover:active:enabled {
+.hs-icon-button:hover:enabled {
     background-color: rgba(0, 0, 0, 0);
-    color: var(--hs-color-accent);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
 }
 
-/* Covers the screen above the box, so clicks on it never reach the box. Hidden until Log is clicked. */
+.hs-icon-button:active:enabled,
+.hs-icon-button:hover:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    translate: 0 2px;
+}
+
+.hs-dialogue-skip-button {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Dialogues/Conversation_UI_Skip_button.png?fileID=3592430766869705649&guid=9537932c881f2534eb6f1260fde3950c&type=3#Conversation_UI_Skip_button_0");
+}
+
+.hs-dialogue-log-button {
+    background-image: url("project://database/Assets/UI/Asset/PNG/Huds/Dialogues/Conversation_UI_Log_button.png?fileID=-6298482046493499171&guid=b7a60fea96e42804f86f9227340e9778&type=3#Conversation_UI_Log_button_0");
+}
+
+/* Dialogue icons fill their slot and scale with the box, keeping the icon's own shape. */
+.hs-dialogue-option > .hs-icon-button {
+    width: 100%;
+    height: 100%;
+    background-size: contain;
+}
+
+/* Covers the screen above the box, so clicks on it never reach the box. Hidden until Log is clicked.
+   Box_UI art comes from .hs-panel in UXML; after .hs-panel so this padding wins. */
 .hs-dialogue-log {
     position: absolute;
     top: var(--hs-spacing-large);
     right: 10%;
     bottom: var(--hs-spacing-large);
     left: 10%;
-    padding: var(--hs-spacing-medium);
-    border-width: var(--hs-border-width);
-    border-color: var(--hs-color-border);
-    border-radius: var(--hs-border-radius);
-    background-color: var(--hs-color-background);
+    padding: 20px 24px;
     display: none;
 }
 
@@ -368,7 +618,7 @@
     left: 0;
     justify-content: center;
     align-items: center;
-    background-color: var(--hs-color-overlay);
+    background-color: rgba(0, 0, 0, 0.4);
     display: none;
 }
 
@@ -376,21 +626,28 @@
     display: flex;
 }
 
+/* Box_UI art comes from .hs-panel in UXML. */
 .hs-dialogue-confirm-card {
     align-items: center;
     padding: var(--hs-spacing-large);
-    border-width: var(--hs-border-width);
-    border-color: var(--hs-color-border);
-    border-radius: var(--hs-border-radius);
-    background-color: var(--hs-color-background);
+}
+
+/* Centred line and centred text inside it, so wrapped lines stay centred too. */
+.hs-dialogue-confirm-text {
+    align-self: stretch;
+    margin: 0;
+    -unity-text-align: middle-center;
 }
 
 .hs-dialogue-confirm-buttons {
     flex-direction: row;
+    justify-content: center;
     margin-top: var(--hs-spacing-medium);
 }
 
+/* Same fixed width for Yes and No, so the pair matches whatever the text length. */
 .hs-dialogue-confirm-buttons > .hs-button {
+    width: 120px;
     margin: 0 var(--hs-spacing-small);
 }
 
@@ -403,9 +660,14 @@
 }
 
 .hs-dialogue-log-name {
-    -unity-font-style: bold;
     font-size: var(--hs-font-size-body);
-    color: var(--hs-color-accent);
+    color: var(--hs-color-earth-dark);
+    -unity-font-style: bold;
+}
+
+/* Log text only */
+.hs-dialogue-log-entry > .hs-dialogue-text {
+    margin-left: 24px;
 }
 
 /* Minimal vertical scrollbar: no arrows, no track, just a rounded earth-brown thumb.

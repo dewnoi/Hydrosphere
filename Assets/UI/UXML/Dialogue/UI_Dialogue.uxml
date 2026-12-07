@@ -1,37 +1,35 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:VisualElement name="DialogueLayer" class="hs-dialogue-layer">
         <ui:VisualElement name="DialogueBox" class="hs-dialogue-box">
-            <ui:VisualElement name="Speaker" picking-mode="Ignore" class="hs-dialogue-speaker">
-                <ui:Image name="Portrait" picking-mode="Ignore" class="hs-dialogue-portrait"/>
-                <ui:Label name="SpeakerName" text="Speaker" picking-mode="Ignore" class="hs-dialogue-name hs-dialogue-speaker-name"/>
-            </ui:VisualElement>
             <ui:VisualElement name="Body" picking-mode="Ignore" class="hs-dialogue-body">
+                <ui:Label name="SpeakerName" text="Speaker" picking-mode="Ignore" class="hs-dialogue-name hs-dialogue-speaker-name"/>
                 <ui:Label name="LineText" text="Dialogue text" picking-mode="Ignore" class="hs-dialogue-text hs-dialogue-line"/>
             </ui:VisualElement>
             <ui:VisualElement name="Options" class="hs-dialogue-options">
-                <ui:VisualElement name="Skip" picking-mode="Ignore" class="hs-dialogue-option">
-                    <ui:Image name="SkipIcon" picking-mode="Ignore" class="hs-dialogue-option-icon"/>
-                    <ui:Button name="SkipButton" text="Skip" class="hs-text-button"/>
+                <ui:VisualElement name="Log" picking-mode="Ignore" class="hs-dialogue-option hs-dialogue-option--log">
+                    <ui:Button name="LogButton" class="hs-icon-button hs-dialogue-log-button"/>
                 </ui:VisualElement>
-                <ui:VisualElement name="Log" picking-mode="Ignore" class="hs-dialogue-option">
-                    <ui:Image name="LogIcon" picking-mode="Ignore" class="hs-dialogue-option-icon"/>
-                    <ui:Button name="LogButton" text="Log" class="hs-text-button"/>
+                <ui:VisualElement name="Skip" picking-mode="Ignore" class="hs-dialogue-option hs-dialogue-option--skip">
+                    <ui:Button name="SkipButton" class="hs-icon-button hs-dialogue-skip-button"/>
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="PortraitContainer" picking-mode="Ignore" class="hs-dialogue-portrait-container">
+                <ui:Image name="Portrait" picking-mode="Ignore" class="hs-dialogue-portrait"/>
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="LogPanel" class="hs-dialogue-log">
+        <ui:VisualElement name="LogPanel" class="hs-panel hs-dialogue-log">
             <ui:VisualElement name="LogHeader" picking-mode="Ignore" class="hs-dialogue-header">
                 <ui:Label name="LogTitle" text="Log" picking-mode="Ignore" class="hs-dialogue-name"/>
-                <ui:Button name="LogCloseButton" text="Close" class="hs-button hs-dialogue-small-button"/>
+                <ui:Button name="LogCloseButton" text="Close" class="hs-button hs-button--pill hs-dialogue-small-button"/>
             </ui:VisualElement>
-            <ui:ScrollView name="LogList" class="hs-dialogue-log-list"/>
+            <ui:ScrollView name="LogList" class="hs-scroll-minimal hs-dialogue-log-list"/>
         </ui:VisualElement>
         <ui:VisualElement name="SkipConfirm" class="hs-dialogue-confirm">
-            <ui:VisualElement name="SkipConfirmCard" class="hs-dialogue-confirm-card">
-                <ui:Label name="SkipConfirmText" text="Skip this dialogue?" picking-mode="Ignore" class="hs-dialogue-text"/>
+            <ui:VisualElement name="SkipConfirmCard" class="hs-panel hs-dialogue-confirm-card">
+                <ui:Label name="SkipConfirmText" text="Skip this dialogue?" picking-mode="Ignore" class="hs-dialogue-text hs-dialogue-confirm-text"/>
                 <ui:VisualElement name="SkipConfirmButtons" picking-mode="Ignore" class="hs-dialogue-confirm-buttons">
-                    <ui:Button name="SkipYesButton" text="Yes" class="hs-button hs-dialogue-small-button"/>
-                    <ui:Button name="SkipNoButton" text="No" class="hs-button hs-dialogue-small-button"/>
+                    <ui:Button name="SkipYesButton" text="Yes" class="hs-button hs-button--pill hs-dialogue-small-button"/>
+                    <ui:Button name="SkipNoButton" text="No" class="hs-button hs-button--pill hs-dialogue-small-button"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
