@@ -21,13 +21,14 @@ MonoBehaviour:
       some knowledge about it.  It is your chance to help them!
   - Title: Labor
     Image: {fileID: 0}
-    Description: 'The animals can work for you as a labor! You need them to help
-      you do many, many things in this world. Be sure to keep their happiness always
-      happy! '
+    Description: The animals can work for you as a labor! You need them to help you
+      do many things in this world. Be sure to keep their happiness always happy!
+      You can see more about them by clicking on labor.
   - Title: Ground Digging
     Image: {fileID: 0}
     Description: 'The animals in this world can moving ground with ease. You can
       use this advantage to manipulate some water sources or even to create your
       desired geography. Keep in mind that each animal have a varied proficiency
-      on doing works for you. In a day, they will have some diffirent amount of work
-      finished based on their species. So you might want to check on that sometime. '
+      on doing works for you. In a day, they will have a diffirent amount of work
+      finished based on their species. So you might want to check on that sometime.
+      You can access digging mode by pressing the botton on the corner. '
