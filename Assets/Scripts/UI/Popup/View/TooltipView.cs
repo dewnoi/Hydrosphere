@@ -19,7 +19,7 @@ namespace Hydrosphere.UI
         private void OnEnable()
         {
             UIDocument document = GetComponent<UIDocument>();
-            document.sortingOrder = (int)UILayer.Tooltip;
+            document.sortingOrder = (int)UILayer.InGamePopup;
             VisualElement root = document.rootVisualElement;
             if (root == null)
             {

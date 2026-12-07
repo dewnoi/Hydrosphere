@@ -4,8 +4,7 @@ namespace Hydrosphere.UI
     {
         InGamePopup = 0,
         HUD = 1,
-        Tooltip = 2,
-        Window = 3,
-        Screen = 4,
+        Window = 2,
+        Screen = 3,
     }
 }

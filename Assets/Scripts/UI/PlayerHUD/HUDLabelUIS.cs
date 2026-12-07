@@ -26,6 +26,7 @@ namespace Hydrosphere.UI
 
         private void Start()
         {
+            _document.sortingOrder = (int)UILayer.HUD;
             VisualElement root = _document.rootVisualElement;
             if (root == null) return;
 
