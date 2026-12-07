@@ -15,17 +15,17 @@ MonoBehaviour:
   CanSkip: 1
   Pages:
   - Title: 'Water '
-    Image: {fileID: 0}
+    Image: {fileID: 21300000, guid: 22f77a3a3b59f6ef39a6d3837e667540, type: 3}
     Description: In this world, technology about water are yet to be found. Many
       of animals have to face problem of managing the water. Gladfully, you have
       some knowledge about it.  It is your chance to help them!
   - Title: Labor
-    Image: {fileID: 0}
+    Image: {fileID: 21300000, guid: fbc6fbdbe8b1945199cb4736ead2b35e, type: 3}
     Description: The animals can work for you as a labor! You need them to help you
       do many things in this world. Be sure to keep their happiness always happy!
       You can see more about them by clicking on labor.
   - Title: Ground Digging
-    Image: {fileID: 0}
+    Image: {fileID: 21300000, guid: a5d5a2008befba7f09e6d3d9d8c3d2fe, type: 3}
     Description: 'The animals in this world can moving ground with ease. You can
       use this advantage to manipulate some water sources or even to create your
       desired geography. Keep in mind that each animal have a varied proficiency
