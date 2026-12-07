@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using Hydrosphere.Labor;
 using Hydrosphere.Calendar;
 
 namespace Hydrosphere.UI
@@ -123,7 +122,7 @@ namespace Hydrosphere.UI
         {
             if (_lidMorning == null || _lidNight == null) return;
 
-            bool night = TimeManager.Hour >= k_NightTimeLid || TimeManager.Hour <= k_MorningTimeLid;
+            bool night = TimeManager.Hour >= k_NightTimeLid || TimeManager.Hour < k_MorningTimeLid;
             if (_nightLid == night) return;
 
             _nightLid = night;

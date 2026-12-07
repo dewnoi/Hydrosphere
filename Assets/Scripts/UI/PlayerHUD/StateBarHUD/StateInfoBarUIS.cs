@@ -3,7 +3,6 @@ using Hydrosphere.Controller;
 using Hydrosphere.Labor;
 using Hydrosphere.Utility;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using Hydrosphere.Structures;
 
@@ -31,10 +30,6 @@ namespace Hydrosphere.UI
                 _labels[type] = root.Q<Label>(type.ToString());
 
             _laborLabel = root.Q<Label>("Labor");
-
-            // placeholde for now.
-            Label levelLabel = root.Q<Label>("Level");
-            levelLabel.text = SceneManager.GetActiveScene().name;
         }
 
         private void Update()

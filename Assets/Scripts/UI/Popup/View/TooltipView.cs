@@ -18,7 +18,9 @@ namespace Hydrosphere.UI
 
         private void OnEnable()
         {
-            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            UIDocument document = GetComponent<UIDocument>();
+            document.sortingOrder = (int)UILayer.Tooltip;
+            VisualElement root = document.rootVisualElement;
             if (root == null)
             {
                 Debug.LogError("[TooltipView] rootVisualElement is null");
