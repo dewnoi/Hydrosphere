@@ -31,14 +31,15 @@ namespace Hydrosphere.Rendering
 
         [Header("Twinkle")]
         [SerializeField, Min(0)] private int _twinkleCount = 30;
-        [SerializeField] private int _minTwinkleSeconds = 1;
-        [SerializeField] private int _maxTwinkleSeconds = 3;
+        [SerializeField, Min(1)] private int _minTwinkleSeconds = 1;
+        [SerializeField, Min(1)] private int _maxTwinkleSeconds = 3;
 
         private Camera _camera;
         private Vector3 _lastCameraPosition;
 
         private readonly List<SpriteRenderer> _layerRenderers = new List<SpriteRenderer>();
         private readonly List<Vector2> _layerOffsets = new List<Vector2>();
+        private Vector2 _layerTiles; // Last tile count, so the tiled size is only set when it changes
 
         private readonly List<Twinkle> _twinkles = new List<Twinkle>();
         private Sprite _twinkleSprite;
@@ -69,6 +70,22 @@ namespace Hydrosphere.Rendering
 
             Random.state = previous;
             _lastCameraPosition = transform.position;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (SpriteRenderer renderer in _layerRenderers)
+                DestroySprite(renderer != null ? renderer.sprite : null);
+
+            DestroySprite(_twinkleSprite);
+        }
+
+        private static void DestroySprite(Sprite sprite)
+        {
+            if (sprite == null) return;
+
+            Destroy(sprite.texture);
+            Destroy(sprite);
         }
 
         private void CreateLayer(Layer layer, int index)
@@ -125,7 +142,7 @@ namespace Hydrosphere.Rendering
         private void Respawn(Twinkle twinkle)
         {
             twinkle.ScreenPoint = new Vector2(Random.value, Random.value);
-            twinkle.Duration = Random.Range(_minTwinkleSeconds, _maxTwinkleSeconds + 1);
+            twinkle.Duration = Random.Range(_minTwinkleSeconds, Mathf.Max(_minTwinkleSeconds, _maxTwinkleSeconds) + 1);
             twinkle.Time = 0f;
         }
 
@@ -156,6 +173,9 @@ namespace Hydrosphere.Rendering
                 EvenTileCount(viewWidth / pixelWorld),
                 EvenTileCount(viewHeight / pixelWorld));
 
+            bool tilesChanged = tiles != _layerTiles;
+            _layerTiles = tiles;
+
             for (int i = 0; i < _layerRenderers.Count; i++)
             {
                 Vector2 offset = _layerOffsets[i] - (Vector2)cameraDelta / pixelWorld * _layers[i].Parallax;
@@ -164,7 +184,7 @@ namespace Hydrosphere.Rendering
                 _layerOffsets[i] = offset;
 
                 SpriteRenderer renderer = _layerRenderers[i];
-                renderer.size = tiles * k_TileSize;
+                if (tilesChanged) renderer.size = tiles * k_TileSize;
 
                 Vector2 snapped = new Vector2(Mathf.Round(offset.x), Mathf.Round(offset.y));
                 Transform t = renderer.transform;
