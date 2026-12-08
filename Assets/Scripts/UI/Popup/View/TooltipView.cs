@@ -15,6 +15,7 @@ namespace Hydrosphere.UI
 
         private VisualElement _tooltip;
         private TextBlockView _text;
+        private Vector2 _lastScreenPosition;
 
         private void OnEnable()
         {
@@ -30,9 +31,18 @@ namespace Hydrosphere.UI
                 UIQuery.Require<Label>(root, k_HeadName, nameof(TooltipView)),
                 UIQuery.Require<VisualElement>(root, k_LinesName, nameof(TooltipView))
                 );
+            _tooltip?.RegisterCallback<GeometryChangedEvent>(OnTooltipResized);
 
             Hide();
         }
+
+        private void OnDisable()
+        {
+            _tooltip?.UnregisterCallback<GeometryChangedEvent>(OnTooltipResized);
+        }
+
+        private void OnTooltipResized(GeometryChangedEvent evt)
+            => PanelPlacement.PlaceAbove(_tooltip, _lastScreenPosition, _gapAboveAnchor);
 
         public void Show(TooltipViewModel viewModel, Vector2 screenPosition)
         {
@@ -43,6 +53,7 @@ namespace Hydrosphere.UI
             }
 
             _text.Show(viewModel);
+            _lastScreenPosition = screenPosition;
             PanelPlacement.PlaceAbove(_tooltip, screenPosition, _gapAboveAnchor);
             _tooltip.style.display = DisplayStyle.Flex;
         }
