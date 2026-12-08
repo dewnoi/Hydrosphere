@@ -1141,7 +1141,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8101950551164421124, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
       propertyPath: _devMode
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2583,3 +2583,4 @@ SceneRoots:
   - {fileID: 2150725118059101772}
   - {fileID: 1569406244}
   - {fileID: 507978477}
+  - {fileID: 803031001}
