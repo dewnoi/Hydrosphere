@@ -712,3 +712,15 @@
 .hs-scroll-minimal .unity-scroller--vertical .unity-base-slider__dragger:active {
     background-color: var(--hs-color-earth-hover);
 }
+
+.hs-inspect-panel-label{
+    font-size: 13px;
+    color: #000000;
+    letter-spacing: 4px;
+}
+
+.hs-condition-label{
+    font-size: 13px;
+    color: #000000;
+    letter-spacing: 3px;
+}

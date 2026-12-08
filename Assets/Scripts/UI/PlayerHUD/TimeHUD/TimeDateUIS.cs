@@ -15,7 +15,7 @@ namespace Hydrosphere.UI
             int day = TimeManager.Day % TimeManager.k_DayInMonth + 1;
             Season season = WeatherManager.Instance != null ? WeatherManager.Instance.Season : Season.None;
 
-            return $"{day:00} - {season}";
+            return $"{season} - {day:00}";
         }
     }
 }
