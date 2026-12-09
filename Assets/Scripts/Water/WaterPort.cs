@@ -10,17 +10,25 @@ namespace Hydrosphere.Water
     {
         private readonly List<Vector3Int> _candidates;
 
+        // for 3 dimension candidate
+        private readonly int _baseHeight;
+        private readonly int _reachDown;
+        private readonly int _reachUp;
+
         public IReadOnlyList<Vector3Int> Candidates => _candidates;
         public Vector3Int? InputCell { get; private set; }
         public Vector3Int? OutputCell { get; private set; }
 
-        public WaterPort(Vector2Int size, Vector2Int origin, int margin)
+        public WaterPort(Vector2Int size, Vector2Int origin, int margin, int reachDown = 1, int reachUp = 1)
         {
             _candidates = new List<Vector3Int>();
+            _reachDown = Mathf.Max(0, reachDown);
+            _reachUp = Mathf.Max(0, reachUp);
 
             if (GridManager.Instance == null) return; 
 
             int height = GridManager.Instance.GetGroundHeight(origin);            
+            _baseHeight = height;
 
             foreach (Vector2Int cell in DirectionUtility.GetAreaCells(size, origin, margin))
             {
@@ -65,20 +73,63 @@ namespace Hydrosphere.Water
         {
             if (InputCell == null || WaterManager.Instance == null) return 0f;
 
-            float remaining = amount;
-            float received = WaterManager.Instance.ConsumeWater(InputCell.Value, remaining);
-            remaining -= received;
+            Vector2Int input = new Vector2Int(InputCell.Value.x, InputCell.Value.y);
+            float received = ConsumeFromColumn(input, amount);
 
             foreach (Vector3Int dir in TileDirection.HorizontalDirections)
             {
-                if (remaining <= 0f) break;
-
-                float fromNeighbor = WaterManager.Instance.ConsumeWater(InputCell.Value + dir, remaining);
-                received += fromNeighbor;
-                remaining -= fromNeighbor;
+                if (received >= amount) break;
+                received += ConsumeFromColumn(input + new Vector2Int(dir.x, dir.y), amount - received);
             }
 
             return received;
+        }
+
+        public bool HasWaterInArea(float minAmount = 0f)
+        {
+            foreach (Vector3Int cell in _candidates)
+                if (GetColumnWater(new Vector2Int(cell.x, cell.y)) > minAmount) return true;
+
+            return false;
+        }
+
+        public float GetColumnWater(Vector2Int column)
+        {
+            if (!TryGetWaterRange(column, out int bottom, out int top)) return 0f;
+
+            float total = 0f;
+            for (int z = bottom; z <= top; z++)
+                if (WaterManager.Instance.GetWaterAmount(new Vector3Int(column.x, column.y, z), out float water))
+                    total += water;
+
+            return total;
+        }
+
+        // Surface first
+        private float ConsumeFromColumn(Vector2Int column, float amount)
+        {
+            if (amount <= 0f || !TryGetWaterRange(column, out int bottom, out int top)) return 0f;
+
+            float received = 0f;
+            for (int z = top; z >= bottom && received < amount; z--)
+                received += WaterManager.Instance.ConsumeWater(new Vector3Int(column.x, column.y, z), amount - received);
+
+            return received;
+        }
+
+        // Water sits above the ground, read heights now so digging after placement works.
+        // Limited to the reach window around port base height.
+        private bool TryGetWaterRange(Vector2Int column, out int bottom, out int top)
+        {
+            bottom = top = 0;
+            if (GridManager.Instance == null || WaterManager.Instance == null) return false;
+
+            ColumnHeights heights = GridManager.Instance.GetColumnHeights(column);
+            if (!heights.IsFlooded) return false;
+
+            bottom = Mathf.Max(heights.Ground + 1, _baseHeight - _reachDown);
+            top = Mathf.Min(heights.Top, _baseHeight + _reachUp);
+            return bottom <= top;
         }
 
         public float Return(float amount, float quality = 1f)

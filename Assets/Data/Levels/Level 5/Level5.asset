@@ -16,4 +16,8 @@ MonoBehaviour:
   DisplayName: Level 5
   SceneName: Tutorial1
   Thumbnail: {fileID: 7128023946664962774, guid: 0627bc4fd540d8d46a72679620cc586f, type: 3}
-  DayRequired: 14
+  DayRequired: 15
+  Conditions:
+  - {fileID: 11400000, guid: 4307a62b6ecdba74aa6ecfae38d79feb, type: 2}
+  - {fileID: 11400000, guid: 442f421d64a1023409654fcacacbc088, type: 2}
+  - {fileID: 11400000, guid: 808dcac366b2a784e9354e6a4d1522c1, type: 2}

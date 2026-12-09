@@ -1,10 +1,9 @@
 :root {
 }
 
-/* Use this to unified text style.
+/* Use this to unified text style. Font comes from :root in Theme.uss.
 */
 .text {
-    -unity-font-definition: url("project://database/Library/unity%20default%20resources?fileID=10102&guid=0000000000000000e000000000000000&type=0#LegacyRuntime");
 }
 
 /* This will translate and make UI render popup horizontally centered and bottom-anchored at whatever

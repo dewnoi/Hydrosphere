@@ -18,3 +18,5 @@ MonoBehaviour:
   Thumbnail: {fileID: 21300000, guid: 9a1f196f8e7067a378fd6f46043d2d96, type: 3}
   MapPrefab: {fileID: 2977630419715465944, guid: 7ddfe452365bc9f529b41b50a7d550c9, type: 3}
   DayRequired: 1
+  Conditions:
+  - {fileID: 11400000, guid: b8449b7f61f5e6f4393f8951de0e88ee, type: 2}

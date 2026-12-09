@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hydrosphere.Levels
@@ -18,14 +19,9 @@ namespace Hydrosphere.Levels
         public GameObject MapPrefab;
 
         // Difficulty and winning condition data 
-        public int DayRequired;
+        [Min(1)] public int DayRequired = 1;
+
+        public List<WinCondition> Conditions = new List<WinCondition>();
         
-        // Read from saved progress, not stored in this asset
-        public bool IsClear => LevelProgress.IsClear(Id);
-
-        public void LevelClear() => LevelProgress.MarkClear(Id);
-
-        [ContextMenu("Reset Clear Progress")]
-        private void ResetClear() => LevelProgress.Reset(Id);
     }
 }

@@ -10,10 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 99e6b782c2933a64d9969459ad533eec, type: 3}
-  m_Name: Level2
+  m_Name: Level3
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Levels.LevelData
-  Id: 2
-  DisplayName: Test Dialogue
-  SceneName: Test Dialogue
-  Thumbnail: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
+  Id: 3
+  DisplayName: Level 3
+  SceneName: Tutorial1
+  Thumbnail: {fileID: 3310002292416464744, guid: 5ffecc8dab7af6f48bf60658396a9fba, type: 3}
   DayRequired: 1
+  Conditions:
+  - {fileID: 11400000, guid: 035c1333fbb2cbc41ac91ab3b122eae8, type: 2}
+  - {fileID: 11400000, guid: 808dcac366b2a784e9354e6a4d1522c1, type: 2}
+  - {fileID: 11400000, guid: 442f421d64a1023409654fcacacbc088, type: 2}

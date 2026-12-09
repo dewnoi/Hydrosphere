@@ -354,6 +354,17 @@ namespace Hydrosphere.Labor
             return Instance.GetHappinessMultiplier(unit) < k_FullSpeedThreshold ? " (slowed: unhappy)" : null;
         }
 
+        public int GetLaborCount()
+        {
+            int laborCount = 0;
+            foreach (LaborUnit labor in _units)
+            {
+                if (!labor.IsLabor) continue;
+                laborCount++;
+            }
+            return laborCount;
+        }
+
         public float GetAverageLaborHappiness()
         {
             // Colony labor only, wild animals have no happiness in play

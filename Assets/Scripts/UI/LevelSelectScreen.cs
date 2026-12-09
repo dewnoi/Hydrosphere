@@ -81,7 +81,7 @@ namespace Hydrosphere.UI
                 }
 
                 bool isUnlocked = previousUnlocked;
-                previousUnlocked = isUnlocked && level.IsClear;
+                previousUnlocked = isUnlocked && LevelProgress.IsCleared(level);
 
                 VisualElement row = i < k_LevelsInTopRow ? _topRow : _bottomRow;
                 Button button = CreateLevelButton(level, isUnlocked);
