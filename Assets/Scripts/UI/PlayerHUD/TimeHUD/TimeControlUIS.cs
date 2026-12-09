@@ -9,6 +9,16 @@ namespace Hydrosphere.UI
     [RequireComponent(typeof(UIDocument))]
     public class TimeControlUIS : MonoBehaviour
     {
+        private const string k_PauseButtonName = "PauseButton";
+        private const string k_PausePictureName = "PauseButtonPicture";
+        private const string k_PausePressedPictureName = "PauseButtonPressedPicture";
+        private const string k_FastButtonName = "FastForwardButton";
+        private const string k_FastPictureName = "FastForwardButtonPicture";
+        private const string k_FastPressedPictureName = "FastForwardButtonPressedPicture";
+        private const string k_SuperButtonName = "SuperFastForwardButton";
+        private const string k_SuperPictureName = "SuperFastForwardButtonPicture";
+        private const string k_SuperPressedPictureName = "SuperFastForwardPressedButtonPicture";
+
         private VisualElement _root;
 
         private Button _pauseButton;
@@ -28,17 +38,17 @@ namespace Hydrosphere.UI
             _root = GetComponent<UIDocument>().rootVisualElement;
             if (_root == null) return;
 
-            _pauseButton = Require<Button>(_root, "PauseButton");
-            _pausePicture = Require<Image>(_pauseButton, "PauseButtonPicture");
-            _pausePressedPicture = Require<Image>(_pauseButton, "PauseButtonPressedPicture");
+            _pauseButton = Require<Button>(_root, k_PauseButtonName);
+            _pausePicture = Require<Image>(_pauseButton, k_PausePictureName);
+            _pausePressedPicture = Require<Image>(_pauseButton, k_PausePressedPictureName);
 
-            _fastButton = Require<Button>(_root, "FastForwardButton");
-            _fastPicture = Require<Image>(_fastButton, "FastForwardButtonPicture");
-            _fastPressedPicture = Require<Image>(_fastButton, "FastForwardButtonPressedPicture");
+            _fastButton = Require<Button>(_root, k_FastButtonName);
+            _fastPicture = Require<Image>(_fastButton, k_FastPictureName);
+            _fastPressedPicture = Require<Image>(_fastButton, k_FastPressedPictureName);
 
-            _superButton = Require<Button>(_root, "SuperFastForwardButton");
-            _superPicture = Require<Image>(_superButton, "SuperFastForwardButtonPicture");
-            _superPressedPicture = Require<Image>(_superButton, "SuperFastForwardPressedButtonPicture");
+            _superButton = Require<Button>(_root, k_SuperButtonName);
+            _superPicture = Require<Image>(_superButton, k_SuperPictureName);
+            _superPressedPicture = Require<Image>(_superButton, k_SuperPressedPictureName);
 
             if (_pauseButton != null) _pauseButton.clicked += OnPauseClicked;
             if (_fastButton != null) _fastButton.clicked += OnFastClicked;
