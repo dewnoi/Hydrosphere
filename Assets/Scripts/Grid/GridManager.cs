@@ -53,6 +53,10 @@ namespace Hydrosphere.GridSystem
             }
 
             Instance = this;
+
+            // Not linked when spawned at runtime by LevelBootstrapper, use the map's Grid
+            if (_unityGrid == null) _unityGrid = FindFirstObjectByType<Grid>();
+
             InitializeGrid();
         }
 

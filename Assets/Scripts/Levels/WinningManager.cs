@@ -74,14 +74,14 @@ namespace Hydrosphere.Levels
             return true;
         }
 
-        // Use the level picked in level select. If none (e.g. pressing Play in this scene),
-        // fall back to matching the open scene with SceneName. -1 if not found
+        // Use the selected level (from level select or LevelBootstrapper). If none (e.g. pressing Play
+        // in an old scene without a bootstrapper), fall back to matching the open scene with SceneName. -1 if not found
         private int FindCurrentLevelIndex()
         {
             string sceneName = SceneManager.GetActiveScene().name;
 
             LevelData selected = LevelSession.Current;
-            if (selected != null && selected.SceneName == sceneName)
+            if (selected != null)
             {
                 int selectedIndex = _levelDetails.IndexOf(selected);
                 if (selectedIndex >= 0) return selectedIndex;
