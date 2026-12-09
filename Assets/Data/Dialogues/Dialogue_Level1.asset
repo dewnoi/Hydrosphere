@@ -30,7 +30,7 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: That could help us a lot.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: In that case, you need to work for me though
+    Text: In that case, you need to work for me.
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: Hmmm...
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
@@ -42,8 +42,8 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: Let start with having your own water source.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: I saw a lake nearby, we might be able to use that as our resource.
+    Text: I saw a lake nearby, we might be able to use that as a resource.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: It not really far from us.
+    Text: It not far away from us.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: I think making a water route to here shouldn't take too much time.
+    Text: I think making a water route to here should be done in a day.
