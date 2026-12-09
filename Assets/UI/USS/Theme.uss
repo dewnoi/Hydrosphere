@@ -228,7 +228,7 @@
     color: var(--hs-color-panel-dark-text-minor);
 }
 
-/* Box above a structure, base of tooltip and popups. left/top come from code, translate centres it above that point. */
+/* Box above a structure, base of tooltip and popups. */
 .hs-floating {
     position: absolute;
     align-items: center;
