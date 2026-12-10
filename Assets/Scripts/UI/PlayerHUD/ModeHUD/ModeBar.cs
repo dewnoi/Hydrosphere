@@ -7,8 +7,7 @@ using UnityEngine.UIElements;
 namespace Hydrosphere.UI
 {
     //  Bottom bar of mode buttons
-    [RequireComponent(typeof(UIDocument))]
-    public class ModeBar : MonoBehaviour
+    public class ModeBar : HudUIS
     {
         // Name of element in uxml
         private const string k_ContainerName = "BottomContainer";
@@ -19,41 +18,31 @@ namespace Hydrosphere.UI
         [SerializeField] private ModeCatalog _catalog;
         [SerializeField] private VisualTreeAsset _modeBox;
 
-        private VisualElement _root;
         private VisualElement _container;
         private GameModeManager _modes;
         private readonly List<Button> _buttons = new List<Button>();
         private bool _wasVisible;
 
-        private void OnEnable()
-        {
-            _root = GetComponent<UIDocument>().rootVisualElement;
-            if (_root == null)
-            {
-                Debug.LogError("[PlayerHUD] rootVisualElement is null");
-                return;
-            }
+        protected override bool BlocksPointer => true;
 
+        protected override void Bind()
+        {
             _container = Require<VisualElement>(k_ContainerName);
             if (_container == null) return;
 
             BuildButtons();
-
-            UIPointer.Register(_root);
         }
 
-        private void OnDisable()
+        protected override void Unbind()
         {
             _modes = null;
 
-            UIPointer.Unregister(_root);
             _container?.Clear();
             _buttons.Clear();
             _container = null;
-            _root = null;
         }
 
-        private void Update()
+        protected override void Refresh()
         {
             if (_container == null) return;
 
@@ -138,9 +127,6 @@ namespace Hydrosphere.UI
             for (int i = 0; i < _buttons.Count; i++)
                 SetHover(_buttons[i], false);
         }
-
-        private T Require<T>(string name, VisualElement parent = null) where T : VisualElement
-            => UIQuery.Require<T>(parent ?? _root, name, nameof(ModeBar));
 
   
         private static string GetModeText(ModeCatalog.Entry entry)

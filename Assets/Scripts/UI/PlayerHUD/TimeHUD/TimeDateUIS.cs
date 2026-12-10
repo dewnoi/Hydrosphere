@@ -4,7 +4,7 @@ using Hydrosphere.Weather;
 namespace Hydrosphere.UI
 {
     // Date-month under the clock.
-    public class TimeDateUIS : HUDLabelUIS
+    public class TimeDateUIS : HudLabelUIS
     {
         private const string k_LabelName = "DateText";
 

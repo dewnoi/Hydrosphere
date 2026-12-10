@@ -1,50 +1,34 @@
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Hydrosphere.UI
 {
     // HUD label that refreshes itself.
-    [RequireComponent(typeof(UIDocument))]
-    public abstract class HUDLabelUIS : MonoBehaviour
+    public abstract class HudLabelUIS : HudUIS
     {
-        private UIDocument _document;
         private Label _label;
         private const float k_RefreshSeconds = 0.25f;
 
         // Cache for current string
         private string _shown;
-        private float _refreshTimer;
 
         protected abstract string LabelName { get; }
 
         protected abstract string GetText();
 
-        private void Awake()
+        protected override float RefreshSeconds => k_RefreshSeconds;
+
+        protected override void Bind()
         {
-            _document = GetComponent<UIDocument>();
+            _label = Require<Label>(LabelName);
+            _shown = null;
         }
 
-        private void Start()
+        protected override void Unbind()
         {
-            _document.sortingOrder = (int)UILayer.HUD;
-            VisualElement root = _document.rootVisualElement;
-            if (root == null) return;
-
-            _label = UIQuery.Require<Label>(root, LabelName, GetType().Name);
-
-            Refresh();
+            _label = null;
         }
 
-        private void Update()
-        {
-            _refreshTimer -= Time.unscaledDeltaTime;
-            if (_refreshTimer > 0f) return;
-
-            _refreshTimer = k_RefreshSeconds;
-            Refresh();
-        }
-
-        private void Refresh()
+        protected override void Refresh()
         {
             if (_label == null) return;
 

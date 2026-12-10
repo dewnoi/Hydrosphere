@@ -2,7 +2,7 @@ using Hydrosphere.UI;
 
 namespace Hydrosphere.Labor
 {
-    public class LaborHappinessUIS : HUDLabelUIS
+    public class LaborHappinessUIS : HudLabelUIS
     {
         private const string k_LabelName = "LaborHappinessLabel";
         private const string k_NoValue = "Labor Happiness: --";

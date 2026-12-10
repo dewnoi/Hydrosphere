@@ -6,8 +6,7 @@ using Hydrosphere.UI;
 namespace Hydrosphere.Levels
 {
     // Lists the level's conditions
-    [RequireComponent(typeof(UIDocument))]
-    public class WinConditionUIS : MonoBehaviour
+    public class WinConditionUIS : HudUIS
     {
         private const string k_ContainerName = "WinningCondition";
         private const string k_TextName = "WinText";
@@ -23,43 +22,29 @@ namespace Hydrosphere.Levels
             public Label Text;
         }
 
-        private UIDocument _document;
         private VisualElement _container;
-        private float _refreshTimer;
         private readonly List<ConditionRow> _rows = new List<ConditionRow>();
 
-        private void Awake()
-        {
-            _document = GetComponent<UIDocument>();
-        }
+        protected override float RefreshSeconds => k_RefreshSeconds;
 
-        private void Start()
+        protected override void Bind()
         {
-            VisualElement root = _document.rootVisualElement;
-            if (root == null) return;
-
-            _container = UIQuery.Require<VisualElement>(root, k_ContainerName, GetType().Name);
+            _container = Require<VisualElement>(k_ContainerName);
 
             if (_conditionRow == null)
             {
                 Debug.LogError("[WinConditionUIS] Condition row template is not assigned.", this);
                 _container = null;
-                return;
             }
-
-            Refresh();
         }
 
-        private void Update()
+        protected override void Unbind()
         {
-            _refreshTimer -= Time.unscaledDeltaTime;
-            if (_refreshTimer > 0f) return;
-
-            _refreshTimer = k_RefreshSeconds;
-            Refresh();
+            _container = null;
+            _rows.Clear();
         }
 
-        private void Refresh()
+        protected override void Refresh()
         {
             if (_container == null) return;
 
@@ -130,7 +115,7 @@ namespace Hydrosphere.Levels
             TemplateContainer item = _conditionRow.Instantiate();
             item.pickingMode = PickingMode.Ignore;
 
-            Label text = UIQuery.Require<Label>(item, k_TextName, GetType().Name);
+            Label text = Require<Label>(k_TextName, item);
             if (text == null) return null;
 
             _container.Add(item);

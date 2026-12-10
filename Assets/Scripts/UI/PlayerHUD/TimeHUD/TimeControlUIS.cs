@@ -6,8 +6,7 @@ using Hydrosphere.Utility;
 namespace Hydrosphere.UI
 {
     // Pause / fast forward / super fast forward buttons.
-    [RequireComponent(typeof(UIDocument))]
-    public class TimeControlUIS : MonoBehaviour
+    public class TimeControlUIS : HudUIS
     {
         private const string k_PauseButtonName = "PauseButton";
         private const string k_PausePictureName = "PauseButtonPicture";
@@ -18,8 +17,6 @@ namespace Hydrosphere.UI
         private const string k_SuperButtonName = "SuperFastForwardButton";
         private const string k_SuperPictureName = "SuperFastForwardButtonPicture";
         private const string k_SuperPressedPictureName = "SuperFastForwardPressedButtonPicture";
-
-        private VisualElement _root;
 
         private Button _pauseButton;
         private Image _pausePicture;
@@ -33,41 +30,35 @@ namespace Hydrosphere.UI
         private Image _superPicture;
         private Image _superPressedPicture;
 
-        private void OnEnable()
+        protected override bool BlocksPointer => true;
+
+        protected override void Bind()
         {
-            _root = GetComponent<UIDocument>().rootVisualElement;
-            if (_root == null) return;
+            _pauseButton = Require<Button>(k_PauseButtonName);
+            _pausePicture = Require<Image>(k_PausePictureName, _pauseButton);
+            _pausePressedPicture = Require<Image>(k_PausePressedPictureName, _pauseButton);
 
-            _pauseButton = Require<Button>(_root, k_PauseButtonName);
-            _pausePicture = Require<Image>(_pauseButton, k_PausePictureName);
-            _pausePressedPicture = Require<Image>(_pauseButton, k_PausePressedPictureName);
+            _fastButton = Require<Button>(k_FastButtonName);
+            _fastPicture = Require<Image>(k_FastPictureName, _fastButton);
+            _fastPressedPicture = Require<Image>(k_FastPressedPictureName, _fastButton);
 
-            _fastButton = Require<Button>(_root, k_FastButtonName);
-            _fastPicture = Require<Image>(_fastButton, k_FastPictureName);
-            _fastPressedPicture = Require<Image>(_fastButton, k_FastPressedPictureName);
-
-            _superButton = Require<Button>(_root, k_SuperButtonName);
-            _superPicture = Require<Image>(_superButton, k_SuperPictureName);
-            _superPressedPicture = Require<Image>(_superButton, k_SuperPressedPictureName);
+            _superButton = Require<Button>(k_SuperButtonName);
+            _superPicture = Require<Image>(k_SuperPictureName, _superButton);
+            _superPressedPicture = Require<Image>(k_SuperPressedPictureName, _superButton);
 
             if (_pauseButton != null) _pauseButton.clicked += OnPauseClicked;
             if (_fastButton != null) _fastButton.clicked += OnFastClicked;
             if (_superButton != null) _superButton.clicked += OnSuperClicked;
-
-            UIPointer.Register(_root);
         }
 
-        private void OnDisable()
+        protected override void Unbind()
         {
             if (_pauseButton != null) _pauseButton.clicked -= OnPauseClicked;
             if (_fastButton != null) _fastButton.clicked -= OnFastClicked;
             if (_superButton != null) _superButton.clicked -= OnSuperClicked;
-
-            UIPointer.Unregister(_root);
-            _root = null;
         }
 
-        private void Update()
+        protected override void Refresh()
         {
             TimeManager time = TimeManager.Instance;
             if (time == null) return;
@@ -130,11 +121,6 @@ namespace Hydrosphere.UI
 
             normal.style.display = isPressed ? DisplayStyle.None : DisplayStyle.Flex;
             pressed.style.display = isPressed ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
-        private T Require<T>(VisualElement parent, string name) where T : VisualElement
-        {
-            return parent == null ? null : UIQuery.Require<T>(parent, name, nameof(TimeControlUIS));
         }
     }
 }

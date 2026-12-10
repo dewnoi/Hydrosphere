@@ -4,8 +4,7 @@ using Hydrosphere.Calendar;
 
 namespace Hydrosphere.UI
 {
-    [RequireComponent(typeof(UIDocument))]
-    public class TimeProgressDialUIS : MonoBehaviour
+    public class TimeProgressDialUIS : HudUIS
     {
         private const string k_BackgroundName = "Background";
         private const string k_LidMorningName = "LidMorning";
@@ -26,7 +25,6 @@ namespace Hydrosphere.UI
         private const float k_NightTimeLid = 18f;
         private const float k_MorningTimeLid = 6f;
 
-        private UIDocument _document;
         private VisualElement _background;
         private VisualElement _lidMorning;
         private VisualElement _lidNight;
@@ -37,43 +35,34 @@ namespace Hydrosphere.UI
         private float _shownAngle = float.NaN;
         private bool? _nightLid;
 
-        private void Awake()
+        protected override void Bind()
         {
-            _document = GetComponent<UIDocument>();
-        }
-
-        private void OnEnable()
-        {
-            VisualElement root = _document.rootVisualElement;
-            if (root == null) return;
-
-            string owner = GetType().Name;
-            _background = UIQuery.Require<VisualElement>(root, k_BackgroundName, owner);
-            _lidMorning = UIQuery.Require<VisualElement>(root, k_LidMorningName, owner);
-            _lidNight = UIQuery.Require<VisualElement>(root, k_LidNightName, owner);
+            _background = Require<VisualElement>(k_BackgroundName);
+            _lidMorning = Require<VisualElement>(k_LidMorningName);
+            _lidNight = Require<VisualElement>(k_LidNightName);
 
             _nightLid = null;
             _shownAngle = float.NaN;
-            Bind();
+            BindTime();
         }
 
-        private void OnDisable()
+        protected override void Unbind()
         {
-            Unbind();
+            UnbindTime();
             _background = null;
             _lidMorning = null;
             _lidNight = null;
         }
 
-        private void Update()
+        protected override void Refresh()
         {
-            if (_time == null) Bind();
+            if (_time == null) BindTime();
 
             RefreshLid();
             RefreshAngle();
         }
 
-        private void Bind()
+        private void BindTime()
         {
             if (_time != null || TimeManager.Instance == null) return;
 
@@ -82,7 +71,7 @@ namespace Hydrosphere.UI
             _minuteProgress = 0f;
         }
 
-        private void Unbind()
+        private void UnbindTime()
         {
             if (_time == null) return;
 

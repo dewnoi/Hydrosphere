@@ -2,7 +2,7 @@ using Hydrosphere.UI;
 
 namespace Hydrosphere.Weather
 {
-    public class TemperatureUIS : HUDLabelUIS
+    public class TemperatureUIS : HudLabelUIS
     {
         private const string k_LabelName = "TemperatureLabel";
         private const string k_NoValue = "Temperature: --";

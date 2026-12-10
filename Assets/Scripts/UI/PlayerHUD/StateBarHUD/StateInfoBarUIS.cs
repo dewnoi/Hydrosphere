@@ -8,8 +8,7 @@ using Hydrosphere.Structures;
 
 namespace Hydrosphere.UI
 {
-    [RequireComponent(typeof(UIDocument))]
-    public class StateInfoBarUIS : MonoBehaviour
+    public class StateInfoBarUIS : HudUIS
     {
         private static readonly ResourceType[] _displayedTypes =
         {
@@ -17,22 +16,24 @@ namespace Hydrosphere.UI
             ResourceType.Stone,
         };
 
-        private UIDocument _document;
         private Label _laborLabel;
         private readonly Dictionary<ResourceType, Label> _labels = new Dictionary<ResourceType, Label>();
 
-        private void Awake()
+        protected override void Bind()
         {
-            _document = GetComponent<UIDocument>();
-            VisualElement root = _document.rootVisualElement;
-
             foreach (ResourceType type in _displayedTypes)
-                _labels[type] = root.Q<Label>(type.ToString());
+                _labels[type] = Require<Label>(type.ToString());
 
-            _laborLabel = root.Q<Label>("Labor");
+            _laborLabel = Require<Label>("Labor");
         }
 
-        private void Update()
+        protected override void Unbind()
+        {
+            _labels.Clear();
+            _laborLabel = null;
+        }
+
+        protected override void Refresh()
         {
             RefreshLabor();
             RefreshResource();

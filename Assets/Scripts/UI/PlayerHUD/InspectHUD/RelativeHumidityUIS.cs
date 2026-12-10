@@ -2,7 +2,7 @@ using Hydrosphere.UI;
 
 namespace Hydrosphere.Weather
 {
-    public class RelativeHumidityUIS : HUDLabelUIS
+    public class RelativeHumidityUIS : HudLabelUIS
     {
         private const string k_LabelName = "RelativeHumidityLabel";
         private const string k_NoValue = "Relative Humidity: --";
