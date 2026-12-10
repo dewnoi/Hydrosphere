@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4612987203495061071
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4612987203495061072}
+  - component: {fileID: 4612987203495061073}
+  m_Layer: 0
+  m_Name: LevelBootstrapper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4612987203495061072
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4612987203495061071}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4612987203495061073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4612987203495061071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a3bf827ad4de64458051dc030c1cc23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Levels.LevelBootstrapper
+  _defaultLevel: {fileID: 11400000, guid: a91f59c31ab803f428e296aec20df8c4, type: 2}
+  _systemPrefabs:
+  - {fileID: 1935510299630771828, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
+  - {fileID: 8617090949088787683, guid: c3d939ae9f0490ab3876d0a1d437bc70, type: 3}
+  - {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
+  - {fileID: 1764151661593245338, guid: 048c09339a8fbdf48b6a827232ce252f, type: 3}
+  - {fileID: 5148281514219997520, guid: 4112c9b9fd7c6eb419612d42d93cf5ee, type: 3}
+  - {fileID: 5049435490998068540, guid: a56421df12d42d842aa5646c46e27645, type: 3}
+  - {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+  - {fileID: 6866267987374233152, guid: 95762aebc5d7daf4080d80b5b9dc580c, type: 3}
+  - {fileID: 5250851195127387070, guid: 8b638665a0cdb664ea3cbd586832469a, type: 3}
+  - {fileID: 3318912019543650025, guid: 7273bd4595dd2f568974401cc5f28b1b, type: 3}
+  - {fileID: 8578185591593340340, guid: b774d11b89c50612da8b72679906d80c, type: 3}
+  - {fileID: 3158077790735351253, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}

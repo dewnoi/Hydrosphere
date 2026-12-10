@@ -89,8 +89,11 @@ namespace Hydrosphere.Levels
 
         private bool SetUpWinningCondition()
         {
+            // Level picked in level select or by LevelBootstrapper, else match the open scene
             string sceneName = SceneManager.GetActiveScene().name;
-            _currentLevelIndex = _levelDetails.FindIndex(level => level != null && level.SceneName == sceneName);
+            _currentLevelIndex = LevelSession.Current != null ? _levelDetails.IndexOf(LevelSession.Current) : -1;
+            if (_currentLevelIndex < 0)
+                _currentLevelIndex = _levelDetails.FindIndex(level => level != null && level.SceneName == sceneName);
 
             if (_currentLevelIndex < 0)
             {
@@ -218,6 +221,9 @@ namespace Hydrosphere.Levels
             bool isLastLevel = _currentLevelIndex >= _levelDetails.Count - 1;
             LevelData nextLevel = isLastLevel ? null : _levelDetails[_currentLevelIndex + 1];
             string nextScene = nextLevel != null ? nextLevel.SceneName : k_MainMenuName;
+
+            if (nextLevel != null) LevelSession.Select(nextLevel);
+            else LevelSession.Clear();
             WindowManager.Instance?.ShowCompleteWindow(_currentLevel.DisplayName, nextScene);
         }
 

@@ -15,6 +15,9 @@ namespace Hydrosphere.Levels
         // Optional, the image is hidden when empty.
         public Sprite Thumbnail;
 
+        // Hand-made map for this level, spawned by LevelBootstrapper. World generation will replace this later
+        public GameObject MapPrefab;
+
         // Difficulty and winning condition data 
         [Min(1)] public int DayRequired = 1;
 

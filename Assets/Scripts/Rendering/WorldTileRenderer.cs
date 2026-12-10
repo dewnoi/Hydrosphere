@@ -14,6 +14,17 @@ namespace Hydrosphere.Rendering
         [SerializeField] private TerrainTilePalette _terrainPalette; // Leave empty to use the shared default from Resources
         [SerializeField] private List<TileBase> _waterTiles;
 
+        // Spawned at runtime by LevelBootstrapper, the tilemap isn't linked yet, so find the map's one.
+        // Lazy because GridManager reads it in its Awake, which can run before ours.
+        private Tilemap Tilemap
+        {
+            get
+            {
+                if (_tilemap == null) _tilemap = FindFirstObjectByType<Tilemap>();
+                return _tilemap;
+            }
+        }
+
         // Kept apart from _terrainPalette so the default never gets saved into the scene.
         private TerrainTilePalette _resolvedTerrainPalette;
 
@@ -33,7 +44,7 @@ namespace Hydrosphere.Rendering
         // Terrain type of the tile at this cell, or null if it's empty or not a ground tile (e.g. water).
         public TerrainType? GetTerrainAt(Vector3Int position)
         {
-            TileBase tile = _tilemap.GetTile(position);
+            TileBase tile = Tilemap.GetTile(position);
             return tile != null ? TerrainPalette.GetTerrainType(tile) : null;
         }
 
@@ -42,14 +53,14 @@ namespace Hydrosphere.Rendering
         // useSurface picks the grass top (Surface) or the bare soil (Exposed) tile. Safe to call in edit mode.
         public void SetTerrainTile(Vector3Int position, TerrainType terrain, bool useSurface)
         {
-            _tilemap.SetTile(position, TerrainPalette.GetTile(terrain, useSurface));
+            Tilemap.SetTile(position, TerrainPalette.GetTile(terrain, useSurface));
         }
 
         // Only removes ground tiles, never water. Safe to call in edit mode.
         public void RemoveTerrainTile(Vector3Int position)
         {
             if (HasTerrainAt(position))
-                _tilemap.SetTile(position, null);
+                Tilemap.SetTile(position, null);
         }
 
         // Swaps a ground tile between its Surface and Exposed tile, keeping the terrain type.
@@ -72,7 +83,7 @@ namespace Hydrosphere.Rendering
 
         public bool IsWaterAt(Vector3Int position)
         {
-            TileBase tile = _tilemap.GetTile(position);
+            TileBase tile = Tilemap.GetTile(position);
             return IsWaterTile(tile);
         }
 
@@ -91,20 +102,20 @@ namespace Hydrosphere.Rendering
             }
 
             // get water sprite reference from amount
-            _tilemap.SetTile(position, waterTile);
+            Tilemap.SetTile(position, waterTile);
         }
 
         // Only removes water tiles, never ground. Safe to call in edit mode.
         public void RemoveWaterTile(Vector3Int position)
         {
             if (IsWaterAt(position))
-                _tilemap.SetTile(position, null);
+                Tilemap.SetTile(position, null);
         }
 
         public BoundsInt TilemapBounds()
         {
-            _tilemap.CompressBounds();
-            return _tilemap.cellBounds;
+            Tilemap.CompressBounds();
+            return Tilemap.cellBounds;
         }      
     }
 }
