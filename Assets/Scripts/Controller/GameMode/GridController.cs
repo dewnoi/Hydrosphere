@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Hydrosphere.GridSystem;
 using Hydrosphere.Labor;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
@@ -9,7 +10,8 @@ namespace Hydrosphere.Controller
 {
     /// <summary>
     /// Terrain editing in Grid mode (T key): left click places a block on top of the column under the mouse,
-    /// right click removes the top block. The cursor is green when a block can be placed there.
+    /// or next to the block when the mouse is over its side. Right click removes the top block.
+    /// The cursor is green when a block can be placed there.
     /// </summary>
     public class GridController : ModeController
     {
@@ -64,16 +66,30 @@ namespace Hydrosphere.Controller
             if (GameInput.IsBlocked) return;
             if (Mouse.current == null) return;
 
-            Vector2Int column = GetMouseCell();
-            bool canPlace = _gridManager.CanPlaceBlock(column);
+            CellHit hit = GetMouseHit();
 
-            _cursor.Show(_gridManager.CellToWorld(column), _gridManager.CellSize, canPlace ? Color.green : Color.red);
+            if (!_gridManager.IsInsideMap(hit.Column))
+            {
+                _cursor.SetVisible(false);
+                RefreshMarkers();
+                return;
+            }
+
+            _cursor.SetVisible(true);
+            Color color = _gridManager.CanPlaceBlock(hit) ? Color.green : Color.red;
+
+            if (hit.IsSide)
+            {
+                _cursor.ShowFace(_gridManager.CellToWorldAtHeight(hit.Column, hit.Level), _gridManager.CellSize, hit.Face, color);
+            }
+            else
+                _cursor.Show(_gridManager.CellToWorld(hit.Column), _gridManager.CellSize, color);
 
             if (Mouse.current.leftButton.wasPressedThisFrame)
-                HandleClick(column, DigKind.Add);
+                HandleClick(hit, DigKind.Add);
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
-                HandleClick(column, DigKind.Remove);
+                HandleClick(hit, DigKind.Remove);
 
             RefreshMarkers();
         }
@@ -87,13 +103,14 @@ namespace Hydrosphere.Controller
                 order.Marker.SetVisible(active);
         }
 
-        private void HandleClick(Vector2Int column, DigKind kind)
+        private void HandleClick(CellHit hit, DigKind kind)
         {
+            Vector2Int column = kind == DigKind.Add ? hit.PlaceColumn : hit.Column;
             LaborJobQueue jobQueue = LaborManager.Instance?.Jobs;
 
             if (jobQueue == null || _devMode )
             {
-                Apply(column, kind, _placeTerrain);
+                Apply(hit, kind, _placeTerrain);
                 return;
             }
 
@@ -103,7 +120,7 @@ namespace Hydrosphere.Controller
                 return;
             }
 
-            if (!CanApply(column, kind)) return;
+            if (!CanApply(hit, kind)) return;
 
             DigOrder order = new DigOrder
             {
@@ -114,11 +131,11 @@ namespace Hydrosphere.Controller
 
             order.Job = new LaborJob(JobType.Dig, column, _digWorkMinutes, _digEnergyCost, stopNextToTarget: true)
             {
-                IsValid = () => CanApply(column, kind),
+                IsValid = () => CanApply(hit, kind),
                 OnCompleted = (job, multiplier) =>
                 {
                     RemoveOrder(column);
-                    Apply(column, kind, order.Terrain);
+                    Apply(hit, kind, order.Terrain);
                 },
                 OnCancelled = _ => RemoveOrder(column)
             };
@@ -130,13 +147,13 @@ namespace Hydrosphere.Controller
             jobQueue.Enqueue(order.Job);
         }
 
-        private bool CanApply(Vector2Int column, DigKind kind)
-            => kind == DigKind.Add ? _gridManager.CanPlaceBlock(column) : _gridManager.CanRemoveBlock(column);
+        private bool CanApply(CellHit hit, DigKind kind)
+            => kind == DigKind.Add ? _gridManager.CanPlaceBlock(hit) : _gridManager.CanRemoveBlock(hit.Column);
 
-        private void Apply(Vector2Int column, DigKind kind, TerrainType terrain)
+        private void Apply(CellHit hit, DigKind kind, TerrainType terrain)
         {
-            if (kind == DigKind.Add) _gridManager.PlaceBlock(column, terrain);
-            else _gridManager.RemoveBlock(column);
+            if (kind == DigKind.Add) _gridManager.PlaceBlock(hit, terrain);
+            else _gridManager.RemoveBlock(hit.Column);
         }
 
         private void RemoveOrder(Vector2Int column)
