@@ -18,8 +18,8 @@ namespace Hydrosphere.Controller
             if (_camera == null) _camera = Camera.main;
         }
 
-        // Mouse position on grid.
-        protected Vector2Int GetMouseCell()
+        // Mouse position on grid
+        protected CellHit GetMouseHit()
         {
             Vector2 screenPosition = Mouse.current.position.ReadValue();
 
@@ -28,7 +28,7 @@ namespace Hydrosphere.Controller
             );
             worldPosition.z = 0f;
 
-            return _gridManager.WorldToCell(worldPosition);
+            return _gridManager.Pick(worldPosition);
         }
     }
 }

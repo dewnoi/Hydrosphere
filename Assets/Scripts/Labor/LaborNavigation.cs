@@ -83,7 +83,11 @@ namespace Hydrosphere.Labor
         public ColumnHeights GetColumnHeights(Vector2Int cell) => _grid.GetColumnHeights(cell);
 
         // For rendering
-        public Vector3 GetStandPosition(Vector2Int cell) => _grid.CellToWorldWithZ(cell) + SortingLayers.LaborOffset;
+        public Vector3 GetStandPosition(Vector2Int cell)
+        {
+            int groundHeight = Mathf.Max(TileManager.Instance.MinElevation, _grid.GetGroundHeight(cell));
+            return _grid.CellToWorld(new Vector3Int(cell.x, cell.y, groundHeight)) + SortingLayers.LaborOffset;
+        }
 
         // For moving
         public Vector2 GetStandPoint(Vector2Int cell) => GetStandPosition(cell);

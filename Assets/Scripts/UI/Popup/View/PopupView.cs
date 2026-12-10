@@ -16,6 +16,7 @@ namespace Hydrosphere.UI
 
         private VisualElement _popup;
         private TextBlockView _text;
+        private Vector2 _lastScreenPosition;
 
         public abstract Type ViewModelType { get; }
 
@@ -34,6 +35,7 @@ namespace Hydrosphere.UI
 
             _popup = Require<VisualElement>(k_PopupName);
             _text = new TextBlockView(Require<Label>(k_HeadName), Require<VisualElement>(k_LinesName));
+            _popup?.RegisterCallback<GeometryChangedEvent>(OnPopupResized);
 
             Bind();
             Hide();
@@ -41,8 +43,12 @@ namespace Hydrosphere.UI
 
         protected virtual void OnDisable()
         {
+            _popup?.UnregisterCallback<GeometryChangedEvent>(OnPopupResized);
             if (Root != null) Unbind();
         }
+
+        private void OnPopupResized(GeometryChangedEvent evt)
+            => PanelPlacement.PlaceAbove(_popup, _lastScreenPosition, _gapAboveAnchor);
 
         public void Show(PopupViewModel viewModel, Vector2 screenPosition)
         {
@@ -50,6 +56,7 @@ namespace Hydrosphere.UI
 
             _text.Show(viewModel);
             Refresh(viewModel);
+            _lastScreenPosition = screenPosition;
             PanelPlacement.PlaceAbove(_popup, screenPosition, _gapAboveAnchor);
             _popup.style.display = DisplayStyle.Flex;
         }
