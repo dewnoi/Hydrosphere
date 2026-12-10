@@ -47,9 +47,9 @@ namespace Hydrosphere.Weather
         // I decide to add Tooltip to Inspector since this might cause confusion.
         public static WeatherManager Instance { get; private set; }
 
-        [Header("Season")]
-        [SerializeField] private Season _season = Season.None;
+        private Season _season = Season.None;
 
+        [Header("Season")]
         [Tooltip("Used when Season is None.")]
         [SerializeField] private float _temperatureCelsius = 25f;
 
@@ -179,8 +179,6 @@ namespace Hydrosphere.Weather
 
             RebuildSurfaceColumns();
 
-            ApplyStartSeason();
-
             _hasStarted = true;
             SubscribeToTime();
             SubscribeToInfiltration();
@@ -211,21 +209,6 @@ namespace Hydrosphere.Weather
 
             TimeManager.Instance.OnHourChanged -= RunEvaporationTick;
             TimeManager.Instance.OnDayChanged -= ApplyCalendarSeason;
-        }
-
-        private void ApplyStartSeason()
-        {
-            if (_season == Season.None || TimeManager.Instance == null) return;
-
-            const int monthsInYear = 4;
-            for (int month = 0; month < monthsInYear; month++)
-            {
-                if (Seasons.GetSeason(month) != _season) continue;
-
-                int day = month * TimeManager.k_DayInMonth + TimeManager.Day % TimeManager.k_DayInMonth;
-                TimeManager.Instance.SetTimeTo(day, TimeManager.Hour, TimeManager.Minute);
-                return;
-            }
         }
 
         private void ApplyCalendarSeason()
