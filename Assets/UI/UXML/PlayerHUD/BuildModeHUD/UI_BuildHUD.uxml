@@ -11,7 +11,7 @@
                 <ui:Label name="InfoDescription" text="Description" picking-mode="Ignore" style="font-size: 12px; margin-top: 2px; white-space: normal; color: rgb(255, 255, 255);"/>
                 <ui:VisualElement name="InfoCostList" picking-mode="Ignore" style="flex-direction: column; margin-top: 6px; color: rgb(255, 255, 255);"/>
             </ui:VisualElement>
-            <ui:VisualElement name="KeybindGuide" style="flex-grow: 1; width: 118px; top: auto; bottom: -162px; right: -181px; position: absolute; height: 68px; font-size: 8px; translate: 95px -175px; display: flex;">
+            <ui:VisualElement name="KeybindGuide" style="flex-grow: 1; width: 118px; top: auto; bottom: -179px; right: auto; position: absolute; height: 85px; font-size: 8px; translate: 95px -175px; display: flex; left: -315px;">
                 <ui:Label text="[1 / 2] Select" name="NextPrevStructure" style="font-size: 10px; margin-top: 1px; margin-left: 1px; margin-bottom: 1px; margin-right: 1px; padding-top: 1px; padding-right: 1px; padding-bottom: 1px; -unity-text-align: upper-left;"/>
                 <ui:Label text="[R]      Rotate" name="RotateStructure" style="font-size: 10px; margin-top: 1px; margin-right: 1px; margin-bottom: 1px; margin-left: 1px; padding-top: 1px; padding-right: 1px; padding-bottom: 1px; -unity-text-align: upper-left;"/>
                 <ui:Label text="[LMB] Place" name="PlaceStructure" style="font-size: 10px; margin-top: 1px; margin-right: 1px; margin-bottom: 1px; margin-left: 1px; padding-top: 1px; padding-right: 1px; padding-bottom: 1px; -unity-text-align: upper-left;"/>

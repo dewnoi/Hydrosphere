@@ -541,26 +541,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2a1c8ee05d0b7a243a17c205525f791d, type: 3}
---- !u!1 &759667006 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
-  m_PrefabInstance: {fileID: 4402816322044161894}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &759667012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 759667006}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 23cbbe2791ee0034dbb5c83e4ad1680a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.ColonyEnergyBarUIS
-  _normalColor: {r: 0.36, g: 0.75, b: 0.43, a: 1}
-  _overworkedColor: {r: 0.91, g: 0.67, b: 0.24, a: 1}
-  _exhaustedColor: {r: 0.84, g: 0.31, b: 0.27, a: 1}
 --- !u!1001 &864492206
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1292,10 +1272,6 @@ PrefabInstance:
     - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: _startHour
       value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 368382757690461262, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
-      propertyPath: _gameMinuteInWorldSecond
-      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
       propertyPath: m_Name
@@ -2444,7 +2420,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -609588282250852683, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
       propertyPath: m_SortingOrder
-      value: 0
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
       propertyPath: m_Name
@@ -2490,13 +2466,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _doneColor.b
+      value: 0.6634826
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _doneColor.g
+      value: 0.8584906
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _doneColor.r
+      value: 0.58717513
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _pendingColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _pendingColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4948120435346568588, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
+      propertyPath: _pendingColor.r
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2493150685181055673, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 759667012}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e86f5bf14dd76c54e9a3aa88e4abc1ae, type: 3}
 --- !u!1001 &9060311125347312858
 PrefabInstance:

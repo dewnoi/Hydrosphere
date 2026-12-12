@@ -5,6 +5,7 @@ using Hydrosphere.GridSystem;
 using Hydrosphere.Labor;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Controller
 {
@@ -65,6 +66,13 @@ namespace Hydrosphere.Controller
             if (!_isActive) return;
             if (GameInput.IsBlocked) return;
             if (Mouse.current == null) return;
+            if (UIPointer.IsOverUI(Mouse.current.position.ReadValue()))
+            { 
+                _cursor.SetVisible(false);
+                return;
+            }
+            
+            _cursor.SetVisible(true);
 
             CellHit hit = GetMouseHit();
 
