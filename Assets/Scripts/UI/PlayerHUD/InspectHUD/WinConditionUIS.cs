@@ -40,8 +40,9 @@ namespace Hydrosphere.Levels
 
         protected override void Unbind()
         {
-            _container = null;
+            _container?.Clear();
             _rows.Clear();
+            _container = null;
         }
 
         protected override void Refresh()
