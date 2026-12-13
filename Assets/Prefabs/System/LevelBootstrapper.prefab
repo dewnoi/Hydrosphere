@@ -58,3 +58,4 @@ MonoBehaviour:
   - {fileID: 3318912019543650025, guid: 7273bd4595dd2f568974401cc5f28b1b, type: 3}
   - {fileID: 8578185591593340340, guid: b774d11b89c50612da8b72679906d80c, type: 3}
   - {fileID: 3158077790735351253, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
+  _cameraPrefab: {fileID: 6106413477027867793, guid: 98ef613041883b34899df6821642abdd, type: 3}

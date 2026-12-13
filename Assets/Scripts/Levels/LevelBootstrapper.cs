@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Dialogue;
+using Hydrosphere.GridSystem;
 
 namespace Hydrosphere.Levels
 {
@@ -14,6 +16,11 @@ namespace Hydrosphere.Levels
         // Spawned in list order. Tile Systems must be first, other systems look for GridManager when they wake up
         [SerializeField] private List<GameObject> _systemPrefabs = new List<GameObject>();
 
+        // Only spawned when the scene has no camera
+        [SerializeField] private GameObject _cameraPrefab;
+
+        private LevelData _level;
+
         private void Awake()
         {
             LevelData level = LevelSession.Current != null ? LevelSession.Current : _defaultLevel;
@@ -25,9 +32,18 @@ namespace Hydrosphere.Levels
 
             // Other systems (e.g. WinningManager) read the level from here
             LevelSession.Select(level);
+            _level = level;
 
             SpawnMap(level);
             SpawnSystems();
+            SpawnCamera();
+            SetUpDialogue(level);
+        }
+
+        // After every Awake, so the grid is ready
+        private void Start()
+        {
+            if (_level != null) CenterCamera();
         }
 
         private void SpawnMap(LevelData level)
@@ -56,6 +72,30 @@ namespace Hydrosphere.Levels
 
                 Spawn(prefab);
             }
+        }
+
+        private void SpawnCamera()
+        {
+            if (Camera.main != null || _cameraPrefab == null) return;
+            Spawn(_cameraPrefab);
+        }
+
+        private static void SetUpDialogue(LevelData level)
+        {
+            DialogueTrigger trigger = FindFirstObjectByType<DialogueTrigger>();
+            if (trigger != null) trigger.SetUp(level.Dialogue, level.TutorialAfterDialogue);
+        }
+
+        private static void CenterCamera()
+        {
+            Camera camera = Camera.main;
+            GridManager grid = GridManager.Instance;
+            if (camera == null || grid == null) return;
+
+            RectInt area = grid.MapArea;
+            Vector2Int center = new Vector2Int(area.x + area.width / 2, area.y + area.height / 2);
+            Vector3 target = grid.CellToWorld(center);
+            camera.transform.position = new Vector3(target.x, target.y, camera.transform.position.z);
         }
 
         // Keep the prefab name so the Hierarchy reads like a hand-made scene

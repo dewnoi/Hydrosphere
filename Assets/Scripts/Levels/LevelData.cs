@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Dialogue;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Levels
 {
@@ -17,6 +19,10 @@ namespace Hydrosphere.Levels
 
         // Hand-made map for this level, spawned by LevelBootstrapper. World generation will replace this later
         public GameObject MapPrefab;
+
+        // Played when the level starts, the tutorial opens after it ends. Both optional
+        public DialogueData Dialogue;
+        public TutorialData TutorialAfterDialogue;
 
         // Difficulty and winning condition data 
         [Min(1)] public int DayRequired = 1;
