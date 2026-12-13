@@ -14,24 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TutorialData
   CanSkip: 1
   Pages:
-  - Title: 'Water '
+  - Title: Water
     Image: {fileID: 21300000, guid: 22f77a3a3b59f6ef39a6d3837e667540, type: 3}
-    Description: In this world, technology about water are yet to be found. Many
-      of animals have to face problem of managing the water. Gladfully, you have
-      some knowledge about it.  It is your chance to help them!
+    Description: In this world, technology about water is yet to be found. Many of
+      animals have to face problem of managing the water. Gladly, you have some knowledge
+      about it.  It is your chance to help them!
   - Title: Labor
     Image: {fileID: 21300000, guid: fbc6fbdbe8b1945199cb4736ead2b35e, type: 3}
     Description: The animals can work for you as a labor! You need them to help you
-      do many things in this world. Be sure to keep their happiness always happy!
-      You can see more about them by clicking on labor.
+      do many things in this world. Be sure to keep keep them happy! You can see
+      more about them by clicking on labor.
   - Title: Ground Digging
     Image: {fileID: 21300000, guid: a5d5a2008befba7f09e6d3d9d8c3d2fe, type: 3}
-    Description: 'The animals in this world can moving ground with ease. You can
-      use this advantage to manipulate some water sources or even to create your
-      desired geography. You can access digging mode by pressing the botton on the
-      corner. '
+    Description: 'The animals in this world can move ground with ease. You can use
+      this advantage to manipulate some water sources or even to create your desired
+      geography. You can access digging mode by pressing the button on the corner. '
   - Title: Labor proficiency
     Image: {fileID: 21300000, guid: 1421adabf1c0d806dbf852b2ef501cb6, type: 3}
-    Description: Keep in mind that each animal have a varied proficiency on doing
-      works for you. In a day, they will have a diffirent amount of work finished
+    Description: Keep in mind that each animal has a varied proficiency on doing
+      works for you. In a day, they will have a different amount of work finished
       based on their species. So you might want to check on that sometime.

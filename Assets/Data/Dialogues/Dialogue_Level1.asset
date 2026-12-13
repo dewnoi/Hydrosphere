@@ -22,7 +22,7 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: ...
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
-    Text: Water are scarce here. Do you know anyway to fix that?
+    Text: Water is scarce here. Do you know any way to fix that?
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: ...
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
@@ -34,16 +34,16 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: Hmmm...
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
-    Text: 'Sure. We really need water. '
+    Text: Sure. We really need water.
   - Speaker: {fileID: 11400000, guid: fb7c19b25b427cb668de1a6cab8e0d49, type: 2}
     Text: But keep in mind, if you can't help us, don't hope we will stick with you.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: Hmph. No need to worry.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: Let start with having your own water source.
+    Text: Let's start with having your own water source.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: I saw a lake nearby, we might be able to use that as a resource.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: It not far away from us.
+    Text: It's not far away from us.
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: I think making a water route to here should be done in a day.
