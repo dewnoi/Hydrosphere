@@ -24,7 +24,9 @@ namespace Hydrosphere.UI
 
         protected virtual void OnEnable()
         {
-            Root = GetComponent<UIDocument>().rootVisualElement;
+            UIDocument document = GetComponent<UIDocument>();
+            document.sortingOrder = (int)UILayer.InGamePopup;
+            Root = document.rootVisualElement;
             if (Root == null)
             {
                 Debug.LogError($"[{GetType().Name}] rootVisualElement is null");

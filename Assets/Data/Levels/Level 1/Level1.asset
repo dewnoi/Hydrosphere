@@ -19,3 +19,5 @@ MonoBehaviour:
   DayRequired: 1
   Conditions:
   - {fileID: 11400000, guid: b8449b7f61f5e6f4393f8951de0e88ee, type: 2}
+  - {fileID: 11400000, guid: 8d8d7d9c576066d4d8445d4d413034ba, type: 2}
+  - {fileID: 11400000, guid: 6c05e6f043d89524391be78a1e83e1c5, type: 2}

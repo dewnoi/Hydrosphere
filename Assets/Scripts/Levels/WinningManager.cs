@@ -46,6 +46,7 @@ namespace Hydrosphere.Levels
         public event Action OnConditionsUpdated;
         public IReadOnlyList<ConditionStatus> Conditions => _statuses;
         public LevelData CurrentLevel => _currentLevel;
+        public bool IsReady => _currentLevel != null;
         public int DaysLeft => _dateLeft;
         public int DayRequired => _currentLevel != null ? _currentLevel.DayRequired : 0;
         public bool HasTimeLimit => _hasObjective;

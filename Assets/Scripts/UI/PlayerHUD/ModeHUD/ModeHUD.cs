@@ -5,8 +5,7 @@ using UnityEngine.UIElements;
 namespace Hydrosphere.UI
 {
     //  Base class of HUD for GameMode.
-    [RequireComponent(typeof(UIDocument))]
-    public abstract class ModeHUD : MonoBehaviour
+    public abstract class ModeHUD : HudUIS
     {
         private const string k_CloseButtonName = "CloseBtn";
 
@@ -18,7 +17,6 @@ namespace Hydrosphere.UI
         // Name of the element in uxml
         protected abstract string MenuName { get; }
 
-        protected VisualElement Root { get; private set; }
         protected VisualElement Menu { get; private set; }
         protected GameModeManager Modes { get; private set; }
         protected bool IsMenuVisible { get; private set; }
@@ -34,15 +32,10 @@ namespace Hydrosphere.UI
 
         protected virtual void OnMenuVisibilityChanged(bool isVisible) { }
 
-        protected virtual void OnEnable()
-        {
-            Root = GetComponent<UIDocument>().rootVisualElement;
-            if (Root == null)
-            {
-                Debug.LogError($"[{GetType().Name}] rootVisualElement is null");
-                return;
-            }
+        protected override bool BlocksPointer => true;
 
+        protected override void Bind()
+        {
             Menu = Require<VisualElement>(MenuName);
             _closeButton = Require<Button>(k_CloseButtonName);
 
@@ -55,32 +48,23 @@ namespace Hydrosphere.UI
 
             OnHudEnabled();
             ShowMenu(false);
-
-            UIPointer.Register(Root);
         }
 
-        protected virtual void OnDisable()
+        protected override void Unbind()
         {
-            if (Root == null) return;
-
             if (_closeButton != null) _closeButton.clicked -= OnCloseClicked;
             if (Modes != null) Modes.ModeChanged -= OnModeChanged;
             Modes = null;
 
             OnHudDisabled();
 
-            UIPointer.Unregister(Root);
-
             IsMenuVisible = false;
             Menu = null;
             _closeButton = null;
-            Root = null;
         }
 
-        protected virtual void Update()
+        protected override void Refresh()
         {
-            if (Root == null) return;
-
             TryBindModes();
             OnHudUpdate();
 
@@ -115,8 +99,5 @@ namespace Hydrosphere.UI
 
             OnMenuVisibilityChanged(isVisible);
         }
-
-        protected T Require<T>(string name, VisualElement parent = null) where T : VisualElement
-            => UIQuery.Require<T>(parent ?? Root, name, GetType().Name);
     }
 }

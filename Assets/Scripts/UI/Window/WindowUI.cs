@@ -41,7 +41,9 @@ namespace Hydrosphere.UI
 
         protected virtual void OnEnable()
         {
-            Root = GetComponent<UIDocument>().rootVisualElement;
+            UIDocument document = GetComponent<UIDocument>();
+            document.sortingOrder = (int)UILayer.Window;
+            Root = document.rootVisualElement;
             if (Root == null)
             {
                 Debug.LogError($"[{GetType().Name}] rootVisualElement is null");
@@ -179,5 +181,4 @@ namespace Hydrosphere.UI
             Open();
         }
     }
-
 }

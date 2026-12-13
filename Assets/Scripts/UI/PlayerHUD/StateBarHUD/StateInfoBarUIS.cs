@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using Hydrosphere.Controller;
+using Hydrosphere.Labor;
 using Hydrosphere.Utility;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using Hydrosphere.Structures;
 
-namespace Hydrosphere.Structures
+namespace Hydrosphere.UI
 {
-    [RequireComponent(typeof(UIDocument))]
-    public class StateInfoBarUIS : MonoBehaviour
+    public class StateInfoBarUIS : HudUIS
     {
         private static readonly ResourceType[] _displayedTypes =
         {
@@ -16,23 +16,53 @@ namespace Hydrosphere.Structures
             ResourceType.Stone,
         };
 
-        private UIDocument _document;
+        private Label _laborLabel;
         private readonly Dictionary<ResourceType, Label> _labels = new Dictionary<ResourceType, Label>();
 
-        private void Awake()
+        protected override void Bind()
         {
-            _document = GetComponent<UIDocument>();
-            VisualElement root = _document.rootVisualElement;
-
             foreach (ResourceType type in _displayedTypes)
-                _labels[type] = root.Q<Label>(type.ToString());
+                _labels[type] = Require<Label>(type.ToString());
 
-            // placeholde for now.
-            Label levelLabel = root.Q<Label>("Level");
-            levelLabel.text = SceneManager.GetActiveScene().name;
+            _laborLabel = Require<Label>("Labor");
         }
 
-        private void Update()
+        protected override void Unbind()
+        {
+            _labels.Clear();
+            _laborLabel = null;
+        }
+
+        protected override void Refresh()
+        {
+            RefreshLabor();
+            RefreshResource();
+        }
+
+        private void RefreshLabor()
+        {
+            if (_laborLabel == null) return;
+
+            LaborManager manager = LaborManager.Instance;
+            if (manager == null) return;
+
+            int total = 0;
+            int free = 0;
+
+            IReadOnlyList<LaborUnit> units = manager.AllUnits;
+            for (int i = 0; i < units.Count; i++)
+            {
+                LaborUnit unit = units[i];
+                if (unit == null || !unit.IsLabor) continue;
+
+                total++;
+                if (unit.IsIdle) free++;
+            }
+
+            _laborLabel.text = $"{free}/{total}";
+        }
+
+        private void RefreshResource()
         {
             ResourceInventory inventory = ResourceInventory.Instance;
             if (inventory == null) return;
@@ -50,8 +80,8 @@ namespace Hydrosphere.Structures
                 int need = GetRequiredAmount(required, type);
 
                 label.text = need > 0
-                    ? $"{type} : {amount}/{capacity} (-{need})"
-                    : $"{type} : {amount}/{capacity}";
+                    ? $"{amount}/{capacity} (-{need})"
+                    : $"{amount}/{capacity}";
             }
         }
 

@@ -1,12 +1,11 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using Hydrosphere.UI;
 using Hydrosphere.Utility;
+using Hydrosphere.Labor;
 
-namespace Hydrosphere.Labor
+namespace Hydrosphere.UI
 {
-    [RequireComponent(typeof(UIDocument))]
-    public class ColonyEnergyBarUIS : MonoBehaviour
+    public class ColonyEnergyBarUIS : HudUIS
     {
         private const string k_FillName = "ColonyEnergyFill";
         private const string k_NightShiftLabelName = "NightShiftLabel";
@@ -17,42 +16,29 @@ namespace Hydrosphere.Labor
         [SerializeField] private Color _overworkedColor = new Color(0.91f, 0.67f, 0.24f);
         [SerializeField] private Color _exhaustedColor = new Color(0.84f, 0.31f, 0.27f);
 
-        private UIDocument _document;
         private VisualElement _fill;
         private Label _nightShiftLabel;
-        private float _refreshTimer;
 
-        private VisualElement _root;
+        protected override float RefreshSeconds => k_RefreshSeconds;
 
-        private void Awake()
+        protected override void Bind()
         {
-            _document = GetComponent<UIDocument>();
-        }
-
-        private void Start()
-        {
-            _root = _document.rootVisualElement;
-            if (_root == null) return;
-            
             _fill = Require<VisualElement>(k_FillName);
             if (_fill == null) return;
 
-            _nightShiftLabel = _root.Q<Label>(k_NightShiftLabelName);
-
-            Refresh();
+            _nightShiftLabel = Root.Q<Label>(k_NightShiftLabelName);
         }
 
-        private void Update()
+        protected override void Unbind()
         {
-            _refreshTimer -= Time.unscaledDeltaTime;
-            if (_refreshTimer > 0f) return;
-
-            _refreshTimer = k_RefreshSeconds;
-            Refresh();
+            _fill = null;
+            _nightShiftLabel = null;
         }
 
-        private void Refresh()
+        protected override void Refresh()
         {
+            if (_fill == null) return;
+
             LaborManager manager = LaborManager.Instance;
             if (manager == null) return;
 
@@ -83,8 +69,5 @@ namespace Hydrosphere.Labor
             if (average <= 0f) return _exhaustedColor;
             return average <= overworkFraction ? _overworkedColor : _normalColor;
         }
-
-        protected T Require<T>(string name, VisualElement parent = null) where T : VisualElement
-            => UIQuery.Require<T>(parent ?? _root, name, GetType().Name);
     }
 }

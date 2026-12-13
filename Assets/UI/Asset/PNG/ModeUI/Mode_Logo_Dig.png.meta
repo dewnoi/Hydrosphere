@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 126d85657a1f508489d6affcbe56aec6
+guid: be45d196150125c4c8b0b93378d3a173
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2292352615188551378
-    second: TIMEUI_Comp_0
+      213: -5065385377047496537
+    second: Mode_Logo_Dig_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -88,7 +88,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: TIMEUI_Comp_0
+      name: Mode_Logo_Dig_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 9
-        width: 640
-        height: 951
+        x: 49
+        y: 59
+        width: 222
+        height: 192
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e29afbf117def20e0800000000000000
-      internalID: -2292352615188551378
+      spriteID: 7a830ae46d224b9b0800000000000000
+      internalID: -5065385377047496537
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      TIMEUI_Comp_0: -2292352615188551378
+      Mode_Logo_Dig_0: -5065385377047496537
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
