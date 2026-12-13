@@ -24,11 +24,15 @@ namespace Hydrosphere.Labor
 
         public IReadOnlyList<Entry> Entries => _entries;
 
+        public bool IsEmpty => TotalCount == 0;
+
         public int TotalCount
         {
             get
             {
                 int total = 0;
+                if (_entries == null) return total;
+
                 foreach (Entry entry in _entries)
                 {
                     total += entry.Count;

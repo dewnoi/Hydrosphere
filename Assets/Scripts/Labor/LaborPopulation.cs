@@ -68,7 +68,7 @@ namespace Hydrosphere.Labor
         {
             ClearAll();
 
-            if (_preset != null)
+            if (_preset != null && !_preset.IsEmpty)
             {
                 SpawnFromPreset();
             }
