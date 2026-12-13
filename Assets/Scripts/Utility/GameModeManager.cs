@@ -19,6 +19,8 @@ namespace Hydrosphere.Utility
     {
         public static GameModeManager Instance { get; private set; }
 
+        [SerializeField] private GameMode[] _disabledModes = Array.Empty<GameMode>();
+
         public GameMode CurrentMode { get; private set; } = GameMode.None;
         public event Action<GameMode> ModeChanged;
 
@@ -56,6 +58,7 @@ namespace Hydrosphere.Utility
         public void SetMode(GameMode mode)
         {
             if (CurrentMode == mode) return;
+            if (!IsModeEnabled(mode)) return;
 
             CurrentMode = mode;
 
@@ -82,6 +85,12 @@ namespace Hydrosphere.Utility
         }
 
         public bool IsMode(GameMode mode) => CurrentMode == mode;
+
+        public bool IsModeEnabled(GameMode mode)
+        {
+            if (mode == GameMode.None) return true;
+            return Array.IndexOf(_disabledModes, mode) < 0;
+        }
 
         // true/false base on whether there's any mode active.
         public bool IsAnyModeActive => CurrentMode != GameMode.None;

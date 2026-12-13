@@ -13,12 +13,14 @@ namespace Hydrosphere.Labor
         // Inspector bar and declare init value
         [Header("Spawn Settings")]
         [SerializeField] private LaborUnit _prefab;
-        [SerializeField] private int _spawnCount = 12;
         [SerializeField] private Vector2 _spawnAreaSize = new Vector2(0, 0);
         [SerializeField] private bool _spawnOnStart = true;
-        // Number of labor start as Labor instead of Wild
-        [SerializeField] [Min(0)] private int _startingLaborCount = 2;
-        
+        [SerializeField] private LaborSpawnPreset _preset;
+
+        [Header("No preset fallback")]
+        [SerializeField] [Min(0)] private int _randomCount = 12;
+        [SerializeField] [Min(0)] private int _randomLaborCount = 2;
+
         [Header("Variation")]
         [Tooltip("Random the meter value so hover panel show different number")]
         [SerializeField] private bool _randomizeMeters = true;
@@ -66,14 +68,47 @@ namespace Hydrosphere.Labor
         {
             ClearAll();
 
-            for (int i = 0; i < _spawnCount; i++)
+            if (_preset != null)
             {
-                LaborUnit labor = CreateLabor(i);
+                SpawnFromPreset();
+            }
+            else
+            {
+                SpawnRandom();
+            }
+        }
 
-                if (labor != null)
+        private void SpawnFromPreset()
+        {
+            foreach (LaborSpawnPreset.Entry entry in _preset.Entries)
+            {
+                for (int i = 0; i < entry.Count; i++)
                 {
-                    _spawnedUnits.Add(labor);
+                    LaborSpecies species = entry.Species == LaborSpecies.None
+                        ? LaborCatalog.GetRandomSpecies()
+                        : entry.Species;
+
+                    SpawnOne(species, entry.Type);
                 }
+            }
+        }
+
+        private void SpawnRandom()
+        {
+            for (int i = 0; i < _randomCount; i++)
+            {
+                LaborType type = i < _randomLaborCount ? LaborType.Labor : LaborType.Wild;
+                SpawnOne(LaborCatalog.GetRandomSpecies(), type);
+            }
+        }
+
+        private void SpawnOne(LaborSpecies species, LaborType type)
+        {
+            LaborUnit labor = CreateLabor(_spawnedUnits.Count, species, type);
+
+            if (labor != null)
+            {
+                _spawnedUnits.Add(labor);
             }
         }
 
@@ -95,9 +130,8 @@ namespace Hydrosphere.Labor
         }
 
         // Make one labor and feed it the species data
-        private LaborUnit CreateLabor(int index)
+        private LaborUnit CreateLabor(int index, LaborSpecies species, LaborType type)
         {
-            LaborSpecies species = LaborCatalog.GetRandomSpecies();
             LaborDefinition definition = LaborCatalog.Get(species);
 
             if (definition == null)
@@ -120,7 +154,7 @@ namespace Hydrosphere.Labor
 
             labor.gameObject.name = k_SpawnedObjectPrefix + index + "_" + definition.DisplayName;
             labor.Initialize(definition);
-            labor.SetType(index < _startingLaborCount ? LaborType.Labor : LaborType.Wild);
+            labor.SetType(type);
 
             if (_randomizeMeters)
             {

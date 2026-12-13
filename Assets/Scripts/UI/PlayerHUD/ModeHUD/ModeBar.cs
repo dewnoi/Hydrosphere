@@ -30,6 +30,7 @@ namespace Hydrosphere.UI
             _container = Require<VisualElement>(k_ContainerName);
             if (_container == null) return;
 
+            _modes = GameModeManager.Instance;
             BuildButtons();
         }
 
@@ -77,6 +78,7 @@ namespace Hydrosphere.UI
             foreach (ModeCatalog.Entry entry in _catalog.Entries)
             {
                 if (entry.Mode == GameMode.None) continue;
+                if (_modes != null && !_modes.IsModeEnabled(entry.Mode)) continue;
 
                 GameMode mode = entry.Mode;
 
