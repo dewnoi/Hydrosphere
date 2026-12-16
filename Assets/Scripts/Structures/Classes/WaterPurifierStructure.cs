@@ -210,7 +210,7 @@ namespace Hydrosphere.Structures
             }
 
             Vector2Int column = new Vector2Int(cell.Value.x, cell.Value.y);
-            cursor.Show(GridManager.Instance.CellToWorld(column), GridManager.Instance.CellSize, color);
+            cursor.Show(GridManager.Instance.CellToWorldAtHeight(column, cell.Value.z), GridManager.Instance.CellSize, color);
             cursor.SetVisible(true);
         }
     }

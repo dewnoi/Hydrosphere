@@ -16,7 +16,9 @@ namespace Hydrosphere.Labor
         private static Dictionary<LaborSpecies, LaborDefinition> _table;
 
         // For testing random labor
-        private static LaborSpecies[] _speciesKeys;
+        //private static LaborSpecies[] _speciesKeys;
+
+        private static LaborSpecies[] _speciesKeys = {LaborSpecies.Beaver};
 
         // For other to read
         public static int Count

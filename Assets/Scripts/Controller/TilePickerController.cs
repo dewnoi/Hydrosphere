@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Hydrosphere.Utility;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Controller
 {
@@ -82,14 +83,10 @@ namespace Hydrosphere.Controller
 
         private bool IsCandidate(Vector3Int cell)
         {
-            Vector2Int cell2D = VectorUtility.RemoveZ(cell); 
-
             bool inRange = false;
             for (int i = 0; i < _candidates.Count; i++)
             {
-                Vector2Int candidate2D = VectorUtility.RemoveZ(_candidates[i]);
-
-                if (candidate2D == cell2D) 
+                if (_candidates[i] == cell) 
                 { 
                     inRange = true;
                     break;
@@ -117,13 +114,22 @@ namespace Hydrosphere.Controller
                 return;
             }
 
-            Vector2Int hovered = GetMouseCell();
+            // Pointer on UI hides the cursor and ignores clicks.
+            if (UIPointer.IsOverUI(Mouse.current.position.ReadValue()))
+            {
+                _cursor.SetVisible(false);
+                return;
+            }
+
+            _cursor.SetVisible(true);
+
+            Vector2Int hovered = GetMouseHit().Column;
 
             int height = _gridManager.GetTopHeight(hovered);
             Vector3Int hovered3D = VectorUtility.AddZ(hovered, height); 
             bool isValid = IsCandidate(hovered3D);
 
-            _cursor.Show(_gridManager.CellToWorld(hovered), _gridManager.CellSize, isValid ? Color.green : Color.red);
+            _cursor.Show(_gridManager.CellToWorldAtHeight(hovered, height), _gridManager.CellSize, isValid ? Color.green : Color.red);
 
             if (Mouse.current.rightButton.wasPressedThisFrame && isValid)
             {

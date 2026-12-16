@@ -180,7 +180,7 @@ namespace Hydrosphere.Controller
             if (GameInput.IsBlocked) return;
             if (!_isActive || _gridManager == null || _camera == null || WaterManager.Instance == null) return;
 
-            Vector2Int hoveredCell = GetMouseCell();
+            Vector2Int hoveredCell = GetMouseHit().Column;
 
             if (_showAll)
             {

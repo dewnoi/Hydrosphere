@@ -1,4 +1,5 @@
 using UnityEngine;
+using Hydrosphere.GridSystem;
 using Hydrosphere.Utility;
 
 namespace Hydrosphere.Controller
@@ -46,6 +47,20 @@ namespace Hydrosphere.Controller
             _outline.SetPosition(1, center + new Vector3(halfX, 0f));
             _outline.SetPosition(2, center + new Vector3(0f, -halfY));
             _outline.SetPosition(3, center + new Vector3(-halfX, 0f));
+            _outline.startColor = _outline.endColor = color;
+        }
+
+        // Outlines side block. 
+        public void ShowFace(Vector3 center, Vector3 cellSize, CellFace face, Color color)
+        {
+            float halfX = cellSize.x * k_HalfCell;
+            float halfY = cellSize.y * k_HalfCell;
+            float offSetSide = face == CellFace.X ? -halfX : halfX;
+
+            _outline.SetPosition(0, center + new Vector3(0f, -halfY));
+            _outline.SetPosition(1, center + new Vector3(offSetSide, 0f));
+            _outline.SetPosition(2, center + new Vector3(offSetSide, 0f) + new Vector3(0f, -cellSize.y));
+            _outline.SetPosition(3, center + new Vector3(0f, -halfY) + new Vector3(0f, -cellSize.y));
             _outline.startColor = _outline.endColor = color;
         }
     }
