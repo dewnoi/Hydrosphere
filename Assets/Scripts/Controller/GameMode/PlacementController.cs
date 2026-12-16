@@ -24,6 +24,8 @@ namespace Hydrosphere.Controller
         // For structure other than PlayerStructure in add by catalog
         [SerializeField] private PlaceableOption[] _debugOptions;
 
+        [SerializeField] private StructureSetPreset _structureSet;
+
         [SerializeField] private Color _validColor = new Color(0f, 0f, 1f, 0.5f);
         [SerializeField] private Color _invalidColor = new Color(1f, 0f, 0f, 0.5f);
         [SerializeField] private Color _flowTileColor = new Color(1f, 1f, 1f, 0.5f);
@@ -100,11 +102,40 @@ namespace Hydrosphere.Controller
             if (_inflowTileSprite == null) _inflowTileSprite = LoadSprite(k_InflowSpritePath);
             if (_outflowTileSprite == null) _outflowTileSprite = LoadSprite(k_OutflowSpritePath);
 
-            // Call StructureCatalog
-            List<PlaceableOption> combined = new List<PlaceableOption>(StructureCatalog.AllOptions);
+            List<PlaceableOption> combined = BuildLevelOptions();
             if (_debugOptions != null)
                 combined.AddRange(_debugOptions);
             _options = combined.ToArray();
+        }
+
+        private List<PlaceableOption> BuildLevelOptions()
+        {
+            IReadOnlyList<PlaceableOption> catalog = StructureCatalog.AllOptions;
+
+            if (_structureSet == null || _structureSet.IsEmpty)
+                return new List<PlaceableOption>(catalog);
+
+            List<PlaceableOption> result = new List<PlaceableOption>();
+
+            foreach (StructureData data in _structureSet.Structures)
+            {
+                if (data == null) continue;
+
+                bool found = false;
+                foreach (PlaceableOption option in catalog)
+                {
+                    if (option.data != data) continue;
+
+                    result.Add(option);
+                    found = true;
+                    break;
+                }
+
+                if (!found)
+                    Debug.LogWarning($"[PlacementController] {data.name} has no buildable prefab in the catalog.");
+            }
+
+            return result;
         }
 
         /* the flow-tile import in Multiple sprite mode, so the main asset at

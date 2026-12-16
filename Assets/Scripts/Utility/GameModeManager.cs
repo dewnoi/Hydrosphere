@@ -15,6 +15,7 @@ namespace Hydrosphere.Utility
     /*  hotkey-to-mode mapping
      *  instead of polling in update, Tools subscribe to this Object
      */
+    [DefaultExecutionOrder(-100)]
     public class GameModeManager : MonoBehaviour, IBackHandler
     {
         public static GameModeManager Instance { get; private set; }
