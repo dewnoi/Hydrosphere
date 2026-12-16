@@ -10,6 +10,13 @@ namespace Hydrosphere.Structures
 
         private static PlaceableOption[] _options;
 
+        // clear the cache each Play to pick up structure asset changes
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetState()
+        {
+            _options = null;
+        }
+
         public static IReadOnlyList<PlaceableOption> AllOptions
         {
             get
