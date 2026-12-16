@@ -59,6 +59,11 @@ namespace Hydrosphere.UI
 
         private void BuildButtons()
         {
+            _modes ??= GameModeManager.Instance;
+
+            if (_modes == null)
+                Debug.LogWarning("[PlayerHUD] GameModeManager not found");
+
             _container.Clear();
             _buttons.Clear();
 
@@ -77,6 +82,7 @@ namespace Hydrosphere.UI
             foreach (ModeCatalog.Entry entry in _catalog.Entries)
             {
                 if (entry.Mode == GameMode.None) continue;
+                if (_modes != null && !_modes.IsModeEnabled(entry.Mode)) continue;
 
                 GameMode mode = entry.Mode;
 
