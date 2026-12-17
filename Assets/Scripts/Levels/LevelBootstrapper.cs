@@ -5,6 +5,7 @@ using Hydrosphere.GridSystem;
 using Hydrosphere.Calendar;
 using Hydrosphere.Weather;
 using Hydrosphere.Weather.Rain;
+using Hydrosphere.Water;
 
 namespace Hydrosphere.Levels
 {
@@ -48,7 +49,10 @@ namespace Hydrosphere.Levels
         // After every Awake, so the grid is ready
         private void Start()
         {
-            if (_level != null) CenterCamera();
+            if (_level == null) return;
+
+            SetUpWater(_level);
+            CenterCamera();
         }
 
         private void SpawnMap(LevelData level)
@@ -106,6 +110,21 @@ namespace Hydrosphere.Levels
 
             if (RainManager.Instance != null)
                 RainManager.Instance.SetIntensityRange(level.MinRainIntensity, level.MaxRainIntensity);
+        }
+
+        // In Start so the grid has loaded the map, and before WaterManager starts the flow
+        private static void SetUpWater(LevelData level)
+        {
+            WaterManager water = WaterManager.Instance;
+            if (water == null) return;
+
+            foreach (WaterStart start in level.StartWater)
+            {
+                if (start == null) continue;
+
+                foreach (Vector2Int column in start.Columns)
+                    water.SetWaterOnGround(column, start.Amount);
+            }
         }
 
         private static void CenterCamera()
