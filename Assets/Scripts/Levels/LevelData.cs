@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Dialogue;
 using Hydrosphere.UI;
+using Hydrosphere.Calendar; 
 
 namespace Hydrosphere.Levels
 {
@@ -23,6 +24,11 @@ namespace Hydrosphere.Levels
         // Played when the level starts, the tutorial opens after it ends. Both optional
         public DialogueData Dialogue;
         public TutorialData TutorialAfterDialogue;
+
+        [Header("Start Time")]
+        [Min(0)] public int StartDay = 0;
+        [Range(0, TimeManager.k_HourInDay - 1)] public int StartHour = 0;
+        [Range(0, TimeManager.k_MinuteInHour - 1)] public int StartMinute = 0;
 
         // Difficulty and winning condition data 
         [Min(1)] public int DayRequired = 1;

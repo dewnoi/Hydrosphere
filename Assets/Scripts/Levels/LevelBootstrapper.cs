@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Hydrosphere.Dialogue;
 using Hydrosphere.GridSystem;
+using Hydrosphere.Calendar;
 
 namespace Hydrosphere.Levels
 {
@@ -38,6 +39,7 @@ namespace Hydrosphere.Levels
             SpawnSystems();
             SpawnCamera();
             SetUpDialogue(level);
+            SetUpTime(level);
         }
 
         // After every Awake, so the grid is ready
@@ -84,6 +86,14 @@ namespace Hydrosphere.Levels
         {
             DialogueTrigger trigger = FindFirstObjectByType<DialogueTrigger>();
             if (trigger != null) trigger.SetUp(level.Dialogue, level.TutorialAfterDialogue);
+        }
+
+        private static void SetUpTime(LevelData level)
+        {
+            TimeManager time = TimeManager.Instance;
+            if (time == null) return;
+
+            time.SetTimeTo(level.StartDay, level.StartHour, level.StartMinute);
         }
 
         private static void CenterCamera()
