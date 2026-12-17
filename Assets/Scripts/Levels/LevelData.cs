@@ -30,6 +30,14 @@ namespace Hydrosphere.Levels
         [Range(0, TimeManager.k_HourInDay - 1)] public int StartHour = 0;
         [Range(0, TimeManager.k_MinuteInHour - 1)] public int StartMinute = 0;
 
+        [Header("Start Weather")]
+        // Share of the most moisture the air can hold, 0 = dry, 1 = full
+        [Range(0f, 1f)] public float StartAirHumidity = 0f;
+
+        // Each rain picks its strength (mm per hour) between these
+        [Min(0f)] public float MinRainIntensity = 10f;
+        [Min(0f)] public float MaxRainIntensity = 50f;
+
         // Difficulty and winning condition data 
         [Min(1)] public int DayRequired = 1;
 

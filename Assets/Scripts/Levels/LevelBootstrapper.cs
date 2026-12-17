@@ -3,6 +3,8 @@ using UnityEngine;
 using Hydrosphere.Dialogue;
 using Hydrosphere.GridSystem;
 using Hydrosphere.Calendar;
+using Hydrosphere.Weather;
+using Hydrosphere.Weather.Rain;
 
 namespace Hydrosphere.Levels
 {
@@ -40,6 +42,7 @@ namespace Hydrosphere.Levels
             SpawnCamera();
             SetUpDialogue(level);
             SetUpTime(level);
+            SetUpWeather(level);
         }
 
         // After every Awake, so the grid is ready
@@ -94,6 +97,15 @@ namespace Hydrosphere.Levels
             if (time == null) return;
 
             time.SetTimeTo(level.StartDay, level.StartHour, level.StartMinute);
+        }
+
+        private static void SetUpWeather(LevelData level)
+        {
+            if (WeatherManager.Instance != null)
+                WeatherManager.Instance.SetStartHumidity(level.StartAirHumidity);
+
+            if (RainManager.Instance != null)
+                RainManager.Instance.SetIntensityRange(level.MinRainIntensity, level.MaxRainIntensity);
         }
 
         private static void CenterCamera()
