@@ -20,9 +20,21 @@ namespace Hydrosphere.Rendering
         {
             get
             {
-                if (_tilemap == null) _tilemap = FindFirstObjectByType<Tilemap>();
+                if (_tilemap == null) _tilemap = FindMapTilemap();
                 return _tilemap;
             }
+        }
+
+        // With more than one Tilemap in the scene the pick could be the wrong one, so warn
+        private Tilemap FindMapTilemap()
+        {
+            Tilemap[] tilemaps = FindObjectsByType<Tilemap>(FindObjectsSortMode.None);
+            if (tilemaps.Length == 0) return null;
+
+            if (tilemaps.Length > 1)
+                Debug.LogWarning($"[WorldTileRenderer] Found {tilemaps.Length} Tilemaps, using '{tilemaps[0].name}'. Link the right one if this is wrong", this);
+
+            return tilemaps[0];
         }
 
         // Kept apart from _terrainPalette so the default never gets saved into the scene.
