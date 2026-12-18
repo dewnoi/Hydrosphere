@@ -13,6 +13,14 @@ namespace Hydrosphere.Dialogue
 
         private Action _onDialogueEnd = null;
 
+        // Called by LevelBootstrapper before Start
+        public void SetUp(DialogueData dialogue, TutorialData tutorialOnFinished)
+        {
+            _dialogue = dialogue;
+            _tutorialOnFinished = tutorialOnFinished;
+            _playOnStart = dialogue != null || tutorialOnFinished != null;
+        }
+
         private void Start()
         {
             if (_playOnStart) Play();
@@ -21,6 +29,14 @@ namespace Hydrosphere.Dialogue
         [ContextMenu("Play")]
         public void Play()
         {
+            // No dialogue, open the tutorial straight away
+            if (_dialogue == null)
+            {
+                if (_tutorialOnFinished != null && WindowManager.Instance != null)
+                    WindowManager.Instance.ShowTutorial(_tutorialOnFinished);
+                return;
+            }
+
             if (DialogueManager.Instance == null)
             {
                 Debug.LogError("[DialogueTrigger] No DialogueManager in the scene.");

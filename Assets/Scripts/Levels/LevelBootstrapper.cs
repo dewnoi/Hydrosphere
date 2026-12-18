@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Hydrosphere.Dialogue;
+using Hydrosphere.GridSystem;
+using Hydrosphere.Calendar;
+using Hydrosphere.Weather;
+using Hydrosphere.Weather.Rain;
+using Hydrosphere.Water;
+
+namespace Hydrosphere.Levels
+{
+    // Builds a level from an empty scene: picks the level, spawns its map, then every system prefab.
+    // Runs before everything else so the spawned systems wake up in a ready scene.
+    [DefaultExecutionOrder(-1000)]
+    public class LevelBootstrapper : MonoBehaviour
+    {
+        // Used when Play is pressed in this scene without picking a level first
+        [SerializeField] private LevelData _defaultLevel;
+
+        // Spawned in list order. Tile Systems must be first, other systems look for GridManager when they wake up
+        [SerializeField] private List<GameObject> _systemPrefabs = new List<GameObject>();
+
+        // Only spawned when the scene has no camera
+        [SerializeField] private GameObject _cameraPrefab;
+
+        private LevelData _level;
+
+        private void Awake()
+        {
+            LevelData level = LevelSession.Current != null ? LevelSession.Current : _defaultLevel;
+            if (level == null)
+            {
+                Debug.LogError("[LevelBootstrapper] No level selected and no default level set", this);
+                return;
+            }
+
+            // Other systems (e.g. WinningManager) read the level from here
+            LevelSession.Select(level);
+            _level = level;
+
+            SpawnMap(level);
+            SpawnSystems();
+            SpawnCamera();
+            SetUpDialogue(level);
+            SetUpTime(level);
+            SetUpWeather(level);
+        }
+
+        // After every Awake, so the grid is ready
+        private void Start()
+        {
+            if (_level == null) return;
+
+            SetUpWater(_level);
+            CenterCamera();
+        }
+
+        private void SpawnMap(LevelData level)
+        {
+            if (level.MapPrefab == null)
+            {
+                Debug.LogError($"[LevelBootstrapper] '{level.DisplayName}' has no map prefab", this);
+                return;
+            }
+
+            Spawn(level.MapPrefab);
+        }
+
+        private void SpawnSystems()
+        {
+            foreach (GameObject prefab in _systemPrefabs)
+            {
+                if (prefab == null) continue;
+
+                // A bootstrapper in its own list would spawn itself forever
+                if (prefab.GetComponentInChildren<LevelBootstrapper>(true) != null)
+                {
+                    Debug.LogError($"[LevelBootstrapper] '{prefab.name}' has a LevelBootstrapper, skipped", this);
+                    continue;
+                }
+
+                Spawn(prefab);
+            }
+        }
+
+        private void SpawnCamera()
+        {
+            if (Camera.main != null || _cameraPrefab == null) return;
+            Spawn(_cameraPrefab);
+        }
+
+        private static void SetUpDialogue(LevelData level)
+        {
+            DialogueTrigger trigger = FindFirstObjectByType<DialogueTrigger>();
+            if (trigger != null) trigger.SetUp(level.Dialogue, level.TutorialAfterDialogue);
+        }
+
+        private static void SetUpTime(LevelData level)
+        {
+            TimeManager time = TimeManager.Instance;
+            if (time == null) return;
+
+            time.SetTimeTo(level.StartDay, level.StartHour, level.StartMinute);
+        }
+
+        private static void SetUpWeather(LevelData level)
+        {
+            if (WeatherManager.Instance != null)
+                WeatherManager.Instance.SetStartHumidity(level.StartAirHumidity);
+
+            if (RainManager.Instance != null)
+                RainManager.Instance.SetIntensityRange(level.MinRainIntensity, level.MaxRainIntensity);
+        }
+
+        // In Start so the grid has loaded the map, and before WaterManager starts the flow
+        private static void SetUpWater(LevelData level)
+        {
+            WaterManager water = WaterManager.Instance;
+            if (water == null) return;
+
+            foreach (WaterStart start in level.StartWater)
+            {
+                if (start == null) continue;
+
+                foreach (Vector2Int column in start.Columns)
+                    water.SetWaterOnGround(column, start.Amount);
+            }
+        }
+
+        private static void CenterCamera()
+        {
+            Camera camera = Camera.main;
+            GridManager grid = GridManager.Instance;
+            if (camera == null || grid == null) return;
+
+            RectInt area = grid.MapArea;
+            Vector2Int center = new Vector2Int(area.x + area.width / 2, area.y + area.height / 2);
+            Vector3 target = grid.CellToWorld(center);
+            camera.transform.position = new Vector3(target.x, target.y, camera.transform.position.z);
+        }
+
+        // Keep the prefab name so the Hierarchy reads like a hand-made scene
+        private static void Spawn(GameObject prefab)
+        {
+            GameObject instance = Instantiate(prefab);
+            instance.name = prefab.name;
+        }
+    }
+}

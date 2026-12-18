@@ -14,6 +14,8 @@ namespace Hydrosphere.Structures
 
         private void Start()
         {
+            if (_gridManager == null) _gridManager = GridManager.Instance;
+
             /*  We gave prioroties on object that place on exact coordinate.
              */
             PlaceFromEntries();

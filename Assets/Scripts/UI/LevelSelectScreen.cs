@@ -114,6 +114,7 @@ namespace Hydrosphere.UI
 
         private void LoadLevel(LevelData level)
         {
+            LevelSession.Select(level);
             SceneLoader.TryLoad(level.SceneName);
         }
     }

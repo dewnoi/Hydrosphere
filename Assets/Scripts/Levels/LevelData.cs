@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Hydrosphere.Dialogue;
+using Hydrosphere.UI;
+using Hydrosphere.Calendar; 
 
 namespace Hydrosphere.Levels
 {
@@ -14,6 +17,29 @@ namespace Hydrosphere.Levels
 
         // Optional, the image is hidden when empty.
         public Sprite Thumbnail;
+
+        // Hand-made map for this level, spawned by LevelBootstrapper. World generation will replace this later
+        public GameObject MapPrefab;
+
+        // Played when the level starts, the tutorial opens after it ends. Both optional
+        public DialogueData Dialogue;
+        public TutorialData TutorialAfterDialogue;
+
+        [Header("Start Time")]
+        [Min(0)] public int StartDay = 0;
+        [Range(0, TimeManager.k_HourInDay - 1)] public int StartHour = 0;
+        [Range(0, TimeManager.k_MinuteInHour - 1)] public int StartMinute = 0;
+
+        [Header("Start Weather")]
+        // Share of the most moisture the air can hold, 0 = dry, 1 = full
+        [Range(0f, 1f)] public float StartAirHumidity = 0f;
+
+        // Each rain picks its strength (mm per hour) between these
+        [Min(0f)] public float MinRainIntensity = 10f;
+        [Min(0f)] public float MaxRainIntensity = 50f;
+
+        // Water set on top of the ground when the level starts. Empty removes water the map already has
+        public List<WaterStart> StartWater = new List<WaterStart>();
 
         // Difficulty and winning condition data 
         [Min(1)] public int DayRequired = 1;
