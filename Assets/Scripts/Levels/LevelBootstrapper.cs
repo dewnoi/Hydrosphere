@@ -39,8 +39,9 @@ namespace Hydrosphere.Levels
             _level = level;
 
             SpawnMap(level);
-            SpawnSystems();
+            // Before the systems, they look for Camera.main in their Awake
             SpawnCamera();
+            SpawnSystems();
             SetUpDialogue(level);
             SetUpTime(level);
             SetUpWeather(level);
