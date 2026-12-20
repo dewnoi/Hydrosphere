@@ -151,7 +151,7 @@ namespace Hydrosphere.Labor
         {
             float halfWidth = _spawnAreaSize.x * 0.5f;
             float halfHeight = _spawnAreaSize.y * 0.5f;
-            Vector2 origin = transform.position;
+            Vector2 origin = GetSpawnCenter();
 
             for (int i = 0; i < _maxSpawnTry; i++)
             {
@@ -172,6 +172,15 @@ namespace Hydrosphere.Labor
 
             Debug.LogWarning($"[LaborPopulation] no valid cell after {_maxSpawnTry} try", this);
             return origin;
+        }
+
+        // Middle of the map, so labor lands on it wherever the map prefab is placed
+        private Vector2 GetSpawnCenter()
+        {
+            if (_grid == null) return transform.position;
+
+            RectInt area = _grid.MapArea;
+            return _grid.CellToWorld(new Vector2Int(area.x + area.width / 2, area.y + area.height / 2));
         }
 
         private float GetRandomMeter()
