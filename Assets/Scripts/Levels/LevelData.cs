@@ -41,8 +41,9 @@ namespace Hydrosphere.Levels
         [Min(0f)] public float MinRainIntensity = 10f;
         [Min(0f)] public float MaxRainIntensity = 50f;
 
-        // Water set on top of the ground when the level starts. Empty removes water the map already has
-        public List<WaterStart> StartWater = new List<WaterStart>();
+        // Water already inside every ground block, as a share of what that soil can hold. Wetter soil floods sooner
+        [Header("Start Ground")]
+        public SoilMoistureLevel StartSoilMoisture = SoilMoistureLevel.Dry;
 
         // Starting Labor count is how many of them start as Labor, the rest are Wild
         [Header("Start Labor")]

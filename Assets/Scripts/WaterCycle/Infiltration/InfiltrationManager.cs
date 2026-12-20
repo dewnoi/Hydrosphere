@@ -62,6 +62,24 @@ namespace Hydrosphere.Infiltration
             if (Instance == this) Instance = null;
         }
 
+        // Fills every ground block up to this share (0 to 1) of its soil's capacity. Used when a level starts
+        public void SetAllGroundMoisture(float share)
+        {
+            if (_tileProperties == null || GridManager.Instance == null) return;
+
+            share = Mathf.Clamp01(share);
+
+            foreach (GridCell cell in GridManager.Instance.GetAllCells())
+            {
+                if (!cell.HasTerrain) continue;
+                if (!_tileProperties.TryGetEntry(cell.Terrain, out TileEntry entry) || entry.Capacity <= 0f) continue;
+
+                float target = share * entry.Capacity;
+                if (target > cell.Moisture)
+                    cell.AddMoisture(target - cell.Moisture, 1f, entry.Capacity);
+            }
+        }
+
         private void OnEnable() => TrySubscribe();
 
         private void OnDisable()

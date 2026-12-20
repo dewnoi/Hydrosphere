@@ -352,28 +352,6 @@ namespace Hydrosphere.Water
             return accepted;
         }
 
-        // Sets the water right above a column's ground to an exact amount. Used when a level starts.
-        public void SetWaterOnGround(Vector2Int column, float amount)
-        {
-            if (!GridManager.IsInsideMap(column)) return;
-
-            int ground = GridManager.GetGroundHeight(column);
-            if (ground == TileManager.NoSurface || ground >= TileManager.MaxElevation) return;
-
-            Vector3Int position = new Vector3Int(column.x, column.y, ground + 1);
-            GridCell cell = GridManager.EnsureCell(position);
-
-            if (!cell.CanHoldWater)
-            {
-                GridManager.RemoveCellIfEmpty(position);
-                return;
-            }
-
-            cell.SetWaterAmount(Mathf.Min(amount, GridCell.FullWater));
-            UpdateCellWater(cell);
-            WakeWaterAround(position);
-        }
-
         public bool IsInsideMap(Vector3Int position)
             => GridManager.IsInsideMap(new Vector2Int(position.x, position.y));
 

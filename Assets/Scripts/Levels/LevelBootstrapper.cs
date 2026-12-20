@@ -5,7 +5,7 @@ using Hydrosphere.GridSystem;
 using Hydrosphere.Calendar;
 using Hydrosphere.Weather;
 using Hydrosphere.Weather.Rain;
-using Hydrosphere.Water;
+using Hydrosphere.Infiltration;
 using Hydrosphere.Labor;
 
 namespace Hydrosphere.Levels
@@ -47,15 +47,13 @@ namespace Hydrosphere.Levels
             SetUpTime(level);
             SetUpWeather(level);
             SetUpLabor(level);
+            SetUpSoilMoisture(level);
         }
 
         // After every Awake, so the grid is ready
         private void Start()
         {
-            if (_level == null) return;
-
-            SetUpWater(_level);
-            CenterCamera();
+            if (_level != null) CenterCamera();
         }
 
         private void SpawnMap(LevelData level)
@@ -122,19 +120,11 @@ namespace Hydrosphere.Levels
                 population.SetSpawnCounts(level.LaborSpawnCount, level.StartingLaborCount);
         }
 
-        // In Start so the grid has loaded the map, and before WaterManager starts the flow
-        private static void SetUpWater(LevelData level)
+        // GridManager has loaded every ground block in its Awake
+        private static void SetUpSoilMoisture(LevelData level)
         {
-            WaterManager water = WaterManager.Instance;
-            if (water == null) return;
-
-            foreach (WaterStart start in level.StartWater)
-            {
-                if (start == null) continue;
-
-                foreach (Vector2Int column in start.Columns)
-                    water.SetWaterOnGround(column, start.Amount);
-            }
+            if (InfiltrationManager.Instance != null)
+                InfiltrationManager.Instance.SetAllGroundMoisture((int)level.StartSoilMoisture / 100f);
         }
 
         private static void CenterCamera()

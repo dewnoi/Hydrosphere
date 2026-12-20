@@ -26,7 +26,9 @@ MonoBehaviour:
   StartAirHumidity: 0
   MinRainIntensity: 10
   MaxRainIntensity: 50
-  StartWater: []
+  StartSoilMoisture: 0
+  LaborSpawnCount: 2
+  StartingLaborCount: 0
   DayRequired: 1
   Conditions:
   - {fileID: 11400000, guid: b8449b7f61f5e6f4393f8951de0e88ee, type: 2}
