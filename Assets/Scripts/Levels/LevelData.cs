@@ -3,6 +3,7 @@ using UnityEngine;
 using Hydrosphere.Dialogue;
 using Hydrosphere.UI;
 using Hydrosphere.Calendar; 
+using Hydrosphere.Weather;
 
 namespace Hydrosphere.Levels
 {
@@ -25,8 +26,10 @@ namespace Hydrosphere.Levels
         public DialogueData Dialogue;
         public TutorialData TutorialAfterDialogue;
 
+        // Same as the date shown on the HUD, e.g. Summer - 01
         [Header("Start Time")]
-        [Min(0)] public int StartDay = 0;
+        public Season StartSeason = Season.Spring;
+        [Range(1, TimeManager.k_DayInMonth)] public int StartDayOfSeason = 1;
         [Range(0, TimeManager.k_HourInDay - 1)] public int StartHour = 0;
         [Range(0, TimeManager.k_MinuteInHour - 1)] public int StartMinute = 0;
 
@@ -40,6 +43,16 @@ namespace Hydrosphere.Levels
 
         // Water set on top of the ground when the level starts. Empty removes water the map already has
         public List<WaterStart> StartWater = new List<WaterStart>();
+
+        // Day count for TimeManager. Each season is one month, starting from Spring
+        public int StartDay
+        {
+            get
+            {
+                int seasonIndex = Mathf.Max(0, (int)StartSeason - (int)Season.Spring);
+                return seasonIndex * TimeManager.k_DayInMonth + StartDayOfSeason - 1;
+            }
+        }
 
         // Difficulty and winning condition data 
         [Min(1)] public int DayRequired = 1;
