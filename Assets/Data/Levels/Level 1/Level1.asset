@@ -27,6 +27,7 @@ MonoBehaviour:
   MinRainIntensity: 10
   MaxRainIntensity: 50
   StartSoilMoisture: 0
+  StartStructures: []
   LaborSpawnCount: 2
   StartingLaborCount: 0
   DayRequired: 1

@@ -6,6 +6,7 @@ using Hydrosphere.Calendar;
 using Hydrosphere.Weather;
 using Hydrosphere.Weather.Rain;
 using Hydrosphere.Infiltration;
+using Hydrosphere.Structures;
 using Hydrosphere.Labor;
 
 namespace Hydrosphere.Levels
@@ -48,6 +49,7 @@ namespace Hydrosphere.Levels
             SetUpWeather(level);
             SetUpLabor(level);
             SetUpSoilMoisture(level);
+            SetUpStructures(level);
         }
 
         // After every Awake, so the grid is ready
@@ -118,6 +120,13 @@ namespace Hydrosphere.Levels
             LaborPopulation population = FindFirstObjectByType<LaborPopulation>();
             if (population != null)
                 population.SetSpawnCounts(level.LaborSpawnCount, level.StartingLaborCount);
+        }
+
+        private static void SetUpStructures(LevelData level)
+        {
+            ScenePlacer placer = FindFirstObjectByType<ScenePlacer>();
+            if (placer != null)
+                placer.AddRandomSpawns(level.StartStructures);
         }
 
         // GridManager has loaded every ground block in its Awake

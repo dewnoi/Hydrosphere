@@ -4,6 +4,7 @@ using Hydrosphere.Dialogue;
 using Hydrosphere.UI;
 using Hydrosphere.Calendar; 
 using Hydrosphere.Weather;
+using Hydrosphere.Structures;
 
 namespace Hydrosphere.Levels
 {
@@ -44,6 +45,10 @@ namespace Hydrosphere.Levels
         // Water already inside every ground block, as a share of what that soil can hold. Wetter soil floods sooner
         [Header("Start Ground")]
         public SoilMoistureLevel StartSoilMoisture = SoilMoistureLevel.Dry;
+
+        // Structures the map starts with (trees, stones, labor houses). Placed on random free cells for now
+        [Header("Start Structures")]
+        public List<StructureSpawn> StartStructures = new List<StructureSpawn>();
 
         // Starting Labor count is how many of them start as Labor, the rest are Wild
         [Header("Start Labor")]
