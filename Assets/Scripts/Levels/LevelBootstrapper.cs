@@ -6,6 +6,7 @@ using Hydrosphere.Calendar;
 using Hydrosphere.Weather;
 using Hydrosphere.Weather.Rain;
 using Hydrosphere.Water;
+using Hydrosphere.Labor;
 
 namespace Hydrosphere.Levels
 {
@@ -45,6 +46,7 @@ namespace Hydrosphere.Levels
             SetUpDialogue(level);
             SetUpTime(level);
             SetUpWeather(level);
+            SetUpLabor(level);
         }
 
         // After every Awake, so the grid is ready
@@ -111,6 +113,13 @@ namespace Hydrosphere.Levels
 
             if (RainManager.Instance != null)
                 RainManager.Instance.SetIntensityRange(level.MinRainIntensity, level.MaxRainIntensity);
+        }
+
+        private static void SetUpLabor(LevelData level)
+        {
+            LaborPopulation population = FindFirstObjectByType<LaborPopulation>();
+            if (population != null)
+                population.SetSpawnCounts(level.LaborSpawnCount, level.StartingLaborCount);
         }
 
         // In Start so the grid has loaded the map, and before WaterManager starts the flow

@@ -44,6 +44,11 @@ namespace Hydrosphere.Levels
         // Water set on top of the ground when the level starts. Empty removes water the map already has
         public List<WaterStart> StartWater = new List<WaterStart>();
 
+        // Starting Labor count is how many of them start as Labor, the rest are Wild
+        [Header("Start Labor")]
+        [Min(0)] public int LaborSpawnCount = 2;
+        [Min(0)] public int StartingLaborCount = 0;
+
         // Day count for TimeManager. Each season is one month, starting from Spring
         public int StartDay
         {
