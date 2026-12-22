@@ -178,20 +178,55 @@ namespace Hydrosphere.Dialogue
 
         private void TypeStep()
         {
-            _revealed += Time.unscaledDeltaTime * Mathf.Max(_charactersPerSecond, 1f);
+            float addedCharacters = Time.unscaledDeltaTime * Mathf.Max(_charactersPerSecond, 1f);
+            _revealed += addedCharacters; 
             int count = Mathf.Min(Mathf.FloorToInt(_revealed), _fullText.Length);
-            if (count == _shownCount) return;
+            if (count <= _shownCount) return;
 
+            count = HandleRichText(_shownCount, count);
+            _revealed = Mathf.Max(_revealed, count);
             CountForBlip(_shownCount, count);
             _shownCount = count;
-            _view.SetText(BuildTypedText(count));
+            _view.SetText(BuildTypedText(_shownCount));
+        }
+
+        private int TagEnd(int i)
+        {
+            if (_fullText[i] != '<') return -1;
+
+            for (int j = i + 1; j < _fullText.Length; j++)
+            {
+                if (_fullText[j] == '>') return j + 1;
+                if (_fullText[j] == '<') break;
+            }
+            return -1;
+        }
+
+        private int HandleRichText(int from, int to)
+        {
+            int i = from;
+            while (i < to)
+            {
+                int end = TagEnd(i);
+                i = end < 0 ? i + 1 : end;
+            }
+            return i;
         }
 
         // Only letters and digits count, one blip per frame.
         private void CountForBlip(int from, int to)
         {
-            for (int i = from; i < to; i++)
+            bool isInRichText = false;  
+
+            int i = from;
+            while (i < to)
+            {
+                int end = TagEnd(i);
+                if (end >= 0) { i = end; continue; }
+
                 if (char.IsLetterOrDigit(_fullText[i])) _lettersUntilBlip--;
+                i++;
+            }
 
             if (_lettersUntilBlip > 0 || _voice == null) return;
             _lettersUntilBlip = _voice.NextBlipGap();
@@ -212,7 +247,7 @@ namespace Hydrosphere.Dialogue
         private string BuildTypedText(int count)
         {
             if (count >= _fullText.Length) return _fullText;
-            return _fullText.Substring(0, count) + k_HiddenTag + _fullText.Substring(count);
+            return _fullText.Substring(0, count) + k_HiddenTag + _fullText.Substring(count);; 
         }
 
         private void End()
