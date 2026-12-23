@@ -63,6 +63,8 @@ namespace Hydrosphere.Labor
         // Call before Start. startingLaborCount is how many start as Labor, the rest are Wild
         public void SetSpawnCounts(int spawnCount, int startingLaborCount)
         {
+            if (didStart) Debug.LogWarning("[LaborPopulation] SetSpawnCounts called after Start, ignored", this);
+            
             _spawnCount = Mathf.Max(0, spawnCount);
             _startingLaborCount = Mathf.Clamp(startingLaborCount, 0, _spawnCount);
         }

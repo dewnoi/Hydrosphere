@@ -29,6 +29,8 @@ namespace Hydrosphere.Structures
         // Call before Start
         public void AddRandomSpawns(IEnumerable<StructureSpawn> spawns)
         {
+            if (didStart) Debug.LogWarning("[ScenePlacer] AddRandomSpawns called after Start, ignored", this);
+            
             foreach (StructureSpawn spawn in spawns)
                 if (spawn != null) _randomSpawns.Add(spawn);
         }
