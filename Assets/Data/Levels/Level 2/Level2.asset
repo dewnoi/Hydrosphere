@@ -16,6 +16,23 @@ MonoBehaviour:
   DisplayName: Test Dialogue
   SceneName: Test Dialogue
   Thumbnail: {fileID: 3625043607559282579, guid: 2970e0198c4af15419cafa9fd5610e74, type: 3}
+  MapPrefab: {fileID: 0}
+  Dialogue: {fileID: 0}
+  TutorialAfterDialogue: {fileID: 0}
+  StartSeason: 1
+  StartDayOfSeason: 1
+  StartHour: 0
+  StartMinute: 0
+  StartAirHumidity: 0
+  MinRainIntensity: 10
+  MaxRainIntensity: 50
+  StartSoilMoisture: 0
+  StartStructures: []
+  LaborPreset: {fileID: 0}
+  LaborSpawnCount: 2
+  StartingLaborCount: 0
+  StructureSet: {fileID: 11400000, guid: e85909132f6bb934993381c7a567d566, type: 2}
+  DisabledModes: 
   DayRequired: 1
   Conditions:
   - {fileID: 11400000, guid: 808dcac366b2a784e9354e6a4d1522c1, type: 2}

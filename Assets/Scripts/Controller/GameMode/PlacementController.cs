@@ -40,7 +40,6 @@ namespace Hydrosphere.Controller
         [SerializeField] private Color _demolishTint = new Color(1f, 0.55f, 0.55f, 1f);
         [SerializeField] private Color _demolishOutlineColor = new Color(1f, 0.2f, 0.2f);
         [SerializeField] private float _demolishOutlineWidth = 0.03f;
-        [SerializeField] private bool _devMode = false;
 
         private Sprite _inflowTileSprite;
         private Sprite _outflowTileSprite;
@@ -102,8 +101,26 @@ namespace Hydrosphere.Controller
             if (_inflowTileSprite == null) _inflowTileSprite = LoadSprite(k_InflowSpritePath);
             if (_outflowTileSprite == null) _outflowTileSprite = LoadSprite(k_OutflowSpritePath);
 
+            RebuildOptions();
+        }
+
+        // Call before Start. Null or empty mean everything in the catalog
+        public void SetStructureSet(StructureSetPreset structureSet)
+        {
+            if (didStart)
+            {
+                Debug.LogWarning("[PlacementController] SetStructureSet called after Start, ignored", this);
+                return;
+            }
+
+            _structureSet = structureSet;
+            RebuildOptions();
+        }
+
+        private void RebuildOptions()
+        {
             List<PlaceableOption> combined = BuildLevelOptions();
-            if (_debugOptions != null)
+            if (_devMode && _debugOptions != null)
                 combined.AddRange(_debugOptions);
             _options = combined.ToArray();
         }

@@ -28,10 +28,11 @@ MonoBehaviour:
   MaxRainIntensity: 50
   StartSoilMoisture: 0
   StartStructures: []
+  LaborPreset: {fileID: 11400000, guid: dd0fd097b5f65ce47a7f91b8e6c65a9d, type: 2}
   LaborSpawnCount: 2
   StartingLaborCount: 0
+  StructureSet: {fileID: 0}
+  DisabledModes: 01000000
   DayRequired: 1
   Conditions:
   - {fileID: 11400000, guid: b8449b7f61f5e6f4393f8951de0e88ee, type: 2}
-  - {fileID: 0}
-  - {fileID: 0}

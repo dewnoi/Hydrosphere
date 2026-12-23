@@ -9,6 +9,8 @@ using Hydrosphere.Infiltration;
 using Hydrosphere.Structures;
 using Hydrosphere.Labor;
 using Hydrosphere.UI;
+using Hydrosphere.Controller;
+using Hydrosphere.Utility;
 
 namespace Hydrosphere.Levels
 {
@@ -55,6 +57,7 @@ namespace Hydrosphere.Levels
             SetUpLabor(level);
             SetUpSoilMoisture(level);
             SetUpStructures(level);
+            SetUpPlayerOptions(level);
         }
 
         // After every Awake, so the grid is ready
@@ -166,9 +169,27 @@ namespace Hydrosphere.Levels
         {
             LaborPopulation population = FindInSpawned<LaborPopulation>();
             if (population != null)
+            {
+                population.SetPreset(level.LaborPreset);
                 population.SetSpawnCounts(level.LaborSpawnCount, level.StartingLaborCount);
+            }
             else
                 WarnMissing(nameof(LaborPopulation));
+        }
+
+        private void SetUpPlayerOptions(LevelData level)
+        {
+            PlacementController placement = FindInSpawned<PlacementController>();
+            if (placement != null)
+                placement.SetStructureSet(level.StructureSet);
+            else
+                WarnMissing(nameof(PlacementController));
+
+            GameModeManager modes = FindInSpawned<GameModeManager>();
+            if (modes != null)
+                modes.SetDisabledModes(level.DisabledModes);
+            else
+                WarnMissing(nameof(GameModeManager));
         }
 
         private void SetUpStructures(LevelData level)

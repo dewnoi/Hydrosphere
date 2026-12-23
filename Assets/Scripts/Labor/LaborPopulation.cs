@@ -67,8 +67,20 @@ namespace Hydrosphere.Labor
         {
             if (didStart) Debug.LogWarning("[LaborPopulation] SetSpawnCounts called after Start, ignored", this);
 
-            _spawnCount = Mathf.Max(0, spawnCount);
-            _startingLaborCount = Mathf.Clamp(startingLaborCount, 0, _spawnCount);
+            _randomCount = Mathf.Max(0, spawnCount);
+            _randomLaborCount = Mathf.Clamp(startingLaborCount, 0, _randomCount);
+        }
+
+        // Call before Start. Null or empty mean random and use spawn counts
+        public void SetPreset(LaborSpawnPreset preset)
+        {
+            if (didStart)
+            {
+                Debug.LogWarning("[LaborPopulation] SetPreset called after Start, ignored", this);
+                return;
+            }
+
+            _preset = preset;
         }
 
         // Button to spawn all

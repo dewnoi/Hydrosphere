@@ -22,20 +22,20 @@ namespace Hydrosphere.UI
         private GameModeManager _modes;
         private readonly List<Button> _buttons = new List<Button>();
         private bool _wasVisible;
+        private bool _isBuilt;
+        private int _builtVersion = -1;
 
         protected override bool BlocksPointer => true;
 
         protected override void Bind()
         {
             _container = Require<VisualElement>(k_ContainerName);
-            if (_container == null) return;
-
-            BuildButtons();
         }
 
         protected override void Unbind()
         {
             _modes = null;
+            _isBuilt = false;
 
             _container?.Clear();
             _buttons.Clear();
@@ -46,8 +46,18 @@ namespace Hydrosphere.UI
         {
             if (_container == null) return;
 
+            if (!_isBuilt)
+            {
+                BuildButtons();
+                _isBuilt = true;
+            }
+
             if (_modes == null && GameModeManager.Instance != null)
                 _modes = GameModeManager.Instance;
+
+            // Allowed modes changed
+            if (_modes != null && _modes.EnabledModesVersion != _builtVersion)
+                BuildButtons();
 
             bool noModeActive = _modes != null && !_modes.IsAnyModeActive;
             bool isVisible = noModeActive && !GameInput.IsBlocked;
@@ -63,6 +73,8 @@ namespace Hydrosphere.UI
 
             if (_modes == null)
                 Debug.LogWarning("[PlayerHUD] GameModeManager not found");
+
+            _builtVersion = _modes != null ? _modes.EnabledModesVersion : -1;
 
             _container.Clear();
             _buttons.Clear();

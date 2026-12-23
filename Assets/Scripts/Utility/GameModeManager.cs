@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Hydrosphere.Calendar;
@@ -22,6 +23,10 @@ namespace Hydrosphere.Utility
 
         [SerializeField] private GameMode[] _disabledModes = Array.Empty<GameMode>();
 
+        private readonly HashSet<GameMode> _devUnlockedModes = new HashSet<GameMode>();
+
+        public int EnabledModesVersion { get; private set; }
+
         public GameMode CurrentMode { get; private set; } = GameMode.None;
         public event Action<GameMode> ModeChanged;
 
@@ -43,6 +48,8 @@ namespace Hydrosphere.Utility
 
         private void Update()
         {
+            if (!IsModeEnabled(CurrentMode)) SetMode(GameMode.None);
+
             // Keys mapped in Keybinds.cs
             if (GameInput.IsBlocked) return;
             if (Keyboard.current == null) return;
@@ -85,11 +92,27 @@ namespace Hydrosphere.Utility
             ModeChanged?.Invoke(mode);
         }
 
+        public void SetDisabledModes(List<GameMode> modes)
+        {
+            _disabledModes = modes != null ? modes.ToArray() : Array.Empty<GameMode>();
+            EnabledModesVersion++;
+        }
+
+        public void SetDevUnlocked(GameMode mode, bool unlocked)
+        {
+            // Editor only
+            if (!Debug.isDebugBuild) return;
+
+            bool changed = unlocked ? _devUnlockedModes.Add(mode) : _devUnlockedModes.Remove(mode);
+            if (changed) EnabledModesVersion++;
+        }
+
         public bool IsMode(GameMode mode) => CurrentMode == mode;
 
         public bool IsModeEnabled(GameMode mode)
         {
             if (mode == GameMode.None) return true;
+            if (_devUnlockedModes.Contains(mode)) return true;
             return Array.IndexOf(_disabledModes, mode) < 0;
         }
 

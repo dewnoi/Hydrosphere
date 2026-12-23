@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7895822132019203964}
   - component: {fileID: 7895822132019203965}
   - component: {fileID: 9033136653864261408}
+  - component: {fileID: 4462777481279688368}
   m_Layer: 0
   m_Name: Controller
   m_TagString: Untagged
@@ -48,6 +49,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c57845abae83954c982ff04340fe3c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Utility.GameModeManager
+  _disabledModes: 
 --- !u!114 &7895822132019203963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77,10 +79,17 @@ MonoBehaviour:
   _gridManager: {fileID: 0}
   _camera: {fileID: 0}
   _debugOptions: []
+  _structureSet: {fileID: 0}
   _validColor: {r: 0, g: 0, b: 1, a: 0.5}
   _invalidColor: {r: 1, g: 0, b: 0, a: 0.5}
   _flowTileColor: {r: 1, g: 1, b: 1, a: 0.5}
   _refundRatio: 0.5
+  _demolishTimeRatio: 0.5
+  _demolishEnergyRatio: 0.5
+  _demolishTint: {r: 1, g: 0.55, b: 0.55, a: 1}
+  _demolishOutlineColor: {r: 1, g: 0.2, b: 0.2, a: 1}
+  _demolishOutlineWidth: 0.03
+  _devMode: 0
 --- !u!114 &7895822132019203965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -108,3 +117,25 @@ MonoBehaviour:
   _gridManager: {fileID: 0}
   _camera: {fileID: 0}
   _cursorWidth: 0.03
+--- !u!114 &4462777481279688368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049435490998068540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac83813e4ff5c9b46b574a215873ad03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GridTestController
+  _gridManager: {fileID: 0}
+  _camera: {fileID: 0}
+  _placeTerrain: 1
+  _cursorWidth: 0.03
+  _digWorkMinutes: 3
+  _digEnergyCost: 3
+  _addOrderColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  _removeOrderColor: {r: 1, g: 0.5, b: 0.1, a: 1}
+  _devMode: 0
+  WaterManager: {fileID: 0}

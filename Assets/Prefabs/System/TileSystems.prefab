@@ -44,7 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01b46234897448f4a84b5ddcb8aa6bc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Weather.WeatherManager
-  _season: 0
   _temperatureCelsius: 25
   _massTransferCoefficient: 0.02
   _groundEvaporationFactor: 1
@@ -345,7 +344,6 @@ GameObject:
   m_Component:
   - component: {fileID: 9106958265764040238}
   - component: {fileID: 3558698436825116895}
-  - component: {fileID: 8101950551164421124}
   m_Layer: 0
   m_Name: Grid Manager
   m_TagString: Untagged
@@ -383,20 +381,4 @@ MonoBehaviour:
   _unityGrid: {fileID: 0}
   _mapSizeX: 20
   _mapSizeY: 20
---- !u!114 &8101950551164421124
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7461683402826638014}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac83813e4ff5c9b46b574a215873ad03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridTestController
-  _gridManager: {fileID: 3558698436825116895}
-  _camera: {fileID: 0}
-  _placeTerrain: 1
-  _cursorWidth: 0.03
-  WaterManager: {fileID: 7018373004478410389}
+  _pickStepsPerLevel: 4

@@ -43,8 +43,6 @@ namespace Hydrosphere.Controller
         [SerializeField] private Color _addOrderColor = new Color(1f, 0.9f, 0.2f);
         [SerializeField] private Color _removeOrderColor = new Color(1f, 0.5f, 0.1f);
 
-        [SerializeField] private bool _devMode = false;
-
         public WaterManager WaterManager;
         private GridCursor _cursor;
 
