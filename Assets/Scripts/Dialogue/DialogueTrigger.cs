@@ -13,14 +13,6 @@ namespace Hydrosphere.Dialogue
 
         private Action _onDialogueEnd = null;
 
-        // Called by LevelBootstrapper before Start
-        public void SetUp(DialogueData dialogue, TutorialData tutorialOnFinished)
-        {
-            _dialogue = dialogue;
-            _tutorialOnFinished = tutorialOnFinished;
-            _playOnStart = dialogue != null || tutorialOnFinished != null;
-        }
-
         private void Start()
         {
             if (_playOnStart) Play();

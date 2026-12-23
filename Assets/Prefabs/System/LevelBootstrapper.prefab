@@ -45,8 +45,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Levels.LevelBootstrapper
   _defaultLevel: {fileID: 11400000, guid: a91f59c31ab803f428e296aec20df8c4, type: 2}
+  _tileSystemsPrefab: {fileID: 1935510299630771828, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
   _systemPrefabs:
-  - {fileID: 1935510299630771828, guid: 5ba3b9fb986b3853389bc99eca5a9c0f, type: 3}
   - {fileID: 8617090949088787683, guid: c3d939ae9f0490ab3876d0a1d437bc70, type: 3}
   - {fileID: 683131311030787384, guid: 62cc0aa2681de0014b9d0c2f69348961, type: 3}
   - {fileID: 1764151661593245338, guid: 048c09339a8fbdf48b6a827232ce252f, type: 3}

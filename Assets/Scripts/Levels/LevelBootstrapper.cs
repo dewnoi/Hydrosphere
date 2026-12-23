@@ -8,6 +8,7 @@ using Hydrosphere.Weather.Rain;
 using Hydrosphere.Infiltration;
 using Hydrosphere.Structures;
 using Hydrosphere.Labor;
+using Hydrosphere.UI;
 
 namespace Hydrosphere.Levels
 {
@@ -19,13 +20,17 @@ namespace Hydrosphere.Levels
         // Used when Play is pressed in this scene without picking a level first
         [SerializeField] private LevelData _defaultLevel;
 
-        // Spawned in list order. Tile Systems must be first, other systems look for GridManager when they wake up
+        // Always spawned before the other systems, they look for GridManager when they wake up
+        [SerializeField] private GameObject _tileSystemsPrefab;
+
         [SerializeField] private List<GameObject> _systemPrefabs = new List<GameObject>();
 
         // Only spawned when the scene has no camera
         [SerializeField] private GameObject _cameraPrefab;
 
         private LevelData _level;
+
+        private readonly List<GameObject> _spawned = new List<GameObject>();
 
         private void Awake()
         {
@@ -43,8 +48,8 @@ namespace Hydrosphere.Levels
             SpawnMap(level);
             // Before the systems, they look for Camera.main in their Awake
             SpawnCamera();
+            SpawnTileSystems();
             SpawnSystems();
-            SetUpDialogue(level);
             SetUpTime(level);
             SetUpWeather(level);
             SetUpLabor(level);
@@ -55,7 +60,28 @@ namespace Hydrosphere.Levels
         // After every Awake, so the grid is ready
         private void Start()
         {
-            if (_level != null) CenterCamera();
+            if (_level == null) return;
+
+            CenterCamera();
+            PlayIntro();
+        }
+
+        private void PlayIntro()
+        {
+            if (_level.Dialogue == null)
+            {
+                ShowTutorial();
+                return;
+            } 
+
+            DialogueManager.Instance.Play(_level.Dialogue, ShowTutorial);
+
+        }
+
+        private void ShowTutorial()
+        {
+            if (_level.TutorialAfterDialogue == null) return;
+            WindowManager.Instance.ShowTutorial(_level.TutorialAfterDialogue);
         }
 
         private void SpawnMap(LevelData level)
@@ -69,18 +95,22 @@ namespace Hydrosphere.Levels
             Spawn(level.MapPrefab);
         }
 
+        private void SpawnTileSystems()
+        {
+            if (_tileSystemsPrefab == null)
+            {
+                Debug.LogError("[LevelBootstrapper] Tile Systems prefab is not set", this);
+                return;
+            }
+
+            Spawn(_tileSystemsPrefab);
+        }
+
         private void SpawnSystems()
         {
             foreach (GameObject prefab in _systemPrefabs)
             {
                 if (prefab == null) continue;
-
-                // A bootstrapper in its own list would spawn itself forever
-                if (prefab.GetComponentInChildren<LevelBootstrapper>(true) != null)
-                {
-                    Debug.LogError($"[LevelBootstrapper] '{prefab.name}' has a LevelBootstrapper, skipped", this);
-                    continue;
-                }
 
                 Spawn(prefab);
             }
@@ -90,12 +120,6 @@ namespace Hydrosphere.Levels
         {
             if (Camera.main != null || _cameraPrefab == null) return;
             Spawn(_cameraPrefab);
-        }
-
-        private static void SetUpDialogue(LevelData level)
-        {
-            DialogueTrigger trigger = FindFirstObjectByType<DialogueTrigger>();
-            if (trigger != null) trigger.SetUp(level.Dialogue, level.TutorialAfterDialogue);
         }
 
         private static void SetUpTime(LevelData level)
@@ -115,16 +139,16 @@ namespace Hydrosphere.Levels
                 RainManager.Instance.SetIntensityRange(level.MinRainIntensity, level.MaxRainIntensity);
         }
 
-        private static void SetUpLabor(LevelData level)
+        private void SetUpLabor(LevelData level)
         {
-            LaborPopulation population = FindFirstObjectByType<LaborPopulation>();
+            LaborPopulation population = FindInSpawned<LaborPopulation>();
             if (population != null)
                 population.SetSpawnCounts(level.LaborSpawnCount, level.StartingLaborCount);
         }
 
-        private static void SetUpStructures(LevelData level)
+        private void SetUpStructures(LevelData level)
         {
-            ScenePlacer placer = FindFirstObjectByType<ScenePlacer>();
+            ScenePlacer placer = FindInSpawned<ScenePlacer>();
             if (placer != null)
                 placer.AddRandomSpawns(level.StartStructures);
         }
@@ -149,10 +173,28 @@ namespace Hydrosphere.Levels
         }
 
         // Keep the prefab name so the Hierarchy reads like a hand-made scene
-        private static void Spawn(GameObject prefab)
+        private void Spawn(GameObject prefab)
         {
+            // A bootstrapper that spawns itself would never stop
+            if (prefab.GetComponentInChildren<LevelBootstrapper>(true) != null)
+            {
+                Debug.LogError($"[LevelBootstrapper] '{prefab.name}' has a LevelBootstrapper, skipped", this);
+                return;
+            }
+
             GameObject instance = Instantiate(prefab);
             instance.name = prefab.name;
+            _spawned.Add(instance);
+        }
+
+        private T FindInSpawned<T>() where T : Component
+        {
+            foreach (GameObject obj in _spawned)
+            {
+                T found = obj.GetComponentInChildren<T>(true);
+                if (found != null) return found;
+            }
+            return null;
         }
     }
 }
