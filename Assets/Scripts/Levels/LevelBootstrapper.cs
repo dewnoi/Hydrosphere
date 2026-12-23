@@ -72,15 +72,28 @@ namespace Hydrosphere.Levels
             {
                 ShowTutorial();
                 return;
-            } 
+            }
+
+            if (DialogueManager.Instance == null)
+            {
+                WarnMissing(nameof(DialogueManager));
+                ShowTutorial();
+                return;
+            }
 
             DialogueManager.Instance.Play(_level.Dialogue, ShowTutorial);
-
         }
 
         private void ShowTutorial()
         {
             if (_level.TutorialAfterDialogue == null) return;
+
+            if (WindowManager.Instance == null)
+            {
+                WarnMissing(nameof(WindowManager));
+                return;
+            }
+
             WindowManager.Instance.ShowTutorial(_level.TutorialAfterDialogue);
         }
 
@@ -122,10 +135,16 @@ namespace Hydrosphere.Levels
             Spawn(_cameraPrefab);
         }
 
+        private static void WarnMissing(string systemName) => Debug.LogWarning($"[LevelBootstrapper] {systemName} not found, its set up will be skipped");
+
         private static void SetUpTime(LevelData level)
         {
             TimeManager time = TimeManager.Instance;
-            if (time == null) return;
+            if (time == null)
+            {
+                WarnMissing(nameof(TimeManager));
+                return;
+            }
 
             time.SetTimeTo(level.StartDay, level.StartHour, level.StartMinute);
         }
@@ -134,9 +153,13 @@ namespace Hydrosphere.Levels
         {
             if (WeatherManager.Instance != null)
                 WeatherManager.Instance.SetStartHumidity(level.StartAirHumidity);
-
+            else
+                WarnMissing(nameof(WeatherManager));
+            
             if (RainManager.Instance != null)
                 RainManager.Instance.SetIntensityRange(level.MinRainIntensity, level.MaxRainIntensity);
+            else
+                WarnMissing(nameof(RainManager));
         }
 
         private void SetUpLabor(LevelData level)
@@ -144,6 +167,8 @@ namespace Hydrosphere.Levels
             LaborPopulation population = FindInSpawned<LaborPopulation>();
             if (population != null)
                 population.SetSpawnCounts(level.LaborSpawnCount, level.StartingLaborCount);
+            else
+                WarnMissing(nameof(LaborPopulation));
         }
 
         private void SetUpStructures(LevelData level)
@@ -151,6 +176,8 @@ namespace Hydrosphere.Levels
             ScenePlacer placer = FindInSpawned<ScenePlacer>();
             if (placer != null)
                 placer.AddRandomSpawns(level.StartStructures);
+            else
+                WarnMissing(nameof(ScenePlacer));
         }
 
         // GridManager has loaded every ground block in its Awake
@@ -158,13 +185,19 @@ namespace Hydrosphere.Levels
         {
             if (InfiltrationManager.Instance != null)
                 InfiltrationManager.Instance.SetAllGroundMoisture((int)level.StartSoilMoisture / 100f);
+            else
+                WarnMissing(nameof(InfiltrationManager));
         }
 
         private static void CenterCamera()
         {
             Camera camera = Camera.main;
             GridManager grid = GridManager.Instance;
-            if (camera == null || grid == null) return;
+            if (camera == null || grid == null)
+            {
+                WarnMissing("Camera or GridManager");
+                return;
+            }
 
             RectInt area = grid.MapArea;
             Vector2Int center = new Vector2Int(area.x + area.width / 2, area.y + area.height / 2);
