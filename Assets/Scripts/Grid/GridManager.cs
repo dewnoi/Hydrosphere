@@ -58,7 +58,7 @@ namespace Hydrosphere.GridSystem
             Instance = this;
 
             // Not linked when spawned at runtime by LevelBootstrapper, use the map's Grid
-            if (_unityGrid == null) _unityGrid = FindMapGrid();
+            if (_unityGrid == null) _unityGrid = SceneLookup.FindOnly<Grid>(this);
 
             InitializeGrid();
         }
@@ -66,18 +66,6 @@ namespace Hydrosphere.GridSystem
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
-        }
-
-        // With more than one Grid in the scene the pick could be the wrong one, so warn
-        private Grid FindMapGrid()
-        {
-            Grid[] grids = FindObjectsByType<Grid>(FindObjectsSortMode.None);
-            if (grids.Length == 0) return null;
-
-            if (grids.Length > 1)
-                Debug.LogWarning($"[GridManager] Found {grids.Length} Grids, using '{grids[0].name}'. Link the right one if this is wrong", this);
-
-            return grids[0];
         }
 
         private void OnEnable()
