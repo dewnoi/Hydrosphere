@@ -1335,6 +1335,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 758141188216355269, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
+      propertyPath: _playOnStart
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3158077790735351253, guid: 0a2263d43f554ff7ba53a2e1a7bf8ebb, type: 3}
       propertyPath: m_Name
       value: DialogueSystem

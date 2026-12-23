@@ -12,12 +12,27 @@ namespace Hydrosphere.Structures
         [SerializeField] private GridManager _gridManager;
         [SerializeField] private List<PrePlacedEntry> _entries;
 
+        // Added by LevelBootstrapper, placed on random free cells until world generation picks the spots
+        private readonly List<StructureSpawn> _randomSpawns = new List<StructureSpawn>();
+
         private void Start()
         {
+            if (_gridManager == null) _gridManager = GridManager.Instance;
+
             /*  We gave prioroties on object that place on exact coordinate.
              */
             PlaceFromEntries();
             PlaceDraggedStructures();
+            PlaceRandomSpawns();
+        }
+
+        // Call before Start
+        public void AddRandomSpawns(IEnumerable<StructureSpawn> spawns)
+        {
+            if (didStart) Debug.LogWarning("[ScenePlacer] AddRandomSpawns called after Start, ignored", this);
+            
+            foreach (StructureSpawn spawn in spawns)
+                if (spawn != null) _randomSpawns.Add(spawn);
         }
 
         private void PlaceDraggedStructures()
@@ -69,14 +84,60 @@ namespace Hydrosphere.Structures
                     continue;
                 }
 
-                Vector3 worldPos = _gridManager.CellToStructurePosition(entry.position);
-                GameObject instance = Instantiate(entry.prefab, worldPos, Quaternion.identity);
-                instance.name = entry.data.StructureName;
-
-                Structure structure = instance.GetComponent<Structure>();
-
-                Place(structure, entry.data, entry.position);
+                Spawn(entry.prefab, entry.data, entry.position);
             }
+        }
+
+        private void PlaceRandomSpawns()
+        {
+            if (_randomSpawns.Count == 0) return;
+
+            List<Vector2Int> cells = GetShuffledMapCells();
+
+            foreach (StructureSpawn spawn in _randomSpawns)
+            {
+                if (spawn.Prefab == null || spawn.Data == null) continue;
+
+                int placed = 0;
+                foreach (Vector2Int cell in cells)
+                {
+                    if (placed >= spawn.Count) break;
+                    if (!_gridManager.CanPlace(cell, spawn.Data.Size, spawn.Data.CanPlaceOnWater)) continue;
+
+                    Spawn(spawn.Prefab, spawn.Data, cell);
+                    placed++;
+                }
+
+                if (placed < spawn.Count)
+                    Debug.LogWarning($"[ScenePlacer] Only found room for {placed} of {spawn.Count} {spawn.Data.StructureName}.");
+            }
+        }
+
+        private List<Vector2Int> GetShuffledMapCells()
+        {
+            RectInt area = _gridManager.MapArea;
+            List<Vector2Int> cells = new List<Vector2Int>();
+
+            for (int x = area.xMin; x < area.xMax; x++)
+                for (int y = area.yMin; y < area.yMax; y++)
+                    cells.Add(new Vector2Int(x, y));
+
+            for (int i = cells.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (cells[i], cells[j]) = (cells[j], cells[i]);
+            }
+
+            return cells;
+        }
+
+        private void Spawn(GameObject prefab, StructureData data, Vector2Int cell)
+        {
+            Vector3 worldPos = _gridManager.CellToStructurePosition(cell);
+            GameObject instance = Instantiate(prefab, worldPos, Quaternion.identity);
+            instance.name = data.StructureName;
+
+            Place(instance.GetComponent<Structure>(), data, cell);
         }
     }
 

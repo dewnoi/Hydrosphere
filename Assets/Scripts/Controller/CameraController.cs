@@ -33,11 +33,11 @@ namespace Hydrosphere.Controller
         {
             if (_camera == null) _camera = GetComponent<Camera>();
             if (_camera == null) _camera = Camera.main;
-            if (_gridManager == null) _gridManager = FindFirstObjectByType<GridManager>();
         }
 
         private void Start()
         {
+            if (_gridManager == null) _gridManager = FindFirstObjectByType<GridManager>();
             ComputeMapBounds();
         }
 

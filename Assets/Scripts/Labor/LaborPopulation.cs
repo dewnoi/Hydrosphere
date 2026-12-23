@@ -62,6 +62,15 @@ namespace Hydrosphere.Labor
             }
         }
 
+        // Call before Start. startingLaborCount is how many start as Labor, the rest are Wild
+        public void SetSpawnCounts(int spawnCount, int startingLaborCount)
+        {
+            if (didStart) Debug.LogWarning("[LaborPopulation] SetSpawnCounts called after Start, ignored", this);
+
+            _spawnCount = Mathf.Max(0, spawnCount);
+            _startingLaborCount = Mathf.Clamp(startingLaborCount, 0, _spawnCount);
+        }
+
         // Button to spawn all
         [ContextMenu("Spawn All")]
         public void SpawnAll()
@@ -178,7 +187,7 @@ namespace Hydrosphere.Labor
         {
             float halfWidth = _spawnAreaSize.x * 0.5f;
             float halfHeight = _spawnAreaSize.y * 0.5f;
-            Vector2 origin = transform.position;
+            Vector2 origin = GetSpawnCenter();
 
             for (int i = 0; i < _maxSpawnTry; i++)
             {
@@ -199,6 +208,14 @@ namespace Hydrosphere.Labor
 
             Debug.LogWarning($"[LaborPopulation] no valid cell after {_maxSpawnTry} try", this);
             return origin;
+        }
+
+        // Middle of the map, so labor lands on it wherever the map prefab is placed
+        private Vector2 GetSpawnCenter()
+        {
+            if (_grid == null) return transform.position;
+
+            return _grid.CellToWorld(_grid.MapCenterCell);
         }
 
         private float GetRandomMeter()

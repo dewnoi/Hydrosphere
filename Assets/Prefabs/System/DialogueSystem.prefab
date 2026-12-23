@@ -239,4 +239,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Dialogue.DialogueTrigger
   _dialogue: {fileID: 11400000, guid: c990aac20a5e3f5449c639ee8f56b81a, type: 2}
-  _playOnStart: 1
+  _playOnStart: 0
+  _tutorialOnFinished: {fileID: 0}

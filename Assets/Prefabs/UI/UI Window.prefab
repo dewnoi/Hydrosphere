@@ -285,3 +285,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.WindowManager
   _levelCompleteWindow: {fileID: 1053808218208276223}
   _levelFailWindow: {fileID: 868192899032796663}
+  _tutorialWindow: {fileID: 9214098178375910949}

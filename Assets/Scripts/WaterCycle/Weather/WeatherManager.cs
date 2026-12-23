@@ -77,6 +77,9 @@ namespace Hydrosphere.Weather
         // How much water (m^3) is currently suspended in the air, map-wide. initially 0.
         private float _airMoisture = 0f;
 
+        // Set by LevelBootstrapper, applied in Start once the map size and season are known
+        private float _startHumidity = 0f;
+
         // Set in Start, so OnEnable only subscribes after every Awake has run
         private bool _hasStarted = false;
 
@@ -182,6 +185,14 @@ namespace Hydrosphere.Weather
             _hasStarted = true;
             SubscribeToTime();
             SubscribeToInfiltration();
+
+            _airMoisture += _startHumidity * MaxAirCapacity;
+        }
+
+        // Call before Start. 0 = dry air, 1 = full
+        public void SetStartHumidity(float relativeHumidity)
+        {
+            _startHumidity = Mathf.Clamp01(relativeHumidity);
         }
 
         // Subscribe time manager method

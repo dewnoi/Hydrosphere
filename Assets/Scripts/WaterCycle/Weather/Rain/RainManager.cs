@@ -134,6 +134,19 @@ namespace Hydrosphere.Weather.Rain
             }
         }
 
+        // Rain strength in mm per hour, each rain picks a value between min and max
+        public void SetIntensityRange(float min, float max)
+        {
+            if (min < 0f || max <= 0f || max < min)
+            {
+                Debug.LogError($"[RainManager] Invalid rain intensity {min} - {max}, keeping {_minIntensity} - {_maxIntensity}", this);
+                return;
+            }
+
+            _minIntensity = min;
+            _maxIntensity = max;
+        }
+
         [ContextMenu(k_StartRainMenu)]
         public void StartRain()
         {
