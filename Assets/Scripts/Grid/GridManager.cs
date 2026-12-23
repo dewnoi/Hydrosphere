@@ -25,6 +25,11 @@ namespace Hydrosphere.GridSystem
 
         private RectInt _mapArea; // Columns the player can interact with, taken from the ground painted in the scene
 
+        public Vector2Int MapCenterCell => new Vector2Int(
+            _mapArea.x + _mapArea.width / 2,
+            _mapArea.y + _mapArea.height / 2
+        );
+
         private static TileManager TileManager => TileManager.Instance;
 
         // Raised just before a block is taken out of a cell, or changes type.

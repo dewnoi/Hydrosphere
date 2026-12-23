@@ -64,7 +64,7 @@ namespace Hydrosphere.Labor
         public void SetSpawnCounts(int spawnCount, int startingLaborCount)
         {
             if (didStart) Debug.LogWarning("[LaborPopulation] SetSpawnCounts called after Start, ignored", this);
-            
+
             _spawnCount = Mathf.Max(0, spawnCount);
             _startingLaborCount = Mathf.Clamp(startingLaborCount, 0, _spawnCount);
         }
@@ -181,8 +181,7 @@ namespace Hydrosphere.Labor
         {
             if (_grid == null) return transform.position;
 
-            RectInt area = _grid.MapArea;
-            return _grid.CellToWorld(new Vector2Int(area.x + area.width / 2, area.y + area.height / 2));
+            return _grid.CellToWorld(_grid.MapCenterCell);
         }
 
         private float GetRandomMeter()

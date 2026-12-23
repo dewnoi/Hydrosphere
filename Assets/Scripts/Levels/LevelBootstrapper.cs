@@ -199,9 +199,7 @@ namespace Hydrosphere.Levels
                 return;
             }
 
-            RectInt area = grid.MapArea;
-            Vector2Int center = new Vector2Int(area.x + area.width / 2, area.y + area.height / 2);
-            Vector3 target = grid.CellToWorld(center);
+            Vector3 target = grid.CellToWorld(grid.MapCenterCell);
             camera.transform.position = new Vector3(target.x, target.y, camera.transform.position.z);
         }
 
