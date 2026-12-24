@@ -86,8 +86,13 @@ namespace Hydrosphere.Controller
             BoundsInt bounds = TileManager.Instance.GridTilemapBounds();
             for (int x = bounds.xMin; x < bounds.xMax; x++)
                 for (int y = bounds.yMin; y < bounds.yMax; y++)
-                    if (grid.IsInsideMap(new Vector2Int(x, y)))
-                        _columns.Add(new Vector3Int(x, y, 0));
+                {
+                    if (!grid.IsInsideMap(new Vector2Int(x, y))) continue;
+
+                    // Every level, so a column stays clickable when its ground or water height changes
+                    for (int z = TileManager.Instance.MinElevation; z <= TileManager.Instance.MaxElevation; z++)
+                        _columns.Add(new Vector3Int(x, y, z));
+                }
         }
 
         // Adds moisture to the block.

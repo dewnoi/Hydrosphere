@@ -6,7 +6,6 @@ namespace Hydrosphere.Weather.Rain
     public class RainVisual : MonoBehaviour
     {
         private const string k_ParticlesObjectName = "RainParticles";
-        private const string k_MaterialProbeObjectName = "RainMaterialProbe";
         private const string k_MissingManagerWarning = "RainVisual: no RainManager found in the scene.";
         private const string k_MissingCameraWarning = "RainVisual: no camera assigned and no camera tagged MainCamera in the scene.";
         private const int k_GeneratedSpriteSize = 4;
@@ -67,7 +66,7 @@ namespace Hydrosphere.Weather.Rain
                 dropSprite = _whiteSprite;
             }
 
-            _particles = CreateParticles(GetDefaultSpriteMaterial(), dropSprite);
+            _particles = CreateParticles(RenderUtility.DefaultSpriteMaterial, dropSprite);
             FitToCamera();
         }
 
@@ -171,16 +170,6 @@ namespace Hydrosphere.Weather.Rain
 
             _emitterWidthRatio = viewWidth > k_MinEmitterWidth ? emitterWidth / viewWidth : 1f;
             ApplyEmissionRate();
-        }
-
-        // A new SpriteRenderer receives the render pipeline's default sprite material,
-        // so borrowing it avoids a Shader.Find that could fail in builds.
-        private static Material GetDefaultSpriteMaterial()
-        {
-            GameObject probeObject = new GameObject(k_MaterialProbeObjectName);
-            Material material = probeObject.AddComponent<SpriteRenderer>().sharedMaterial;
-            Destroy(probeObject);
-            return material;
         }
 
         private ParticleSystem CreateParticles(Material material, Sprite dropSprite)

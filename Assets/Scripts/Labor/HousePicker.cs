@@ -26,6 +26,9 @@ namespace Hydrosphere.Labor
             TilePickerController picker = TilePickerController.Instance;
             if (picker == null || picker.IsPicking || houses == null || houses.Count == 0) return false;
 
+            GridManager grid = GridManager.Instance;
+            if (grid == null) return false;
+
             _houses.Clear();
             _houses.AddRange(houses);
             _onPicked = onPicked;
@@ -34,7 +37,10 @@ namespace Hydrosphere.Labor
             foreach (HouseStructure house in _houses)
                 for (int x = 0; x < house.Size.x; x++)
                     for (int y = 0; y < house.Size.y; y++)
-                        _candidates.Add(new Vector3Int(house.GridPosition.x + x, house.GridPosition.y + y, 0));
+                    {
+                        var column = new Vector2Int(house.GridPosition.x + x, house.GridPosition.y + y);
+                        _candidates.Add(new Vector3Int(column.x, column.y, grid.GetTopHeight(column)));
+                    }
 
             ShowMarkers();
             _isPicking = true;

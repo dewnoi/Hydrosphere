@@ -9,6 +9,7 @@ namespace Hydrosphere.Water
     public class WaterPort
     {
         private readonly List<Vector3Int> _candidates;
+        private readonly List<Vector3Int> _areaCells;
 
         // for 3 dimension candidate
         private readonly int _baseHeight;
@@ -16,12 +17,14 @@ namespace Hydrosphere.Water
         private readonly int _reachUp;
 
         public IReadOnlyList<Vector3Int> Candidates => _candidates;
+        public IReadOnlyList<Vector3Int> AreaCells => _areaCells;
         public Vector3Int? InputCell { get; private set; }
         public Vector3Int? OutputCell { get; private set; }
 
         public WaterPort(Vector2Int size, Vector2Int origin, int margin, int reachDown = 1, int reachUp = 1)
         {
             _candidates = new List<Vector3Int>();
+            _areaCells = new List<Vector3Int>();
             _reachDown = Mathf.Max(0, reachDown);
             _reachUp = Mathf.Max(0, reachUp);
 
@@ -33,7 +36,10 @@ namespace Hydrosphere.Water
             foreach (Vector2Int cell in DirectionUtility.GetAreaCells(size, origin, margin))
             {
                 if (!GridManager.Instance.IsInsideMap(cell)) continue;
-                _candidates.Add(new Vector3Int(cell.x, cell.y, height));
+                _areaCells.Add(new Vector3Int(cell.x, cell.y, height));
+
+                for (int z = height - _reachDown; z <= height + _reachUp; z++)
+                    _candidates.Add(new Vector3Int(cell.x, cell.y, z));
             }
 
         }
@@ -42,9 +48,16 @@ namespace Hydrosphere.Water
         public static bool IsAvailable(Vector3Int cell)
             => GridManager.Instance == null || !GridManager.Instance.IsSurfaceOccupied(new Vector2Int(cell.x, cell.y));
 
+        public bool CanSetInput(Vector3Int cell) => CanSet(cell, OutputCell);
+        public bool CanSetOutput(Vector3Int cell) => CanSet(cell, InputCell);
+
+        private bool CanSet(Vector3Int cell, Vector3Int? other)
+            => _candidates.Contains(cell) && IsAvailable(cell)
+            && !(other.HasValue && other.Value.x == cell.x && other.Value.y == cell.y);
+
         public bool TrySetInputCell(Vector3Int cell)
         {
-            if (!_candidates.Contains(cell) || cell == OutputCell || !IsAvailable(cell))
+            if (!CanSetInput(cell))
             {
                 Debug.Log($"[WaterPort] cannot SetInput at {cell}");
                 return false;
@@ -56,7 +69,7 @@ namespace Hydrosphere.Water
 
         public bool TrySetOutputCell(Vector3Int cell)
         {
-            if (!_candidates.Contains(cell) || cell == InputCell || !IsAvailable(cell))
+            if (!CanSetOutput(cell))
             {
                 Debug.Log($"[WaterPort] cannot SetOutput at {cell}");
                 return false;
@@ -87,7 +100,7 @@ namespace Hydrosphere.Water
 
         public bool HasWaterInArea(float minAmount = 0f)
         {
-            foreach (Vector3Int cell in _candidates)
+            foreach (Vector3Int cell in _areaCells)
                 if (GetColumnWater(new Vector2Int(cell.x, cell.y)) > minAmount) return true;
 
             return false;

@@ -4,6 +4,7 @@ using Hydrosphere.GridSystem;
 using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using Hydrosphere.Water;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -28,6 +29,13 @@ namespace Hydrosphere.Structures
         [SerializeField] private float _waterCursorWidth = 0.03f;
         private GridCursor _inputCursor;
         private GridCursor _outputCursor;
+
+        [SerializeField] private Color _waterAreaColor = new Color(1f, 1f, 1f, 0.25f);
+        [SerializeField] private Color _pickableColor = new Color(0.1f, 1f, 0.3f, 0.45f);
+        [SerializeField] private Color _blockedColor = new Color(1f, 0.15f, 0.15f, 0.3f);
+        [SerializeField] [Range(0.1f, 1f)] private float _waterAreaCellScale = 0.9f;
+        private GridAreaOverlay _areaOverlay;
+        private Func<Vector3Int, bool> _canPick;
 
         private bool _isPreview;
         private bool _subscribedToTime;
@@ -62,6 +70,7 @@ namespace Hydrosphere.Structures
             {
                 _inputCursor = new GridCursor($"{name}_WaterInputCursor", _waterCursorWidth, transform);
                 _outputCursor = new GridCursor($"{name}_WaterOutputCursor", _waterCursorWidth, transform);
+                _areaOverlay = new GridAreaOverlay($"{name}_WaterAreaOverlay", transform);
             }
         }
 
@@ -109,14 +118,16 @@ namespace Hydrosphere.Structures
 
         private void OnPickInput()
         {
+            _canPick = _waterPort.CanSetInput;
             TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetInputCell(cell),
-                isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.OutputCell);
+                isValid: _canPick);
         }
 
         private void OnPickOutput()
         {
+            _canPick = _waterPort.CanSetOutput;
             TilePickerController.Instance?.BeginPick(_waterPort.Candidates, cell => _waterPort.TrySetOutputCell(cell),
-                isValid: cell => WaterPort.IsAvailable(cell) && cell != _waterPort.InputCell);
+                isValid: _canPick);
         }
 
         public Vector3 AnchorWorldPosition => transform.position;
@@ -153,37 +164,23 @@ namespace Hydrosphere.Structures
         private string FirstStatusLine()  => $"Purify per day: {_purifyAmountPerDay}";
         private string SecondStatusLine() => $"In: {(_waterPort.InputCell == null ? "none" : "set")} Out: {(_waterPort.OutputCell == null ? "none" : "set")}";
 
-        // For debugging purpose
-        private void OnDrawGizmos()
+        private bool IsPickingThis => TilePickerController.Instance != null
+            && TilePickerController.Instance.IsPicking
+            && TilePickerController.Instance.ActiveCandidates == _waterPort.Candidates;
+
+        private Color GetAreaColor(Vector3Int cell)
         {
-            if (_waterPort == null || GridManager.Instance == null) return;
+            if (!IsPickingThis) return _waterAreaColor;
+            return _canPick(cell) ? _pickableColor : _blockedColor;
+        }
 
-            bool isPickingThis = TilePickerController.Instance != null
-                && TilePickerController.Instance.IsPicking
-                && TilePickerController.Instance.ActiveCandidates == _waterPort.Candidates;
+        private void UpdateAreaOverlay()
+        {
+            if (_areaOverlay == null) return;
 
-            if (!_shouldDraw && !isPickingThis) return;
-
-            Gizmos.color = new Color(0f, 0f, 0f, 1f);
-            Vector3 cellSize = GridManager.Instance.CellSize;
-            float halfWidth = cellSize.x * 0.5f;
-            float halfHeight = cellSize.y * 0.5f;
-
-            foreach (Vector3Int cell in _waterPort.Candidates)
-            {
-                Vector3 bottom = GridManager.Instance.CellToWorld(cell);
-
-                Vector3 center = bottom + new Vector3(0f, halfHeight, 0f);
-
-                Vector3 top    = center + new Vector3(0f, halfHeight, 0f);
-                Vector3 right  = center + new Vector3(halfWidth, 0f, 0f);
-                Vector3 left   = center - new Vector3(halfWidth, 0f, 0f);
-
-                Gizmos.DrawLine(top, right);
-                Gizmos.DrawLine(right, bottom);
-                Gizmos.DrawLine(bottom, left);
-                Gizmos.DrawLine(left, top);
-            }
+            if (!_shouldDraw && !IsPickingThis) _areaOverlay.Hide();
+            else if (!_areaOverlay.IsVisible) _areaOverlay.Show(_waterPort.AreaCells, GetAreaColor, _waterAreaCellScale);
+            else _areaOverlay.Refresh();
         }
 
         // Change to make it work with update from base class
@@ -191,7 +188,10 @@ namespace Hydrosphere.Structures
         {
             base.Update();
             TrySubscribeToTime();
+            UpdateAreaOverlay();
         }
+
+        private void OnDestroy() => _areaOverlay?.Destroy();
 
         private void UpdateWaterCursors()
         {

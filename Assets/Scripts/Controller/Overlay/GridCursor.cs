@@ -11,7 +11,6 @@ namespace Hydrosphere.Controller
     {
         private const int k_CornerCount = 4;
         private const float k_HalfCell = 0.5f;
-        private const string k_LineShaderName = "Sprites/Default";
 
         private readonly LineRenderer _outline;
 
@@ -24,7 +23,7 @@ namespace Hydrosphere.Controller
             _outline.positionCount = k_CornerCount;
             _outline.useWorldSpace = true;
             _outline.widthMultiplier = lineWidth;
-            _outline.material = new Material(Shader.Find(k_LineShaderName));
+            _outline.sharedMaterial = RenderUtility.DefaultSpriteMaterial;
             _outline.sortingLayerID = SortingLayers.PreviewObjectLayerId;
             _outline.enabled = false;
         }

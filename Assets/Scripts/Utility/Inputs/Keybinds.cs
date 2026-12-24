@@ -35,6 +35,9 @@ namespace Hydrosphere.Utility
         // GridDebugRenderer
         public const Key ToggleGridOverlay = Key.G;
 
+        // GridAreaStyleSwitcher (temporary)
+        public const Key NextAreaStyle = Key.V;
+
         // Place Holder
         public const Key DialogueNext = Key.Space;
 
