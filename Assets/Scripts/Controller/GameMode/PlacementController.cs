@@ -21,9 +21,7 @@ namespace Hydrosphere.Controller
 
         private PlaceableOption[] _options;
 
-        // For structure other than PlayerStructure in add by catalog
-        [SerializeField] private PlaceableOption[] _debugOptions;
-
+        [Tooltip("LevelBootstrapper overwrites this with the value from LevelData, even when that is empty.")]
         [SerializeField] private StructureSetPreset _structureSet;
 
         [SerializeField] private Color _validColor = new Color(0f, 0f, 1f, 0.5f);
@@ -119,17 +117,14 @@ namespace Hydrosphere.Controller
 
         private void RebuildOptions()
         {
-            List<PlaceableOption> combined = BuildLevelOptions();
-            if (_devMode && _debugOptions != null)
-                combined.AddRange(_debugOptions);
-            _options = combined.ToArray();
+            _options = BuildLevelOptions().ToArray();
         }
 
         private List<PlaceableOption> BuildLevelOptions()
         {
             IReadOnlyList<PlaceableOption> catalog = StructureCatalog.AllOptions;
 
-            if (_structureSet == null || _structureSet.IsEmpty)
+            if (DevMode || _structureSet == null || _structureSet.IsEmpty)
                 return new List<PlaceableOption>(catalog);
 
             List<PlaceableOption> result = new List<PlaceableOption>();
@@ -403,7 +398,7 @@ namespace Hydrosphere.Controller
 
             CardinalDirection facing = _previewPlayerStructure != null ? _previewPlayerStructure.FacingDirection : CardinalDirection.North;
 
-            bool needsBuilder = CurrentOption.data is BuildableStructureData && LaborManager.Instance != null && !_devMode;
+            bool needsBuilder = CurrentOption.data is BuildableStructureData && LaborManager.Instance != null && !DevMode;
 
             if (needsBuilder) StructureSpawner.SpawnSite(CurrentOption, cell, facing);
             else StructureSpawner.SpawnStructure(CurrentOption, cell, facing);
@@ -432,7 +427,7 @@ namespace Hydrosphere.Controller
             if (structure == null) return;
 
             // devmode demolish at once, as before
-            if (LaborManager.Instance == null || _devMode)
+            if (LaborManager.Instance == null || DevMode)
             {
                 RefundCost(structure.Data, _refundRatio);
                 Debug.Log($"[PlacementController] Demolished {structure.Data.StructureName} at {structure.GridPosition}");

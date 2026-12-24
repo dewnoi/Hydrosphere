@@ -21,6 +21,7 @@ namespace Hydrosphere.Utility
     {
         public static GameModeManager Instance { get; private set; }
 
+        [Tooltip("LevelBootstrapper overwrites this with the value from LevelData, even when that is empty.")]
         [SerializeField] private GameMode[] _disabledModes = Array.Empty<GameMode>();
 
         private readonly HashSet<GameMode> _devUnlockedModes = new HashSet<GameMode>();

@@ -10,7 +10,8 @@ namespace Hydrosphere.Controller
      */
     public abstract class ModeController : GridInteractionController
     {
-        [SerializeField] protected bool _devMode = false;
+        [SerializeField] private bool _devMode = false;
+        protected bool DevMode => _devMode && Debug.isDebugBuild;
 
         protected bool _isActive;
 
@@ -23,7 +24,7 @@ namespace Hydrosphere.Controller
 
             GameModeManager.Instance.ModeChanged += OnGameModeChanged;
 
-            GameModeManager.Instance.SetDevUnlocked(ActiveMode, _devMode);
+            GameModeManager.Instance.SetDevUnlocked(ActiveMode, DevMode);
         }
 
         // Dev Mode can be toggled during Play
@@ -32,7 +33,7 @@ namespace Hydrosphere.Controller
             if (!Application.isPlaying || !didStart) return;
             if (GameModeManager.Instance == null) return;
 
-            GameModeManager.Instance.SetDevUnlocked(ActiveMode, _devMode);
+            GameModeManager.Instance.SetDevUnlocked(ActiveMode, DevMode);
         }
 
         protected virtual void OnDestroy()

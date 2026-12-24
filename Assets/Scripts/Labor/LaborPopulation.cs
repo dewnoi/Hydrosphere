@@ -15,6 +15,7 @@ namespace Hydrosphere.Labor
         [SerializeField] private LaborUnit _prefab;
         [SerializeField] private Vector2 _spawnAreaSize = new Vector2(0, 0);
         [SerializeField] private bool _spawnOnStart = true;
+        [Tooltip("LevelBootstrapper overwrites this with the value from LevelData, even when that is empty.")]
         [SerializeField] private LaborSpawnPreset _preset;
 
         [Header("No preset fallback")]
@@ -65,7 +66,11 @@ namespace Hydrosphere.Labor
         // Call before Start. startingLaborCount is how many start as Labor, the rest are Wild
         public void SetSpawnCounts(int spawnCount, int startingLaborCount)
         {
-            if (didStart) Debug.LogWarning("[LaborPopulation] SetSpawnCounts called after Start, ignored", this);
+            if (didStart)
+            {
+                Debug.LogWarning("[LaborPopulation] SetSpawnCounts called after Start, ignored", this);
+                return;
+            }
 
             _randomCount = Mathf.Max(0, spawnCount);
             _randomLaborCount = Mathf.Clamp(startingLaborCount, 0, _randomCount);

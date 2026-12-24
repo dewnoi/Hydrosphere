@@ -114,7 +114,7 @@ namespace Hydrosphere.Controller
             Vector2Int column = kind == DigKind.Add ? hit.PlaceColumn : hit.Column;
             LaborJobQueue jobQueue = LaborManager.Instance?.Jobs;
 
-            if (jobQueue == null || _devMode )
+            if (jobQueue == null || DevMode)
             {
                 Apply(hit, kind, _placeTerrain);
                 return;
