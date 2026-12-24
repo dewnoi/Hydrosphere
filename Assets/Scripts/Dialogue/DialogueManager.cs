@@ -5,6 +5,7 @@ using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Text.RegularExpressions;
 
 namespace Hydrosphere.Dialogue
 {
@@ -13,7 +14,7 @@ namespace Hydrosphere.Dialogue
     public class DialogueManager : MonoBehaviour
     {
         private const string k_HiddenTag = "<alpha=#00>";
-
+        private static readonly Regex k_ColorTags = new Regex(@"<(/?color|alpha|#|/?mark|/?gradient)[^<>]*>", RegexOptions.IgnoreCase);
         public static DialogueManager Instance { get; private set; }
 
         [SerializeField] private DialogueView _view;
@@ -178,13 +179,13 @@ namespace Hydrosphere.Dialogue
 
         private void TypeStep()
         {
-            float addedCharacters = Time.unscaledDeltaTime * Mathf.Max(_charactersPerSecond, 1f);
-            _revealed += addedCharacters; 
+            _revealed += Time.unscaledDeltaTime * Mathf.Max(_charactersPerSecond, 1f);
             int count = Mathf.Min(Mathf.FloorToInt(_revealed), _fullText.Length);
             if (count <= _shownCount) return;
 
             count = HandleRichText(_shownCount, count);
             _revealed = Mathf.Max(_revealed, count);
+
             CountForBlip(_shownCount, count);
             _shownCount = count;
             _view.SetText(BuildTypedText(_shownCount));
@@ -247,7 +248,9 @@ namespace Hydrosphere.Dialogue
         private string BuildTypedText(int count)
         {
             if (count >= _fullText.Length) return _fullText;
-            return _fullText.Substring(0, count) + k_HiddenTag + _fullText.Substring(count);; 
+
+            string cleanHiddenText = k_ColorTags.Replace(_fullText.Substring(count), string.Empty);
+            return _fullText.Substring(0, count) + k_HiddenTag + cleanHiddenText;
         }
 
         private void End()

@@ -116,6 +116,7 @@ namespace Hydrosphere.Dialogue
             _layer.style.display = DisplayStyle.Flex;
         }
 
+
         public void SetText(string text)
         {
             if (_lineText != null) _lineText.text = text ?? string.Empty;
