@@ -150,10 +150,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.Labor.LaborPopulation
   _prefab: {fileID: 0}
-  _spawnCount: 6
   _spawnAreaSize: {x: 0, y: 0}
   _spawnOnStart: 1
-  _startingLaborCount: 2
+  _preset: {fileID: 0}
+  _randomCount: 12
+  _randomLaborCount: 2
   _randomizeMeters: 1
   _maxSpawnTry: 20
   _minRandomMeter: 0.35
@@ -1441,6 +1442,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7895822132019203961, guid: a56421df12d42d842aa5646c46e27645, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895822132019203964, guid: a56421df12d42d842aa5646c46e27645, type: 3}
+      propertyPath: _structureSet
+      value: 
+      objectReference: {fileID: 11400000, guid: e85909132f6bb934993381c7a567d566, type: 2}
+    - target: {fileID: 7895822132019203964, guid: a56421df12d42d842aa5646c46e27645, type: 3}
+      propertyPath: _debugOptions.Array.size
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

@@ -21,8 +21,8 @@ namespace Hydrosphere.Controller
 
         private PlaceableOption[] _options;
 
-        // For structure other than PlayerStructure in add by catalog
-        [SerializeField] private PlaceableOption[] _debugOptions;
+        [Tooltip("LevelBootstrapper overwrites this with the value from LevelData, even when that is empty.")]
+        [SerializeField] private StructureSetPreset _structureSet;
 
         [SerializeField] private Color _validColor = new Color(0f, 0f, 1f, 0.5f);
         [SerializeField] private Color _invalidColor = new Color(1f, 0f, 0f, 0.5f);
@@ -38,7 +38,6 @@ namespace Hydrosphere.Controller
         [SerializeField] private Color _demolishTint = new Color(1f, 0.55f, 0.55f, 1f);
         [SerializeField] private Color _demolishOutlineColor = new Color(1f, 0.2f, 0.2f);
         [SerializeField] private float _demolishOutlineWidth = 0.03f;
-        [SerializeField] private bool _devMode = false;
 
         private Sprite _inflowTileSprite;
         private Sprite _outflowTileSprite;
@@ -100,11 +99,55 @@ namespace Hydrosphere.Controller
             if (_inflowTileSprite == null) _inflowTileSprite = LoadSprite(k_InflowSpritePath);
             if (_outflowTileSprite == null) _outflowTileSprite = LoadSprite(k_OutflowSpritePath);
 
-            // Call StructureCatalog
-            List<PlaceableOption> combined = new List<PlaceableOption>(StructureCatalog.AllOptions);
-            if (_debugOptions != null)
-                combined.AddRange(_debugOptions);
-            _options = combined.ToArray();
+            RebuildOptions();
+        }
+
+        // Call before Start. Null or empty mean everything in the catalog
+        public void SetStructureSet(StructureSetPreset structureSet)
+        {
+            if (didStart)
+            {
+                Debug.LogWarning("[PlacementController] SetStructureSet called after Start, ignored", this);
+                return;
+            }
+
+            _structureSet = structureSet;
+            RebuildOptions();
+        }
+
+        private void RebuildOptions()
+        {
+            _options = BuildLevelOptions().ToArray();
+        }
+
+        private List<PlaceableOption> BuildLevelOptions()
+        {
+            IReadOnlyList<PlaceableOption> catalog = StructureCatalog.AllOptions;
+
+            if (DevMode || _structureSet == null || _structureSet.IsEmpty)
+                return new List<PlaceableOption>(catalog);
+
+            List<PlaceableOption> result = new List<PlaceableOption>();
+
+            foreach (StructureData data in _structureSet.Structures)
+            {
+                if (data == null) continue;
+
+                bool found = false;
+                foreach (PlaceableOption option in catalog)
+                {
+                    if (option.data != data) continue;
+
+                    result.Add(option);
+                    found = true;
+                    break;
+                }
+
+                if (!found)
+                    Debug.LogWarning($"[PlacementController] {data.name} has no buildable prefab in the catalog.");
+            }
+
+            return result;
         }
 
         /* the flow-tile import in Multiple sprite mode, so the main asset at
@@ -355,7 +398,7 @@ namespace Hydrosphere.Controller
 
             CardinalDirection facing = _previewPlayerStructure != null ? _previewPlayerStructure.FacingDirection : CardinalDirection.North;
 
-            bool needsBuilder = CurrentOption.data is BuildableStructureData && LaborManager.Instance != null && !_devMode;
+            bool needsBuilder = CurrentOption.data is BuildableStructureData && LaborManager.Instance != null && !DevMode;
 
             if (needsBuilder) StructureSpawner.SpawnSite(CurrentOption, cell, facing);
             else StructureSpawner.SpawnStructure(CurrentOption, cell, facing);
@@ -384,7 +427,7 @@ namespace Hydrosphere.Controller
             if (structure == null) return;
 
             // devmode demolish at once, as before
-            if (LaborManager.Instance == null || _devMode)
+            if (LaborManager.Instance == null || DevMode)
             {
                 RefundCost(structure.Data, _refundRatio);
                 Debug.Log($"[PlacementController] Demolished {structure.Data.StructureName} at {structure.GridPosition}");

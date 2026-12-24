@@ -5,6 +5,8 @@ using Hydrosphere.UI;
 using Hydrosphere.Calendar; 
 using Hydrosphere.Weather;
 using Hydrosphere.Structures;
+using Hydrosphere.Labor;
+using Hydrosphere.Utility;
 
 namespace Hydrosphere.Levels
 {
@@ -50,10 +52,20 @@ namespace Hydrosphere.Levels
         [Header("Start Structures")]
         public List<StructureSpawn> StartStructures = new List<StructureSpawn>();
 
-        // Starting Labor count is how many of them start as Labor, the rest are Wild
+        // Species, count and Wild/Labor. The two counts below are only used when this is empty
         [Header("Start Labor")]
+        public LaborSpawnPreset LaborPreset;
+
+        // Random species. Starting Labor count is how many of them start as Labor, the rest are Wild
         [Min(0)] public int LaborSpawnCount = 2;
         [Min(0)] public int StartingLaborCount = 0;
+
+        // What the player can build, in menu order. Empty = everything
+        [Header("Player Options")]
+        public StructureSetPreset StructureSet;
+
+        // Modes the player cannot enter in this level. Empty = all allowed
+        public List<GameMode> DisabledModes = new List<GameMode>();
 
         // Day count for TimeManager. Each season is one month, starting from Spring
         public int StartDay

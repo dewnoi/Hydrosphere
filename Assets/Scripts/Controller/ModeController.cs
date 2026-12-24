@@ -1,3 +1,4 @@
+using UnityEngine;
 using Hydrosphere.Utility;
 
 namespace Hydrosphere.Controller
@@ -9,6 +10,9 @@ namespace Hydrosphere.Controller
      */
     public abstract class ModeController : GridInteractionController
     {
+        [SerializeField] private bool _devMode = false;
+        protected bool DevMode => _devMode && Debug.isDebugBuild;
+
         protected bool _isActive;
 
         // the game mode which controller is turn for.
@@ -16,8 +20,20 @@ namespace Hydrosphere.Controller
 
         protected virtual void Start()
         {
-            if (GameModeManager.Instance != null)
-                GameModeManager.Instance.ModeChanged += OnGameModeChanged;
+            if (GameModeManager.Instance == null) return;
+
+            GameModeManager.Instance.ModeChanged += OnGameModeChanged;
+
+            GameModeManager.Instance.SetDevUnlocked(ActiveMode, DevMode);
+        }
+
+        // Dev Mode can be toggled during Play
+        private void OnValidate()
+        {
+            if (!Application.isPlaying || !didStart) return;
+            if (GameModeManager.Instance == null) return;
+
+            GameModeManager.Instance.SetDevUnlocked(ActiveMode, DevMode);
         }
 
         protected virtual void OnDestroy()

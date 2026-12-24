@@ -15,10 +15,15 @@ namespace Hydrosphere.Labor
 
         private static Dictionary<LaborSpecies, LaborDefinition> _table;
 
-        // For testing random labor
-        //private static LaborSpecies[] _speciesKeys;
+        private static LaborSpecies[] _speciesKeys;
 
-        private static LaborSpecies[] _speciesKeys = {LaborSpecies.Beaver};
+        // clear the cache each Play to pick up labor asset changes
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetState()
+        {
+            _table = null;
+            _speciesKeys = null;
+        }
 
         // For other to read
         public static int Count
