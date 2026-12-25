@@ -13,4 +13,7 @@ MonoBehaviour:
   m_Name: TutorialRichText
   m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TutorialData
   CanSkip: 1
-  Pages: []
+  Pages:
+  - Title: Test
+    Image: {fileID: 0}
+    Description: "Normal \n<b>Bold</b>\n<i>Italic</i> \n<u>Under line</u>\n<size=200%>Bigger</size>\n<size=50%>Smaller</size>\n<color=white>Color</color>"
