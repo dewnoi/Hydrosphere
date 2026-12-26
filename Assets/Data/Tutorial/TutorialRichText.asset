@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ffb1f511bd6e14984ddeb1eb831f9d, type: 3}
+  m_Name: TutorialRichText
+  m_EditorClassIdentifier: Assembly-CSharp::Hydrosphere.UI.TutorialData
+  CanSkip: 1
+  Pages:
+  - Title: Test
+    Image: {fileID: 0}
+    Description: "Normal \n<b>Bold</b>\n<i>Italic</i> \n<u>Under line</u>\n<size=200%>Bigger</size>\n<size=50%>Smaller</size>\n<color=white>Color</color>"

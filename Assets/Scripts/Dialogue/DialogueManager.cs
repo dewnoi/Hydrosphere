@@ -5,6 +5,7 @@ using Hydrosphere.UI;
 using Hydrosphere.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Text.RegularExpressions;
 
 namespace Hydrosphere.Dialogue
 {
@@ -13,6 +14,13 @@ namespace Hydrosphere.Dialogue
     public class DialogueManager : MonoBehaviour
     {
         private const string k_HiddenTag = "<alpha=#00>";
+
+        //  color tag overwrite  hidden tag, so we need to remove it using regex
+        private static readonly Regex k_ColorTags = new Regex(@"<(/?color|alpha|#|/?mark|/?gradient)[^<>]*>", RegexOptions.IgnoreCase);
+        // regex for find tags
+        private static readonly Regex k_Tag = new Regex(
+        @"\G<(#[0-9a-f]+|/?(a|align|allcaps|alpha|b|br|color|cspace|font|font-weight|gradient|i|indent|line-height|line-indent|link|lowercase|margin|mark|mspace|nobr|noparse|pos|rotate|s|size|smallcaps|space|sprite|style|sub|sup|u|uppercase|voffset|width)(?![\w-])[^<>]*)>",
+        RegexOptions.IgnoreCase);
 
         public static DialogueManager Instance { get; private set; }
 
@@ -180,18 +188,48 @@ namespace Hydrosphere.Dialogue
         {
             _revealed += Time.unscaledDeltaTime * Mathf.Max(_charactersPerSecond, 1f);
             int count = Mathf.Min(Mathf.FloorToInt(_revealed), _fullText.Length);
-            if (count == _shownCount) return;
+            if (count <= _shownCount) return;
+
+            count = SkipTags(_shownCount, count);
+            _revealed = Mathf.Max(_revealed, count);
 
             CountForBlip(_shownCount, count);
             _shownCount = count;
-            _view.SetText(BuildTypedText(count));
+            _view.SetText(BuildTypedText(_shownCount));
+        }
+
+        // Find the end index of tags
+        private int TagEnd(int i)
+        {
+            // The one that isn't '<' will be automatically skipped from the first compare.
+            Match match = k_Tag.Match(_fullText, i);
+            return match.Success ? i + match.Length : -1;
+        }
+
+        // If the current characters (from) is a tag, we will make the type writing skip the whole tag characters
+        private int SkipTags(int from, int to)
+        {
+            int i = from;
+            while (i < to)
+            {
+                int end = TagEnd(i);
+                i = end < 0 ? i + 1 : end;
+            }
+            return i;
         }
 
         // Only letters and digits count, one blip per frame.
         private void CountForBlip(int from, int to)
         {
-            for (int i = from; i < to; i++)
+            int i = from;
+            while (i < to)
+            {
+                int end = TagEnd(i);
+                if (end >= 0) { i = end; continue; }
+
                 if (char.IsLetterOrDigit(_fullText[i])) _lettersUntilBlip--;
+                i++;
+            }
 
             if (_lettersUntilBlip > 0 || _voice == null) return;
             _lettersUntilBlip = _voice.NextBlipGap();
@@ -212,7 +250,9 @@ namespace Hydrosphere.Dialogue
         private string BuildTypedText(int count)
         {
             if (count >= _fullText.Length) return _fullText;
-            return _fullText.Substring(0, count) + k_HiddenTag + _fullText.Substring(count);
+
+            string cleanHiddenText = k_ColorTags.Replace(_fullText.Substring(count), string.Empty);
+            return _fullText.Substring(0, count) + k_HiddenTag + cleanHiddenText;
         }
 
         private void End()
