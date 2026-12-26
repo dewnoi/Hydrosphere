@@ -14,6 +14,8 @@ namespace Hydrosphere.Dialogue
     public class DialogueManager : MonoBehaviour
     {
         private const string k_HiddenTag = "<alpha=#00>";
+
+        //  color tag overwrite  hidden tag, so we need to remove it using regex
         private static readonly Regex k_ColorTags = new Regex(@"<(/?color|alpha|#|/?mark|/?gradient)[^<>]*>", RegexOptions.IgnoreCase);
         public static DialogueManager Instance { get; private set; }
 
@@ -183,7 +185,7 @@ namespace Hydrosphere.Dialogue
             int count = Mathf.Min(Mathf.FloorToInt(_revealed), _fullText.Length);
             if (count <= _shownCount) return;
 
-            count = HandleRichText(_shownCount, count);
+            count = SkipTags(_shownCount, count);
             _revealed = Mathf.Max(_revealed, count);
 
             CountForBlip(_shownCount, count);
@@ -191,11 +193,16 @@ namespace Hydrosphere.Dialogue
             _view.SetText(BuildTypedText(_shownCount));
         }
 
+        // Find the end index of tags
         private int TagEnd(int i)
         {
-            if (_fullText[i] != '<') return -1;
+            if (_fullText[i] != '<' || i + 1 >= _fullText.Length) return -1;
 
-            for (int j = i + 1; j < _fullText.Length; j++)
+            // Check if it is actually a tag
+            char next = _fullText[i + 1];
+            if (!char.IsLetter(next) && next != '/' && next != '#') return -1;
+
+            for (int j = i + 2; j < _fullText.Length; j++)
             {
                 if (_fullText[j] == '>') return j + 1;
                 if (_fullText[j] == '<') break;
@@ -203,7 +210,8 @@ namespace Hydrosphere.Dialogue
             return -1;
         }
 
-        private int HandleRichText(int from, int to)
+        // If the current characters (from) is a tag, we will make the type writing skip the whole tag characters
+        private int SkipTags(int from, int to)
         {
             int i = from;
             while (i < to)
@@ -217,8 +225,6 @@ namespace Hydrosphere.Dialogue
         // Only letters and digits count, one blip per frame.
         private void CountForBlip(int from, int to)
         {
-            bool isInRichText = false;  
-
             int i = from;
             while (i < to)
             {

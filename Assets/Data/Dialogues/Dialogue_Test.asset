@@ -16,7 +16,7 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: d12faa9bf9b45214885b7e77be62e5af, type: 2}
     Text: <b>Sir!!!</b> Something happened sir!
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: <Size=200%>Huh!?</size> what's going on?
+    Text: <size=200%>Huh!?</size> what's going on?
   - Speaker: {fileID: 11400000, guid: d12faa9bf9b45214885b7e77be62e5af, type: 2}
     Text: <color=orange>Mayor</color> <color=orange>Mayor</color>
   - Speaker: {fileID: 11400000, guid: d12faa9bf9b45214885b7e77be62e5af, type: 2}
