@@ -24,7 +24,6 @@ MonoBehaviour:
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
     Text: If you say to me, <u>Monkee</u>, this time we will not let <color=orange>Mayor</color>
       off, but <color=orange>Mayor</color> will leave <color=orange>Mayor</color>
-      alone, on this condition, however
   - Speaker: {fileID: 11400000, guid: 03272912abfe323458d3433252d9265d, type: 2}
-    Text: ', that you are no longer to play this part as an investigator, and not
-      to philosophize, and if you are caught doing this again you will die;'
+    Text: < This is actually not a tag > </ This is also actually not a tag > <Thistagisnotreal>
+      </This tag is also not real> <This tag is unfinished

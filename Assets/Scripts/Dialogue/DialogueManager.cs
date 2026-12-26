@@ -18,6 +18,7 @@ namespace Hydrosphere.Dialogue
         //  color tag overwrite  hidden tag, so we need to remove it using regex
         private static readonly Regex k_ColorTags = new Regex(@"<(/?color|alpha|#|/?mark|/?gradient)[^<>]*>", RegexOptions.IgnoreCase);
         // regex for find tags
+        // NOTE: If there are any custom tags we wanted to skip, you can do that by added them below into the list
         private static readonly Regex k_Tag = new Regex(
         @"\G<(#[0-9a-f]+|/?(a|align|allcaps|alpha|b|br|color|cspace|font|font-weight|gradient|i|indent|line-height|line-indent|link|lowercase|margin|mark|mspace|nobr|noparse|pos|rotate|s|size|smallcaps|space|sprite|style|sub|sup|u|uppercase|voffset|width)(?![\w-])[^<>]*)>",
         RegexOptions.IgnoreCase);
