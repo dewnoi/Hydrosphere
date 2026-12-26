@@ -17,6 +17,11 @@ namespace Hydrosphere.Dialogue
 
         //  color tag overwrite  hidden tag, so we need to remove it using regex
         private static readonly Regex k_ColorTags = new Regex(@"<(/?color|alpha|#|/?mark|/?gradient)[^<>]*>", RegexOptions.IgnoreCase);
+        // regex for find tags
+        private static readonly Regex k_Tag = new Regex(
+        @"\G<(#[0-9a-f]+|/?(a|align|allcaps|alpha|b|br|color|cspace|font|font-weight|gradient|i|indent|line-height|line-indent|link|lowercase|margin|mark|mspace|nobr|noparse|pos|rotate|s|size|smallcaps|space|sprite|style|sub|sup|u|uppercase|voffset|width)(?![\w-])[^<>]*)>",
+        RegexOptions.IgnoreCase);
+
         public static DialogueManager Instance { get; private set; }
 
         [SerializeField] private DialogueView _view;
@@ -196,18 +201,9 @@ namespace Hydrosphere.Dialogue
         // Find the end index of tags
         private int TagEnd(int i)
         {
-            if (_fullText[i] != '<' || i + 1 >= _fullText.Length) return -1;
-
-            // Check if it is actually a tag
-            char next = _fullText[i + 1];
-            if (!char.IsLetter(next) && next != '/' && next != '#') return -1;
-
-            for (int j = i + 2; j < _fullText.Length; j++)
-            {
-                if (_fullText[j] == '>') return j + 1;
-                if (_fullText[j] == '<') break;
-            }
-            return -1;
+            // The one that isn't '<' will be automatically skipped from the first compare.
+            Match match = k_Tag.Match(_fullText, i);
+            return match.Success ? i + match.Length : -1;
         }
 
         // If the current characters (from) is a tag, we will make the type writing skip the whole tag characters
